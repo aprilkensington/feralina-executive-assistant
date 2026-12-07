@@ -529,7 +529,7 @@ details.wait[open] summary::before{content:"− ";}
   // Membership: set these to your live Stan Store product and price.
   const TRIAL_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
   const PRICE_LINE='$39 a month. Cancel anytime.';
-  const LD_URL='https://feralina-life-design.vercel.app/?k=KEY-272E780F&utm_source=assistant&utm_medium=app';
+  const LD_URL='/design/';
   const GUARANTEE='30-day mental load guarantee: if your mental load isn\u2019t lighter after 30 days, email hello@aprilkensington.com for a full refund.';
   // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
   const AMAZON_TAG='aprilkensingt-20';
@@ -808,7 +808,7 @@ details.wait[open] summary::before{content:"− ";}
   }
 
   const CRISIS=/\b(kill myself|suicid|end it all|end my life|hurt myself|self[- ]harm|don'?t want to (be here|live))\b/i;
-  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.close||{}).filter(k=>S.close[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.close||{}).filter(k=>S.close[k]<=1).join(', ')||'not given',cycleTracked:!S.noCycle,capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t)}; };
+  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.close||{}).filter(k=>S.close[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.close||{}).filter(k=>S.close[k]<=1).join(', ')||'not given',cycleTracked:!S.noCycle,capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t),lifeDesign:G.dream?{money:G.dream.money,wantsMoreOf:G.dream.moreOf,wantsLessOf:G.dream.lessOf,inspiration:G.dream.inspiration,idealDay:Object.values(G.dream.day||{}).filter(Boolean).join(' ').slice(0,1800)}:'not done yet'}; };
 
   const sortPrompt=(text,c)=>`You are Feralina, a calm personal assistant for a woman whose mind runs fast and wide and can feel scattered or overwhelmed. Sort her brain dump so she feels lighter.
 Context: ${JSON.stringify(c)}
@@ -994,7 +994,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
       });
     }
     svg+=dots+labels;
-    svg+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#46523C">STAYS</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#7A5B26">WAITS</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#5E564B">GOES</text>`;
+    svg+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#46523C">CLOSEST</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#7A5B26">NEXT</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#5E564B">STILL MINE</text>`;
     svg+='</svg>';
     $('#galaxy').innerHTML=svg;
     let ach=$('#achips'); if(!ach){ ach=document.createElement('div'); ach.id='achips'; ach.className='chips'; ach.style.cssText='margin-top:14px;justify-content:center'; $('#galaxy').after(ach); }
@@ -1012,10 +1012,10 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
         <li><b>The way home.</b> Being kind to yourself, the way you are to everyone else, is linked with less stress and burnout. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6277494/" target="_blank" rel="noopener">Frontiers in Psychology</a></li>
       </ul>
       <p class="whyclose">So you sit at the center. Everything else orbits you.</p>`; }
-    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" target="_blank" rel="noopener" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Galaxy PDF</label></div>`;
+    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Galaxy PDF</label></div>`;
     $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'';
     if(document.activeElement!==$('#northin')) $('#northin').value=G.northStar||'';
-    const A=AREA[S.ga], lbl={stays:'Stays',waits:'Waits',goes:'Goes'};
+    const A=AREA[S.ga], lbl={stays:'Closest',waits:'Next',goes:'Still mine'};
     const list=G.items.map((x,i)=>({...x,i})).filter(x=>x.a===S.ga), mine=mind.filter(x=>x.area===S.ga);
     const mk={today:'Today',week:'This week',waiting:'Waiting',ideas:'Idea',worries:'Worry'};
     $('#area').innerHTML=`<div class="areahead"><i style="background:${A.c}"></i><h3>${esc(A.f)}</h3></div>`+
@@ -1288,8 +1288,8 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
   function welcomeGalaxy(){
     if($('.sheet-bg')) return;
     const bg=sheetShell('Welcome',`<h2 class="greet" style="margin-top:14px">Welcome. <em>Your world does in fact revolve around you.</em></h2>
-      <p class="lede">Feralina works best when she knows your world. Start with your free Life Design: one question at a time, and she builds your Galaxy, the map of what stays, what waits and what goes.</p>
-      <a class="upl" href="${LD_URL}" target="_blank" rel="noopener" style="width:100%;text-decoration:none">Do my free Life Design</a>
+      <p class="lede">Feralina works best when she knows your world. Start with your free Life Design: what lights you up, your ideal day, and what matters most. She builds your Galaxy from it.</p>
+      <a class="upl" href="${LD_URL}" style="width:100%;text-decoration:none">Do my free Life Design</a>
       <label class="btn" for="gpdf2" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">I have my Galaxy PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
       <button class="link" id="knowMe" type="button" style="display:block;margin:14px auto 0">Skip for now and let her get to know me here</button>
       <p class="fine" style="text-align:center">You can do your Life Design any time from the Galaxy tab.</p>`);
