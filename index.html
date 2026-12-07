@@ -285,7 +285,7 @@ details.wait[open] summary::before{content:"− ";}
     </div>
     <p class="tagline">working for the female mind and nervous system</p>
   </header>
-  <div class="trialbar" id="trialbar" hidden><p>Your dashboard, made from your Galaxy.</p><button class="btn small" id="trialgo" type="button">Start 7 days free</button></div>
+  <div class="trialbar" id="trialbar" hidden><p>Your dashboard, made from your Galaxy.</p><button class="btn small" id="trialgo" type="button">Join for $39</button></div>
 
   <main class="main" id="main">
     <!-- TODAY -->
@@ -327,6 +327,7 @@ details.wait[open] summary::before{content:"− ";}
         <input id="newmove" placeholder="Add a move" aria-label="Add a move" maxlength="120" autocomplete="off">
         <button class="btn" type="submit">Add</button>
       </form>
+      <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
 
       <h2 class="sec">Needs your reply</h2>
       <div id="todaymail"></div>
@@ -410,8 +411,8 @@ details.wait[open] summary::before{content:"− ";}
       <div class="phases" id="phases"></div>
       <h2 class="sec">Settings</h2>
       <div class="card">
-        <div class="toggle"><span>I don't track a cycle</span><input type="checkbox" class="switch" id="nocycle" aria-label="I don't track a cycle"></div>
-        <p class="fine" style="margin:0 0 14px">Use a steady four week rhythm instead, from any start date you choose.</p>
+        <div class="toggle"><span>I don’t have a cycle right now</span><input type="checkbox" class="switch" id="nocycle" aria-label="I don’t have a cycle right now"></div>
+        <p class="fine" style="margin:0 0 14px">For menopause, birth control, pregnancy, medical reasons, or if you’d simply rather not. Feralina switches to a steady four-week rhythm from any start date you choose, and won’t mention periods or hormones.</p>
         <div class="field"><label for="start" id="startlbl">First day of your last period</label><input type="date" id="start"></div>
         <div class="field" id="lenfield" style="margin:0"><label for="len">Cycle length in days</label><input type="number" id="len" min="21" max="40" inputmode="numeric"></div>
       </div>
@@ -426,7 +427,7 @@ details.wait[open] summary::before{content:"− ";}
         <div class="field"><label for="age">Your age group</label><select id="age" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px"><option value="">Prefer not to say</option><option>20s</option><option>30s</option><option>40s</option><option>50s</option><option>60s+</option></select></div>
         <p class="fine" style="margin:-4px 2px 12px">Feralina uses this to tailor meal, fitness and shopping links to you.</p>
         <div class="toggle"><span>Calm mode (no animation)</span><input type="checkbox" class="switch" id="calm" aria-label="Calm mode"></div>
-        <button class="link" data-go="rhythm" type="button">Rhythm settings</button>
+        <button class="link" data-go="rhythm" type="button">Cycle and rhythm settings (turn cycle off)</button>
       </div>
 
       <h2 class="sec">Your business this month</h2>
@@ -493,7 +494,10 @@ details.wait[open] summary::before{content:"− ";}
   const KEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
   // Membership: set these to your live Stan Store product and price.
   const TRIAL_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
-  const PRICE_LINE='7 days free, then $49 a month. Cancel anytime before day 7 and you won\u2019t be charged.';
+  const PRICE_LINE='$39 a month. Cancel anytime.';
+  const GUARANTEE='30-day mental load guarantee: if your mental load isn\u2019t lighter after 30 days, email hello@aprilkensington.com for a full refund.';
+  // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
+  const AMAZON_TAG='aprilkensingt-20';
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today=new Date(); today.setHours(0,0,0,0);
@@ -511,6 +515,7 @@ details.wait[open] summary::before{content:"− ";}
   const defaults=()=>({
     name:'', age:'', zap:'', calm:false, ns:null, nsDate:null, feel:null, feelDate:null, feelN:0, ga:'', member:'',
     start: iso(new Date(today.getTime()-11*DAY)), len:28, noCycle:false,
+    list:[],
     moves:[{t:'Reply to Jen about the shoot date',d:false},{t:'Fix the Stripe payout details',d:false},{t:'Draft one post from today’s idea',d:false}],
     movesDate: iso(today), close:'', closeDate: iso(today),
     biz:{rev:1840,goal:5000,sales:19,aud:2310,leads:46}, brave:'',
@@ -542,10 +547,12 @@ details.wait[open] summary::before{content:"− ";}
 
   /* ---------- Links agent ---------- */
   const enc=encodeURIComponent;
+  const amz=q=>'https://www.amazon.com/s?k='+enc(q)+(AMAZON_TAG?'&tag='+enc(AMAZON_TAG):'');
+  const AMZ_NOTE=()=>AMAZON_TAG?'<p class="fine" style="margin:8px 2px 0">As an Amazon Associate, Feralina earns from qualifying purchases.</p>':'';
   const LINK={
     recipe:[q=>'https://www.google.com/search?q='+enc(q+' recipes'),'Recipes'],
-    shop:[q=>'https://www.google.com/search?tbm=shop&q='+enc(q),'Shop'],
-    amazon:[q=>'https://www.amazon.com/s?k='+enc(q),'Amazon'],
+    shop:[q=>amz(q),'Shop'],
+    amazon:[q=>amz(q),'Amazon'],
     video:[q=>'https://www.youtube.com/results?search_query='+enc(q),'Watch'],
     place:[q=>'https://www.google.com/maps/search/'+enc(q),'Map'],
     inspo:[q=>'https://www.pinterest.com/search/pins/?q='+enc(q),'Pinterest'],
@@ -559,7 +566,7 @@ details.wait[open] summary::before{content:"− ";}
       f.push({type:'recipe',label:base.replace(/^./,c=>c.toUpperCase()),q:`${base} ideas ${aw}`},{type:'inspo',label:'Pinterest ideas',q:`${base} ideas`}); }
     else if(/\b(groceries|grocery|food shop|food shopping)\b/.test(l)) f.push({type:'recipe',label:'Easy weekly meal plan',q:`easy high protein weekly meal plan ${aw}`},{type:'amazon',label:'Pantry staples',q:'healthy pantry staples'});
     if(/\b(buy|order|shop|shopping|get a new|need a new|gift|present|replace)\b/.test(l)){ const what=(l.match(/\b(?:buy|order|shop for|get a new|need a new|replace)\s+(?:a |an |some |new |the )?([a-z][a-z\s-]{2,30})/)||[])[1]; const q=(what||(/gift|present/.test(l)?'gift ideas':t)).trim().split(/\s+/).slice(0,5).join(' ');
-      f.push({type:'shop',label:`Shop ${q}`.slice(0,28),q},{type:'amazon',label:'Amazon',q}); }
+      f.push({type:'amazon',label:`Shop ${q}`.slice(0,28),q}); }
     if(/\b(workout|work out|gym|pilates|yoga|stretch|strength|fitness|exercise|walk|run)\b/.test(l)){ const k=(l.match(/\b(pilates|yoga|strength|stretch|walking|running|hiit)\b/)||['','workout'])[1]; f.push({type:'video',label:`${k.replace(/^./,c=>c.toUpperCase())} ${aw.replace('for women ','')}`.trim(),q:`20 minute ${k} workout ${aw}`}); }
     if(/\b(trip|travel|vacation|holiday|getaway|weekend away|hotel|flight)\b/.test(l)){ const dest=(t.match(/\b(?:to|in)\s+([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)?)/)||[])[1]||''; f.push({type:'read',label:dest?`${dest} ideas`:'Trip ideas',q:`${dest||'weekend getaway'} itinerary ${aw}`},{type:'inspo',label:'Pinterest',q:`${dest||'getaway'} travel inspiration`}); }
     if(/\b(doctor|dentist|vet|nail|hair|massage|facial|physio|book a|appointment)\b/.test(l)){ const k=(l.match(/\b(doctor|dentist|vet|nail salon|nails|hair salon|hair|massage|facial|physio)\b/)||['','appointment'])[1]; f.push({type:'place',label:`${k.replace(/^./,c=>c.toUpperCase())} near me`,q:`${k} near me`}); }
@@ -567,6 +574,29 @@ details.wait[open] summary::before{content:"− ";}
   }
   function cleanFind(arr){ return (Array.isArray(arr)?arr:[]).filter(x=>x&&LINK[x.type]&&x.q).slice(0,2).map(x=>({type:x.type,label:String(x.label||LINK[x.type][1]).slice(0,32),q:String(x.q).slice(0,120)})); }
   const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('')}</div>`:'';
+
+  /* ---------- Meals and shopping (local fallback) ---------- */
+  function localMeals(t){
+    const l=String(t||'').toLowerCase(), aw=ageWords();
+    const m=(l.match(/\b(breakfast|lunch|dinner|snack)/)||[])[1]||(/\b(meal|cook|food|eat|protein|recipe)/.test(l)?'dinner':'');
+    const buys=[...l.matchAll(/\b(?:buy|order|pick up|grab|shop for|restock|out of)\s+([^.;!?\n]{3,80})/g)].flatMap(x=>x[1].split(/,|\band\b/)).map(x=>x.replace(/^\s*(?:a|an|some|new|more|the|of)\s+/g,'').replace(/^\s*(?:a|an|some|new|more|the)\s+/,'').trim()).filter(x=>x.length>2&&x.split(/\s+/).length<=4&&!/^(to|it|this|that|time|done|help|out|me|her|him)\b/.test(x)).slice(0,8);
+    const shopping=buys.map(x=>({item:x,q:x}));
+    if(!m) return {meals:[],shopping};
+    const quick=/no time|zero bandwidth|tired|exhausted|quick|easy|busy/.test(l);
+    const base=quick?['15 minute high protein','sheet pan high protein','no cook high protein']:['high protein','one pan high protein','meal prep high protein'];
+    return {meals:base.map(b=>({name:`${b.replace(/^./,c=>c.toUpperCase())} ${m}`,why:quick?'Low effort tonight':'Fuel that lasts',q:`${b} ${m} recipe ${aw}`})),shopping};
+  }
+  const recipeURL=q=>'https://www.google.com/search?q='+enc(q);
+  function mealsHTML(o){
+    let h='';
+    if((o.meals||[]).length) h+=`<div class="bucket"><h3><i style="background:var(--moss)"></i>Three ideas to eat</h3>${o.meals.map(x=>`<div class="item"><div><b>${esc(x.name)}</b>${x.why?`<span>${esc(x.why)}</span>`:''}<div class="links"><a href="${esc(recipeURL(x.q))}" target="_blank" rel="noopener">Recipe</a></div></div></div>`).join('')}</div>`;
+    if((o.shopping||[]).length) h+=`<div class="bucket"><h3><i style="background:var(--ochre)"></i>To buy</h3>${o.shopping.map(x=>`<div class="item"><div><b>${esc(x.item)}</b><div class="links"><a href="${esc(amz(x.q))}" target="_blank" rel="noopener">Amazon</a></div></div></div>`).join('')}<div style="margin-top:8px"><button class="chip" data-listall type="button" ${o.listAdded?'disabled':''}>${o.listAdded?'On your list':'Add all to my list'}</button></div>${AMZ_NOTE()}</div>`;
+    return h;
+  }
+  function listHTML(){
+    const L=S.list||[]; if(!L.length) return '';
+    return `<ul class="moves" style="margin-top:6px">${L.map((x,i)=>`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links"><a href="${esc(amz(x.q))}" target="_blank" rel="noopener">Amazon</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">\u00d7</button></li>`).join('')}</ul><div style="display:flex;gap:8px;margin-top:6px"><button class="chip" data-lclear type="button">Clear ticked</button></div>${AMZ_NOTE()}`;
+  }
 
   /* ---------- Feelings check-in ---------- */
   const FEEL={
@@ -689,8 +719,9 @@ details.wait[open] summary::before{content:"− ";}
         <li>Your Galaxy from Life Design guiding every priority</li>
       </ul>
       <p class="price">${PRICE_LINE}</p>
-      <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">Start my 7 days free</a>
-      <p class="fine">Already started? Enter the code from your welcome email.</p>
+      <p class="fine" style="margin-top:6px">${GUARANTEE}</p>
+      <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">Become a member</a>
+      <p class="fine">Already a member? Enter the code from your welcome email.</p>
       <div class="addrow"><input class="mcode" placeholder="Member code" aria-label="Member code" autocomplete="off"><button class="btn mcheck" type="button">Unlock</button></div>
       <p class="fine mnote"></p>
     </div>`;
@@ -725,7 +756,7 @@ details.wait[open] summary::before{content:"− ";}
   }
 
   const CRISIS=/\b(kill myself|suicid|end it all|end my life|hurt myself|self[- ]harm|don'?t want to (be here|live))\b/i;
-  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t)}; };
+  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',cycleTracked:!S.noCycle,capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t)}; };
 
   const sortPrompt=(text,c)=>`You are Feralina, a calm personal assistant for a woman whose mind runs fast and wide and can feel scattered or overwhelmed. Sort her brain dump so she feels lighter.
 Context: ${JSON.stringify(c)}
@@ -738,11 +769,15 @@ Return JSON only, with this shape:
 "week":[{"t":"...","area":"AREA","find":[]}], "waiting":[{"t":"...","area":"AREA"}], "ideas":[{"t":"...","area":"AREA","find":[]}],
 "worries":[{"t":"the worry, short, in her words","reframe":"one calm, true sentence, no toxic positivity","area":"AREA"}],
 "letgo":[{"t":"...","why":"under 12 words","area":"AREA"}],
+"meals":[{"name":"a specific recipe name","why":"under 10 words, e.g. 25 minutes, 35g protein","q":"recipe search words"}],
+"shopping":[{"item":"one thing to buy, short","q":"Amazon search words"}],
 "questions":[{"q":"a gentle question that makes something vague concrete and lowers anxiety","options":[{"label":"2 to 5 words","reply":"one or two warm, plain sentences"}]}]}
 AREA is one of: work, money, love, friends, family, body, travel, joy, future (ideas for someday go in future).
 TYPE is one of: recipe, shop, amazon, video, place, inspo, read. Add "find" only where a link would truly help her act (meals, lunches, dinners, groceries, things to buy, workouts, trips, booking appointments), at most 2 per item, otherwise an empty array. Tailor food and fitness searches to a woman in her ${c.ageGroup==='not given'?'stated life stage':c.ageGroup} (for example high-protein, strength training). "q" is plain search words, never a URL.
 If she says she has nothing on her mind, or writes filler like "I don't have anything in my head", ignore that line and sort only the real items. If there are no real items, return every list empty.
 Set "feeling" from what she actually says; use "none" if she doesn't express a feeling.
+If she mentions food, meals, lunch, dinner or having no time to cook, give exactly 3 "meals" that fit her energy today (quick and high-protein when she is low on bandwidth), otherwise an empty array. Put the key ingredients for those meals, plus anything else she says she needs to buy, in "shopping" (at most 12, pantry basics left out), otherwise an empty array.
+If cycleTracked is false, never mention periods, cycles, hormones or cycle phases; treat the phase only as her weekly rhythm.
 Rules: "today" holds at most ${c.capacity} items: real deadlines first, then what serves her north star and the things that stay. Match the phase: avoid stacking draining tasks on low energy days. Anything matching what she is letting go of, or not hers to carry, goes in "letgo". Ideas never go in "today". Ask 2 or 3 questions, each with 2 or 3 options. Keep her words where you can. No em dashes. Never diagnose or give medical, legal or financial advice. If she says she is unsafe or wants to hurt herself, make the note ask her to call or text 988 now (US) or local emergency services.`;
 
   const mailPrompt=text=>`You are Feralina, a calm executive assistant. Sort these pasted emails by what actually needs her.
@@ -799,6 +834,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     } else pr.hidden=true;
     $('#feels').innerHTML=Object.entries(FEEL).map(([k,F])=>`<button class="chip" data-feel="${k}" aria-pressed="${S.feel===k}" type="button">${esc(F.l)}</button>`).join('');
     $('#feelcard').innerHTML=S.feel?feelHTML(S.feel):'';
+    $('#listwrap').hidden=!(S.list||[]).length; $('#shoplist').innerHTML=listHTML();
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
     const bars=[1,2,3,4].map(i=>`<b class="${i<=P.e?'on':''}"></b>`).join('');
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Week day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3><div class="meter" aria-label="Energy ${P.e} of 4">${bars}</div></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Go easy on</dt><dd>${esc(P.easy)}</dd></div></dl>`;
@@ -835,6 +871,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
           const ar=AREA[x.area]; return `<div class="item"><div><b>${esc(x.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${ar?`<span style="font-size:12px;margin-top:4px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ar.c};margin-right:5px"></i>${esc(ar.f)}</span>`:''}${linksHTML(x.find)}</div>${btn}</div>`;
         }).join('')+`</div>`;
       }
+      h+=mealsHTML(o);
       if((o.questions||[]).length){
         h+=`<h2 class="sec">A few questions to settle your mind</h2>`+o.questions.map((q,qi)=>{
           const a=S.answers[qi];
@@ -974,6 +1011,9 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     if(t.dataset.go){ go(t.dataset.go); return; }
     if(t.dataset.after){ const before=capacity(), was=S.ns; S.ns=t.dataset.after; S.nsDate=iso(today); save(); renderToday(); const now=capacity();
       toast(now>before?`From ${was||'unsettled'} to ${S.ns}. Room for ${now} moves now.`:now<before?`Thank you for being honest. Room for ${now} today.`:`Room for ${now} ${now===1?'move':'moves'} today.`); return; }
+    if(t.dataset.listall!=null&&S.yapOut){ S.list=S.list||[]; (S.yapOut.shopping||[]).forEach(x=>{ if(!S.list.some(y=>y.t.toLowerCase()===x.item.toLowerCase())) S.list.push({t:x.item,q:x.q,d:false}); }); S.yapOut.listAdded=true; save(); renderYap(); renderToday(); toast('Added to your list on Today.'); return; }
+    if(t.dataset.lrm!=null){ S.list.splice(+t.dataset.lrm,1); save(); renderToday(); return; }
+    if(t.dataset.lclear!=null){ S.list=(S.list||[]).filter(x=>!x.d); save(); renderToday(); return; }
     if(t.dataset.feel){ S.feel=S.feel===t.dataset.feel?null:t.dataset.feel; S.feelDate=iso(today); save(); renderToday(); return; }
     if(t.dataset.feelmore!=null){ S.feelN=(S.feelN||0)+1; save(); renderToday(); renderYap(); return; }
     if(t.dataset.stem!=null){ const v=(S.yap.trim()?S.yap.trim()+'\n':'')+STEMS[+t.dataset.stem]; S.yap=v; save(); const ta=$('#yap'); ta.value=v; $('#yapq').value=v; ta.focus(); try{ ta.setSelectionRange(v.length,v.length); }catch(err){} return; }
@@ -1006,6 +1046,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     if(t.dataset&&t.dataset.dr!=null){ S.mails[+t.dataset.dr].reply=t.value; save(); }
     if(t.dataset&&t.dataset.to!=null){ S.mails[+t.dataset.to].email=t.value.trim(); save(); } });
   document.addEventListener('change',e=>{ const t=e.target;
+    if(t.dataset&&t.dataset.li!=null){ S.list[+t.dataset.li].d=t.checked; save(); renderToday(); return; }
     if(t.dataset&&t.dataset.ga2!=null){ G.items[+t.dataset.ga2].a=t.value; gsave(); renderGalaxy(); toast('Moved to '+AREA[t.value].f+'.'); return; }
     if(t.matches('.move input[data-i]')){ S.moves[+t.dataset.i].d=t.checked; save(); renderToday(); if(t.checked) toast('Done. Breathe that in.'); } });
 
@@ -1020,6 +1061,9 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     ['today','week','waiting','ideas','worries','letgo','questions'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
     for(const k of ['today','week','waiting','ideas','worries','letgo']) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
     if(!o.today.length&&!o.week.length&&!o.waiting.length&&!o.ideas.length&&!o.worries.length&&!o.letgo.length){ b.disabled=false; b.textContent=label; S.yapOut={blank:true}; save(); renderYap(); return true; }
+    o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
+    o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
+    if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
     o.today=o.today.slice(0,Math.max(capacity(),1)+1);
     o.feeling=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text);
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));
