@@ -204,7 +204,7 @@ details.wait[open] summary::before{content:"− ";}
 .eatitle{margin:0;font-family:var(--serif);font-style:italic;font-weight:500;font-size:24px;line-height:1.05;color:var(--oxblood);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .eatitle span{display:block;white-space:nowrap;margin-top:3px;font-family:var(--sans);font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--umber);text-shadow:none}
 
-#galaxy{background:#18233B;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(212,169,85,.45),0 18px 40px -26px rgba(24,35,59,.7);line-height:0;margin:22px 0 0}
+#galaxy{background:transparent;line-height:0;margin:18px 0 0}
 #gnote{margin:12px 0 0!important}
 [data-view="galaxy"] .north{margin:18px 8px 6px;text-align:center;line-height:1.35}
 #galaxy svg{width:100%;height:auto;display:block}
@@ -277,6 +277,26 @@ details.wait[open] summary::before{content:"− ";}
 .paper .tagline b{color:var(--oxblood);font-weight:600}
 .gdivider{margin:14px auto 2px;max-width:320px;height:16px}
 .gdivider svg{width:100%;height:16px;display:block}
+
+.trialbar{background:#6B0F1F!important;color:#F3ECE0!important}
+.trialbar .btn{background:#F3ECE0!important;color:#6B0F1F!important;border-color:#F3ECE0!important;font-weight:600}
+
+.eatitle{text-transform:uppercase;letter-spacing:.06em;font-size:23px!important}
+.eatitle span{letter-spacing:.16em}
+.twinkle>g{transform-box:fill-box;transform-origin:center;animation:twk 3.2s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.calm .twinkle>g{animation:none;opacity:.8}
+
+.whyc{margin-top:16px;padding:0}
+.whyc summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;cursor:pointer;font-family:var(--serif);font-size:21px;font-style:italic;color:var(--oxblood)}
+.whyc summary::-webkit-details-marker{display:none}
+.whyc summary i{font-style:normal;font-family:var(--sans);font-size:20px;color:#B8913F;transition:transform .2s}
+.whyc[open] summary i{transform:rotate(45deg)}
+.whyc .whylede{margin:0 18px 10px;font-size:15px}
+.whyc ul{margin:0 18px;padding:0;list-style:none;display:grid;gap:12px}
+.whyc li{font-size:14.5px;line-height:1.5;padding-left:14px;border-left:2px solid #D9B46A}
+.whyc li a{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+.whyc .whyclose{margin:14px 18px 18px;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--oxblood)}
 </style>
 </head>
 <body>
@@ -288,7 +308,7 @@ details.wait[open] summary::before{content:"− ";}
     </div>
     <p class="tagline"><b>Yap, sort, flow.</b> She handles the mental overload.</p>
   </header>
-  <div class="trialbar" id="trialbar" hidden><p>Your dashboard, made from your Galaxy.</p><button class="btn small" id="trialgo" type="button">Join for $39</button></div>
+  <div class="trialbar" id="trialbar" hidden><p>30 days to a lighter mind, or your money back.</p><button class="btn small" id="trialgo" type="button">Join for $39</button></div>
 
   <main class="main" id="main">
     <!-- TODAY -->
@@ -488,7 +508,7 @@ details.wait[open] summary::before{content:"− ";}
     <button class="tab" data-go="yap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Yap</button>
     <button class="tab" data-go="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Inbox</button>
     <button class="tab" data-go="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3.5" r="1.25"/><circle cx="18" cy="6" r="1.25"/><circle cx="20.5" cy="12" r="1.25"/><circle cx="18" cy="18" r="1.25"/><circle cx="12" cy="20.5" r="1.25"/><circle cx="6" cy="18" r="1.25"/><circle cx="3.5" cy="12" r="1.25"/><circle cx="6" cy="6" r="1.25"/></g></svg>Galaxy</button>
-    <button class="tab" data-go="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>You</button>
+    <button class="tab" data-go="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></svg>You</button>
   </div></nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -499,6 +519,7 @@ details.wait[open] summary::before{content:"− ";}
   // Membership: set these to your live Stan Store product and price.
   const TRIAL_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
   const PRICE_LINE='$39 a month. Cancel anytime.';
+  const LD_URL='https://feralina-life-design.vercel.app/?k=KEY-272E780F&utm_source=assistant&utm_medium=app';
   const GUARANTEE='30-day mental load guarantee: if your mental load isn\u2019t lighter after 30 days, email hello@aprilkensington.com for a full refund.';
   // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
   const AMAZON_TAG='aprilkensingt-20';
@@ -761,7 +782,7 @@ details.wait[open] summary::before{content:"− ";}
   }
 
   const CRISIS=/\b(kill myself|suicid|end it all|end my life|hurt myself|self[- ]harm|don'?t want to (be here|live))\b/i;
-  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',cycleTracked:!S.noCycle,capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t)}; };
+  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.close||{}).filter(k=>S.close[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.close||{}).filter(k=>S.close[k]<=1).join(', ')||'not given',cycleTracked:!S.noCycle,capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t)}; };
 
   const sortPrompt=(text,c)=>`You are Feralina, a calm personal assistant for a woman whose mind runs fast and wide and can feel scattered or overwhelmed. Sort her brain dump so she feels lighter.
 Context: ${JSON.stringify(c)}
@@ -903,36 +924,69 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
   function mindItems(){ const o=S.yapOut; if(!o||o.blank) return []; const out=[]; for(const k of ['today','week','waiting','ideas','worries']) (o[k]||[]).forEach(x=>{ if(!x.added||k!=='ideas') out.push({...x,k}); }); return out; }
   function renderGalaxy(){
     renderLD();
-    const W=340,H=340,cx=170,cy=170,R=124, mind=mindItems();
+    const mind=mindItems();
     const cnt=k=>G.items.filter(x=>x.a===k).length+mind.filter(x=>x.area===k).length;
     if(!AK.includes(S.ga)) S.ga=AK.slice().sort((p,q)=>cnt(q)-cnt(p))[0];
-    const nm=(S.name||'You').slice(0,12);
-    const gold='#D4A955',hi='#F1D28E',navy='#18233B',serif="'Cormorant Garamond',Georgia,serif";
-    const sp=(x,y,s)=>`<path d="M${x.toFixed(1)} ${(y-s).toFixed(1)}Q${(x+s*.12).toFixed(1)} ${(y-s*.12).toFixed(1)} ${(x+s).toFixed(1)} ${y.toFixed(1)}Q${(x+s*.12).toFixed(1)} ${(y+s*.12).toFixed(1)} ${x.toFixed(1)} ${(y+s).toFixed(1)}Q${(x-s*.12).toFixed(1)} ${(y+s*.12).toFixed(1)} ${(x-s).toFixed(1)} ${y.toFixed(1)}Q${(x-s*.12).toFixed(1)} ${(y-s*.12).toFixed(1)} ${x.toFixed(1)} ${(y-s).toFixed(1)}Z"/>`;
-    const PAD=26; let svg=`<svg viewBox="${-PAD} ${-PAD} ${W+2*PAD} ${H+2*PAD}" width="${W+2*PAD}" height="${H+2*PAD}" role="group" aria-label="Your Galaxy"><defs><linearGradient id="egl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${gold}"/><stop offset="1" stop-color="#9C7637"/></linearGradient><radialGradient id="egb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".6" stop-color="${gold}"/><stop offset="1" stop-color="#8A6328"/></radialGradient><radialGradient id="esun" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#F6DC9C"/><stop offset=".5" stop-color="${gold}"/><stop offset="1" stop-color="#8A6328"/></radialGradient><filter id="ehammer"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="9" result="n"/><feDiffuseLighting in="n" surfaceScale="2" lighting-color="#F6DC9C" result="l"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="lit"/><feBlend in="SourceGraphic" in2="lit" mode="multiply"/></filter></defs>`;
-    svg+=`<rect x="${-PAD}" y="${-PAD}" width="${W+2*PAD}" height="${H+2*PAD}" fill="${navy}"/>`;
-    const RING={5:64,4:94,3:124,2:144,1:144};
-    const close={}; ((G.ld&&G.ld.spheres)||[]).forEach(sp=>{ const t=(sp.name+' '+(sp.meaning||'')+' '+(sp.items||[]).join(' ')).toLowerCase(); let k=null; for(const [a,rx] of AREA_RX) if(rx.test(t)){ k=a; break; } if(k) close[k]=Math.max(close[k]||0,sp.closeness||3); });
-    const hasLD=Object.keys(close).length>0;
-    const pos=AREAS.map(([k],i)=>{ const ang=i/AREAS.length*2*Math.PI-Math.PI/2, rr=hasLD?RING[close[k]||2]:R; return [cx+rr*Math.cos(ang),cy+rr*Math.sin(ang)]; });
-    [62,92,R,158].forEach((r,i)=>svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="url(#egl)" stroke-width="${i===3?1.4:.9}" stroke-opacity="${i===2?.9:.6}"/>`);
-    svg+=`<g fill="${hi}" opacity=".85">${[[30,30,6],[310,30,5],[30,312,5],[170,8,7],[170,332,7]].map(([x,y,s])=>sp(x,y,s)).join('')}</g>`;
-    svg+=`<g fill="${gold}" opacity=".7">${Array.from({length:28},(_,i)=>{const a=i*2.39996,r=60+((i*37)%100);return `<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${i%2?.7:1.1}"/>`;}).join('')}</g>`;
-    svg+=`<path d="M300 292a14 14 0 1 0 10 21a11 11 0 1 1 -10 -21z" fill="url(#egb)"/>`;
-    svg+=`<g fill="${gold}" opacity=".85">${Array.from({length:30},(_,i)=>{const a=i*Math.PI/15;return `<circle cx="${(cx+44*Math.cos(a)).toFixed(1)}" cy="${(cy+44*Math.sin(a)).toFixed(1)}" r=".9"/>`;}).join('')}</g>`;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="36" fill="${gold}"/>`;
-    svg+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-family="${serif}" font-style="italic" font-weight="500" font-size="28" fill="${navy}">me</text>`;
-    AREAS.forEach(([k,sh,full],i)=>{ const [x,y]=pos[i], n=cnt(k), r=Math.min(15,8+n*1.4), on=S.ga===k;
-      const ang=i/AREAS.length*2*Math.PI-Math.PI/2, ca=Math.cos(ang), sa=Math.sin(ang); let lx=x, ly=sa>0?y+r+17:y-r-9, anc='middle'; if(ca>0.45){ lx=x+r+7; ly=y+5; anc='start'; } else if(ca<-0.45){ lx=x-r-7; ly=y+5; anc='end'; }
-      svg+=`<g data-area="${k}" role="button" tabindex="0" aria-label="${esc(full)}, ${n} ${n===1?'thing':'things'}" aria-pressed="${on}" style="cursor:pointer">`+
-        (on?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+6).toFixed(1)}" fill="none" stroke="${PASTEL[k]}" stroke-width="1.2"/>`:'')+
-        `<circle class="b" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${n?PASTEL[k]:navy}" stroke="${PASTEL[k]}" stroke-width="${n?0:1.2}"/>`+
-        (n?`<text x="${x.toFixed(1)}" y="${(y+3.8).toFixed(1)}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="${navy}">${n}</text>`:'')+
-        `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" paint-order="stroke" stroke="${navy}" stroke-width="5" stroke-linejoin="round" font-family="${serif}" font-style="italic" font-size="16" fill="${on?'#FBF8F2':PASTEL[k]}">${esc(sh.toLowerCase())}</text></g>`; });
+    const nm=(S.name||'You').slice(0,12), sunName=(S.name||'you').trim().split(/\s+/)[0].slice(0,11);
+    // The calm orbit map: stays close, waits in the middle, goes on the outer ring. Each planet is named.
+    const LDMAP=[[/passion|creativ|joy|play|art/,'joy'],[/financ|money|wealth|income/,'money'],[/relation|love|partner|romance/,'love'],[/wellness|fitness|health|body/,'body'],[/experience|adventure|travel/,'travel'],[/career|work|business/,'work'],[/family|home|kids/,'family'],[/friend|community/,'friends']];
+    const areaFor=t=>{ const l=String(t||'').toLowerCase(); for(const [rx,a] of LDMAP) if(rx.test(l)) return a; for(const [a,rx] of AREA_RX) if(rx.test(l)) return a; return null; };
+    let spheres=[];
+    if(G.source==='life-design'&&G.ld&&(G.ld.spheres||[]).length){
+      spheres=G.ld.spheres.slice(0,9).map(x=>({name:x.name,closeness:x.closeness||3,area:areaFor(x.name)||areaFor((x.meaning||'')+' '+(x.items||[]).join(' '))||'future'}));
+    } else {
+      const cl=S.close||{}; spheres=Object.keys(cl).filter(k=>AREA[k]).map(k=>({name:AREA[k].s,closeness:cl[k],area:k}));
+      AK.forEach(k=>{ if(!spheres.some(x=>x.area===k)&&cnt(k)>0) spheres.push({name:AREA[k].s,closeness:3,area:k}); });
+      if(!spheres.length) spheres=AK.map(k=>({name:AREA[k].s,closeness:3,area:k}));
+    }
+    const hasLD=spheres.some(x=>x.closeness!==3);
+    const W=420,H=340,cx=210,cy=172,ry=.9, used=[], TOP=-Math.PI/2, near=(p,q)=>Math.abs(Math.atan2(Math.sin(p-q),Math.cos(p-q)));
+    const orb={stays:[62,'#55634A','#46523C',7],waits:[102,'#A47A36','#7A5B26',5.5],goes:[140,'#B5AA98','#5E564B',4.5]};
+    const ringOf=c=>c>=4?'stays':c===3?'waits':'goes';
+    let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Your Galaxy">`;
+    for(const [k,[r,col]] of Object.entries(orb)) svg+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="1" ${k==='goes'?'stroke-dasharray="3 5"':''}/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="33" fill="#E7DFD0"/><circle cx="${cx}" cy="${cy}" r="24" fill="#6B1420"><title>${esc(nm)}</title></circle>${(()=>{ const ini=String(S.name||"").trim().charAt(0).toUpperCase(); return ini?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="500" font-size="30" fill="#F6EFE2">${ini.replace(/[&<>]/g,"")}</text>`:`<g transform="translate(${cx-16.2} ${cy-17.4}) scale(1.35)" fill="none" stroke="#F6EFE2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></g>`; })()}`;
+    let dots='',labels='';
+    for(const [k,[r,col,ink,pr]] of Object.entries(orb)){
+      const its=spheres.filter(x=>ringOf(x.closeness)===k), n=its.length;
+      its.forEach((x,i)=>{
+        // start just past the ring's own label at the top, spread evenly
+        const phase={stays:.35,waits:1.05,goes:1.75}[k];
+        let a=TOP+.42+phase+(i/Math.max(n,1))*(2*Math.PI-.84);
+        for(let t=0;t<16&&(near(a,TOP)<.4||used.some(u=>near(u,a)<.34));t++) a+=.17;
+        used.push(a);
+        const px=cx+r*Math.cos(a), py=cy+r*ry*Math.sin(a), on=S.ga===x.area;
+        const c=Math.cos(a), sn=Math.sin(a), lx=px+c*(pr+7), ly=py+sn*(pr+7)+(sn>.3?9:sn<-.3?-2:3.5);
+        const anc=c>.25?'start':c<-.25?'end':'middle', word=String(x.name||'').toLowerCase().replace(/&amp;/g,'&');
+        let lines=[word]; if(word.length>12){ const m=word.indexOf(' ',Math.floor(word.length/2)-3); const cut=m>0?m:word.lastIndexOf(' '); if(cut>0) lines=[word.slice(0,cut),word.slice(cut+1)]; }
+        const ly0=lines.length>1&&sn<-.3?ly-12:lines.length>1&&Math.abs(sn)<=.3?ly-6:ly;
+        const tx=lines.map((w,li)=>`<tspan x="${lx.toFixed(1)}" ${li?'dy="13"':''}>${esc(w.length>18?w.slice(0,17)+'…':w)}</tspan>`).join('');
+        dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}">`+
+          `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr+9}" fill="transparent"/>`+
+          `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''} stroke="${on?'#2B2722':'none'}" stroke-width="${on?1.6:0}"/>`+
+          `<text x="${lx.toFixed(1)}" y="${ly0.toFixed(1)}" text-anchor="${anc}" font-family="Inter,system-ui,sans-serif" font-size="11.5" font-weight="${on?600:500}" fill="${ink}" stroke="#F1ECE3" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${tx}</text></g>`;
+      });
+    }
+    svg+=dots+labels;
+    svg+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#46523C">STAYS</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#7A5B26">WAITS</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#5E564B">GOES</text>`;
     svg+='</svg>';
     $('#galaxy').innerHTML=svg;
+    let ach=$('#achips'); if(!ach){ ach=document.createElement('div'); ach.id='achips'; ach.className='chips'; ach.style.cssText='margin-top:14px;justify-content:center'; $('#galaxy').after(ach); }
+    ach.innerHTML=AREAS.map(([k,,full])=>{ const n=cnt(k); return `<button class="chip" type="button" data-area="${k}" aria-pressed="${S.ga===k}">${esc(full)}${n?` · ${n}`:''}</button>`; }).join('');
     let gn=$('#gnote'); if(!gn){ gn=document.createElement('p'); gn.id='gnote'; gn.className='ldkey'; gn.style.margin='8px 0 0'; $('#galaxy').after(gn); }
     gn.textContent=hasLD?'Closer to you means more of your time and heart.':''; gn.hidden=!hasLD;
+    let lc=$('#ldcta'); if(!lc){ lc=document.createElement('div'); lc.id='ldcta'; gn.after(lc); }
+    let why=$('#whycenter'); if(!why){ why=document.createElement('details'); why.id='whycenter'; why.className='card whyc'; lc.before(why);
+      why.innerHTML=`<summary><span>Why you’re at the center</span><i aria-hidden="true">+</i></summary>
+      <p class="whylede">When a woman orbits everyone else, the cost shows up in her mind and body. Research keeps finding it.</p>
+      <ul>
+        <li><b>The invisible list.</b> In a 2024 study of 322 mothers, they carried about 73% of the family’s planning, anticipating and remembering. The more of it they held, the more stress, burnout and depression they reported. <a href="https://dornsife.usc.edu/news/stories/moms-cognitive-burden-chores/" target="_blank" rel="noopener">USC Dornsife</a></li>
+        <li><b>Going quiet to keep the peace.</b> Psychologist Dana Jack calls it self-silencing: putting others’ needs above your own and staying agreeable while your own feelings go unsaid. A review of 126 studies across three decades links it with depression. <a href="https://link.springer.com/article/10.1007/s11199-025-01637-8" target="_blank" rel="noopener">Sex Roles, 2025</a></li>
+        <li><b>Carrying it alone.</b> Women report higher stress than men and are more likely to feel no one understands how stressed they are. <a href="https://www.apa.org/topics/stress/women-stress" target="_blank" rel="noopener">APA Stress in America</a></li>
+        <li><b>The way home.</b> Being kind to yourself, the way you are to everyone else, is linked with less stress and burnout. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6277494/" target="_blank" rel="noopener">Frontiers in Psychology</a></li>
+      </ul>
+      <p class="whyclose">So you sit at the center. Everything else orbits you.</p>`; }
+    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" target="_blank" rel="noopener" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Galaxy PDF</label></div>`;
     $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'';
     if(document.activeElement!==$('#northin')) $('#northin').value=G.northStar||'';
     const A=AREA[S.ga], lbl={stays:'Stays',waits:'Waits',goes:'Goes'};
@@ -959,7 +1013,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     $('#revbar').style.width=pct+'%'; $('#revnote').textContent=`${pct}% of your monthly goal`; $('#brave').value=S.brave;
   }
   // Preview mode: she can look around, but using anything opens the invitation.
-  const passThrough=t=>t.closest('.sheet-bg,.trialbar,.tabs,#memberCard')||(t.dataset&&t.dataset.go);
+  const passThrough=t=>t.closest('.sheet-bg,.trialbar,.tabs,#memberCard,#achips,#whycenter,#gnote')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -1189,21 +1243,58 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     w.innerHTML=
       (rows.length?`<h2 class="sec">Your Ground Crew</h2><p class="fine" style="margin:0 0 8px">From your Life Designer.</p><div class="card crewcard"><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:'');
   }
+  function sheetShell(label,inner){
+    const bg=document.createElement('div'); bg.className='sheet-bg';
+    bg.innerHTML=`<div class="sheet welcomeg" role="dialog" aria-modal="true" aria-label="${label}"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0"><b>Yap, sort, flow.</b> She handles the mental overload.</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px">×</button></div></header><div class="sheet-in" id="wbody">${inner}</div></div>`;
+    document.body.appendChild(bg); return bg;
+  }
   function welcomeGalaxy(){
     if($('.sheet-bg')) return;
-    const bg=document.createElement('div'); bg.className='sheet-bg';
-    bg.innerHTML=`<div class="sheet welcomeg" role="dialog" aria-modal="true" aria-label="Bring your Galaxy"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0"><b>Yap, sort, flow.</b> She handles the mental overload.</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px">×</button></div></header>
-      <div class="sheet-in"><h2 class="greet" style="margin-top:14px">Welcome. <em>Bring your Galaxy.</em></h2>
-      <p class="lede">Did you finish the Life Designer? Upload the Galaxy PDF it gave you, and Feralina sets up your spheres, your days and your Ground Crew for you.</p>
-      <label class="upl" for="gpdf2" style="width:100%">Upload my Galaxy PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
-      <button class="btn" id="noGalaxy" type="button" style="width:100%;margin-top:10px">Start without it</button>
-      <p class="fine">You can add it later from the Galaxy tab.</p></div></div>`;
-    document.body.appendChild(bg);
+    const bg=sheetShell('Welcome',`<h2 class="greet" style="margin-top:14px">Welcome. <em>Your world does in fact revolve around you.</em></h2>
+      <p class="lede">Feralina works best when she knows your world. Start with your free Life Design: one question at a time, and she builds your Galaxy, the map of what stays, what waits and what goes.</p>
+      <a class="upl" href="${LD_URL}" target="_blank" rel="noopener" style="width:100%;text-decoration:none">Do my free Life Design</a>
+      <label class="btn" for="gpdf2" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">I have my Galaxy PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
+      <button class="link" id="knowMe" type="button" style="display:block;margin:14px auto 0">Skip for now and let her get to know me here</button>
+      <p class="fine" style="text-align:center">You can do your Life Design any time from the Galaxy tab.</p>`);
     const skip=()=>{ S.galaxyAsked=true; save(); closeSheet(); };
-    bg.querySelector('#sheetX').onclick=skip; bg.querySelector('#noGalaxy').onclick=skip;
+    bg.querySelector('#sheetX').onclick=skip;
+    bg.querySelector('#knowMe').onclick=()=>knowMe(bg);
     bg.querySelector('#gpdf2').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) takeGalaxyPdf(f); };
     document.addEventListener('keydown',escClose);
   }
+  // Getting to know her, for women who skip the Life Design
+  const FOCUS=[['todos','My to-do list'],['inbox','My inbox'],['meals','Meals and errands'],['feelings','How I feel'],['me','Time for me']];
+  function knowMe(bg){
+    const A=AREAS.map(([k,,f])=>[k,f]); const ans={name:S.name||'',age:S.age||'',cycle:S.noCycle?'no':'',start:S.start,focus:[],most:[],less:[]};
+    const steps=[
+      ()=>`<h2 class="greet" style="margin-top:14px">First, <em>your name.</em></h2><div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div>`,
+      ()=>`<h2 class="greet" style="margin-top:14px">Your <em>age group.</em></h2><p class="lede">So meals, workouts and shopping fit you.</p><div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>`<button class="chip" type="button" data-k="age" data-v="${x}" aria-pressed="${ans.age===x}">${x}</button>`).join('')}</div>`,
+      ()=>`<h2 class="greet" style="margin-top:14px">Your <em>rhythm.</em></h2><p class="lede">Should Feralina plan around a monthly cycle?</p><div class="chips"><button class="chip" type="button" data-k="cycle" data-v="yes" aria-pressed="${ans.cycle==='yes'}">Yes, plan around my cycle</button><button class="chip" type="button" data-k="cycle" data-v="no" aria-pressed="${ans.cycle==='no'}">No cycle right now</button></div>${ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kstart">First day of your last period</label><input type="date" id="kstart" value="${esc(ans.start)}"></div>`:''}<p class="fine">Menopause, birth control, pregnancy or anything else: choose no cycle and she uses a steady four-week rhythm.</p>`,
+      ()=>`<h2 class="greet" style="margin-top:14px">What would <em>lighten you most?</em></h2><p class="lede">Pick any.</p><div class="chips">${FOCUS.map(([k,l])=>`<button class="chip" type="button" data-k="focus" data-v="${k}" aria-pressed="${ans.focus.includes(k)}">${l}</button>`).join('')}</div>`,
+      ()=>`<h2 class="greet" style="margin-top:14px">What do you want to <em>focus on most right now?</em></h2><p class="lede">Pick up to three that you value deeply. These sit closest to you at the center of your Galaxy.</p><div class="chips">${A.map(([k,f])=>`<button class="chip" type="button" data-k="most" data-v="${k}" aria-pressed="${ans.most.includes(k)}">${esc(f)}</button>`).join('')}</div>`,
+      ()=>`<h2 class="greet" style="margin-top:14px">And where do you want <em>less?</em></h2><p class="lede">Pick up to two, or none. They’ll sit on the outer ring.</p><div class="chips">${A.filter(([k])=>!ans.most.includes(k)).map(([k,f])=>`<button class="chip" type="button" data-k="less" data-v="${k}" aria-pressed="${ans.less.includes(k)}">${esc(f)}</button>`).join('')}</div>`
+    ];
+    let i=0; const body=bg.querySelector('#wbody');
+    const draw=()=>{ body.innerHTML=steps[i]()+`<div style="display:flex;gap:8px;margin-top:18px"><button class="btn" type="button" id="kback" ${i?'':'hidden'}>Back</button><span style="flex:1"></span><button class="btn solid" type="button" id="knext">${i===steps.length-1?'Done':'Next'}</button></div><p class="fine" style="text-align:center">${i+1} of ${steps.length}</p>`;
+      const nm=body.querySelector('#kname'); if(nm){ nm.focus(); nm.oninput=e=>ans.name=e.target.value.trim(); }
+      const st=body.querySelector('#kstart'); if(st) st.onchange=e=>ans.start=e.target.value||ans.start;
+      body.querySelector('#kback').onclick=()=>{ i--; draw(); };
+      body.querySelector('#knext').onclick=()=>{ if(i<steps.length-1){ i++; draw(); } else finish(); };
+    };
+    body.onclick=e=>{ const c=e.target.closest('[data-k]'); if(!c) return; const k=c.dataset.k, v=c.dataset.v;
+      if(k==='age') ans.age=v==='Rather not say'?'':v;
+      if(k==='cycle') ans.cycle=v;
+      if(k==='focus'||k==='most'||k==='less'){ const arr=ans[k], max={focus:5,most:3,less:2}[k]; const j=arr.indexOf(v); if(j>=0) arr.splice(j,1); else if(arr.length<max) arr.push(v); else { toast(`Up to ${max}.`); return; } }
+      draw(); };
+    const finish=()=>{
+      S.name=ans.name||S.name; S.age=ans.age; S.noCycle=ans.cycle==='no'; if(ans.cycle==='yes'&&ans.start) S.start=ans.start;
+      S.focus=ans.focus; S.close={}; ans.most.forEach((k,n)=>S.close[k]=n===0?5:4); ans.less.forEach(k=>S.close[k]=1);
+      S.known=true; S.galaxyAsked=true; save(); closeSheet(); renderAll();
+      toast(`Thank you${S.name?', '+S.name:''}. She’ll keep learning as you yap.`);
+    };
+    draw();
+  }
+
   if(location.hash.startsWith('#galaxy=')){
     try{ G=readGalaxyCode(location.hash.slice(8)); gsave(); setTimeout(()=>{ go('galaxy'); toast('Your Galaxy is in. Welcome home.'); },50); }catch(err){ setTimeout(()=>toast('That Galaxy link didn\u2019t read. Copy the code instead.'),50); }
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){}
