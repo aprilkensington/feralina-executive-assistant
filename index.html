@@ -281,8 +281,8 @@ details.wait[open] summary::before{content:"− ";}
 .trialbar{background:#6B0F1F!important;color:#F3ECE0!important}
 .trialbar .btn{background:#F3ECE0!important;color:#6B0F1F!important;border-color:#F3ECE0!important;font-weight:600}
 
-.eatitle{text-transform:uppercase;letter-spacing:.06em;font-size:23px!important}
-.eatitle span{letter-spacing:.16em}
+.eatitle{text-transform:uppercase;font-style:normal!important;font-weight:600!important;letter-spacing:.05em;font-size:27px!important;color:#14233F!important;line-height:1!important}
+.eatitle span{letter-spacing:.2em!important;color:#14233F!important;margin-top:7px!important;font-size:10.5px!important}
 .twinkle>g{transform-box:fill-box;transform-origin:center;animation:twk 3.2s ease-in-out infinite}
 @keyframes twk{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
 .calm .twinkle>g{animation:none;opacity:.8}
@@ -297,6 +297,16 @@ details.wait[open] summary::before{content:"− ";}
 .whyc li{font-size:14.5px;line-height:1.5;padding-left:14px;border-left:2px solid #D9B46A}
 .whyc li a{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
 .whyc .whyclose{margin:14px 18px 18px;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--oxblood)}
+
+.mopen{width:100%;margin-top:12px;border-radius:999px;border:1px solid var(--umber);background:transparent;min-height:48px;font-weight:600}
+.mtile{margin-top:14px;background:#F1ECE3;border:1px solid #E4DACA;border-radius:18px;padding:18px 16px}
+.mtile-h{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:22px;margin:0 0 4px;color:#6B1420}
+.mtile .memail{width:100%;box-sizing:border-box;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;font:inherit;font-size:16px}
+.mtile .msend{width:100%;border-radius:999px;min-height:46px}
+.mtile .mnote:empty{display:none}
+.mtile .mnote{margin:10px 0 0}
+.mcodebox{margin-top:12px}.mcodebox summary{cursor:pointer;text-decoration:underline;list-style:none}.mcodebox summary::-webkit-details-marker{display:none}
+.mcodebox .addrow{margin-top:10px}
 </style>
 </head>
 <body>
@@ -727,7 +737,7 @@ details.wait[open] summary::before{content:"− ";}
       catch(e){ if(e&&e.code==='not_granted') claudeSample=null; }
     }
     try{
-      const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||''},body:JSON.stringify({task,prompt,data})});
+      const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({task,prompt,data})});
       if(r.ok){ const v=await r.json(); if(v&&!v.error) return {mode:'ai',v}; }
     }catch(e){}
     return {mode:'local',v:null};
@@ -737,7 +747,7 @@ details.wait[open] summary::before{content:"− ";}
   const OFFER=`<div class="member">
       <p class="eyebrow">Membership</p>
       <h2>Hand her the chaos.</h2>
-      <p>Your executive assistant, made for the female mind and nervous system.</p>
+      <p>Brain dump it all. She carries the mental load.</p>
       <ul>
         <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
         <li>Your inbox read for what truly needs you, with replies drafted in your voice</li>
@@ -747,12 +757,28 @@ details.wait[open] summary::before{content:"− ";}
       <p class="price">${PRICE_LINE}</p>
       <p class="fine" style="margin-top:6px">${GUARANTEE}</p>
       <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">Become a member</a>
-      <p class="fine">Already a member? Enter the code from your welcome email.</p>
-      <div class="addrow"><input class="mcode" placeholder="Member code" aria-label="Member code" autocomplete="off"><button class="btn mcheck" type="button">Unlock</button></div>
-      <p class="fine mnote"></p>
+      <button class="btn mopen" type="button" aria-expanded="false">Already a member? Sign in</button>
+      <div class="mtile" hidden>
+        <p class="mtile-h">Welcome back.</p>
+        <p class="fine" style="margin:0 0 12px">Enter the email you used at checkout. Feralina sends a private link. No password, ever.</p>
+        <input class="memail" type="email" inputmode="email" placeholder="Your email" aria-label="Your email" autocomplete="email">
+        <button class="btn solid msend" type="button">Send my link</button>
+        <p class="fine mnote" aria-live="polite"></p>
+        <details class="mcodebox"><summary class="fine">Have a member code instead?</summary>
+        <div class="addrow"><input class="mcode" placeholder="Member code" aria-label="Member code" autocomplete="off" autocapitalize="characters"><button class="btn mcheck" type="button">Unlock</button></div></details>
+      </div>
     </div>`;
   function wireOffer(root){
     root.querySelector('#joinBtn').href=TRIAL_URL;
+    const mo=root.querySelector('.mopen'), mt=root.querySelector('.mtile');
+    mo.onclick=()=>{ mt.hidden=false; mo.hidden=true; mo.setAttribute('aria-expanded','true'); const i=mt.querySelector('.memail'); if(i) setTimeout(()=>i.focus(),30); };
+    root.querySelector('.msend').onclick=async()=>{
+      const email=root.querySelector('.memail').value.trim(), note=root.querySelector('.mnote');
+      if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ note.textContent='Enter the email you used at checkout.'; return; }
+      note.textContent='Sending…'; let ok=false;
+      try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'signin',email})}); ok=r.ok; }catch(e){}
+      note.textContent=ok?'If that email has a membership, your link is on its way. Check your inbox, and your spam folder too. New members, it can take up to 15 minutes after joining.':'Something went wrong. Try again in a moment.';
+    };
     root.querySelector('.mcheck').onclick=async()=>{
       const code=root.querySelector('.mcode').value.trim(), note=root.querySelector('.mnote');
       if(!code){ note.textContent='Enter your code first.'; return; }
@@ -1025,11 +1051,22 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
   function renderMember(){
     $('#trialbar').hidden=isMember(); $('#trialgo').onclick=openSheet;
     const c=$('#memberCard');
-    if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?'<button class="link" id="signout" type="button">Remove my code from this device</button>':'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
+    if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
-      const so=$('#signout'); if(so) so.onclick=()=>{ S.member=''; S.memberOk=false; save(); renderAll(); }; }
+      const so=$('#signout'); if(so) so.onclick=()=>{ S.member=''; S.session=''; S.memberEmail=''; S.memberOk=false; save(); renderAll(); }; }
     else { c.innerHTML=OFFER+(forcePreview?'<button class="link" id="exitprev" type="button">Exit preview mode</button>':''); wireOffer(c); const ex=$('#exitprev'); if(ex) ex.onclick=()=>{ forcePreview=false; renderAll(); toast('Back to your own view.'); }; }
   }
+  // She tapped the link in her email: trade it for a session on this phone.
+  (async()=>{
+    const tok=new URLSearchParams(location.search).get('signin'); if(!tok) return;
+    history.replaceState(null,'',location.pathname);
+    try{
+      const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'verify',token:tok})});
+      const v=r.ok?await r.json():null;
+      if(v&&v.session){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; save(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); return; }
+    }catch(e){}
+    toast('That link has expired. Ask for a fresh one from You.');
+  })();
   function renderAll(){ renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
 
   /* ---------- Breath ---------- */
