@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Design · FERALINA AI</title>
+<meta name="description" content="A free, quiet half hour to imagine the rich, beautiful life you actually want. Feralina draws your Galaxy at the end.">
+<meta name="theme-color" content="#EAE5DB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EAE5DB;--paper2:#F3EFE7;--card:#F8F5EF;--ink:#2B2722;--soft:#6E655A;--line:#D8D0C2;--olive:#4E5233;--umber:#7A5A3A;--gold:#B8955A;--cherry:#6B1420;--navy:#14233F;
+--serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;--sans:Inter,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background-image:radial-gradient(rgba(0,0,0,.018) 1px,transparent 1px);background-size:3px 3px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 22px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:10px}
+.mark{font-family:var(--serif);font-weight:600;letter-spacing:.14em;font-size:15px;color:var(--navy);text-decoration:none}
+.mark small{display:block;font-family:var(--sans);font-weight:500;font-size:9.5px;letter-spacing:.24em;color:var(--soft);margin-top:2px}
+.back{border:0;background:none;min-width:44px;min-height:44px;font-size:14px;color:var(--soft);padding:0}
+.dots{display:flex;gap:5px;justify-content:center;margin:0 0 26px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--olive)}
+.eyebrow{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--umber);margin:0 0 14px}
+h1{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1.02;margin:0 0 16px;letter-spacing:-.005em}
+h2{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.08;margin:0 0 12px}
+.lede{font-size:16.5px;line-height:1.6;color:var(--soft);margin:0 0 22px}
+.ital{font-family:var(--serif);font-style:italic}
+.art{display:block;margin:6px auto 22px;color:var(--olive)}
+.art svg{display:block;margin:0 auto;width:100%;height:auto}
+.field{display:block;margin:0 0 16px}
+.field span{display:block;font-size:13px;color:var(--soft);margin:0 0 8px}
+.in,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:16.5px;line-height:1.55;outline:none}
+textarea{min-height:190px;resize:vertical}
+.in:focus,textarea:focus{border-color:var(--olive);box-shadow:0 0 0 3px rgba(78,82,51,.12)}
+.prompts{margin:0 0 14px;padding:0;list-style:none}
+.prompts li{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.4;color:var(--umber);padding:3px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(234,229,219,0),var(--paper) 30%)}
+.bar .in2{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.btn{flex:1;min-height:52px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--card);font-weight:600;font-size:15.5px;letter-spacing:.01em;padding:0 22px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.olive{background:var(--olive);border-color:var(--olive)}
+.btn[disabled]{opacity:.45;cursor:default}
+.skip{border:0;background:none;color:var(--soft);font-size:14px;text-decoration:underline;min-height:44px;padding:0 6px}
+.uploads{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.uploads .ph{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--card);border:1px dashed var(--line);position:relative;display:grid;place-items:center;color:var(--soft);font-size:26px}
+.uploads .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.uploads .ph button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(43,39,34,.7);color:#fff;font-size:15px;line-height:28px;padding:0}
+.uploads label.ph{cursor:pointer}
+.money{margin:8px 0 18px}
+.money input[type=range]{width:100%;accent-color:var(--olive);height:34px}
+.mlabel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;min-height:118px}
+.mlabel b{display:block;font-family:var(--serif);font-weight:500;font-size:27px;margin-bottom:6px}
+.mlabel span{color:var(--soft);font-size:15px;line-height:1.5}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+.rate{list-style:none;margin:0;padding:0}
+.rate li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rate li span{font-size:15.5px}
+.rate .pips{display:flex;gap:6px}
+.rate .pips button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);padding:0;position:relative}
+.rate .pips button::after{content:"";position:absolute;inset:-7px}
+.rate .pips button.on{background:var(--olive);border-color:var(--olive)}
+.scale{display:flex;justify-content:flex-end;gap:6px;font-size:11px;color:var(--soft);letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-size:15px;min-height:42px;text-align:left}
+.chip.t1{background:var(--olive);border-color:var(--olive);color:var(--card)}
+.chip.t2{background:#D9C9A8;border-color:#C9B48C}
+.chip .why{display:none}
+.tier{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--umber);margin:18px 0 8px}
+.count{font-family:var(--serif);font-style:italic;color:var(--umber);font-size:18px;margin:-6px 0 14px}
+.loading{text-align:center;padding:40px 0}
+.loading p{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--umber)}
+.orbit{animation:spin 9s linear infinite;transform-origin:60px 60px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orbit{animation:none}}
+.galaxy{margin:6px -8px 6px}
+.galaxy svg{width:100%;height:auto;display:block}
+.letter{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;margin:18px 0 22px}
+.letter p{font-family:var(--serif);font-size:20px;line-height:1.55;margin:0 0 14px}
+.letter p:last-child{margin:0}
+.letter a{color:var(--olive);text-decoration-color:rgba(78,82,51,.35);text-underline-offset:3px}
+.letter .sig{font-style:italic;color:var(--umber)}
+.northstar{text-align:center;font-family:var(--serif);font-style:italic;font-size:21px;color:var(--umber);margin:0 0 4px}
+.invite{background:var(--navy);color:#F3EFE7;border-radius:22px;padding:26px 22px;margin:22px 0}
+.invite .eyebrow{color:#C9B48C}
+.invite h2{color:#F8F5EF}
+.invite ul{padding:0;margin:0 0 18px;list-style:none}
+.invite li{padding:8px 0 8px 22px;position:relative;line-height:1.5;font-size:15.5px;color:#E6E0D4}
+.invite li::before{content:"";position:absolute;left:2px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.invite .price{font-family:var(--serif);font-size:20px;margin:0 0 4px}
+.invite .fine{font-size:13px;color:#BDB5A6;line-height:1.5;margin:0 0 18px}
+.invite .btn{background:#F3EFE7;color:var(--navy);border-color:#F3EFE7;width:100%}
+.invite .btn.ghost{background:transparent;color:#F3EFE7;border-color:rgba(243,239,231,.5);margin-top:10px}
+.dl{display:flex;gap:10px;margin:0 0 8px}
+.dl .btn{font-size:14.5px}
+.hint{font-size:13.5px;color:var(--soft);text-align:center;line-height:1.5;margin:6px 0 0}
+.note{font-size:13.5px;color:var(--soft);line-height:1.5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" id="back" type="button" aria-label="Back">&larr; Back</button>
+    <a class="mark" href="/">FERALINA AI<small>LIFE DESIGN</small></a>
+    <span style="width:44px"></span>
+  </div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <main id="screen" aria-live="polite"></main>
+</div>
+<div class="bar"><div class="in2" id="bar"></div></div>
+
+<script>
+(()=>{
+'use strict';
+const TRIAL_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
+const AMAZON_TAG='aprilkensingt-20';
+const PRICE_LINE='$39 a month. Cancel anytime.';
+const GUARANTEE='30-day mental load guarantee: if your mental load isn’t lighter after 30 days, email hello@aprilkensington.com for a full refund.';
+const DKEY='feralina.design.v1', SKEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const amz=q=>'https://www.amazon.com/s?k='+enc(q)+'&tag='+enc(AMAZON_TAG);
+
+// ---------- original line art, quiet luxury ----------
+const ART={
+  sprig:`<svg viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M30 128 C70 112 108 96 140 70 C164 50 186 34 214 24"/>
+    ${[[58,117,-28],[84,106,-38],[108,93,-46],[130,78,-52],[152,61,-58],[174,47,-62],[196,34,-66]].map(([x,y,r],i)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 C6 -10 20 -12 30 -6 C20 -1 8 2 0 0Z"/><path d="M2 -1 L26 -6" stroke-width=".7"/></g><g transform="translate(${x+6} ${y+3}) rotate(${r+80})"><path d="M0 0 C6 -9 18 -11 27 -6 C18 -1 7 2 0 0Z"/><path d="M2 -1 L23 -5" stroke-width=".7"/></g>`).join('')}
+    <circle cx="96" cy="112" r="4.5"/><circle cx="160" cy="76" r="4"/><circle cx="121" cy="99" r="3.5"/>
+  </svg>`,
+  candles:`<svg viewBox="0 0 240 170" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M70 34 C66 26 70 18 72 14 C74 20 78 26 72 34Z"/><path d="M72 36 V44"/><rect x="64" y="44" width="16" height="66" rx="2"/><path d="M64 60 C68 64 70 58 72 66"/>
+    <path d="M56 110 H88 M60 110 C60 124 84 124 84 110"/><path d="M72 121 V146"/><path d="M52 150 C58 142 86 142 92 150Z"/>
+    <path d="M120 16 C116 8 120 0 122 -4 C124 2 128 8 122 16Z" transform="translate(0 14)"/><path d="M122 32 V40"/><rect x="114" y="40" width="16" height="58" rx="2"/>
+    <path d="M106 98 H138"/><path d="M110 98 C112 108 132 108 134 98"/><path d="M122 106 C116 116 128 122 122 132 C116 138 128 142 122 148"/><path d="M104 152 C110 146 134 146 140 152Z"/>
+    <path d="M172 58 C168 50 172 42 174 38 C176 44 180 50 174 58Z"/><path d="M174 60 V66"/><rect x="166" y="66" width="16" height="40" rx="2"/>
+    <path d="M158 106 H190 M164 106 C164 118 184 118 184 106"/><path d="M174 116 V140"/><path d="M156 146 C164 136 184 136 192 146Z"/><path d="M190 120 C202 118 204 130 194 132"/>
+  </svg>`,
+  moon:`<svg viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+    <path d="M132 30 A44 44 0 1 0 150 112 A36 36 0 1 1 132 30Z"/>
+    ${[[60,40,6],[180,52,8],[196,104,5],[44,108,5],[166,22,4],[210,30,3]].map(([x,y,s])=>`<path d="M${x} ${y-s} L${x+s*.25} ${y-s*.25} L${x+s} ${y} L${x+s*.25} ${y+s*.25} L${x} ${y+s} L${x-s*.25} ${y+s*.25} L${x-s} ${y} L${x-s*.25} ${y-s*.25}Z"/>`).join('')}
+  </svg>`,
+  key:`<svg viewBox="0 0 240 120" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="66" cy="60" r="22"/><circle cx="66" cy="60" r="12"/><path d="M50 44 C42 36 46 26 56 30 M82 44 C90 36 86 26 76 30 M50 76 C42 84 46 94 56 90 M82 76 C90 84 86 94 76 90"/>
+    <path d="M88 60 H196"/><path d="M196 60 V82 H186 V72 H176 V84 H166 V60"/><path d="M110 56 V64 M126 56 V64"/>
+  </svg>`,
+  cup:`<svg viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M80 70 H150 C150 104 134 120 115 120 C96 120 80 104 80 70Z"/><path d="M150 80 C168 78 170 100 148 102"/><path d="M62 126 C78 136 152 136 168 126"/>
+    <path d="M104 58 C98 48 110 42 104 32 M120 58 C114 48 126 42 120 32"/>
+    <path d="M30 128 H52 M178 128 H210" stroke-width=".8"/><path d="M186 96 C190 80 206 78 210 92 C200 90 194 92 186 96Z"/><path d="M186 96 C196 104 208 102 212 94"/>
+  </svg>`
+};
+const art=(k,w=230)=>`<div class="art" style="max-width:${w}px">${ART[k]}</div>`;
+
+// ---------- the journey ----------
+const MONEY=[
+  ['Comfortable','Bills paid on time, a little extra, no money dread.'],
+  ['At ease','Travel and treats without checking the account first.'],
+  ['Abundant','Saving, investing and giving generously, all at once.'],
+  ['Free','Work becomes a choice. Your time is your own.'],
+  ['F*ck-you money','A private jet on a whim. Anything, anywhere, anytime.']
+];
+const TIME=[['self','Myself'],['love','Love & partner'],['friends','Friends'],['family','Family'],['pets','Pets'],['hobbies','Hobbies & making things'],['projects','Projects & ideas'],['sleep','Sleep'],['movement','Movement & exercise'],['travel','Travel'],['spa','Spa days & weekends away'],['home','A cozy home']];
+const DAY=[
+  {k:'morning',art:'moon',title:'Morning',prompts:['You wake up. Where are you?','Who is beside you, if anyone? What do they look like?','What does the light look like? What do you do first?']},
+  {k:'home',art:'key',title:'Your home',prompts:['Walk me through your home, room by room.','Is there a garden? What car is in the drive?','Which pets are at your feet?']},
+  {k:'midday',art:'cup',title:'Midday',prompts:['What are you eating for lunch, and where?','Where do you move your body? How does it feel?','What does your work look like today, if you work at all?']},
+  {k:'evening',art:'candles',title:'Evening',prompts:['Home-cooked, takeout, or a chef in the kitchen?','Who is at the table with you?','What makes you light up before bed?']},
+  {k:'love',art:'sprig',title:'Love & intimacy',prompts:['How are you loved and cherished?','What does your love life feel like now?','Only what you want to share. You can skip this one.'],optional:true},
+  {k:'escape',art:'moon',title:'Friends & escape',prompts:['Who do you travel to see, and how often?','Spa days and weekends away, or a good book in a cozy home?','Where in the world does she go next?']}
+];
+const AREAS={work:'Work',money:'Money',love:'Love & partner',friends:'Friendships',family:'Home & family',body:'Body & fitness',travel:'Travel',joy:'Creativity & joy',future:'Future ideas'};
+const TIME_AREA={self:'joy',love:'love',friends:'friends',family:'family',pets:'family',hobbies:'joy',projects:'work',sleep:'body',movement:'body',travel:'travel',spa:'body',home:'family'};
+
+let D=Object.assign({step:0,name:'',images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[]},store.get(DKEY)||{});
+const save=()=>{ const copy=Object.assign({},D); store.set(DKEY,copy); };
+
+const STEPS=['cover','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','sort','result'];
+function go(n){ D.step=Math.max(0,Math.min(STEPS.length-1,n)); save(); render(); window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
+
+function dots(){ const n=STEPS.length; $('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<=D.step?'on':''}"></i>`).join(''); }
+function bar(html){ $('#bar').innerHTML=html; document.querySelector('.bar').style.display=html?'':'none'; }
+
+async function api(task,payload){
+  try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({task},payload))});
+    if(!r.ok) return null; const v=await r.json(); return v&&!v.error?v:null; }catch(e){ return null; }
+}
+
+// shrink a photo so it travels light
+function shrink(file){ return new Promise(res=>{ const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{ const m=640, s=Math.min(1,m/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',.72)); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); res(null); }; img.src=url; }); }
+
+// ---------- screens ----------
+const S={
+cover(){ return `<div class="fade">${art('sprig',260)}
+  <p class="eyebrow">A free life design</p>
+  <h1>What lights you up?</h1>
+  <p class="lede">A quiet half hour to imagine the rich, beautiful life you actually want. No shoulds. No fixing. Just what makes you feel alive. At the end, Feralina draws your Galaxy and writes you a letter about the life you're building.</p>
+  <label class="field"><span>What should we call you?</span><input class="in" id="nm" autocomplete="given-name" placeholder="Your first name" value="${esc(D.name)}"></label></div>`; },
+coverBar(){ return `<button class="btn" id="next" type="button">Begin</button>`; },
+
+inspire(){ const ph=D.images.map((src,i)=>`<div class="ph"><img src="${src}" alt="Inspiration ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove image ${i+1}">&times;</button></div>`).join('');
+  const add=D.images.length<6?`<label class="ph" aria-label="Add images">+<input class="sr" id="up" type="file" accept="image/*" multiple></label>`:'';
+  return `<div class="fade"><p class="eyebrow">One · Inspiration</p><h2>Hand me your board.</h2>
+  <p class="lede">Screenshot your Pinterest board, or any images that make you feel something. The homes, the places, the outfits, the mornings. Up to six.</p>
+  <div class="uploads">${ph}${add}</div>
+  <label class="field"><span>What inspires you right now? (optional)</span><textarea id="insp" style="min-height:110px" placeholder="Linen, slow mornings, Italian coastline, my own studio...">${esc(D.inspireText)}</textarea></label></div>`; },
+inspireBar(){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">Continue</button>`; },
+
+money(){ const [t,d]=MONEY[D.money-1]; return `<div class="fade"><p class="eyebrow">Two · Money</p><h2>How much do you want to make?</h2>
+  <p class="lede">No judgment either way. This is your life, and wanting more is allowed.</p>
+  <div class="mlabel" id="ml"><b>${t}</b><span>${d}</span></div>
+  <div class="money"><input type="range" id="mr" min="1" max="5" step="1" value="${D.money}" aria-label="How much money you want" aria-valuetext="${t}"><div class="ends"><span>Comfortable</span><span>Private jet on a whim</span></div></div>
+  <label class="field"><span>A number a year, if you have one (optional)</span><input class="in" id="mn" inputmode="decimal" placeholder="$250,000" value="${esc(D.moneyNumber)}"></label></div>`; },
+moneyBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
+
+time(){ return `<div class="fade"><p class="eyebrow">Three · Your time</p><h2>Who and what do you want more of?</h2>
+  <p class="lede">Rate each one. One is less of it, five is a lot more of it.</p>
+  <div class="scale"><span>Less</span><span>&rarr;</span><span>More</span></div>
+  <ul class="rate">${TIME.map(([k,l])=>{ const v=D.time[k]||0; return `<li><span>${l}</span><div class="pips" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="${l} ${n} of 5" data-k="${k}" data-v="${n}" class="${n<=v?'on':''}"></button>`).join('')}</div></li>`; }).join('')}</ul></div>`; },
+timeBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
+
+day(i){ const d=DAY[i]; return `<div class="fade">${art(d.art,200)}<p class="eyebrow">Four · Your ideal day · ${i+1} of ${DAY.length}</p><h2>${d.title}</h2>
+  <p class="lede" style="margin-bottom:10px">Imagine one ideal day. Write it like it's already true. Messy is perfect.</p>
+  <ul class="prompts">${d.prompts.map(p=>`<li>${p}</li>`).join('')}</ul>
+  <label class="field"><span class="sr">${d.title}</span><textarea id="dt" placeholder="I wake up...">${esc(D.day[d.k]||'')}</textarea></label></div>`; },
+dayBar(i){ return `${DAY[i].optional?'<button class="skip" id="skip" type="button">Skip</button>':''}<button class="btn" id="next" type="button">${i===DAY.length-1?'Finish my day':'Continue'}</button>`; },
+
+imagine(){ return `<div class="fade" style="text-align:center;padding-top:10px">${art('candles',260)}
+  <h1 style="font-size:40px">Now imagine it all actually happening.</h1>
+  <p class="lede">Not someday. Starting now, one small, sorted step at a time, with someone carrying the mental load beside you. That is what FERALINA AI was made for.</p>
+  <p class="ital" style="font-size:20px;color:var(--umber);margin:0">First, let's choose what matters most.</p></div>`; },
+imagineBar(){ return `<button class="btn olive" id="next" type="button">Show me what matters most</button>`; },
+
+sort(){ if(!D.focuses) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#B8955A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#6B1420"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#4E5233"/></g></svg><p>Feralina is reading every word${D.name?', '+esc(D.name):''}…</p></div>`;
+  const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
+  const phase=t1<3?1:2;
+  const head=phase===1?`<h2>Pick your top three.</h2><p class="count">${t1} of 3 chosen</p><p class="lede">The three that matter most right now. These sit closest to you at the center of your Galaxy.</p>`
+    :`<h2>Now two or three that come next.</h2><p class="count">${t2} chosen</p><p class="lede">Important, just not first. Everything you leave unpicked sits gently on the outer ring, still part of your life.</p>`;
+  return `<div class="fade"><p class="eyebrow">Five · What matters most</p>${head}
+  <div class="chips">${D.focuses.map(f=>`<button type="button" class="chip ${D.tiers[f.id]===1?'t1':D.tiers[f.id]===2?'t2':''}" data-f="${f.id}" aria-pressed="${!!D.tiers[f.id]}">${esc(f.name)}</button>`).join('')}</div>
+  ${t1?`<p class="note">Tap a chosen one again to put it back.</p>`:''}</div>`; },
+sortBar(){ if(!D.focuses) return ''; const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
+  return t1<3?`<button class="btn" type="button" disabled>Choose ${3-t1} more</button>`:`<button class="btn olive" id="next" type="button" ${t2<2?'disabled':''}>${t2<2?`Choose ${2-t2} more`:'Draw my Galaxy'}</button>`; },
+
+result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#B8955A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#6B1420"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#4E5233"/></g></svg><p>Drawing your Galaxy…</p></div>`;
+  return `<div class="fade"><p class="eyebrow" style="text-align:center">${D.name?esc(D.name)+'’s':'Your'} Galaxy</p>
+  <h1 style="text-align:center;font-size:38px">Your world does in fact revolve around you.</h1>
+  <div class="galaxy">${galaxySvg()}</div>
+  ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}
+  <div class="letter">${letterHtml()}</div>
+  <div class="dl"><button class="btn ghost" id="dlg" type="button">Save my Galaxy</button><button class="btn ghost" id="dll" type="button">Lock screen size</button></div>
+  <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
+  <section class="invite" aria-labelledby="invh">
+    <p class="eyebrow">The next step</p>
+    <h2 id="invh">Let her carry it with you.</h2>
+    <p style="line-height:1.6;color:#E6E0D4;margin:0 0 12px">FERALINA AI Executive Assistant takes this Galaxy and works from it every day. Brain dump it all. She carries the mental load.</p>
+    <ul>
+      <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
+      <li>Your inbox read for what truly needs you, with replies drafted in your voice</li>
+      <li>Daily priorities shaped by your top three, your energy and your cycle</li>
+      <li>Meals, shopping and the small things, handled</li>
+    </ul>
+    <p class="price">${PRICE_LINE}</p>
+    <p class="fine">${GUARANTEE}</p>
+    <a class="btn" href="${TRIAL_URL}" target="_blank" rel="noopener">Join FERALINA AI</a>
+    <a class="btn ghost" href="/">Open my Assistant</a>
+  </section>
+  <p class="hint"><button class="skip" id="restart" type="button">Start over</button></p></div>`; },
+resultBar(){ return ''; }
+};
+
+// ---------- the Galaxy ----------
+function tierList(){ const fs=D.focuses||[]; return fs.map(f=>({name:f.name,area:f.area,closeness:D.tiers[f.id]===1?5:D.tiers[f.id]===2?3:1})); }
+function galaxySvg(opts={}){
+  const paper=opts.paper||'#EAE5DB', sp=tierList().slice(0,12);
+  const W=420,H=340,cx=210,cy=172,ry=.9,TOP=-Math.PI/2, near=(p,q)=>Math.abs(Math.atan2(Math.sin(p-q),Math.cos(p-q))), used=[];
+  const orb={stays:[62,'#4E5233','#3D4128',7],waits:[102,'#A47A36','#7A5B26',5.5],goes:[140,'#B5AA98','#5E564B',4.5]};
+  const ringOf=c=>c>=4?'stays':c===3?'waits':'goes', font="Inter,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your Galaxy">${opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
+  for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="1" ${k==='goes'?'stroke-dasharray="3 5"':''}/>`;
+  const ini=String(D.name||'').trim().charAt(0).toUpperCase();
+  s+=`<circle cx="${cx}" cy="${cy}" r="33" fill="#E1D9CA"/><circle cx="${cx}" cy="${cy}" r="24" fill="#6B1420"/>`;
+  s+=ini?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="500" font-size="30" fill="#F6EFE2">${esc(ini)}</text>`
+    :`<g transform="translate(${cx-16.2} ${cy-17.4}) scale(1.35)" fill="none" stroke="#F6EFE2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></g>`;
+  for(const [k,[r,col,ink,pr]] of Object.entries(orb)){
+    const its=sp.filter(x=>ringOf(x.closeness)===k), n=its.length;
+    its.forEach((x,i)=>{
+      let a=TOP+.42+{stays:.35,waits:1.05,goes:1.75}[k]+(i/Math.max(n,1))*(2*Math.PI-.84);
+      for(let t=0;t<16&&(near(a,TOP)<.4||used.some(u=>near(u,a)<.34));t++) a+=.17; used.push(a);
+      const px=cx+r*Math.cos(a), py=cy+r*ry*Math.sin(a), c=Math.cos(a), sn=Math.sin(a);
+      const lx=px+c*(pr+7), ly=py+sn*(pr+7)+(sn>.3?9:sn<-.3?-2:3.5), anc=c>.25?'start':c<-.25?'end':'middle', word=String(x.name||'').toLowerCase();
+      let lines=[word]; if(word.length>12){ const m=word.indexOf(' ',Math.floor(word.length/2)-3), cut=m>0?m:word.lastIndexOf(' '); if(cut>0) lines=[word.slice(0,cut),word.slice(cut+1)]; }
+      const ly0=lines.length>1&&sn<-.3?ly-12:lines.length>1&&Math.abs(sn)<=.3?ly-6:ly;
+      s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''}/>`;
+      s+=`<text x="${lx.toFixed(1)}" y="${ly0.toFixed(1)}" text-anchor="${anc}" font-family="${font}" font-size="11.5" font-weight="500" fill="${ink}" stroke="${paper}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${lines.map((w,li)=>`<tspan x="${lx.toFixed(1)}" ${li?'dy="13"':''}>${esc(w)}</tspan>`).join('')}</text>`;
+    });
+  }
+  s+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="${font}" font-size="10" letter-spacing="1.6" fill="#3D4128">CLOSEST</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="${font}" font-size="10" letter-spacing="1.6" fill="#7A5B26">NEXT</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="${font}" font-size="10" letter-spacing="1.6" fill="#5E564B">STILL MINE</text>`;
+  return s+'</svg>';
+}
+
+function letterHtml(){
+  const L=D.letter||{paras:[]}; const prods=(D.products||[]).filter(p=>p&&p.phrase&&p.query);
+  const paras=L.paras.map(p=>{ let h=esc(p); prods.forEach(pr=>{ const e=esc(pr.phrase); const i=h.indexOf(e); if(i>=0&&!pr._used){ h=h.slice(0,i)+`<a href="${amz(pr.query)}" target="_blank" rel="noopener sponsored">${e}</a>`+h.slice(i+e.length); pr._used=1; } }); return `<p>${h}</p>`; });
+  prods.forEach(p=>delete p._used);
+  return paras.join('')+`<p class="sig">With you, always.<br>Feralina</p>`;
+}
+
+// ---------- understanding her answers ----------
+const LOCAL_FOCUS=[[/garden|plant|flower/,'a garden of my own','family'],[/pilates|yoga|gym|workout|strength|run|walk|swim/,'moving my body daily','body'],[/cook|kitchen|home-?cooked|meal/,'home-cooked dinners','body'],[/chef/,'a private chef','money'],[/travel|italy|paris|coast|beach|trip|abroad|europe|villa/,'travel that feels like home','travel'],[/friend|girls|dinner party/,'long dinners with friends','friends'],[/dog|cat|horse|pet/,'my animals close','family'],[/spa|massage|sauna|bath/,'spa days','body'],[/book|read|library/,'slow reading hours','joy'],[/paint|art|studio|write|create|design/,'my creative studio','joy'],[/business|brand|company|clients|work/,'work I love','work'],[/partner|husband|boyfriend|lover|wife|date/,'deep love','love'],[/kid|daughter|son|family|mom|mother/,'time with family','family'],[/sleep|rest|slow|lie in/,'deep rest','body'],[/money|invest|wealth|jet|free/,'financial freedom','money']];
+function localFocuses(){
+  const txt=(Object.values(D.day).join(' ')+' '+D.inspireText+' '+D.inspireNotes).toLowerCase(), out=[], seen=new Set();
+  LOCAL_FOCUS.forEach(([rx,name,area])=>{ if(rx.test(txt)&&!seen.has(name)){ seen.add(name); out.push({name,area}); } });
+  TIME.forEach(([k,l])=>{ if((D.time[k]||0)>=4&&out.length<12&&!out.some(o=>o.name===l.toLowerCase())) out.push({name:l.toLowerCase(),area:TIME_AREA[k]}); });
+  if(D.money>=3&&!out.some(o=>o.area==='money')) out.push({name:'financial freedom',area:'money'});
+  while(out.length<7){ const [k,l]=TIME[out.length%TIME.length]; if(!out.some(o=>o.name===l.toLowerCase())) out.push({name:l.toLowerCase(),area:TIME_AREA[k]}); else break; }
+  return out.slice(0,12);
+}
+function localLetter(){
+  const top=tierList().filter(x=>x.closeness===5).map(x=>x.name), nm=D.name||'love';
+  return {paras:[`${nm}, read this slowly. The life you just described is not a fantasy. It is a list of things you already know you want, written down at last.`,
+    `At the very center sit ${top.join(', ')}. Everything else can orbit around them. That is not selfish. It is your one short life, and it should be full of the good things.`,
+    `Start small this week. One morning protected, one meal you love, one hour that belongs only to you. That is how a rich, beautiful life gets built, one sorted day at a time.`]};
+}
+function answersForAI(){
+  return {name:D.name, money:MONEY[D.money-1][0]+(D.moneyNumber?` (${D.moneyNumber} a year)`:''),
+    moreOf:TIME.filter(([k])=>(D.time[k]||0)>=4).map(([,l])=>l), lessOf:TIME.filter(([k])=>D.time[k]&&D.time[k]<=2).map(([,l])=>l),
+    inspiration:(D.inspireText+' '+D.inspireNotes).trim().slice(0,1500), day:Object.fromEntries(DAY.map(d=>[d.title,String(D.day[d.k]||'').slice(0,1500)]))};
+}
+async function loadFocuses(){
+  const v=await api('dream',{stage:'focus',answers:answersForAI()});
+  let fs=(v&&Array.isArray(v.focuses)&&v.focuses.length>=5)?v.focuses:localFocuses();
+  fs=fs.slice(0,12).map((f,i)=>({id:'f'+i,name:String(f.name||'').slice(0,34),area:AREAS[f.area]?f.area:'future'})).filter(f=>f.name);
+  D.focuses=fs; D.tiers={}; save(); if(STEPS[D.step]==='sort') render();
+}
+async function loadLetter(){
+  const top=tierList(); const v=await api('dream',{stage:'letter',answers:answersForAI(),top:top.filter(x=>x.closeness===5).map(x=>x.name),next:top.filter(x=>x.closeness===3).map(x=>x.name),rest:top.filter(x=>x.closeness===1).map(x=>x.name)});
+  if(v&&Array.isArray(v.paras)&&v.paras.length){ D.letter={paras:v.paras.slice(0,5).map(p=>String(p).replace(/—|–/g,', ').slice(0,900))}; D.northStar=String(v.northStar||'').replace(/—|–/g,', ').slice(0,140); D.products=Array.isArray(v.products)?v.products.slice(0,3):[]; }
+  else { D.letter=localLetter(); D.northStar=''; D.products=[]; }
+  save(); handOff(); if(STEPS[D.step]==='result') render();
+}
+
+// ---------- hand her Galaxy to the Assistant (same site, so it is simply there) ----------
+function handOff(){
+  const sp=tierList(), sMap={5:'stays',3:'waits',1:'waits'}; // nothing she chose is something to let go
+  const G={northStar:D.northStar||'', items:sp.map(x=>({t:x.name.charAt(0).toUpperCase()+x.name.slice(1),s:sMap[x.closeness],a:x.area})),
+    ld:{name:D.name, spheres:sp.slice().sort((a,b)=>b.closeness-a.closeness).map(x=>({name:x.name,closeness:x.closeness,meaning:'',items:[],area:x.area})), stars:[], values:[]},
+    dream:answersForAI(), source:'life-design', updated:new Date().toISOString().slice(0,10)};
+  store.set(GKEY,G);
+  const S0=store.get(SKEY)||{}; if(D.name&&!S0.name) S0.name=D.name; S0.galaxyAsked=true;
+  const close={}; sp.forEach(x=>{ if(!close[x.area]||x.closeness>close[x.area]) close[x.area]=x.closeness; }); S0.close=close; store.set(SKEY,S0);
+}
+
+// ---------- downloads ----------
+function wrapText(ctx,text,maxW){ const words=String(text).split(/\s+/), lines=[]; let cur=''; words.forEach(w=>{ const t=cur?cur+' '+w:w; if(ctx.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }); if(cur) lines.push(cur); return lines; }
+async function download(kind){
+  const lock=kind==='lock', W=lock?1170:1080, H=lock?2532:1350, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  try{ await document.fonts.ready; }catch(e){}
+  g.fillStyle='#EAE5DB'; g.fillRect(0,0,W,H);
+  const svg=galaxySvg({bg:true}); const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+enc(svg);
+  await new Promise(r=>{ img.onload=r; img.onerror=r; });
+  const gw=W*.92, gh=gw*340/420, gy=lock?H*.34:H*.2; g.drawImage(img,(W-gw)/2,gy,gw,gh);
+  g.textAlign='center'; g.fillStyle='#7A5A3A'; g.font=`500 ${lock?34:28}px Inter, Arial, sans-serif`;
+  const title=(D.name?D.name.toUpperCase()+'’S ':'MY ')+'GALAXY'; g.save(); g.letterSpacing='8px'; g.fillText(title,W/2,gy-(lock?70:50)); g.restore();
+  g.fillStyle='#2B2722'; g.font=`500 ${lock?62:52}px 'Cormorant Garamond', Georgia, serif`;
+  wrapText(g,'Your world does in fact revolve around you.',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy-(lock?150:120)+i*(lock?70:58)-(lock?70:58)));
+  if(D.northStar){ g.fillStyle='#7A5A3A'; g.font=`italic 500 ${lock?52:42}px 'Cormorant Garamond', Georgia, serif`; wrapText(g,'“'+D.northStar+'”',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy+gh+(lock?110:80)+i*(lock?62:50))); }
+  g.fillStyle='#14233F'; g.font=`600 ${lock?34:28}px 'Cormorant Garamond', Georgia, serif`; g.save(); g.letterSpacing='6px'; g.fillText('FERALINA AI',W/2,H-(lock?170:70)); g.restore();
+  const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(lock?'galaxy-lock-screen.png':'galaxy.png'); a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- render and wire ----------
+function render(){
+  const key=STEPS[D.step]; dots(); $('#back').style.visibility=D.step?'visible':'hidden';
+  let html, b;
+  if(key.startsWith('day')){ const i=+key.slice(3); html=S.day(i); b=S.dayBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
+  $('#screen').innerHTML=html; bar(b); wire(key);
+  if(key==='sort'&&!D.focuses) loadFocuses();
+  if(key==='result'&&!D.letter) loadLetter();
+}
+function wire(key){
+  const next=$('#next'), skip=$('#skip');
+  if(key==='cover'){ const nm=$('#nm'); nm.oninput=()=>{ D.name=nm.value.trim().slice(0,30); save(); }; next.onclick=()=>go(D.step+1); }
+  if(key==='inspire'){
+    const up=$('#up'); if(up) up.onchange=async e=>{ const files=[...e.target.files].slice(0,6-D.images.length); for(const f of files){ const s=await shrink(f); if(s) D.images.push(s); } save(); render(); };
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ D.images.splice(+b.dataset.rm,1); save(); render(); });
+    $('#insp').oninput=e=>{ D.inspireText=e.target.value.slice(0,1500); save(); };
+    next.onclick=()=>{ if(D.images.length) api('inspire',{images:D.images,text:D.inspireText}).then(v=>{ if(v&&v.notes){ D.inspireNotes=String(v.notes).slice(0,1200); save(); } }); go(D.step+1); };
+    skip.onclick=()=>go(D.step+1);
+  }
+  if(key==='money'){ const r=$('#mr'); r.oninput=()=>{ D.money=+r.value; const [t,d]=MONEY[D.money-1]; $('#ml').innerHTML=`<b>${t}</b><span>${d}</span>`; r.setAttribute('aria-valuetext',t); save(); };
+    $('#mn').oninput=e=>{ D.moneyNumber=e.target.value.slice(0,20); save(); }; next.onclick=()=>go(D.step+1); }
+  if(key==='time'){ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ D.time[b.dataset.k]=+b.dataset.v; save(); const k=b.dataset.k, v=+b.dataset.v;
+      document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{ x.classList.toggle('on',+x.dataset.v<=v); x.setAttribute('aria-checked',+x.dataset.v===v); }); });
+    next.onclick=()=>go(D.step+1); }
+  if(key.startsWith('day')){ const i=+key.slice(3), d=DAY[i], t=$('#dt'); t.oninput=()=>{ D.day[d.k]=t.value.slice(0,3000); save(); }; next.onclick=()=>{ if(i===DAY.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; if(skip) skip.onclick=()=>{ D.day[d.k]=''; save(); next.onclick(); }; }
+  if(key==='imagine'){ next.onclick=()=>go(D.step+1); }
+  if(key==='sort'&&D.focuses){
+    document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const id=b.dataset.f, t1=D.focuses.filter(f=>D.tiers[f.id]===1).length;
+      if(D.tiers[id]) delete D.tiers[id]; else D.tiers[id]=t1<3?1:2;
+      const t2=D.focuses.filter(f=>D.tiers[f.id]===2).length; if(t2>3){ delete D.tiers[id]; }
+      save(); render(); });
+    if(next) next.onclick=()=>{ D.letter=null; save(); go(D.step+1); };
+  }
+  if(key==='result'&&D.letter){ $('#dlg').onclick=()=>download('galaxy'); $('#dll').onclick=()=>download('lock');
+    $('#restart').onclick=()=>{ if(confirm('Start your Life Design over? Your answers will be cleared.')){ D={step:0,name:D.name,images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[]}; save(); render(); } }; }
+}
+$('#back').onclick=()=>{ if(STEPS[D.step]==='result'){ go(STEPS.indexOf('sort')); return; } go(D.step-1); };
+render();
+})();
+</script>
+</body>
+</html>
