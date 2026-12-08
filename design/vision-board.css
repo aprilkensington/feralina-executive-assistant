@@ -1,0 +1,31 @@
+/* Vision board: square keepsake tiles in the embossed frame */
+.vb-sugg{margin:2px 0 22px}
+.vb-sugg>p{font-style:italic;font-size:19px;margin:0 0 10px}
+.vb-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -28px;padding:2px 28px 8px;scroll-padding:28px;scrollbar-width:none}
+.vb-row::-webkit-scrollbar{display:none}
+.vb-card{flex:0 0 min(56%,220px);margin:0;scroll-snap-align:start;text-align:center;animation:vbin .6s ease both}
+.vb-row.one .vb-card{flex-basis:min(70%,260px);margin:0 auto}
+@keyframes vbin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vb-img{position:relative;aspect-ratio:1;padding:11px}
+.vb-img img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px;mix-blend-mode:multiply}
+.vb-img::after{content:"";position:absolute;inset:0;border:17px solid transparent;border-image:url(/design/art/ref/field.png) 44/17px stretch;pointer-events:none}
+.vb-card figcaption{font-size:19px;line-height:1.2;margin:6px 0 8px;color:var(--ink)}
+.vb-card button{font-family:inherit;font-style:italic;border:0;background:none;color:var(--wine);min-height:44px}
+.vb-card .vb-add{width:100%;font-size:18px;color:#fff5e7;border-radius:999px;background:linear-gradient(#6A1A2B,#4A0F1C);box-shadow:0 0 0 1px var(--gold),0 2px 4px #9d785b66}
+.vb-alt{display:flex;justify-content:center;gap:18px}
+.vb-alt button{font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.board .row{gap:12px;padding-top:10px}
+.board .row img{width:84px;height:84px;border-radius:8px}
+.vb-mini{position:relative;flex:0 0 auto}.vb-mini img{display:block}
+.vb-mini button{position:absolute;right:-12px;top:-14px;width:40px;height:40px;border:0;background:none;font-size:0}
+.vb-mini button::after{content:"×";display:block;width:22px;height:22px;margin:auto;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px var(--gold);font:16px/20px Georgia,serif;color:var(--wine)}
+.collage img{aspect-ratio:1}
+@media(prefers-reduced-motion:reduce){.vb-card{animation:none}}
+.collage img{border-radius:8px}
+/* ChatGPT's images exactly as supplied: no tint, border, frame, rounding or crop */
+.vb-img{padding:0}.vb-img::after{display:none}
+.vb-img img{mix-blend-mode:normal;border-radius:0;object-fit:contain}
+.vb-card,.vb-row.one .vb-card{flex-basis:168px}
+.collage{gap:10px;align-items:center}
+.collage img[src*="/vision-board/"],.board .row img[src*="/vision-board/"]{border-radius:0;box-shadow:none;object-fit:contain}
+.vb-card figcaption{min-height:46px;display:grid;place-items:center}

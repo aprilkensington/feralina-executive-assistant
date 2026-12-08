@@ -136,6 +136,7 @@ textarea{min-height:200px;resize:vertical}
 <link rel="stylesheet" href="/design/embossed.css">
 <link rel="stylesheet" href="/design/embossed-fit.css">
 <link rel="stylesheet" href="/design/reveal.css">
+<link rel="stylesheet" href="/design/vision-board.css">
 </head>
 <body>
 <div class="wrap">
@@ -149,6 +150,7 @@ textarea{min-height:200px;resize:vertical}
 </div>
 <div class="bar"><div class="in2" id="bar"></div></div>
 
+<script src="/design/vision-board.js"></script>
 <script src="/design/reveal.js"></script>
 <script>
 (()=>{
@@ -197,16 +199,16 @@ const art=(k,w=230)=>`<div class="art" style="max-width:${w}px">${ART[k]}</div>`
 const TILE='/design/art/';
 const tile=()=>'';
 // her vision board: her own uploads first, then the illustrations she chose to add
-const TILES={coast:/coast|beach|sea|ocean|amalfi|italy|riviera|island|swim|boat|yacht|greece|santorini/,dog:/\bdog|puppy|retriever|doodle|pup\b/,villa:/garden|villa|cottage|farmhouse|stone house|countryside|my house|my home/,
-  fitness:/yoga|pilates|gym|workout|work out|strength|weights|run\b|running|exercise|mat\b/,candles:/candle|dinner party|candlelit|evening|champagne/,breakfast:/coffee|croissant|breakfast|tea\b|espresso|brunch/,
-  reading:/\bbook|read|novel|sunglasses|poolside|lounge/,studio:/paint|art\b|studio|create|creative|canvas|design/,love:/love|partner|husband|boyfriend|married|wedding|ring|romance|lover/,
-  spa:/spa\b|massage|bath|sauna|facial|skincare|robe/,wealth:/money|invest|wealth|savings|rich|financial|portfolio/,cafe:/caf[eé]|bistro|wine|paris|terrace|patio/,
-  desk:/laptop|business|desk|office|clients|my work|emails?\b/,night:/mountain|ski|stars|hike|cabin|moon|alps/,letters:/letter|postcard|journal|write|travel|trip/};
-const TILE_WORD={coast:'the coast',dog:'your dog',villa:'your home and garden',fitness:'moving your body',candles:'candlelit evenings',breakfast:'slow mornings',reading:'reading',studio:'your creative work',love:'love',spa:'spa days',wealth:'your money growing',cafe:'long lunches out',desk:'your work',night:'the mountains and stars',letters:'travel and letters'};
-function boardSrcs(){ return [...(D.images||[]),...(D.board||[]).map(k=>TILE+k+'.jpg')]; }
-function boardHtml(){ const a=boardSrcs(); if(!a.length) return ''; return `<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${a.map(src=>`<img src="${src}" alt="">`).join('')}</div></div>`; }
-function suggestFor(text){ const l=String(text||'').toLowerCase(); for(const [k,rx] of Object.entries(TILES)){ if(rx.test(l)&&!(D.board||[]).includes(k)&&!(D.nope||[]).includes(k)) return k; } return null; }
-function suggestHtml(k){ return k?`<div class="suggest"><img src="${TILE}${k}.jpg" alt=""><div><p>You mentioned ${TILE_WORD[k]}. Add this to your vision board?</p><div class="acts"><button type="button" data-addtile="${k}">Add it</button><button type="button" class="no" data-notile="${k}">Not quite</button></div></div></div>`:''; }
+const VB=window.FeralinaVision; let vbPick={};
+function boardSrcs(){ return [...(D.images||[]),...(D.board||[]).map(k=>VB.src(k))]; }
+function boardHtml(){ const im=(D.images||[]), bd=(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}${im.map(src=>`<img src="${src}" alt="">`).join('')}</div></div>`:''}</div>`; }
+// images that answer what she is describing, from /design/vision-board/manifest.json
+function suggestFor(text){ return VB.suggest(text,D.board,D.nope,[],4).map(a=>{ const p=VB.get(vbPick[a.group]); return p&&!(D.nope||[]).includes(p.id)?p:a; }); }
+function suggestHtml(list){ return list&&list.length?`<div class="vb-sugg"><p>${list.length>1?'Add these to your vision board?':'Add this to your vision board?'}</p><div class="vb-row${list.length===1?' one':''}">${list.map(a=>`<figure class="vb-card" data-vb="${esc(a.id)}"><div class="vb-img"><img src="${a.src}" alt=""></div><figcaption>${esc(a.label)}</figcaption><button type="button" class="vb-add" data-addtile="${esc(a.id)}" aria-label="Add ${esc(a.label)}">Add it</button><div class="vb-alt">${VB.another(a.id,D.board,D.nope)?`<button type="button" data-swaptile="${esc(a.id)}" aria-label="Show another picture of ${esc(a.label)}">Another</button>`:''}<button type="button" data-notile="${esc(a.id)}" aria-label="Dismiss ${esc(a.label)}">Not quite</button></div></figure>`).join('')}</div></div>`:''; }
+let vbShown='';
+function vbRefresh(force){ const sg=$('#sugg'), key=STEPS[D.step]; if(sg&&key.startsWith('day')){ const l=suggestFor(D.day[DAY[+key.slice(3)].k]), sig=l.map(a=>a.id).join(); if(force||sig!==vbShown||!sg.firstChild){ const row=sg.querySelector('.vb-row'), x=row?row.scrollLeft:0; sg.innerHTML=suggestHtml(l); vbShown=sig; const r2=sg.querySelector('.vb-row'); if(r2&&force) r2.scrollLeft=x; } }
+  const b=$('#vboard'); if(b) b.outerHTML=boardHtml(); }
+document.addEventListener('feralina-vision',()=>vbRefresh(true));
 
 // ---------- the journey ----------
 const MONEY=[
@@ -442,7 +444,7 @@ function galaxyCode(){
   return btoa(unescape(encodeURIComponent(JSON.stringify(g))));
 }
 function loadScript(src){ return new Promise((res,rej)=>{ if(window.jspdf) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
-function toDataUrl(src){ if(src.startsWith('data:')) return Promise.resolve(src); return fetch(src).then(r=>r.blob()).then(b=>new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(b); })).catch(()=>null); }
+function toDataUrl(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const n=src.includes('/vision-board/')?Math.max(im.naturalWidth,im.naturalHeight):Math.min(im.naturalWidth,im.naturalHeight), c=document.createElement('canvas'); c.width=c.height=Math.min(720,n); const x=c.getContext('2d'); x.fillStyle='#F7E8DB'; x.fillRect(0,0,c.width,c.width); x.drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,c.width,c.width); res(c.toDataURL('image/jpeg',.88)); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=src; }); }
 async function savePdf(btn){
   const label=btn.textContent; btn.disabled=true; btn.textContent='Making your PDF…';
   try{
@@ -462,7 +464,7 @@ async function savePdf(btn){
     const srcs=boardSrcs();
     if(srcs.length){
       doc.addPage(); paper(); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(122,90,58); doc.setCharSpace(2.5); doc.text('YOUR VISION BOARD',W/2,M,{align:'center'}); doc.setCharSpace(0);
-      const cols=3, gap=10, cw=(W-2*M-gap*(cols-1))/cols, ch=cw*4/3; let i=0;
+      const cols=3, gap=10, cw=(W-2*M-gap*(cols-1))/cols, ch=cw; let i=0;
       for(const src of srcs.slice(0,12)){ const d=await toDataUrl(src); if(!d) continue; const r=Math.floor(i/cols), cI=i%cols, x=M+cI*(cw+gap), yy=M+20+r*(ch+gap); if(yy+ch>H-M) break;
         try{ doc.addImage(d,d.startsWith('data:image/png')?'PNG':'JPEG',x,yy,cw,ch,undefined,'FAST'); }catch(e){} i++; }
     }
@@ -495,7 +497,7 @@ function wire(key){
   if(key==='time'){ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ D.time[b.dataset.k]=+b.dataset.v; save(); const k=b.dataset.k, v=+b.dataset.v;
       document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{ x.classList.toggle('on',+x.dataset.v<=v); x.setAttribute('aria-checked',+x.dataset.v===v); }); });
     next.onclick=()=>go(D.step+1); }
-  if(key.startsWith('day')){ const i=+key.slice(3), d=DAY[i], t=$('#dt'); let tm; t.oninput=()=>{ D.day[d.k]=t.value.slice(0,3000); save(); clearTimeout(tm); tm=setTimeout(()=>{ const sg=$('#sugg'); if(sg) sg.innerHTML=suggestHtml(suggestFor(D.day[d.k])); },700); }; next.onclick=()=>{ if(i===DAY.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; if(skip) skip.onclick=()=>{ D.day[d.k]=''; save(); next.onclick(); }; }
+  if(key.startsWith('day')){ const i=+key.slice(3), d=DAY[i], t=$('#dt'); let tm; t.oninput=()=>{ D.day[d.k]=t.value.slice(0,3000); save(); clearTimeout(tm); tm=setTimeout(()=>vbRefresh(),600); }; next.onclick=()=>{ if(i===DAY.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; if(skip) skip.onclick=()=>{ D.day[d.k]=''; save(); next.onclick(); }; }
   if(key==='imagine'){ next.onclick=()=>go(D.step+1); }
   if(key==='sort'&&D.focuses){
     document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const id=b.dataset.f, t1=D.focuses.filter(f=>D.tiers[f.id]===1).length;
@@ -512,9 +514,13 @@ function wire(key){
       const S0=store.get(SKEY)||{}; if(!S0.email){ S0.email=em; store.set(SKEY,S0); } };
     $('#restart').onclick=()=>{ if(confirm('Start your Life Design over? Your answers will be cleared.')){ D={step:0,name:D.name,email:D.email,board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[]}; save(); render(); } }; }
 }
-document.addEventListener('click',e=>{ const a=e.target.closest('[data-addtile],[data-notile]'); if(!a) return;
-  if(a.dataset.addtile){ D.board=D.board||[]; if(!D.board.includes(a.dataset.addtile)) D.board.push(a.dataset.addtile); } else { D.nope=D.nope||[]; D.nope.push(a.dataset.notile); }
-  save(); render(); });
+document.addEventListener('click',e=>{ const a=e.target.closest('[data-addtile],[data-notile],[data-swaptile],[data-untile]'); if(!a) return; const t=a.dataset;
+  D.board=D.board||[]; D.nope=D.nope||[];
+  if(t.addtile){ if(!D.board.includes(t.addtile)) D.board.push(t.addtile); }
+  else if(t.notile){ VB.inGroup(t.notile).concat(t.notile).forEach(k=>{ if(!D.nope.includes(k)&&!D.board.includes(k)) D.nope.push(k); }); }
+  else if(t.swaptile){ const n=VB.another(t.swaptile,D.board,D.nope); if(n) vbPick[n.group]=n.id; }
+  else { D.board=D.board.filter(k=>k!==t.untile); }
+  save(); vbRefresh(true); });
 $('#back').onclick=()=>{ if(STEPS[D.step]==='result'){ go(STEPS.indexOf('sort')); return; } go(D.step-1); };
 render();
 })();
