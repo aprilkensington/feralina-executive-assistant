@@ -137,6 +137,7 @@ textarea{min-height:200px;resize:vertical}
 <link rel="stylesheet" href="/design/embossed-fit.css">
 <link rel="stylesheet" href="/design/reveal.css">
 <link rel="stylesheet" href="/design/vision-board.css">
+<link rel="stylesheet" href="/design/direction.css">
 </head>
 <body>
 <div class="wrap">
@@ -201,13 +202,34 @@ const tile=()=>'';
 // her vision board: her own uploads first, then the illustrations she chose to add
 const VB=window.FeralinaVision; let vbPick={};
 function boardSrcs(){ return [...(D.images||[]),...(D.board||[]).map(k=>VB.src(k))]; }
-function boardHtml(){ const im=(D.images||[]), bd=(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}${im.map(src=>`<img src="${src}" alt="">`).join('')}</div></div>`:''}</div>`; }
+function boardHtml(mine){ const im=mine?[]:(D.images||[]), bd=(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}${im.map(src=>`<img src="${src}" alt="">`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
 function suggestFor(text){ return VB.suggest(text,D.board,D.nope,[],4).map(a=>{ const p=VB.get(vbPick[a.group]); return p&&!(D.nope||[]).includes(p.id)?p:a; }); }
-function suggestHtml(list){ return list&&list.length?`<div class="vb-sugg"><p>${list.length>1?'Add these to your vision board?':'Add this to your vision board?'}</p><div class="vb-row${list.length===1?' one':''}">${list.map(a=>`<figure class="vb-card" data-vb="${esc(a.id)}"><div class="vb-img"><img src="${a.src}" alt=""></div><figcaption>${esc(a.label)}</figcaption><button type="button" class="vb-add" data-addtile="${esc(a.id)}" aria-label="Add ${esc(a.label)}">Add it</button><div class="vb-alt">${VB.another(a.id,D.board,D.nope)?`<button type="button" data-swaptile="${esc(a.id)}" aria-label="Show another picture of ${esc(a.label)}">Another</button>`:''}<button type="button" data-notile="${esc(a.id)}" aria-label="Dismiss ${esc(a.label)}">Not quite</button></div></figure>`).join('')}</div></div>`:''; }
+const CARE=[
+ {title:'What\u2019s taking up room in your head?',lede:'An executive assistant asks this on day one. Choose as many as you like.',q:[
+  {k:'load',label:'What I\u2019m always thinking about',many:1,o:[['todos','Remembering everything'],['first','What to do first'],['inbox','My inbox'],['meals','Meals and groceries'],['errands','Errands and shopping'],['house','Running the house'],['family','Family logistics'],['gifts','Birthdays and gifts'],['admin','Bills and paperwork'],['appts','Appointments'],['trips','Planning trips'],['business','My business'],['feelings','How everyone feels, including me'],['me','Finding time for myself']]},
+  {k:'people',label:'Who I look after',many:1,o:[['partner','A partner'],['little','Little ones'],['teens','Teenagers'],['grown','Grown children'],['parents','My parents'],['pets','Pets'],['team','A team'],['clients','Clients'],['just me','Just me']]}]},
+ {title:'How do you like to be looked after?',lede:'So FERALINA AI can work the way you do.',q:[
+  {k:'best',label:'I\u2019m at my best',o:[['early morning','Early morning'],['late morning','Late morning'],['afternoon','Afternoon'],['evening','Evening'],['it changes','It changes']]},
+  {k:'tone',label:'Speak to me',o:[['gently','Gently'],['directly','Straight to the point'],['playfully','Playfully'],['encouragingly','Like my biggest fan']]},
+  {k:'much',label:'When it\u2019s all too much',o:[['choose for her','Choose for me'],['offer two options','Give me two options'],['listen first','Let me vent first']]},
+  {k:'protect',label:'Nobody touches my',many:1,o:[['mornings','Mornings'],['lunch','Lunch'],['workouts','Workouts'],['creative time','Creative time'],['family dinner','Family dinner'],['evenings','Evenings'],['weekends','Weekends'],['sleep','Sleep']]}]},
+ {title:'Let\u2019s plan around your body.',lede:'Your energy moves in a rhythm. FERALINA AI can give you lighter days when you need them and fuller ones when you\u2019re glowing.',fine:'Optional, and saved only on this device for now. It stays out of your letter, your PDF and your emails. If you join, FERALINA AI uses it to plan your days.',q:[
+  {k:'cycle',label:'Should she plan around a monthly cycle?',o:[['yes','Yes, please'],['no','No cycle right now'],['skip','Rather not say']]},
+  {k:'start',label:'First day of your last period',date:1,when:()=>D.care.cycle==='yes'},
+  {k:'age',label:'My age',o:[['20s','20s'],['30s','30s'],['40s','40s'],['50s','50s'],['60s+','60s+'],['','Rather not say']]}]}
+];
+function careForAssistant(){ const c=D.care||{}, q=CARE[0].q, lab=(i,v)=>(q[i].o.find(x=>x[0]===v)||[,v])[1], o={}; // never her cycle or age
+  if((c.load||[]).length) o.onHerMind=c.load.map(v=>lab(0,v)); if((c.people||[]).length) o.looksAfter=c.people.map(v=>lab(1,v)); if(c.best) o.atHerBest=c.best; if(c.tone) o.speakToHer=c.tone; if(c.much) o.whenOverwhelmed=c.much; if((c.protect||[]).length) o.protectedTime=c.protect; return Object.keys(o).length?o:null; }
+function herWords(){ const q=['morning','home','midday','evening','escape'].map(k=>{ const t=String(D.day[k]||'').replace(/\s+/g,' ').trim(); if(t.length<12) return ''; const m=t.match(/^.{12,120}?[.!?](?=\s|$)/); return m?m[0]:t.length>120?t.slice(0,t.lastIndexOf(' ',116)).replace(/[,;:.]$/,'')+'\u2026':t; }).filter(Boolean).slice(0,3); return q.length?`<blockquote class="hers"><p class="eyebrow">In your own words</p>${q.map(x=>`<p>${esc(x)}</p>`).join('')}</blockquote>`:''; }
+const STARTERS={inspire:['amalfi-coast','english-cottage','dream-closet','home-library','girlfriends','art-easel','grand-estate','safari'],morning:['canopy-bed','latte-croissant','quiet-window','open-journal','greenhouse'],home:['english-cottage','georgian-townhouse','tuscan-villa','dream-kitchen','home-library','grand-estate'],midday:['paris-cafe','pilates-reformer','working-by-sea','art-easel','equestrian','market-basket'],evening:['dinner-party','candlelit-bath','grand-piano','dream-kitchen','champagne-coupe'],love:['devoted-partner','sunset-for-two','peonies','dinner-under-trees','quiet-window'],escape:['girlfriends','amalfi-coast','spa-ritual','train-journey','safari']};
+function vbHtml(key){ const day=key.startsWith('day')?DAY[+key.slice(3)]:null, text=day?D.day[day.k]:D.inspireText, l=suggestFor(text); if(l.length) return suggestHtml(l);
+  if(!VB.loaded) return ''; const taken=(D.board||[]).map(k=>VB.group(k)), st=(STARTERS[day?day.k:key]||[]).map(k=>VB.get(k)).filter(a=>a&&a.on&&!taken.includes(a.group)&&!(D.nope||[]).includes(a.id)).slice(0,4);
+  return suggestHtml(st,day?(text?'Or add one of these?':'If the words are shy, start with a picture.'):'No board? Borrow a few of mine.'); }
+function suggestHtml(list,head){ return list&&list.length?`<div class="vb-sugg"><p>${head||(list.length>1?'Add these to your vision board?':'Add this to your vision board?')}</p><div class="vb-row${list.length===1?' one':''}">${list.map(a=>`<figure class="vb-card" data-vb="${esc(a.id)}"><div class="vb-img"><img src="${a.src}" alt=""></div><figcaption>${esc(a.label)}</figcaption><button type="button" class="vb-add" data-addtile="${esc(a.id)}" aria-label="Add ${esc(a.label)}">Add it</button><div class="vb-alt">${VB.another(a.id,D.board,D.nope)?`<button type="button" data-swaptile="${esc(a.id)}" aria-label="Show another picture of ${esc(a.label)}">Another</button>`:''}<button type="button" data-notile="${esc(a.id)}" aria-label="Dismiss ${esc(a.label)}">Not quite</button></div></figure>`).join('')}</div></div>`:''; }
 let vbShown='';
-function vbRefresh(force){ const sg=$('#sugg'), key=STEPS[D.step]; if(sg&&key.startsWith('day')){ const l=suggestFor(D.day[DAY[+key.slice(3)].k]), sig=l.map(a=>a.id).join(); if(force||sig!==vbShown||!sg.firstChild){ const row=sg.querySelector('.vb-row'), x=row?row.scrollLeft:0; sg.innerHTML=suggestHtml(l); vbShown=sig; const r2=sg.querySelector('.vb-row'); if(r2&&force) r2.scrollLeft=x; } }
-  const b=$('#vboard'); if(b) b.outerHTML=boardHtml(); }
+function vbRefresh(force){ const sg=$('#sugg'), key=STEPS[D.step]; if(sg&&(key==='inspire'||key.startsWith('day'))){ const h=vbHtml(key); if(force||h!==vbShown){ const row=sg.querySelector('.vb-row'), x=row?row.scrollLeft:0; sg.innerHTML=h; vbShown=h; const r2=sg.querySelector('.vb-row'); if(r2&&force) r2.scrollLeft=x; } }
+  const b=$('#vboard'); if(b) b.outerHTML=boardHtml(STEPS[D.step]==='inspire'); }
 document.addEventListener('feralina-vision',()=>vbRefresh(true));
 
 // ---------- the journey ----------
@@ -219,6 +241,8 @@ const MONEY=[
   ['Free','Work becomes a choice. Your time is entirely your own.','$1,500,000'],
   ['F*ck-you money','Charter a private jet on a whim. Anything, anywhere, anytime.','$10,000,000+']
 ];
+const TUESDAY=[['market-basket','The bills paid themselves this morning. You bought the good olive oil and didn\u2019t look at the price.'],['packed-luggage','You said yes to the weekend away before you checked a single thing.'],['long-family-lunch','Your money made money while you slept. You picked up lunch for the whole table, and loved it.'],['vintage-convertible','You took the long way home with the roof down, for no reason at all.'],['lakeside-lounge','There was nothing on your calendar. You kept it that way.'],['private-plane','You wanted lunch in Paris. So you went.']];
+function tuesHtml(){ const [k,t]=TUESDAY[D.money-1]; return `<img src="${VB.src(k)}" alt=""><div><p class="eyebrow">A Tuesday at this number</p><p>${t}</p></div>`; }
 const TIME=[['self','Myself'],['love','Love & partner'],['friends','Friends'],['family','Family'],['pets','Pets'],['hobbies','Hobbies & making things'],['projects','Projects & ideas'],['sleep','Sleep'],['movement','Movement & exercise'],['travel','Travel'],['spa','Spa days & weekends away'],['home','A cozy home']];
 const DAY=[
   {k:'morning',tile:'breakfast',lede:'We will walk through one ideal day in six short chapters. Start with just the morning. Write it like it is already true. Messy is perfect.',ph:'I wake up slowly...',title:'Morning',prompts:['You wake up. Where are you?','Who is beside you, if anyone? What do they look like?','What does the light look like? What do you do first?']},
@@ -231,10 +255,12 @@ const DAY=[
 const AREAS={work:'Work',money:'Money',love:'Love & partner',friends:'Friendships',family:'Home & family',body:'Body & fitness',travel:'Travel',joy:'Creativity & joy',future:'Future ideas'};
 const TIME_AREA={self:'joy',love:'love',friends:'friends',family:'family',pets:'family',hobbies:'joy',projects:'work',sleep:'body',movement:'body',travel:'travel',spa:'body',home:'family'};
 
-let D=Object.assign({step:0,name:'',email:'',board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[]},store.get(DKEY)||{});
+let D=Object.assign({step:0,name:'',email:'',board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[],care:{}},store.get(DKEY)||{});
 const save=()=>{ const copy=Object.assign({},D); store.set(DKEY,copy); };
 
-const STEPS=['cover','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','sort','result'];
+const STEPS=['cover','why','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','care0','care1','care2','sort','result'];
+if(!D.flow){ const was=['cover','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','sort','result']; D.step=Math.max(0,STEPS.indexOf(was[D.step]||'cover')); D.flow=2; } // keep anyone mid-journey on the same screen
+if(!D.care) D.care={};
 function go(n){ D.step=Math.max(0,Math.min(STEPS.length-1,n)); save(); render(); window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
 
 function dots(){ const n=STEPS.length; $('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<=D.step?'on':''}"></i>`).join(''); }
@@ -255,24 +281,38 @@ function shrink(file){ return new Promise(res=>{ const img=new Image(), url=URL.
 const S={
 cover(){ return `<div class="fade">${tile('letters',1)}
   <p class="eyebrow">A free life design</p>
-  <h1>What lights you up?</h1>
-  <p class="lede">A quiet half hour to imagine the rich, beautiful life you actually want. No shoulds. No fixing. Just what makes you feel alive. At the end, Feralina draws your Galaxy and writes you a letter about the life you're building.</p>
-  <label class="field"><span>What should we call you?</span><input class="in" id="nm" autocomplete="given-name" placeholder="Your first name" value="${esc(D.name)}"></label></div>`; },
+  <h1>Your world does revolve around you.</h1>
+  <p class="lede">Tell me about the rich, beautiful life you want, and I'll draw it as a galaxy with you at the center.</p>
+  <label class="field"><span>Let’s begin with your name</span><input class="in" id="nm" autocomplete="given-name" placeholder="Name" value="${esc(D.name)}"></label>
+  <div class="galaxy cover-galaxy" id="cgal">${galaxySvg({items:SAMPLE,fs:17})}</div></div>`; },
 coverBar(){ return `<button class="btn" id="next" type="button">Begin</button>`; },
+
+why(){ const row=(k,h,t)=>`<div class="why"><img src="${VB.src(k)}" alt=""><div><h3>${h}</h3><p>${t}</p></div></div>`;
+  return `<div class="fade"><p class="eyebrow">Before we begin</p><h2>${D.name?esc(D.name)+', here':'Here'}'s why this matters.</h2>
+  ${row('open-journal','Why design your life?','Most planners start with your to-do list, so you get very good at everyone else\u2019s priorities. We start with what you want. Then your days have something to live up to.')}
+  ${row('quiet-window','Why are you at the center?','When everyone else comes first, you get whatever time is left over. From the center, you decide what comes close, what can wait, and what was never yours to carry.')}
+  ${row('concierge-bell','How does this help your assistant?','A great executive assistant learns your life before she touches your day. Everything you share here teaches FERALINA AI what to protect, what to put first, and what to take off your mind.')}
+  <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is free and yours to keep. The FERALINA AI Executive Assistant is a separate membership.</p></div>`; },
+whyBar(){ return `<button class="btn" id="next" type="button">Design my life</button>`; },
+
+care(i){ const c=CARE[i]; return `<div class="fade"><p class="eyebrow">Five · Meet your assistant · ${i+1} of ${CARE.length}</p><h2>${c.title}</h2><p class="lede">${c.lede}</p>
+  ${c.q.filter(q=>!q.when||q.when()).map(q=>q.date?`<label class="field"><span>${q.label}</span><input class="in" type="date" id="cdate" max="${new Date().toLocaleDateString('en-CA')}" value="${esc(D.care[q.k]||'')}"></label>`:`<fieldset class="care"><legend>${q.label}</legend><div class="chips">${q.o.map(([v,l])=>{ const on=q.many?(D.care[q.k]||[]).includes(v):D.care[q.k]===v; return `<button type="button" class="chip ${on?'t1':''}" data-ck="${q.k}" data-cv="${v}" data-cm="${q.many?1:''}" aria-pressed="${on}">${l}</button>`; }).join('')}</div></fieldset>`).join('')}
+  ${c.fine?`<p class="note">${c.fine}</p>`:''}</div>`; },
+careBar(i){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">${i===CARE.length-1?'Show me what matters most':'Continue'}</button>`; },
 
 inspire(){ const ph=D.images.map((src,i)=>`<div class="ph"><img src="${src}" alt="Inspiration ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove image ${i+1}">&times;</button></div>`).join('');
   const add=D.images.length<6?`<label class="ph" aria-label="Add images">+<input class="sr" id="up" type="file" accept="image/*" multiple></label>`:'';
-  return `<div class="fade">${tile('studio')}<p class="eyebrow">One · Inspiration</p><h2>Hand me your board.</h2>
-  <p class="lede">Screenshot your Pinterest board, or any images that make you feel something. The homes, the places, the outfits, the mornings. Up to six.</p>
-  <div class="uploads">${ph}${add}</div>
-  <label class="field"><span>What inspires you right now? (optional)</span><textarea id="insp" style="min-height:110px" placeholder="Linen, slow mornings, Italian coastline, my own studio...">${esc(D.inspireText)}</textarea></label></div>`; },
+  return `<div class="fade">${tile('studio')}<p class="eyebrow">One · Inspiration</p><h2>What lights you up?</h2>
+  <p class="lede">Hand me your Pinterest board, or any pictures that make you feel something. The homes, the places, the outfits, the mornings. Up to six.</p>
+  <div class="uploads">${ph}${add}${Array.from({length:Math.max(0,5-D.images.length)},()=>'<label class="ph wait" for="up" aria-hidden="true"></label>').join('')}</div>
+  <label class="field"><span>What inspires you right now? (optional)</span><textarea id="insp" style="min-height:110px" placeholder="Linen, slow mornings, Italian coastline, my own studio...">${esc(D.inspireText)}</textarea></label><div id="sugg">${vbHtml('inspire')}</div>${boardHtml(true)}</div>`; },
 inspireBar(){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">Continue</button>`; },
 
 money(){ const [t,d]=MONEY[D.money-1]; return `<div class="fade">${tile('wealth')}<p class="eyebrow">Two · Money</p><h2>How much do you want to make?</h2>
   <p class="lede">No judgment either way. This is your life, and wanting more is allowed.</p>
   <div class="mlabel" id="ml"><b>${t}</b><span>${d}</span></div>
   <div class="money"><input type="range" id="mr" min="1" max="${MONEY.length}" step="1" value="${D.money}" aria-label="How much money you want" aria-valuetext="${t}"><div class="ends"><span>Comfortable</span><span>Private jet on a whim</span></div></div>
-  <label class="field"><span>Your yearly income goal</span><input class="in" id="mn" inputmode="decimal" value="${esc(D.moneyNumber||MONEY[D.money-1][2])}"></label><p class="note" style="margin:-8px 0 22px">A starting number for this lifestyle. Make it your own.</p>${boardHtml()}</div>`; },
+  <label class="field"><span>Your yearly income goal</span><input class="in" id="mn" inputmode="decimal" value="${esc(D.moneyNumber||MONEY[D.money-1][2])}"></label><p class="note" style="margin:-8px 0 22px">A starting number for this lifestyle. Make it your own.</p><div class="tues" id="tues">${tuesHtml()}</div>${boardHtml()}</div>`; },
 moneyBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
 
 time(){ return `<div class="fade">${tile('cafe')}<p class="eyebrow">Three · Your time</p><h2>Who and what do you want more of?</h2>
@@ -284,23 +324,23 @@ timeBar(){ return `<button class="btn" id="next" type="button">Continue</button>
 day(i){ const d=DAY[i]; return `<div class="fade">${tile(d.tile)}<p class="eyebrow">Four · Your ideal day · ${i+1} of ${DAY.length}</p><h2>${d.title}</h2>
   <p class="lede" style="margin-bottom:10px">${d.lede}</p>
   <ul class="prompts">${d.prompts.map(p=>`<li>${p}</li>`).join('')}</ul>
-  <label class="field"><span class="sr">${d.title}</span><textarea id="dt" placeholder="${d.ph}">${esc(D.day[d.k]||'')}</textarea></label><div id="sugg">${suggestHtml(suggestFor(D.day[d.k]))}</div>${boardHtml()}</div>`; },
+  <label class="field"><span class="sr">${d.title}</span><textarea id="dt" placeholder="${d.ph}">${esc(D.day[d.k]||'')}</textarea></label><div id="sugg">${vbHtml('day'+i)}</div>${boardHtml()}</div>`; },
 dayBar(i){ return `${DAY[i].optional?'<button class="skip" id="skip" type="button">Skip</button>':''}<button class="btn" id="next" type="button">${i===DAY.length-1?'Finish my day':'Continue'}</button>`; },
 
 imagine(){ return `<div class="fade" style="text-align:center;padding-top:10px">${tile('night',1)}${boardSrcs().length?`<div class="collage">${boardSrcs().slice(0,6).map(src=>`<img src="${src}" alt="">`).join('')}</div>`:''}
-  <h1 style="font-size:40px">Now imagine it all actually happening.</h1>
+  <h1 style="font-size:40px">Now imagine it all actually happening.</h1>${herWords()}
   <p class="lede">Not someday. Starting now, one small, sorted step at a time, with someone carrying the mental load beside you. That is what FERALINA AI was made for.</p>
-  <p class="ital" style="font-size:20px;color:var(--umber);margin:0">First, let's choose what matters most.</p></div>`; },
-imagineBar(){ return `<button class="btn olive" id="next" type="button">Show me what matters most</button>`; },
+  <p class="ital" style="font-size:20px;color:var(--umber);margin:0">Now, the questions any great assistant would ask you.</p></div>`; },
+imagineBar(){ return `<button class="btn olive" id="next" type="button">Let her get to know me</button>`; },
 
 sort(){ if(!D.focuses) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9A15A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#4A0F1C"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#B08A4A"/></g></svg><p>Feralina is reading every word${D.name?', '+esc(D.name):''}…</p></div>`;
   const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
   const phase=t1<3?1:2;
   const head=phase===1?`<h2>Pick your top three.</h2><p class="count">${t1} of 3 chosen</p><p class="lede">The three that matter most right now. These sit closest to you at the center of your Galaxy.</p>`
     :`<h2>Now two or three that come next.</h2><p class="count">${t2} chosen</p><p class="lede">Important, just not first. Everything you leave unpicked sits gently on the outer ring, still part of your life.</p>`;
-  return `<div class="fade"><p class="eyebrow">Five · What matters most</p>${head}
+  return `<div class="fade"><p class="eyebrow">Six · What matters most</p>${head}
   <div class="chips">${D.focuses.map(f=>`<button type="button" class="chip ${D.tiers[f.id]===1?'t1':D.tiers[f.id]===2?'t2':''}" data-f="${f.id}" aria-pressed="${!!D.tiers[f.id]}">${esc(f.name)}</button>`).join('')}</div>
-  ${t1?`<p class="note">Tap a chosen one again to put it back.</p>`:''}</div>`; },
+  ${t1?`<p class="note">Tap a chosen one again to put it back.</p>`:''}<div class="places"><p class="eyebrow">Closest to you</p>${[0,1,2].map(n=>{ const f=D.focuses.filter(x=>D.tiers[x.id]===1)[n]; return `<div class="place${f?' on':''}">${f?esc(f.name):['First','Second','Third'][n]}</div>`; }).join('')}</div></div>`; },
 sortBar(){ if(!D.focuses) return ''; const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
   return t1<3?`<button class="btn" type="button" disabled>Choose ${3-t1} more</button>`:`<button class="btn olive" id="next" type="button" ${t2<2?'disabled':''}>${t2<2?`Choose ${2-t2} more`:'Draw my Galaxy'}</button>`; },
 
@@ -337,33 +377,44 @@ resultBar(){ return ''; }
 
 // ---------- the Galaxy ----------
 function tierList(){ const fs=D.focuses||[]; return fs.map(f=>({name:f.name,area:f.area,closeness:D.tiers[f.id]===1?5:D.tiers[f.id]===2?3:1})); }
+const GW=420, GH=364, GCX=210, GCY=186, GRING='/design/art/ref/gold-ring.png';
+// the one Galaxy: the cover's example and her finished map are drawn by the same hand
 function galaxySvg(opts={}){
-  const paper=opts.paper||'#F4E6DC', sp=tierList().slice(0,12);
-  const W=420,H=340,cx=210,cy=172,ry=.9,TOP=-Math.PI/2, near=(p,q)=>Math.abs(Math.atan2(Math.sin(p-q),Math.cos(p-q))), used=[];
-  const orb={stays:[62,'#5C1424','#4A0F1C',7],waits:[102,'#B08A4A','#7A5A24',5.5],goes:[140,'#C9A7A0','#7A4A4E',4.5]};
-  const ringOf=c=>c>=4?'stays':c===3?'waits':'goes', font="Inter,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
-  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your Galaxy">${opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
-  for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="1" ${k==='goes'?'stroke-dasharray="3 5"':''}/>`;
-  const ini=String(D.name||'').trim().charAt(0).toUpperCase();
-  s+=`<circle cx="${cx}" cy="${cy}" r="33" fill="#EAD7CB"/><circle cx="${cx}" cy="${cy}" r="25" fill="#C9A15A"/><circle cx="${cx}" cy="${cy}" r="23" fill="#4A0F1C"/>`;
-  s+=ini?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="500" font-size="30" fill="#F6EFE2">${esc(ini)}</text>`
-    :`<g transform="translate(${cx-16.2} ${cy-17.4}) scale(1.35)" fill="none" stroke="#F6EFE2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></g>`;
-  for(const [k,[r,col,ink,pr]] of Object.entries(orb)){
-    const its=sp.filter(x=>ringOf(x.closeness)===k), n=its.length;
-    its.forEach((x,i)=>{
-      let a=TOP+.42+{stays:.35,waits:1.05,goes:1.75}[k]+(i/Math.max(n,1))*(2*Math.PI-.84);
-      for(let t=0;t<16&&(near(a,TOP)<.4||used.some(u=>near(u,a)<.34));t++) a+=.17; used.push(a);
-      const px=cx+r*Math.cos(a), py=cy+r*ry*Math.sin(a), c=Math.cos(a), sn=Math.sin(a);
-      const lx=px+c*(pr+7), ly=py+sn*(pr+7)+(sn>.3?9:sn<-.3?-2:3.5), anc=c>.25?'start':c<-.25?'end':'middle', word=String(x.name||'').toLowerCase();
-      let lines=[word]; if(word.length>12){ const m=word.indexOf(' ',Math.floor(word.length/2)-3), cut=m>0?m:word.lastIndexOf(' '); if(cut>0) lines=[word.slice(0,cut),word.slice(cut+1)]; }
-      const ly0=lines.length>1&&sn<-.3?ly-12:lines.length>1&&Math.abs(sn)<=.3?ly-6:ly;
-      s+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''}/>`;
-      s+=`<text x="${lx.toFixed(1)}" y="${ly0.toFixed(1)}" text-anchor="${anc}" font-family="'Cormorant Garamond',Georgia,serif" font-size="14" font-weight="600" fill="${ink}" stroke="${paper}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${lines.map((w,li)=>`<tspan x="${lx.toFixed(1)}" ${li?'dy="13"':''}>${esc(w)}</tspan>`).join('')}</text>`;
-    });
-  }
-  s+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="${font}" font-size="10" letter-spacing="1.6" fill="#4A0F1C">CLOSEST</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="${font}" font-size="10" letter-spacing="1.6" fill="#7A5A24">NEXT</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="${font}" font-size="10" letter-spacing="1.6" fill="#7A4A4E">STILL MINE</text>`;
+  const paper=opts.paper||'#F7E8DB', sp=(opts.items||tierList()).slice(0,12), fs=opts.fs||14, lh=fs-1, W=GW,H=GH,cx=GCX,cy=GCY,ry=.92,TAU=Math.PI*2;
+  const orb={stays:[70,'#5C1424','#4A0F1C',7],waits:[108,'#B08A4A','#7A5A24',6],goes:[144,'#C9A7A0','#7A4A4E',5]};
+  const ringOf=c=>c>=4?'stays':c===3?'waits':'goes', serif="'Cormorant Garamond',Georgia,serif";
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.items?'An example Galaxy, with you at the center':'Your Galaxy'}">${opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
+  for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${k==='stays'?'#B08A4A':col}" stroke-opacity="${k==='goes'?'.75':'.8'}" stroke-width="1.1" ${k==='goes'?'stroke-dasharray="3 5"':''}/>`;
+  // her initial, inside the gold embossed ring
+  s+=`<circle cx="${cx}" cy="${cy}" r="42" fill="${paper}"/><image href="${opts.ring||GRING}" x="${cx-44}" y="${cy-44}" width="88" height="88"/>`;
+  const nm=String(D.name||'').trim(), ini=nm?Array.from(nm)[0].toUpperCase():'';
+  if(!opts.noIni) s+=`<text class="g-ini" x="${cx-1}" y="${cy+(ini?16:10)}" text-anchor="middle" font-family="'Pinyon Script',${serif}" font-size="${ini?46:29}" fill="#5a0d18">${esc(ini||'You')}</text>`;
+  // place every label where it touches nothing else
+  const cw=fs*.47, titles=[['CLOSEST',70,'#4A0F1C'],['NEXT',108,'#7A5A24'],['STILL MINE',144,'#7A4A4E']].map(([t,r,c])=>({t,c,y:cy-r*ry-8,w:t.length*8.2}));
+  const solid=titles.map(t=>[cx-t.w/2-3,t.y-10,cx+t.w/2+3,t.y+3]).concat([[cx-44,cy-42,cx+44,cy+42]]);
+  const wrap=t=>{ const w=String(t||'').toLowerCase().split(/\s+/), L=[]; let c=''; w.forEach(x=>{ if(c&&(c+' '+x).length>13){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
+  const hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  const its=[]; Object.keys(orb).forEach(k=>{ const g=sp.filter(x=>ringOf(x.closeness)===k); g.forEach((x,i)=>its.push({k,i,n:g.length,L:wrap(x.name)})); });
+  const spots=(it,a)=>{ const [r,,,pr]=orb[it.k], px=cx+r*Math.cos(a), py=cy+r*ry*Math.sin(a), w=Math.max(...it.L.map(l=>l.length))*cw+2, h=it.L.length*lh, g=pr+5, out=[];
+    out.push({anc:'start',x:px+g,x0:px+g,y0:py-h/2},{anc:'end',x:px-g,x0:px-g-w,y0:py-h/2},{anc:'middle',x:px,x0:px-w/2,y0:py+g-1},{anc:'middle',x:px,x0:px-w/2,y0:py-g-h+1});
+    return out.map((o,j)=>({...o,px,py,pr,a,box:[o.x0,o.y0-1,o.x0+w,o.y0+h+2],dot:[px-pr-2,py-pr-2,px+pr+2,py+pr+2],way:j})); };
+  let best=null;
+  for(let t=0;t<30&&(!best||best.cost>60);t++){ const done=[]; let cost=0;
+    its.forEach(it=>{ const want=-Math.PI/2+(it.i+.5)/it.n*TAU+{stays:0,waits:.75,goes:.35}[it.k]+t*.21; let pick=null;
+      for(let q=0;q<60;q++){ const a=want+(q%2?1:-1)*Math.ceil(q/2)*.105;
+        for(const o of spots(it,a)){ const B=o.box, D0=o.dot; let c=Math.abs(a-want)*9;
+          c+=Math.max(0,4-B[0])*60+Math.max(0,B[2]-(W-4))*60+Math.max(0,14-B[1])*60+Math.max(0,B[3]-(H-2))*60;
+          solid.forEach(x=>{ c+=(hit(B,x)+hit(D0,x))*9; }); done.forEach(p=>{ c+=(hit(B,p.box)+hit(B,p.dot)*2+hit(D0,p.box)*2+hit(D0,p.dot)*2)*9; if(p.k===it.k) c+=Math.max(0,.6-Math.abs(Math.atan2(Math.sin(a-p.a),Math.cos(a-p.a))))*60; });
+          const c0=Math.cos(a), s0=Math.sin(a); c+=o.way===0?(1-c0)*7:o.way===1?(1+c0)*7:o.way===2?(1-s0)*8+2:(1+s0)*8+2;
+          if(!pick||c<pick.c) pick={...o,c,k:it.k,it}; } }
+      done.push(pick); cost+=pick.c; });
+    if(!best||cost<best.cost) best={cost,done}; }
+  best.done.forEach(o=>{ const [,col,ink,pr]=orb[o.k]; s+=`<circle cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="${pr}" fill="${col}"/><circle cx="${(o.px-pr*.3).toFixed(1)}" cy="${(o.py-pr*.35).toFixed(1)}" r="${(pr*.3).toFixed(1)}" fill="#fff" fill-opacity=".35"/>`; });
+  best.done.forEach(o=>{ const ink=orb[o.k][2]; s+=`<text x="${o.x.toFixed(1)}" text-anchor="${o.anc}" font-family="${serif}" font-size="${fs}" font-weight="600" fill="${ink}" stroke="${paper}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${o.it.L.map((w,li)=>`<tspan x="${o.x.toFixed(1)}" y="${(o.y0+lh*(li+.8)).toFixed(1)}">${esc(w)}</tspan>`).join('')}</text>`; });
+  titles.forEach(t=>{ s+=`<text x="${cx}" y="${t.y.toFixed(1)}" text-anchor="middle" font-family="${serif}" font-size="10.5" font-weight="600" letter-spacing="1.8" fill="${t.c}" stroke="${paper}" stroke-width="3" paint-order="stroke">${t.t}</text>`; });
   return s+'</svg>';
 }
+const SAMPLE=[['Love',5],['Health',5],['Joy',5],['Friendship',3],['Work',3],['Family',3],['Exercise',1],['Money',1],['Travel',1],['Home',1]].map(([name,closeness])=>({name,closeness}));
 
 function letterHtml(){
   const L=D.letter||{paras:[]}; const prods=(D.products||[]).filter(p=>p&&p.phrase&&p.query);
@@ -411,9 +462,11 @@ function handOff(){
   const sp=tierList(), sMap={5:'stays',3:'waits',1:'waits'}; // nothing she chose is something to let go
   const G={northStar:D.northStar||'', items:sp.map(x=>({t:x.name.charAt(0).toUpperCase()+x.name.slice(1),s:sMap[x.closeness],a:x.area})),
     ld:{name:D.name, spheres:sp.slice().sort((a,b)=>b.closeness-a.closeness).map(x=>({name:x.name,closeness:x.closeness,meaning:'',items:[],area:x.area})), stars:[], values:[]},
-    dream:answersForAI(), source:'life-design', updated:new Date().toISOString().slice(0,10)};
+    dream:answersForAI(), care:careForAssistant(), source:'life-design', updated:new Date().toISOString().slice(0,10)};
   store.set(GKEY,G);
   const S0=store.get(SKEY)||{}; if(D.name&&!S0.name) S0.name=D.name; if(D.email&&!S0.email) S0.email=D.email; S0.galaxyAsked=true;
+  const c=D.care||{}, F=(c.load||[]).filter(k=>['todos','inbox','meals','feelings','me'].includes(k)); if(F.length) S0.focus=F; if(c.age) S0.age=c.age;
+  if(c.cycle==='yes'&&/^\d{4}-\d\d-\d\d$/.test(c.start||'')){ S0.noCycle=false; S0.start=c.start; } else if(c.cycle||!S0.start) S0.noCycle=true; // never guess a cycle
   const close={}; sp.forEach(x=>{ if(!close[x.area]||x.closeness>close[x.area]) close[x.area]=x.closeness; }); S0.closeness=close; store.set(SKEY,S0);
 }
 
@@ -423,9 +476,13 @@ async function makeCanvas(kind){
   const lock=kind==='lock', W=lock?1170:1080, H=lock?2532:1350, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   try{ await document.fonts.ready; }catch(e){}
   g.fillStyle='#F4E6DC'; g.fillRect(0,0,W,H);
-  const svg=galaxySvg({bg:true}); const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+enc(svg);
+  g.fillStyle='#F7E8DB'; g.fillRect(0,0,W,H); const ring=await fetch(GRING).then(r=>r.blob()).then(b=>new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=()=>ok(''); f.readAsDataURL(b); })).catch(()=>''); try{ await Promise.all([document.fonts.load("80px 'Pinyon Script'"),document.fonts.load("600 40px 'Cormorant Garamond'")]); }catch(e){}
+  const svg=galaxySvg({bg:true,noIni:true,ring}); const doc=new DOMParser().parseFromString(svg,'image/svg+xml'), words=[...doc.querySelectorAll('text')]; words.forEach(t=>t.remove()); // the words are drawn after, in her own typeface
+  const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+enc(new XMLSerializer().serializeToString(doc));
   await new Promise(r=>{ img.onload=r; img.onerror=r; });
-  const gw=W*.92, gh=gw*340/420, gy=lock?H*.34:H*.2; g.drawImage(img,(W-gw)/2,gy,gw,gh);
+  const gw=W*.92, gh=gw*GH/GW, gy=lock?H*.34:H*.2; g.drawImage(img,(W-gw)/2,gy,gw,gh);
+  const k=gw/GW, nm0=String(D.name||'').trim(), ini0=nm0?Array.from(nm0)[0].toUpperCase():''; g.textAlign='center'; g.fillStyle='#5a0d18'; g.font=`${(ini0?46:29)*k}px 'Pinyon Script', Georgia, serif`; g.fillText(ini0||'Me',W/2-k,gy+(GCY+(ini0?16:10))*k);
+  words.forEach(t=>{ const at=n=>t.getAttribute(n), sz=+at('font-size')*k, parts=[...t.querySelectorAll('tspan')], L=parts.length?parts:[t]; g.save(); g.font=`600 ${sz}px 'Cormorant Garamond', Georgia, serif`; g.textAlign=({start:'left',end:'right'})[at('text-anchor')]||'center'; if(at('letter-spacing')) g.letterSpacing=+at('letter-spacing')*k+'px'; g.lineJoin='round'; g.strokeStyle='#F7E8DB'; g.lineWidth=3.5*k; g.fillStyle=at('fill'); L.forEach(p=>{ const x=(W-gw)/2+p.getAttribute('x')*k, y=gy+p.getAttribute('y')*k; g.strokeText(p.textContent,x,y); g.fillText(p.textContent,x,y); }); g.restore(); });
   g.textAlign='center'; g.fillStyle='#4A0F1C'; g.font=`500 ${lock?34:28}px Inter, Arial, sans-serif`;
   const title=(D.name?D.name.toUpperCase()+'’S ':'MY ')+'GALAXY'; g.save(); g.letterSpacing='8px'; g.fillText(title,W/2,gy-(lock?70:50)); g.restore();
   g.fillStyle='#4A0F1C'; g.font=`500 ${lock?62:52}px 'Cormorant Garamond', Georgia, serif`;
@@ -477,27 +534,33 @@ async function savePdf(btn){
 function render(){
   const key=STEPS[D.step]; dots(); $('#back').style.visibility=D.step?'visible':'hidden';
   let html, b;
-  if(key.startsWith('day')){ const i=+key.slice(3); html=S.day(i); b=S.dayBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
+  if(key.startsWith('day')){ const i=+key.slice(3); html=S.day(i); b=S.dayBar(i); } else if(key.startsWith('care')){ const i=+key.slice(4); html=S.care(i); b=S.careBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
   $('#screen').innerHTML=html; bar(b); wire(key);
   if(key==='sort'&&!D.focuses) loadFocuses();
   if(key==='result'&&!D.letter) loadLetter();
 }
 function wire(key){
   const next=$('#next'), skip=$('#skip');
-  if(key==='cover'){ const nm=$('#nm'); nm.oninput=()=>{ D.name=nm.value.trim().slice(0,30); save(); }; next.onclick=()=>go(D.step+1); }
+  if(key==='cover'){ const nm=$('#nm'); nm.oninput=()=>{ D.name=nm.value.trim().slice(0,30); save(); const g=$('#cgal .g-ini'), t=D.name?Array.from(D.name)[0].toUpperCase():'You'; if(g&&g.textContent!==t){ g.textContent=t; g.setAttribute('font-size',D.name?46:29); g.setAttribute('y',GCY+(D.name?16:10)); if(g.animate) g.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'}); } }; next.onclick=()=>go(D.step+1); }
   if(key==='inspire'){
     const up=$('#up'); if(up) up.onchange=async e=>{ const files=[...e.target.files].slice(0,6-D.images.length); for(const f of files){ const s=await shrink(f); if(s) D.images.push(s); } save(); render(); };
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ D.images.splice(+b.dataset.rm,1); save(); render(); });
-    $('#insp').oninput=e=>{ D.inspireText=e.target.value.slice(0,1500); save(); };
+    $('#insp').oninput=e=>{ D.inspireText=e.target.value.slice(0,1500); save(); clearTimeout(window.vbT); window.vbT=setTimeout(()=>vbRefresh(),600); };
     next.onclick=()=>{ if(D.images.length) api('inspire',{images:D.images,text:D.inspireText}).then(v=>{ if(v&&v.notes){ D.inspireNotes=String(v.notes).slice(0,1200); save(); } }); go(D.step+1); };
     skip.onclick=()=>go(D.step+1);
   }
-  if(key==='money'){ if(!D.moneyNumber){ D.moneyNumber=MONEY[D.money-1][2]; save(); } const r=$('#mr'); const fill=()=>r.style.setProperty('--fill',((D.money-1)/(MONEY.length-1)*100)+'%'); fill(); r.addEventListener('input',fill); r.oninput=()=>{ D.money=+r.value; const [t,d,n]=MONEY[D.money-1]; $('#ml').innerHTML=`<b>${t}</b><span>${d}</span>`; r.setAttribute('aria-valuetext',t); D.moneyNumber=n; $('#mn').value=n; save(); };
+  if(key==='money'){ if(!D.moneyNumber){ D.moneyNumber=MONEY[D.money-1][2]; save(); } const r=$('#mr'); const fill=()=>r.style.setProperty('--fill',((D.money-1)/(MONEY.length-1)*100)+'%'); fill(); r.addEventListener('input',fill); r.oninput=()=>{ D.money=+r.value; const [t,d,n]=MONEY[D.money-1]; $('#ml').innerHTML=`<b>${t}</b><span>${d}</span>`; r.setAttribute('aria-valuetext',t); D.moneyNumber=n; $('#mn').value=n; $('#tues').innerHTML=tuesHtml(); save(); };
     $('#mn').oninput=e=>{ D.moneyNumber=e.target.value.slice(0,20); save(); }; next.onclick=()=>go(D.step+1); }
   if(key==='time'){ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ D.time[b.dataset.k]=+b.dataset.v; save(); const k=b.dataset.k, v=+b.dataset.v;
       document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{ x.classList.toggle('on',+x.dataset.v<=v); x.setAttribute('aria-checked',+x.dataset.v===v); }); });
     next.onclick=()=>go(D.step+1); }
   if(key.startsWith('day')){ const i=+key.slice(3), d=DAY[i], t=$('#dt'); let tm; t.oninput=()=>{ D.day[d.k]=t.value.slice(0,3000); save(); clearTimeout(tm); tm=setTimeout(()=>vbRefresh(),600); }; next.onclick=()=>{ if(i===DAY.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; if(skip) skip.onclick=()=>{ D.day[d.k]=''; save(); next.onclick(); }; }
+  if(key==='why') next.onclick=()=>go(D.step+1);
+  if(key.startsWith('care')){ const cd=$('#cdate'); if(cd) cd.onchange=()=>{ D.care.start=cd.value; save(); };
+    document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ck, v=b.dataset.cv; if(b.dataset.cm){ const a=D.care[k]=D.care[k]||[], j=a.indexOf(v); if(j>=0) a.splice(j,1); else a.push(v); } else D.care[k]=D.care[k]===v?undefined:v; save();
+      document.querySelectorAll(`[data-ck="${k}"]`).forEach(x=>{ const on=x.dataset.cm?D.care[k].includes(x.dataset.cv):D.care[k]===x.dataset.cv; x.classList.toggle('t1',on); x.setAttribute('aria-pressed',on); });
+      if(k==='cycle'){ const y=scrollY; render(); window.scrollTo(0,y); } });
+    next.onclick=()=>go(D.step+1); if(skip) skip.onclick=()=>go(D.step+1); }
   if(key==='imagine'){ next.onclick=()=>go(D.step+1); }
   if(key==='sort'&&D.focuses){
     document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const id=b.dataset.f, t1=D.focuses.filter(f=>D.tiers[f.id]===1).length;

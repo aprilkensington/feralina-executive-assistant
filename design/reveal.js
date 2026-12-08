@@ -2,7 +2,7 @@
 (function(){
   var scr=document.getElementById('screen'); if(!scr||!window.MutationObserver) return;
   var A='/design/art/ref/', box=null, ready=false, done=false, calm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  ['env3-body','env3-flap','env3-card','env3-front','env3-monogram'].forEach(function(n){ if(/"step":1[01]/.test(localStorage.getItem('feralina.design.v1')||'')) new Image().src=A+n+'.webp'; });
+  ['env3-body','env3-flap','env3-card','env3-front','env3-monogram'].forEach(function(n){ if(/"step":1\d/.test(localStorage.getItem('feralina.design.v1')||'')) new Image().src=A+n+'.webp'; });
   function data(){ try{ return JSON.parse(localStorage.getItem('feralina.design.v1'))||{}; }catch(e){ return {}; } }
   function q(s){ return box.querySelector(s); }
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt) e.textContent=txt; return e; }
@@ -40,7 +40,7 @@
   function close(){ if(!box) return; document.body.classList.remove('revealing'); box.remove(); box=null; window.scrollTo(0,0); bloom(); }
   // the Galaxy draws itself: rings first, then each star and its name
   function bloom(){ var svg=scr.querySelector('.galaxy svg'); if(calm||!svg||!svg.animate) return; var i=0, o={duration:700,easing:'ease-out',fill:'backwards'};
-    svg.querySelectorAll('ellipse').forEach(function(x,k){ x.style.transformOrigin='210px 172px'; x.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],Object.assign({},o,{duration:1200,delay:k*220})); });
+    svg.querySelectorAll('ellipse').forEach(function(x,k){ x.style.transformOrigin='210px 186px'; x.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],Object.assign({},o,{duration:1200,delay:k*220})); });
     svg.querySelectorAll('circle,text').forEach(function(x){ x.animate([{opacity:0},{opacity:1}],Object.assign({},o,{delay:700+(i++)*95})); }); }
 
   new MutationObserver(function(){
