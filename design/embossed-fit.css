@@ -1,0 +1,71 @@
+/* FERALINA: fits embossed.css to approved-reference.png. Every material in art/ref/ is cut from that reference. Styling only. */
+:root{--paper:#F7E8DB;--paper2:var(--paper);--card:var(--paper);--ink:#3D0A11;--cotton:url('art/ref/paper.png')}
+html{background:var(--paper)}
+body{background:var(--paper) var(--cotton) repeat;background-size:300px auto}
+.wrap{padding-left:28px;padding-right:28px}
+.top{padding-top:8px;margin-bottom:0}
+.back{left:-14px;top:2px;font-size:15px;color:var(--ink);white-space:nowrap}
+.mark img{width:60px;margin:2px auto 5px}
+.mark b{font-size:14px;font-weight:600;letter-spacing:.27em;padding-left:.27em}
+.mark small{font-size:11px;font-weight:600;letter-spacing:.28em;padding-left:.28em;margin-top:2px}
+.leaf{top:-14px;width:98px;height:77px;background:url('art/ref/oak-left.png') center/100% 100% no-repeat}
+.leaf.l{left:8px}.leaf.r{right:-3px;width:109px;height:79px;transform:none;background-image:url('art/ref/oak-right.png')}
+.dots{gap:5px;margin:14px 0 22px}.dots i{width:5px;height:5px}.dots i.on{background:var(--ink)}
+.eyebrow{font-size:11.5px;letter-spacing:.2em;margin:0 0 10px 5px}
+h2{font-size:clamp(25px,7.1vw,31px);line-height:1.12;margin:0 0 8px 4px;letter-spacing:-.012em;font-weight:500}
+.lede{font-size:17.5px;line-height:1.35;margin:0 0 20px 5px}
+.mlabel{margin:0 -5px;min-height:128px;padding:38px 22px 18px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;justify-content:center}
+.mlabel::after{content:"";position:absolute;inset:0;border:28px solid transparent;border-image:url('art/ref/card.png') 66/28px stretch;pointer-events:none}
+.mlabel::before{top:6px;width:79px;height:36px;margin-left:1px;background:url('art/ref/oak-card.png') center/100% 100% no-repeat}
+.mlabel b{font-size:40px;line-height:1;margin:0 0 4px;color:var(--ink)}
+.mlabel span{font-size:11px;letter-spacing:.17em;line-height:1.45}
+.money{margin:12px -3px 22px}
+.money input[type=range]{height:46px}
+.money input[type=range]::-webkit-slider-runnable-track{height:20px;border-radius:10px;box-shadow:none;background:url('art/ref/tr-l.png') 0 0/17px 20px no-repeat,url('art/ref/tr-r.png') 100% 0/19px 20px no-repeat,url('art/ref/tr-wine.png') 16px 0/calc(var(--fill) - 16px) 20px no-repeat,url('art/ref/tr-ivory.png') 0 0/calc(100% - 18px) 20px no-repeat}
+.money input[type=range]::-moz-range-track{height:20px;border-radius:10px;box-shadow:none;background:url('art/ref/tr-l.png') 0 0/17px 20px no-repeat,url('art/ref/tr-r.png') 100% 0/19px 20px no-repeat,url('art/ref/tr-wine.png') 16px 0/calc(var(--fill) - 16px) 20px no-repeat,url('art/ref/tr-ivory.png') 0 0/calc(100% - 18px) 20px no-repeat}
+.money input[type=range]::-moz-range-progress{background:none}
+.money input[type=range]::-webkit-slider-thumb{width:36px;height:36px;margin-top:-8px;background:url('art/ref/seal.png') center/cover;box-shadow:0 2px 4px #5a2a1a66}
+.money input[type=range]::-moz-range-thumb{width:36px;height:36px;background:url('art/ref/seal.png') center/cover}
+.ends{font-size:11px;letter-spacing:.1em;margin:0 3px}
+.field{margin-bottom:14px}.field span{font-size:11.5px;letter-spacing:.15em;margin:0 0 5px 1px}
+input.in,textarea{margin:0 -4px;width:calc(100% + 8px);background:none;border:19px solid transparent;border-image:url('art/ref/field.png') 44/19px stretch;border-radius:0;box-shadow:none;padding:0}
+input.in{height:52px;line-height:1}
+input.in:focus,textarea:focus{box-shadow:none;outline:2px solid #80562999;outline-offset:-5px;border-radius:12px}
+#mn{font-size:22px;padding:0;margin-top:0}
+.btn:not(.ghost){position:relative;isolation:isolate;min-height:50px;background:none;border:0;box-shadow:none;font-size:21px;color:#fff5e7}
+.btn:not(.ghost)::before{content:"";position:absolute;inset:0;z-index:-1;border:24px solid transparent;border-image:url('art/ref/button.png') 57 74 57 74 fill/25px 32px stretch;filter:drop-shadow(0 2px 3px #9d785b80)}
+.invite .btn:not(.ghost){color:var(--ink);background:var(--paper) var(--cotton)}.invite .btn:not(.ghost)::before{display:none}
+.bar{padding:14px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#f7e8db00,#f7e8db 40%)}
+/* rhythm, matched to the reference */
+.back{left:-16px;top:-4px}
+.mark b{font-size:13.5px}.mark small{font-size:10.5px;margin-top:0}
+.dots{margin:10px 0 17px}
+.eyebrow{font-size:11px;margin-bottom:8px}
+h2{font-size:clamp(23px,6.55vw,30px);margin-bottom:4px}
+.lede{font-size:clamp(15px,3.75vw,17px);margin-bottom:14px}
+.mlabel{min-height:124px;padding:43px 20px 14px}
+.mlabel span{font-size:10.5px;letter-spacing:.16em}
+.mlabel::before{top:5px}
+.money{margin:8px -3px 20px}.money input[type=range]{display:block}
+.ends{font-size:10.5px;margin-top:-2px}
+.field span{font-size:11px}
+.in,#mn{font-variant-numeric:lining-nums}
+.btn:not(.ghost)::before{border-image-repeat:round stretch}
+.bar{background:none}.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper) var(--cotton);background-size:300px auto;-webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%)}
+input.in{border-width:8px 19px;padding:0;line-height:1.4}
+.mlabel span{padding:0 16px;margin-top:-3px}
+.back{font-size:14px;left:-18px}
+.btn:not(.ghost)::before{border-image-repeat:stretch}
+.mark img{width:62px;margin:0 auto 4px}
+/* all screens */
+h1,h2{text-wrap:balance}
+h2,.lede,.eyebrow{margin-left:0}
+.emb,.chip,.suggest,.uploads .ph,.rate .pips button:not(.on),.invite .btn:not(.ghost),.btn.ghost{background-size:300px auto}
+.btn.ghost:not(.invite .btn){background-image:var(--cotton)}
+.letter{position:relative;background:none;border:0;box-shadow:none;margin:14px -5px 20px;padding:56px 30px 34px}
+.letter::before{content:"";position:absolute;inset:0;border:28px solid transparent;border-image:url('art/ref/card.png') 66/28px stretch;pointer-events:none}
+.letter::after{content:"";position:absolute;left:50%;top:6px;width:79px;height:36px;transform:translateX(-50%);background:url('art/ref/oak-card.png') center/100% 100% no-repeat}
+.suggest{border:0;background:none;box-shadow:none;position:relative;padding:16px 18px;margin-left:-4px;margin-right:-4px}
+.suggest::before{content:"";position:absolute;inset:0;border:19px solid transparent;border-image:url('art/ref/field.png') 44/19px stretch;pointer-events:none}
+.prompts li{font-size:18.5px}
+.invite h2{margin-bottom:8px}
