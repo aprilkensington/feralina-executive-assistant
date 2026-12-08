@@ -71,6 +71,39 @@ function rateOk(req) {
   if (list.length >= 30) return false;
   list.push(now); HITS.set(ip, list); if (HITS.size > 5000) HITS.clear(); return true;
 }
+// Emails are limited more tightly: 6 an hour per visitor, 3 a day to any one address (per server instance).
+const MAILS = new Map();
+function mailOk(req, email) {
+  const ip = 'ip:' + (String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'anon'), now = Date.now(); if (MAILS.size > 5000) MAILS.clear();
+  const live = (k, ms) => (MAILS.get(k) || []).filter(t => now - t < ms), a = live(ip, 3600e3), b = live(email, 864e5);
+  if (a.length >= 6 || b.length >= 3) return false;
+  MAILS.set(ip, [...a, now]); MAILS.set(email, [...b, now]); return true;
+}
+const tidy = (t, n) => String(t || '').replace(/\u2014|\u2013/g, ', ').slice(0, n);
+const sealOf = (paras, north) => sign('letter|' + JSON.stringify([paras, north || '']));
+const h = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function sendMail(m) {
+  try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Feralina <hello@aprilkensington.com>', ...m }) });
+    if (!r.ok) console.error('resend', r.status, await r.text());
+    return r.ok;
+  } catch (e) { console.error('resend', e.message); return false; }
+}
+function sendDesign(email, { name, paras, north, code }) {
+  const link = code ? `${APP}/#galaxy=${encodeURIComponent(code)}` : `${APP}/design/`, label = code ? 'Open my Galaxy in FERALINA AI' : 'Open my Life Design';
+  const body = paras.map(p => `<p style="font-size:18px;line-height:1.6;margin:0 0 16px">${h(p)}</p>`).join('');
+  const html = `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Your Life Design</title></head><body style="margin:0;background:#F7E8DB">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7E8DB"><tr><td align="center" style="padding:36px 18px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#FBF1E8;border:1px solid #D8BFA6;border-radius:14px"><tr><td style="padding:34px 30px;font-family:Georgia,'Times New Roman',serif;color:#3D0A11">
+<p style="text-align:center;font-size:15px;letter-spacing:4px;margin:0">FERALINA AI</p><p style="text-align:center;font-size:11px;letter-spacing:3px;margin:4px 0 26px">LIFE DESIGN</p>
+<h1 style="font-size:27px;line-height:1.25;font-weight:normal;margin:0 0 18px">${name ? h(name) + ', your' : 'Your'} world does revolve around you.</h1>
+${north ? `<p style="font-size:19px;line-height:1.45;font-style:italic;color:#6A1A2B;margin:0 0 20px">&ldquo;${h(north)}&rdquo;</p>` : ''}${body}
+<p style="margin:28px 0 12px;text-align:center"><a href="${link}" style="display:inline-block;background:#4A0F1C;color:#FFF5E7;text-decoration:none;font-size:18px;font-style:italic;padding:14px 28px;border-radius:999px">${label}</a></p>
+${code ? '<p style="font-size:14px;line-height:1.5;color:#5c3a33;text-align:center;margin:0 0 4px">Open this on the phone or computer where you use FERALINA AI, and everything you shared comes with you. Keep this email private, because the button holds your Life Design.</p>' : ''}
+</td></tr></table><p style="font-family:Georgia,serif;font-size:13px;color:#5c3a33;margin:18px 0 0">You asked for this copy at assistant.aprilkensington.com/design.</p></td></tr></table></body></html>`;
+  return sendMail({ to: [email], reply_to: admins()[0], subject: 'Your Life Design', html, text: `${name ? name + ', your' : 'Your'} world does revolve around you.\n\n${paras.join('\n\n')}\n\n${label}: ${link}` });
+}
 async function ask(content) {
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -119,8 +152,23 @@ export default async function handler(req, res) {
       }
       const top = (body.top || []).slice(0, 3), next = (body.next || []).slice(0, 3), rest = (body.rest || []).slice(0, 9);
       const v = await ask(`You are Feralina, a warm, witty, quietly luxurious executive assistant for women. Write a short letter to her about the rich, beautiful life she is building, using her own details.\nHer life design: ${a}\nHer top three focuses (closest to her): ${top.join(', ')}\nNext: ${next.join(', ')}\nStill part of her life, further out: ${rest.join(', ')}\n\nRules: 3 or 4 short paragraphs, second person, speak to her by name if given. Celebrate what lights her up, never what she lacks. Say plainly that her world does revolve around her, because it is her one short life and it should be full of good things. Give one or two small, concrete first steps toward her top three. Never use em dashes or en dashes. No hashtags, no emojis.\nIf she mentions fitness, wellness, home, beauty or hobby items that could be bought (for example a pilates mat, a reading lamp, linen sheets, a journal), include at most 3 products: each "phrase" must appear word for word in your letter, and "query" is a short Amazon search. If nothing fits, use an empty list.\nAlso write a "northStar": one line in her voice, under 16 words, that sums up the life she wants.\nReturn JSON {"paras":["..."],"northStar":"...","products":[{"phrase":"...","query":"..."}]}.`);
+      // Seal the letter, so "Email me my Life Design" can only ever send words Feralina wrote.
+      if (v && Array.isArray(v.paras)) { v.paras = v.paras.slice(0, 5).map(p => tidy(p, 900)); v.northStar = tidy(v.northStar, 140); v.seal = sealOf(v.paras, v.northStar); }
       return res.status(200).json(v);
     } catch (e) { return res.status(502).json({ error: 'ai unavailable' }); }
+  }
+  // 4. "Email me my Life Design": her letter, and a way to carry it into the Assistant on any device.
+  if (body.task === 'lead') {
+    const email = normEmail(body.email);
+    if (!email) return res.status(400).json({ error: 'email' });
+    if (!mailOk(req, email)) return res.status(429).json({ error: 'slow down' });
+    const paras = (Array.isArray(body.paras) ? body.paras : []).slice(0, 5).map(p => String(p)), north = String(body.northStar || '');
+    const sealed = !!process.env.SESSION_SECRET && paras.length > 0 && safeEq(String(body.seal || ''), sealOf(paras, north));
+    const name = String(body.name || '').replace(/[^\p{L}\p{M}' -]/gu, '').trim().slice(0, 30);
+    const code = /^[A-Za-z0-9+/=]{20,9000}$/.test(String(body.galaxy || '')) ? body.galaxy : '';
+    const ok = await sendDesign(email, { name, paras: sealed ? paras : [], north: sealed ? north : '', code });
+    if (ok && admins()[0]) await sendMail({ to: [admins()[0]], subject: 'A new Life Design', html: `<p>${h(name || 'Someone')} (${h(email)}) asked for a copy of her Life Design.</p>`, text: `${name || 'Someone'} (${email}) asked for a copy of her Life Design.` });
+    return ok ? res.status(200).json({ ok: true }) : res.status(502).json({ error: 'not sent' });
   }
 
   // Everything else needs a signed-in member (or a backup code).

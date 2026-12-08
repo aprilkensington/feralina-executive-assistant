@@ -549,7 +549,7 @@ details.wait[open] summary::before{content:"− ";}
   ];
   const defaults=()=>({
     name:'', age:'', zap:'', calm:false, ns:null, nsDate:null, feel:null, feelDate:null, feelN:0, ga:'', member:'',
-    start: iso(new Date(today.getTime()-11*DAY)), len:28, noCycle:false,
+    start: iso(new Date(today.getTime()-11*DAY)), len:28, noCycle:true, // she tells us her cycle; we never guess
     list:[],
     moves:[{t:'Reply to Jen about the shoot date',d:false},{t:'Fix the Stripe payout details',d:false},{t:'Draft one post from today’s idea',d:false}],
     movesDate: iso(today), close:'', closeDate: iso(today),
@@ -681,11 +681,17 @@ details.wait[open] summary::before{content:"− ";}
 
   let S=Object.assign(defaults(), store.get(KEY)||{});
   let G=store.get(GKEY)||gDefault();
+  // The examples are only for visitors looking around. They never appear as a real woman's own life.
+  function dropSamples(){ const D0=defaults(), ex=new Set(D0.moves.map(m=>m.t));
+    S.moves=S.moves.filter(m=>!ex.has(m.t)); if(S.mailSample){ S.mails=[]; S.mailSample=false; }
+    if(JSON.stringify(S.biz)===JSON.stringify(D0.biz)) S.biz={rev:0,goal:0,sales:0,aud:0,leads:0};
+    if(G.source==='sample') G={northStar:'',items:[],source:'',updated:iso(today)}; }
   G.items.forEach(x=>{ if(!AK.includes(x.a)) x.a=areaOf(x.t,x.s==='waits'?'future':'work'); });
   const save=()=>store.set(KEY,S), gsave=()=>{G.updated=iso(today);store.set(GKEY,G)};
 
   if(S.movesDate!==iso(today)){ S.moves=S.moves.filter(m=>!m.d); S.movesDate=iso(today); }
   if(S.closeDate!==iso(today)){ S.close=''; S.closeDate=iso(today); }
+  if(G.source==='life-design'||S.memberOk){ dropSamples(); store.set(KEY,S); }
   if(S.nsDate!==iso(today)) S.ns=null;
   if(S.feelDate!==iso(today)) S.feel=null;
 
@@ -785,7 +791,7 @@ details.wait[open] summary::before{content:"− ";}
       note.textContent='Checking…';
       let ok=false;
       try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':code},body:JSON.stringify({task:'check'})}); ok=r.ok; }catch(e){}
-      if(ok){ S.member=code; S.memberOk=true; save(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); }
+      if(ok){ S.member=code; S.memberOk=true; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); }
       else note.textContent='That code didn\u2019t work. Check your welcome email, or write to April.';
     };
   }
@@ -892,7 +898,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     const bars=[1,2,3,4].map(i=>`<b class="${i<=P.e?'on':''}"></b>`).join('');
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Week day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3><div class="meter" aria-label="Energy ${P.e} of 4">${bars}</div></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Go easy on</dt><dd>${esc(P.easy)}</dd></div></dl>`;
     const cap=capacity(), open=S.moves.map((m,i)=>({...m,i})), shown=open.slice(0,cap), rest=open.slice(cap);
-    $('#capnote').textContent=`Room for ${cap} ${cap===1?'move':'moves'} today.${S.ns?'':' Check in above and this adjusts to you.'}`;
+    $('#capnote').textContent=S.mailSample?'These are examples, so you can look around.':`Room for ${cap} ${cap===1?'move':'moves'} today.${S.ns?'':' Check in above and this adjusts to you.'}`;
     const li=m=>`<li class="move ${m.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${esc(m.t)}${linksHTML(m.f)}</span><button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
     $('#moves').innerHTML=shown.length?shown.map(li).join(''):'<li class="empty">Nothing planned. That counts as a plan.</li>';
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
@@ -960,40 +966,39 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     const areaFor=t=>{ const l=String(t||'').toLowerCase(); for(const [rx,a] of LDMAP) if(rx.test(l)) return a; for(const [a,rx] of AREA_RX) if(rx.test(l)) return a; return null; };
     let spheres=[];
     if(G.source==='life-design'&&G.ld&&(G.ld.spheres||[]).length){
-      spheres=G.ld.spheres.slice(0,9).map(x=>({name:x.name,closeness:x.closeness||3,area:areaFor(x.name)||areaFor((x.meaning||'')+' '+(x.items||[]).join(' '))||'future'}));
+      spheres=G.ld.spheres.slice(0,12).map(x=>({name:x.name,closeness:x.closeness||3,area:(AK.includes(x.area)&&x.area)||areaFor(x.name)||areaFor((x.meaning||'')+' '+(x.items||[]).join(' '))||'future'}));
     } else {
       const cl=S.close||{}; spheres=Object.keys(cl).filter(k=>AREA[k]).map(k=>({name:AREA[k].s,closeness:cl[k],area:k}));
       AK.forEach(k=>{ if(!spheres.some(x=>x.area===k)&&cnt(k)>0) spheres.push({name:AREA[k].s,closeness:3,area:k}); });
       if(!spheres.length) spheres=AK.map(k=>({name:AREA[k].s,closeness:3,area:k}));
     }
     const hasLD=spheres.some(x=>x.closeness!==3);
-    const W=420,H=340,cx=210,cy=172,ry=.9, used=[], TOP=-Math.PI/2, near=(p,q)=>Math.abs(Math.atan2(Math.sin(p-q),Math.cos(p-q)));
+    const W=420,H=364,cx=210,cy=186,ry=.9;
     const orb={stays:[62,'#55634A','#46523C',7],waits:[102,'#A47A36','#7A5B26',5.5],goes:[140,'#B5AA98','#5E564B',4.5]};
     const ringOf=c=>c>=4?'stays':c===3?'waits':'goes';
     let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Your Galaxy">`;
     for(const [k,[r,col]] of Object.entries(orb)) svg+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="1" ${k==='goes'?'stroke-dasharray="3 5"':''}/>`;
     svg+=`<circle cx="${cx}" cy="${cy}" r="33" fill="#E7DFD0"/><circle cx="${cx}" cy="${cy}" r="24" fill="#6B1420"><title>${esc(nm)}</title></circle>${(()=>{ const ini=String(S.name||"").trim().charAt(0).toUpperCase(); return ini?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="500" font-size="30" fill="#F6EFE2">${ini.replace(/[&<>]/g,"")}</text>`:`<g transform="translate(${cx-16.2} ${cy-17.4}) scale(1.35)" fill="none" stroke="#F6EFE2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></g>`; })()}`;
     let dots='',labels='';
-    for(const [k,[r,col,ink,pr]] of Object.entries(orb)){
-      const its=spheres.filter(x=>ringOf(x.closeness)===k), n=its.length;
-      its.forEach((x,i)=>{
-        // start just past the ring's own label at the top, spread evenly
-        const phase={stays:.35,waits:1.05,goes:1.75}[k];
-        let a=TOP+.42+phase+(i/Math.max(n,1))*(2*Math.PI-.84);
-        for(let t=0;t<16&&(near(a,TOP)<.4||used.some(u=>near(u,a)<.34));t++) a+=.17;
-        used.push(a);
-        const px=cx+r*Math.cos(a), py=cy+r*ry*Math.sin(a), on=S.ga===x.area;
-        const c=Math.cos(a), sn=Math.sin(a), lx=px+c*(pr+7), ly=py+sn*(pr+7)+(sn>.3?9:sn<-.3?-2:3.5);
-        const anc=c>.25?'start':c<-.25?'end':'middle', word=String(x.name||'').toLowerCase().replace(/&amp;/g,'&');
-        let lines=[word]; if(word.length>12){ const m=word.indexOf(' ',Math.floor(word.length/2)-3); const cut=m>0?m:word.lastIndexOf(' '); if(cut>0) lines=[word.slice(0,cut),word.slice(cut+1)]; }
-        const ly0=lines.length>1&&sn<-.3?ly-12:lines.length>1&&Math.abs(sn)<=.3?ly-6:ly;
-        const tx=lines.map((w,li)=>`<tspan x="${lx.toFixed(1)}" ${li?'dy="13"':''}>${esc(w.length>18?w.slice(0,17)+'…':w)}</tspan>`).join('');
-        dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}">`+
-          `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr+9}" fill="transparent"/>`+
-          `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''} stroke="${on?'#2B2722':'none'}" stroke-width="${on?1.6:0}"/>`+
-          `<text x="${lx.toFixed(1)}" y="${ly0.toFixed(1)}" text-anchor="${anc}" font-family="Inter,system-ui,sans-serif" font-size="11.5" font-weight="${on?600:500}" fill="${ink}" stroke="#F1ECE3" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${tx}</text></g>`;
-      });
-    }
+    // every dream gets a spot where its name touches nothing else (same spacing as the Life Design Galaxy)
+    const lh=13, wrapW=t=>{ const L=[]; let c=''; String(t||'').toLowerCase().replace(/&amp;/g,'&').split(/\s+/).forEach(x=>{ if(c&&(c+' '+x).length>14){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
+    const hit=(p,q)=>Math.max(0,Math.min(p[2],q[2])-Math.max(p[0],q[0]))*Math.max(0,Math.min(p[3],q[3])-Math.max(p[1],q[1]));
+    const solid=[['CLOSEST',62],['NEXT',102],['STILL MINE',140]].map(([t,r])=>[cx-t.length*4.6-3,cy-r*ry-20,cx+t.length*4.6+3,cy-r*ry-5]).concat([[cx-34,cy-34,cx+34,cy+34]]);
+    const todo=[]; Object.keys(orb).forEach(k=>{ const g=spheres.filter(x=>ringOf(x.closeness)===k); g.forEach((x,i)=>todo.push({x,k,i,n:g.length,L:wrapW(x.name)})); });
+    let best=null;
+    for(let t=0;t<30&&(!best||best.cost>60);t++){ const done=[]; let cost=0;
+      todo.forEach(it=>{ const [r,,,pr]=orb[it.k], want=-Math.PI/2+(it.i+.5)/it.n*Math.PI*2+{stays:0,waits:.75,goes:.35}[it.k]+t*.21, w=Math.max(...it.L.map(l=>l.length))*6.3+2, h=it.L.length*lh, g=pr+5; let pick=null;
+        for(let q=0;q<60;q++){ const ang=want+(q%2?1:-1)*Math.ceil(q/2)*.105, c0=Math.cos(ang), s0=Math.sin(ang), px=cx+r*c0, py=cy+r*ry*s0, dot=[px-pr-2,py-pr-2,px+pr+2,py+pr+2];
+          [['start',px+g,px+g,py-h/2,(1-c0)*7],['end',px-g,px-g-w,py-h/2,(1+c0)*7],['middle',px,px-w/2,py+g-1,(1-s0)*8+2],['middle',px,px-w/2,py-g-h+1,(1+s0)*8+2]].forEach(([anc,lx,x0,y0,pen])=>{ const B=[x0,y0-1,x0+w,y0+h+2]; let c=pen+Math.abs(ang-want)*9+Math.max(0,4-B[0])*60+Math.max(0,B[2]-(W-4))*60+Math.max(0,4-B[1])*60+Math.max(0,B[3]-(H-2))*60;
+            solid.forEach(z=>{ c+=(hit(B,z)+hit(dot,z))*9; }); done.forEach(p=>{ c+=(hit(B,p.B)+hit(B,p.dot)*2+hit(dot,p.B)*2+hit(dot,p.dot)*2)*9; if(p.it.k===it.k) c+=Math.max(0,.6-Math.abs(Math.atan2(Math.sin(ang-p.ang),Math.cos(ang-p.ang))))*60; });
+            if(!pick||c<pick.c) pick={c,it,ang,px,py,anc,lx,y0,B,dot}; }); }
+        done.push(pick); cost+=pick.c; });
+      if(!best||cost<best.cost) best={cost,done}; }
+    (best?best.done:[]).forEach(({it,px,py,anc,lx,y0})=>{ const x=it.x, k=it.k, [,col,ink,pr]=orb[k], on=S.ga===x.area;
+      dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}">`+
+        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr+9}" fill="transparent"/>`+
+        `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''} stroke="${on?'#2B2722':'none'}" stroke-width="${on?1.6:0}"/>`+
+        `<text text-anchor="${anc}" font-family="Inter,system-ui,sans-serif" font-size="11.5" font-weight="${on?600:500}" fill="${ink}" stroke="#F1ECE3" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${it.L.map((w,li)=>`<tspan x="${lx.toFixed(1)}" y="${(y0+lh*(li+.8)).toFixed(1)}">${esc(w)}</tspan>`).join('')}</text></g>`; });
     svg+=dots+labels;
     svg+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#46523C">CLOSEST</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#7A5B26">NEXT</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" letter-spacing=".8" fill="#5E564B">STILL MINE</text>`;
     svg+='</svg>';
@@ -1064,7 +1069,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     try{
       const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'verify',token:tok})});
       const v=r.ok?await r.json():null;
-      if(v&&v.session){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; save(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); return; }
+      if(v&&v.session){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); return; }
     }catch(e){}
     toast('That link has expired. Ask for a fresh one from You.');
   })();
@@ -1231,8 +1236,11 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     const g=JSON.parse(decodeURIComponent(escape(atob(raw))));
     if(!g||!Array.isArray(g.items)) throw 0;
     const txt=v=>String(v||'').slice(0,400), arr=(v,n)=>(Array.isArray(v)?v:[]).slice(0,n);
-    const ld=g.v>=2?{name:txt(g.name).slice(0,40),spheres:arr(g.spheres,5).map(x=>({name:txt(x.name).slice(0,40),meaning:txt(x.meaning).slice(0,120),closeness:Math.min(5,Math.max(1,+x.closeness||3)),items:arr(x.items,6).map(y=>txt(y).slice(0,60))})),stars:arr(g.stars,8).map(y=>txt(y).slice(0,40)),values:arr(g.values,5).map(y=>txt(y).slice(0,40)),crew:Object.fromEntries(['pets','family','friends','hobbies','job','rather','path'].map(k=>[k,txt((g.crew||{})[k])])),moves:arr(g.moves,3).map(y=>txt(y).slice(0,160)),if_then:txt(g.if_then),workday:txt(g.workday)}:null;
-    return {northStar:String(g.northStar||'').slice(0,200),items:g.items.filter(x=>x&&x.t&&['stays','waits','goes'].includes(x.s)).map(x=>({t:String(x.t).slice(0,160),s:x.s,a:AK.includes(x.a)?x.a:areaOf(x.t,x.s==='waits'?'future':'work')})),ld,source:'life-design',updated:iso(today)};
+    const ld=g.v>=2?{name:txt(g.name).slice(0,40),spheres:arr(g.spheres,12).map(x=>({name:txt(x.name).slice(0,40),area:AK.includes(x.area)?x.area:'',meaning:txt(x.meaning).slice(0,120),closeness:Math.min(5,Math.max(1,+x.closeness||3)),items:arr(x.items,6).map(y=>txt(y).slice(0,60))})),stars:arr(g.stars,8).map(y=>txt(y).slice(0,40)),values:arr(g.values,5).map(y=>txt(y).slice(0,40)),crew:Object.fromEntries(['pets','family','friends','hobbies','job','rather','path'].map(k=>[k,txt((g.crew||{})[k])])),moves:arr(g.moves,3).map(y=>txt(y).slice(0,160)),if_then:txt(g.if_then),workday:txt(g.workday)}:null;
+    const day=g.dream&&typeof g.dream.day==='object'&&g.dream.day||{}, list=(v,n)=>arr(v,n).map(y=>txt(y).slice(0,60));
+    const dream=g.dream&&typeof g.dream==='object'?{name:txt(g.dream.name).slice(0,40),money:txt(g.dream.money),incomeGoal:txt(g.dream.incomeGoal),moreOf:list(g.dream.moreOf,12),lessOf:list(g.dream.lessOf,12),inspiration:String(g.dream.inspiration||'').slice(0,1500),day:Object.fromEntries(Object.keys(day).slice(0,6).map(k=>[k.slice(0,40),String(day[k]||'').slice(0,1500)]))}:undefined;
+    const c0=g.care&&typeof g.care==='object'?g.care:null, care=c0?Object.fromEntries(Object.entries({onHerMind:list(c0.onHerMind,14),looksAfter:list(c0.looksAfter,9),atHerBest:txt(c0.atHerBest).slice(0,40),speakToHer:txt(c0.speakToHer).slice(0,40),whenOverwhelmed:txt(c0.whenOverwhelmed).slice(0,40),protectedTime:list(c0.protectedTime,8)}).filter(([,v])=>v.length)):null;
+    return {dream,care,northStar:String(g.northStar||'').slice(0,200),items:g.items.filter(x=>x&&x.t&&['stays','waits','goes'].includes(x.s)).map(x=>({t:String(x.t).slice(0,160),s:x.s,a:AK.includes(x.a)?x.a:areaOf(x.t,x.s==='waits'?'future':'work')})),ld,source:'life-design',updated:iso(today)};
   }
 
   // Galaxy PDF from the Life Designer: the data rides inside the PDF as /FeralinaGalaxy (...)
@@ -1247,7 +1255,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     try{
       G=await readGalaxyPdf(file); gsave();
       if(G.ld&&G.ld.name&&!S.name){ S.name=G.ld.name; save(); }
-      S.galaxyAsked=true; save(); closeSheet(); renderAll(); go('galaxy'); toast('Your Galaxy is in. Welcome home.');
+      S.galaxyAsked=true; dropSamples(); save(); closeSheet(); renderAll(); go('galaxy'); toast('Your Galaxy is in. Welcome home.'); askRhythm();
     }catch(err){ toast('That file isn’t a Galaxy from the Life Designer. Try the PDF it gave you.'); }
   }
   $('#gpdf').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) takeGalaxyPdf(f); e.target.value=''; };
@@ -1300,10 +1308,17 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
     bg.querySelector('#gpdf2').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) takeGalaxyPdf(f); };
     document.addEventListener('keydown',escClose);
   }
+  // A Galaxy from another device never carries her cycle, so ask once.
+  function askRhythm(){ if(S.rhythmAsked||(!S.noCycle&&S.start)) return; setTimeout(()=>{ if($('.sheet-bg')) return; let yes=false;
+    const bg=sheetShell('Your rhythm','<div id="rhy"></div>'), el=bg.querySelector('#rhy'), shut=()=>{ S.rhythmAsked=true; save(); closeSheet(); renderAll(); };
+    const draw=()=>{ el.innerHTML=`<h2 class="greet" style="margin-top:14px">One last thing, <em>your rhythm.</em></h2><p class="lede">Should Feralina plan around a monthly cycle?</p><div class="chips"><button class="chip" type="button" id="ry" aria-pressed="${yes}">Yes, plan around my cycle</button><button class="chip" type="button" id="rn">No cycle right now</button></div>${yes?`<div class="field" style="margin-top:12px"><label for="rd">First day of your last period</label><input type="date" id="rd" max="${iso(new Date())}"></div><button class="btn solid" type="button" id="rk" style="width:100%">Save</button>`:''}<p class="fine">Menopause, birth control, pregnancy or anything else: choose no cycle and she uses a steady four-week rhythm.</p>`;
+      el.querySelector('#ry').onclick=()=>{ yes=true; draw(); }; el.querySelector('#rn').onclick=()=>{ S.noCycle=true; shut(); };
+      const k=el.querySelector('#rk'); if(k) k.onclick=()=>{ const v=el.querySelector('#rd').value; if(!v){ toast('Add the date, or choose no cycle.'); return; } S.noCycle=false; S.start=v; shut(); }; };
+    draw(); bg.querySelector('#sheetX').onclick=shut; document.addEventListener('keydown',escClose); },900); }
   // Getting to know her, for women who skip the Life Design
   const FOCUS=[['todos','My to-do list'],['inbox','My inbox'],['meals','Meals and errands'],['feelings','How I feel'],['me','Time for me']];
   function knowMe(bg){
-    const A=AREAS.map(([k,,f])=>[k,f]); const ans={name:S.name||'',age:S.age||'',cycle:S.noCycle?'no':'',start:S.start,focus:[],most:[],less:[]};
+    const A=AREAS.map(([k,,f])=>[k,f]); const ans={name:S.name||'',age:S.age||'',cycle:S.rhythmAsked?(S.noCycle?'no':'yes'):'',start:S.rhythmAsked&&!S.noCycle?S.start:'',focus:[],most:[],less:[]};
     const steps=[
       ()=>`<h2 class="greet" style="margin-top:14px">First, <em>your name.</em></h2><div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div>`,
       ()=>`<h2 class="greet" style="margin-top:14px">Your <em>age group.</em></h2><p class="lede">So meals, workouts and shopping fit you.</p><div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>`<button class="chip" type="button" data-k="age" data-v="${x}" aria-pressed="${ans.age===x}">${x}</button>`).join('')}</div>`,
@@ -1325,7 +1340,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
       if(k==='focus'||k==='most'||k==='less'){ const arr=ans[k], max={focus:5,most:3,less:2}[k]; const j=arr.indexOf(v); if(j>=0) arr.splice(j,1); else if(arr.length<max) arr.push(v); else { toast(`Up to ${max}.`); return; } }
       draw(); };
     const finish=()=>{
-      S.name=ans.name||S.name; S.age=ans.age; S.noCycle=ans.cycle==='no'; if(ans.cycle==='yes'&&ans.start) S.start=ans.start;
+      S.name=ans.name||S.name; S.age=ans.age; S.noCycle=!(ans.cycle==='yes'&&ans.start); if(!S.noCycle) S.start=ans.start; S.rhythmAsked=true;
       S.focus=ans.focus; S.close={}; ans.most.forEach((k,n)=>S.close[k]=n===0?5:4); ans.less.forEach(k=>S.close[k]=1);
       S.known=true; S.galaxyAsked=true; save(); closeSheet(); renderAll();
       toast(`Thank you${S.name?', '+S.name:''}. She’ll keep learning as you yap.`);
@@ -1334,7 +1349,7 @@ Return JSON only: {"emails":[{"from":"sender name","email":"sender email address
   }
 
   if(location.hash.startsWith('#galaxy=')){
-    try{ G=readGalaxyCode(location.hash.slice(8)); gsave(); setTimeout(()=>{ go('galaxy'); toast('Your Galaxy is in. Welcome home.'); },50); }catch(err){ setTimeout(()=>toast('That Galaxy link didn\u2019t read. Copy the code instead.'),50); }
+    try{ const inc=readGalaxyCode(decodeURIComponent(location.hash.slice(8))), key=x=>JSON.stringify(x.items.map(y=>[y.t,y.s])); if(!(G.source==='life-design'&&key(G)===key(inc))){ G=inc; gsave(); } if(G.ld&&G.ld.name&&!S.name) S.name=G.ld.name; S.galaxyAsked=true; dropSamples(); save(); setTimeout(()=>{ go('galaxy'); toast('Your Galaxy is in. Welcome home.'); askRhythm(); },50); }catch(err){ setTimeout(()=>toast('That Galaxy link didn\u2019t read. Copy the code instead.'),50); }
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){}
   }
   if(location.hash==='#yap') go('yap');

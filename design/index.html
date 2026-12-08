@@ -355,7 +355,7 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
   <div class="emailme"><input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="Email me my Life Design" value="${esc(D.email||'')}"><button class="btn ghost" id="emgo" type="button">Send</button></div>
-  <p class="hint" id="emnote"></p>
+  <p class="hint" id="emnote">Your letter, and a link that carries your Galaxy to any device. April receives your name and email, but not your answers.</p>
   <section class="invite" aria-labelledby="invh">
     <p class="eyebrow">The next step</p>
     <h2 id="invh">Let her carry it with you.</h2>
@@ -452,7 +452,7 @@ async function loadFocuses(){
 }
 async function loadLetter(){
   const top=tierList(); const v=await api('dream',{stage:'letter',answers:answersForAI(),top:top.filter(x=>x.closeness===5).map(x=>x.name),next:top.filter(x=>x.closeness===3).map(x=>x.name),rest:top.filter(x=>x.closeness===1).map(x=>x.name)});
-  if(v&&Array.isArray(v.paras)&&v.paras.length){ D.letter={paras:v.paras.slice(0,5).map(p=>String(p).replace(/—|–/g,', ').slice(0,900))}; D.northStar=String(v.northStar||'').replace(/—|–/g,', ').slice(0,140); D.products=Array.isArray(v.products)?v.products.slice(0,3):[]; }
+  if(v&&Array.isArray(v.paras)&&v.paras.length){ D.letter={paras:v.paras.slice(0,5).map(p=>String(p).replace(/—|–/g,', ').slice(0,900)),seal:String(v.seal||'')}; D.northStar=String(v.northStar||'').replace(/—|–/g,', ').slice(0,140); D.products=Array.isArray(v.products)?v.products.slice(0,3):[]; }
   else { D.letter=localLetter(); D.northStar=''; D.products=[]; }
   save(); handOff(); if(STEPS[D.step]==='result') render();
 }
@@ -494,10 +494,10 @@ async function makeCanvas(kind){
 async function download(kind){ const c=await makeCanvas(kind); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(kind==='lock'?'galaxy-lock-screen.png':'galaxy.png'); a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 
 // ---------- the Life Design PDF (the Assistant reads the Galaxy hidden inside it) ----------
-function galaxyCode(){
-  const sp=tierList();
+function galaxyCode(short){
+  const sp=tierList(), dream=answersForAI(); if(short){ dream.inspiration=dream.inspiration.slice(0,200); for(const k in dream.day) dream.day[k]=dream.day[k].slice(0,260); } // kept small enough to live in a link
   const g={v:3,northStar:D.northStar||'',name:D.name||'',items:sp.map(x=>({t:x.name.charAt(0).toUpperCase()+x.name.slice(1),s:x.closeness===5?'stays':'waits',a:x.area})),
-    spheres:sp.slice().sort((a,b)=>b.closeness-a.closeness).map(x=>({name:x.name,closeness:x.closeness,area:x.area,meaning:'',items:[]})),stars:[],values:[],dream:answersForAI()};
+    spheres:sp.slice().sort((a,b)=>b.closeness-a.closeness).map(x=>({name:x.name,closeness:x.closeness,area:x.area,meaning:'',items:[]})),stars:[],values:[],dream,care:careForAssistant()};
   return btoa(unescape(encodeURIComponent(JSON.stringify(g))));
 }
 function loadScript(src){ return new Promise((res,rej)=>{ if(window.jspdf) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
@@ -572,7 +572,7 @@ function wire(key){
   if(key==='result'&&D.letter){ $('#dlg').onclick=()=>download('galaxy'); $('#dll').onclick=()=>download('lock'); $('#dlp').onclick=e=>savePdf(e.currentTarget);
     $('#em').oninput=e=>{ D.email=e.target.value.trim().slice(0,120); save(); };
     $('#emgo').onclick=async()=>{ const em=D.email, note=$('#emnote'); if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em||'')){ note.textContent='Add your email first.'; return; }
-      note.textContent='Sending…'; const v=await api('lead',{email:em,name:D.name,northStar:D.northStar,top:tierList().filter(x=>x.closeness===5).map(x=>x.name),paras:(D.letter&&D.letter.paras)||[]});
+      note.textContent='Sending…'; const v=await api('lead',{email:em,name:D.name,northStar:D.northStar,top:tierList().filter(x=>x.closeness===5).map(x=>x.name),paras:(D.letter&&D.letter.paras)||[],seal:(D.letter&&D.letter.seal)||'',galaxy:galaxyCode(true)});
       note.textContent=v?'Sent. Check your inbox, and your spam folder just in case.':'That did not send. Save the PDF instead, and try again later.';
       const S0=store.get(SKEY)||{}; if(!S0.email){ S0.email=em; store.set(SKEY,S0); } };
     $('#restart').onclick=()=>{ if(confirm('Start your Life Design over? Your answers will be cleared.')){ D={step:0,name:D.name,email:D.email,board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[]}; save(); render(); } }; }
