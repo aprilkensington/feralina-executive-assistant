@@ -431,7 +431,7 @@ with sync_playwright() as p:
             view(pg, v); report[f'ea-{v}-{w}'] = pg.evaluate(A11Y)
     check(pg.evaluate("(()=>{document.querySelector(`[data-go='today']`).click(); const t=document.querySelector('#yapq'); t.focus(); return getComputedStyle(t.closest('.bubble')).outlineStyle;})()") == 'solid', 'Yap field shows a visible focus ring')
     groups = pg.evaluate("()=>['today','tomorrow','week','month','waiting','ideas','worries','letgo'].map(k=>{const d=document.createElement('div'); d.className='bucket bk-'+k; document.body.appendChild(d); const c=getComputedStyle(d).backgroundColor; d.remove(); return c;})")
-    want = ['rgb(91, 70, 62)', 'rgb(85, 97, 107)', 'rgb(107, 101, 91)', 'rgb(95, 102, 86)', 'rgb(110, 102, 92)', 'rgb(119, 96, 90)', 'rgb(102, 96, 106)', 'rgb(111, 104, 95)']
+    want = ['rgb(251, 248, 242)', 'rgb(241, 225, 222)', 'rgb(230, 237, 246)', 'rgb(231, 234, 219)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)']  # approved 2026-12-09: each horizon its own tint
     check(groups == want, f'sort-group colours ({groups})')
     pg.close()
     pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'yap'); report['ea-yap-guest'] = pg.evaluate(A11Y)
@@ -440,7 +440,7 @@ with sync_playwright() as p:
     pg.fill('#yapq', 'book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('.sheet #shareyes', timeout=4000)
     report['ea-consent-sheet'] = pg.evaluate(A11Y)
     bgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).backgroundColor"); fgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).color")
-    check(bgc == 'rgb(107, 15, 31)' and fgc == 'rgb(251, 241, 234)', f'Include it uses the primary tier ({bgc} / {fgc})')
+    check(bgc == 'rgb(43, 39, 34)' and fgc == 'rgb(251, 248, 242)', f'Include it uses the primary tier ({bgc} / {fgc})')  # near-black primary, approved 2026-12-09
     pg.locator('.sheet').screenshot(path=f'{SHOTS2}/consent-sheet.png'); pg.close()
     pg = ctx.new_page(); pg.goto(BASE + '/design/')
     for step in [0, 3, 4, 8, 14, 15, 16]:
@@ -460,7 +460,7 @@ with sync_playwright() as p:
     for v in ['yap', 'inbox', 'galaxy', 'me']:
         view(pg, v); hb = pg.locator('#cbar').bounding_box()
         check(pg.locator('#cbar').is_visible() and not pg.locator('#fullhead').is_visible() and 54 <= hb['height'] <= 60 and pg.inner_text('#ctitle'), f'{v}: compact header bar ({hb["height"]:.0f}px)')
-    check(pg.locator('.gdivider').count() == 0 and pg.evaluate("getComputedStyle(document.querySelector('.frame'),'::before').content") in ('none', 'normal'), 'no gold diamond rule or crest ornament')
+    check(pg.locator('.gdivider').count() == 1, 'one gold diamond rule above the greeting (approved 2026-12-09)')
     view(pg, 'today')
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
     check('Pay the electric bill' in pg.inner_text('#moves'), 'after a sort, today items join Your moves today')
@@ -512,7 +512,7 @@ with sync_playwright() as p:
 
     # B10. Copy.
     pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
-    check('Yap, sort, flow. She carries the mental load.' in t and 'Sort it for me' in pg.inner_text('#yapqgo'), 'tagline and Sort it for me')
+    check('Yap, sort, flow. She handles the mental overload.' in t and 'Sort it for me' in pg.inner_text('#yapqgo'), 'tagline and Sort it for me')
     pg.click('#joingo'); t = pg.inner_text('.sheet')
     check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
