@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FERALINA Executive Assistant</title>
+<title>Feralina AI Executive Assistant</title>
 <meta name="theme-color" content="#E7DECD">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -463,22 +463,99 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 .decide .opt span{font-size:13.5px}.decide .opt i{opacity:.7}
 .decide p{margin:2px 0;font-size:14px}
 .decidebox textarea{width:100%;box-sizing:border-box}
+
+/* ===== Launch pass (Batch 2 and 3): one primary tier, open-paper header, accessibility ===== */
+:root{--burgundy:#6B0F1F;--placeholder:#7F5F62;--velvet:none;--line-strong:#9C7F76}
+:focus-visible{outline:2px solid #4A0F1C!important;outline-offset:2px}
+/* primary tier: burgundy with cream text, everywhere */
+.btn.solid,.yapcta,.mtile .msend,.upl,#joingo{background:#6B0F1F linear-gradient(#781829,#5C1424)!important;color:#FBF1EA!important;font-style:normal}
+.btn.solid[disabled]{opacity:.6}
+.tabs{background:#4A0F1C linear-gradient(#5C1424,#43101A)!important}
+.tab{color:#F4E6DC!important}
+.tab[aria-current="page"]{color:#FFF8F0!important;text-decoration:underline;text-underline-offset:3px}
+.tab[aria-current="page"] svg{background:rgba(255,248,240,.16)!important;box-shadow:inset 0 0 0 1px rgba(255,248,240,.55)}
+::placeholder,textarea::placeholder,input::placeholder{color:#7F5F62!important;opacity:1}
+.bubble textarea::placeholder{color:#4E5F73!important}
+.bubble:focus-within{outline:2px solid #4A0F1C;outline-offset:4px}
+.bubble textarea:focus-visible{outline:none!important}
+/* open-paper header: full on Today, compact elsewhere */
+.ldhead{margin:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:calc(14px + var(--safe-t)) var(--pad) 4px!important}
+.frame::before{content:none!important}
+.cbar{display:none;align-items:center;gap:10px;min-height:56px;padding:var(--safe-t) var(--pad) 0;border-bottom:1px solid var(--line)}
+.cbar img{width:38px;height:auto;display:block}
+.cbar b{font-weight:500;letter-spacing:.28em;font-size:13.5px;color:var(--ink)}
+.cbar .ctitle{margin-left:auto;font-style:italic;font-size:20px;color:var(--ink)}
+body:not(.v-today) .ldhead{display:none}
+body:not(.v-today) .cbar{display:flex}
+/* sort groups: calm linen with readable headings */
+.bk-today{background-color:#5B463E!important}.bk-tomorrow{background-color:#55616B!important}.bk-week{background-color:#6B655B!important}.bk-month{background-color:#5F6656!important}
+.bk-waiting{background-color:#6E665C!important}.bk-ideas{background-color:#77605A!important}.bk-worries{background-color:#66606A!important}.bk-letgo{background-color:#6F685F!important;opacity:1!important}
+.bucket h3{color:#F4ECE2!important}
+/* hit areas */
+.move .x{width:44px;height:44px;flex:none}
+.item .act,.bucket .act{min-height:44px;min-width:44px}
+.chip,.rw .chip{min-height:44px}
+.act.ghost.tiny{min-height:44px;padding:6px 12px}
+.link{min-height:44px}
+/* honest states */
+.fallback{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0 0;box-shadow:var(--raised)}
+.fallback p{margin:0;font-size:15.5px;font-style:italic}
+.freesort{background:var(--card);border-radius:14px;padding:14px;margin:14px 0 0;box-shadow:var(--raised)}
+.freesort p{margin:0 0 10px;font-size:15.5px}
+.sortsum{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:var(--raised)}
+.sortsum p{margin:0 0 6px;font-size:17px}
+.sortsum .link{margin-right:16px}
+/* toast with undo */
+.toast{display:flex;align-items:center;gap:12px}
+.toast.undo{pointer-events:auto}
+.toast button{border:0;background:none;color:#FBF1EA;font:inherit;font-weight:600;text-decoration:underline;min-height:44px;min-width:44px;padding:0 6px}
+/* destructive, kept apart */
+.danger{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-strong)}
+.btn.destroy{color:#8A1C1C!important;box-shadow:inset 0 0 0 1.5px #8A1C1C!important;background:transparent!important}
+.helpcard p{margin:0 0 12px;font-size:16px}
+.helpcard a{color:var(--oxblood)}
+/* inbox */
+.mail .tools2{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.rwrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.rwrow .rwl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink-soft);flex:none}
+.rwrow .rw{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:2px;scrollbar-width:none}
+.rwrow .rw .chip{flex:none;font-size:14px;box-shadow:inset 0 0 0 1px rgba(120,90,70,.35)!important;background:transparent!important}
+.mail .done{margin-left:auto}
+/* galaxy items open a small sheet */
+.gitem{display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;min-height:48px}
+.gitem small{display:block;font-size:13px;color:var(--ink-soft)}
+.northbox .link{display:block;margin:6px auto 0}
+/* what she knows */
+.knows .krow{padding:10px 0;border-bottom:1px solid var(--line)}
+.knows .krow:last-child{border-bottom:0}
+.knows .khead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.knows .khead span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--ink-soft)}
+.knows .khead .link{min-height:44px;font-size:14px}
+.knows input:not([type=checkbox]),.knows select,.knows textarea{width:100%;padding:10px 12px;min-height:44px;font-size:16px}
+.knows .chips{gap:6px}
+.knows .chip{font-size:15px;padding:6px 12px}
+.sheet .confirm dl{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin:10px 0;font-size:15.5px}
+.sheet .confirm dt{color:var(--ink-soft)}.sheet .confirm dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet .btnrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.sheet .btnrow .btn{flex:1;min-height:48px}
+body.locked{overflow:hidden}
+.sheet select{min-height:44px;padding:8px 12px;width:100%}
+.phase .nowtag{background:#4A0F1C!important;color:#FBF1EA!important}
+.whyc summary i{color:var(--ink)!important}
 </style>
 </head>
-<body>
+<body class="v-today">
 <div class="app">
-  <header class="paper ldhead">
-    
+  <header class="paper ldhead" id="fullhead">
     <div class="ldmark"><img src="/design/art/hare.png" alt="FERALINA AI"><b>FERALINA AI</b><small>EXECUTIVE ASSISTANT</small></div>
     <div class="datechip" id="datechip"></div>
-    <p class="tagline"><b>Yap, sort, flow.</b> She handles the mental overload.</p>
+    <p class="tagline"><b>Yap, sort, flow.</b> She carries the mental load.</p>
   </header>
+  <header class="cbar" id="cbar"><img src="/design/art/hare.png" alt=""><b>FERALINA AI</b><span class="ctitle" id="ctitle"></span></header>
   <div class="joinbar" id="joinbar" hidden><p>Hand her the mental load. $39 a month.</p><button class="btn small" id="joingo" type="button">Join Feralina</button></div>
 
   <main class="main" id="main">
     <!-- TODAY -->
     <section data-view="today">
-      <div class="gdivider" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none"><defs><linearGradient id="gdg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#C9A15A" stop-opacity="0"/><stop offset=".2" stop-color="#B8913F"/><stop offset=".5" stop-color="#D4A955"/><stop offset=".8" stop-color="#B8913F"/><stop offset="1" stop-color="#C9A15A" stop-opacity="0"/></linearGradient></defs><g transform="translate(0,1)"><path d="M146 8l4-4 4 4-4 4zM155 8l5-5 5 5-5 5zM166 8l4-4 4 4-4 4z" fill="#fff" fill-opacity=".6"/></g><path d="M0 8H136M184 8H320" stroke="url(#gdg)" stroke-width="1.6"/><path d="M146 8l4-4 4 4-4 4zM166 8l4-4 4 4-4 4z" fill="#C9A15A"/><path d="M155 8l5-5 5 5-5 5z" fill="#D9B46A"/></svg></div>
       <div class="frame"><h1 class="greet" id="greet"></h1>
       <p class="lede" id="lede"></p></div>
 
@@ -488,7 +565,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
         <div class="bbar">
           <button class="mic" id="micq" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
-          <button class="btn solid small" id="yapqgo" type="button">Sort it</button>
+          <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
         </div>
       </div>
       <div id="yapqout"></div>
@@ -541,7 +618,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 
     <!-- YAP -->
     <section data-view="yap" hidden>
-      <div class="frame small"><h1 class="title" style="margin:2px 0 0">Yap</h1></div>
+      <h1 class="sr">Yap</h1>
       <div class="bubble big">
         <label for="yap" class="sr">Yap</label>
         <textarea id="yap" placeholder="Head full? Yap it all out. Any order, half sentences welcome. Feralina will sort it."></textarea>
@@ -560,9 +637,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     <!-- INBOX -->
     <section data-view="inbox" hidden>
       <div class="frame"><h1 class="title">Inbox</h1>
-      <p class="lede">Only what actually needs you. Paste the emails sitting on your chest and Feralina sorts them, with a short reply drafted for anything that needs one.</p></div>
+      <p class="lede">Paste the emails weighing on you. She tells you which need you and drafts the replies.</p></div>
       <div style="margin-top:16px">
-        <textarea class="yapbox" id="mailin" style="min-height:120px" placeholder="Paste one or more emails here. Include who it's from and the message."></textarea>
+        <textarea class="yapbox" id="mailin" style="min-height:120px" placeholder="Include who each one is from"></textarea>
       </div>
       <div class="yapbar"><span class="grow"></span><button class="btn solid" id="mailgo" type="button">Sort my inbox</button></div>
       <p class="mode" id="mailmode"></p>
@@ -581,13 +658,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       <p class="lede">You at the center, your whole life around you. Tap any part to see what's there. Everything you yap lands in its place.</p></div>
       <div id="ldwrap"></div>
       <div class="galaxy" id="galaxy"></div>
-      <div class="frame small"><p class="north" id="north" style="margin:0"></p></div>
+      <div class="frame small northbox"><p class="north" id="north" style="margin:0"></p>
+        <div class="field" id="northedit" hidden style="margin:0"><label for="northin">Your north star, in one line</label><input id="northin" maxlength="140"></div>
+        <button class="link" id="northgo" type="button">Edit</button></div>
       <div id="area"></div>
       <h2 class="sec">From Life Design</h2>
       <div class="card">
-        <div class="field"><label for="northin">Your north star, in one line</label><input id="northin" maxlength="140"></div>
         <p style="margin:0 0 10px;font-size:14.5px">Did your Life Design on another phone or computer? Upload its PDF and Feralina sets everything up for you.</p>
-        <label class="upl" for="gpdf">Upload my Galaxy PDF</label><input type="file" id="gpdf" accept="application/pdf,.pdf" hidden>
+        <label class="upl" for="gpdf">Upload your Life Design PDF</label><input type="file" id="gpdf" accept="application/pdf,.pdf" hidden>
         <p style="margin:14px 0 10px;font-size:13.5px;color:var(--ink-soft)">Or paste a Galaxy code.</p>
         <div class="addrow" style="margin:0"><input id="gcode" placeholder="Galaxy code" aria-label="Galaxy code" autocomplete="off"><button class="btn" id="gimport" type="button">Bring it in</button></div>
       </div>
@@ -612,11 +690,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 
     <!-- YOU -->
     <section data-view="me" hidden>
-      <div class="frame small"><h1 class="title" style="margin:2px 0 0">You</h1></div>
-      <div class="card" style="margin-top:16px">
-        <div class="field"><label for="name">Your first name</label><input id="name" maxlength="40" autocomplete="given-name"></div>
-        <div class="field"><label for="age">Your age group</label><select id="age" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px"><option value="">Prefer not to say</option><option>20s</option><option>30s</option><option>40s</option><option>50s</option><option>60s+</option></select></div>
-        <p class="fine" style="margin:-4px 2px 12px">Feralina uses this to tailor meal, fitness and shopping links to you.</p>
+      <h1 class="sr">You</h1>
+      <h2 class="sec" style="margin-top:22px">What Feralina knows about you</h2>
+      <div class="card knows" id="knows"></div>
+      <div class="card" style="margin-top:12px">
         <div class="toggle"><span>Calm mode (no animation)</span><input type="checkbox" class="switch" id="calm" aria-label="Calm mode"></div>
         <button class="link" data-go="rhythm" type="button">Rhythm settings</button>
       </div>
@@ -663,14 +740,27 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
         <p class="fine" id="sharenote" style="margin:-4px 0 12px"></p>
         <p class="fine" style="margin:0 0 12px"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn small" id="export">Copy my data</button>
-          <button class="btn small" id="reset">Start fresh</button>
+          <button class="btn small" id="backup" type="button">Save a backup</button>
+          <label class="btn small" for="restorefile" id="restore" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup</label><input type="file" id="restorefile" accept="application/json,.json" hidden>
+          <button class="btn small" id="export" type="button">Copy my data</button>
         </div>
+        <div class="danger">
+          <p class="fine" style="margin:0 0 8px">Clears everything Feralina keeps on this phone.</p>
+          <button class="btn small destroy" id="reset" type="button">Start fresh</button>
+        </div>
+      </div>
+
+      <h2 class="sec">Help and account</h2>
+      <div class="card helpcard">
+        <p><b>Questions?</b> <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a></p>
+        <p><b>Manage or cancel membership.</b> Use the customer portal link in your purchase receipt, or email us and we'll cancel it for you. <a href="mailto:hello@aprilkensington.com?subject=Cancel%20my%20membership">Email to cancel</a></p>
+        <p><b>Delete my data.</b> Clear this phone with Start fresh above, and email us to delete your member record. <a href="mailto:hello@aprilkensington.com?subject=Delete%20my%20data">Email to delete my data</a></p>
+        <p class="fine" style="margin:0"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
       </div>
       <p class="fine" id="advicenote">Feralina is a planning assistant. She doesn't give medical, mental health, legal or financial advice.</p>
       <p class="fine">If you're struggling, talking with a licensed therapist can help: <a href="https://www.betterhelp.com" target="_blank" rel="noopener">BetterHelp</a>. If you might be in danger, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, or call your local emergency number.</p>
       <p class="fine">To keep it on your phone: open in Safari, tap Share, then Add to Home Screen.</p>
-      <p class="foot">FERALINA AI · April Kensington</p>
+      <p class="foot">Feralina AI · April Kensington</p>
     </section>
   </main>
 
@@ -707,6 +797,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     {name:'Planet Fitness',url:'',goals:['strength','cardio','walking']},
     {name:'Online coaching program',url:'',goals:['strength','pilates','yoga']}
   ];
+  const TAGLINE='<b>Yap, sort, flow.</b> She carries the mental load.';
   const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t lightening your mental load within 30 days, email hello@aprilkensington.com for a full refund. No questions asked.';
   const PRIVACY_URL='/legal/privacy.html', REFUND_URL='/legal/refund.html', THERAPY_URL='https://www.betterhelp.com';
   const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't lightening your mental load within 30 days, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
@@ -717,7 +808,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   const today=new Date(); today.setHours(0,0,0,0);
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const DAY=864e5;
-  const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const DKEY='feralina.design.v1', ALLKEYS=[KEY,GKEY,DKEY];
+  const FULL_MSG="Your phone's storage for Feralina is full. Save a backup, then clear old yaps.";
+  const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v)); return true;}catch(e){ if(e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014)) toast(FULL_MSG); return false; }}};
 
   const SAMPLE_MAIL=[
     {from:'Jen Alvarez',email:'jen@example.com',subject:'Shoot date for the new campaign?',verdict:'today',why:'She is holding the photographer until tomorrow.',reply:'Hi Jen, Thursday the 10th works for me. Morning light if we can. Thank you for holding it.'},
@@ -763,7 +857,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   /* ---------- Links agent ---------- */
   const enc=encodeURIComponent;
   const amz=q=>'https://www.amazon.com/s?k='+enc(q)+(AMAZON_TAG?'&tag='+enc(AMAZON_TAG):'');
-  const AMZ_NOTE=()=>AMAZON_TAG?'<p class="fine" style="margin:8px 2px 0">As an Amazon Associate, Feralina earns from qualifying purchases.</p>':'';
+  const AMZ_LINE='Some links are Amazon links. Feralina may earn a small commission.';
+  const AMZ_NOTE=()=>`<p class="fine amznote" style="margin:8px 2px 0">${AMZ_LINE}</p>`;
   const LINK={
     recipe:[q=>'https://www.google.com/search?q='+enc(q+' recipes'),'Recipes'],
     shop:[q=>amz(q),'Shop'],
@@ -852,20 +947,30 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   let G=store.get(GKEY)||gDefault();
   // The examples are only for visitors looking around. They never appear as a real woman's own life.
   function dropSamples(){ const D0=defaults(), ex=new Set(D0.moves.map(m=>m.t));
-    S.moves=S.moves.filter(m=>!ex.has(m.t)); if(S.mailSample){ S.mails=[]; S.mailSample=false; }
+    ex.forEach(t=>gone.add(t)); S.moves=S.moves.filter(m=>!ex.has(m.t)); if(S.mailSample){ S.mails=[]; S.mailSample=false; }
     if(JSON.stringify(S.biz)===JSON.stringify(D0.biz)) S.biz={rev:0,goal:0,sales:0,aud:0,leads:0};
     if(G.source==='sample') G={northStar:'',items:[],source:'',updated:iso(today)}; }
   G.items.forEach(x=>{ if(!AK.includes(x.a)) x.a=areaOf(x.t,x.s==='waits'?'future':'work'); });
-  const save=()=>store.set(KEY,S), gsave=()=>{G.updated=iso(today);store.set(GKEY,G)};
+  // Moves removed in this tab, so a save never brings them back from another tab's copy.
+  const gone=new Set();
+  // Re-read her saved copy right before each save and keep any move another tab added.
+  const save=()=>{ const cur=store.get(KEY);
+    if(cur&&Array.isArray(cur.moves)){ const have=new Set(S.moves.map(m=>m.t)); cur.moves.forEach(m=>{ if(m&&m.t&&!have.has(m.t)&&!gone.has(m.t)){ S.moves.push(m); have.add(m.t); } }); }
+    store.set(KEY,S); };
+  const gsave=()=>{G.updated=iso(today);store.set(GKEY,G)};
 
-  if(S.movesDate!==iso(today)){ S.moves=S.moves.filter(m=>!m.d); S.movesDate=iso(today); }
+  if(S.movesDate!==iso(today)){ S.moves.filter(m=>m.d).forEach(m=>gone.add(m.t)); S.moves=S.moves.filter(m=>!m.d); S.movesDate=iso(today); }
   if(S.close&&typeof S.close==='object'){ S.closeness=Object.assign({},S.closeness||{},S.close); S.close=''; } // older saves kept closeness under the evening note's name
   if(S.closeDate!==iso(today)){ S.close=''; S.closeDate=iso(today); }
   if(G.source==='life-design'||S.memberOk){ dropSamples(); store.set(KEY,S); }
   if(S.nsDate!==iso(today)) S.ns=null;
   if(S.feelDate!==iso(today)) S.feel=null;
 
-  function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2400); }
+  function toast(t,undo){ const el=$('#toast'); el.textContent=t; el.classList.toggle('undo',!!undo);
+    if(undo){ const b=document.createElement('button'); b.type='button'; b.textContent='Undo'; b.onclick=()=>{ clearTimeout(toast.t); el.classList.remove('show','undo'); undo(); }; el.appendChild(b); }
+    el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show','undo'),undo?6000:2400); }
+  // Six seconds to take back anything that removes her words.
+  const undoToast=(msg,fn)=>toast(msg,fn);
 
   /* ---------- Rhythm ---------- */
   // Planning themes for each week of her rhythm. Never about energy, hormones or bodies.
@@ -908,23 +1013,35 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     window.claude.use('dictation').then(d=>{ if(d){dictation=d; setupMic();} }).catch(()=>{});
   }
   // The browser sends only typed fields. Feralina's instructions live on the server.
+  // Returns {mode, reason, v}. mode: ai | limit | auth | local. reason: offline, 401, 429, 5xx, timeout, network, http, bad.
   async function askAI(task,fields){
+    if(navigator.onLine===false) return {mode:'local',reason:'offline',v:null};
+    const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),25000);
     try{
-      const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},fields))});
-      if(r.status===429){ const e=await r.json().catch(()=>({})); if(e&&e.error==='daily_limit'){ toast(LIMIT_MSG); return {mode:'limit',v:null}; } }
-      if(r.ok){ const v=await r.json(); if(v&&!v.error) return {mode:'ai',v}; }
-    }catch(e){}
-    return {mode:'local',v:null};
+      const r=await fetch('/api/ai',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},fields))});
+      if(r.status===429){ const e=await r.json().catch(()=>({})); if(e&&e.error==='daily_limit'){ toast(LIMIT_MSG); return {mode:'limit',reason:'429',v:null}; } return {mode:'local',reason:'429',v:null}; }
+      if(r.status===401){ signinEnded(); return {mode:'auth',reason:'401',v:null}; }
+      if(r.ok){ const v=await r.json().catch(()=>null); if(v&&!v.error) return {mode:'ai',reason:'',v}; return {mode:'local',reason:'bad',v:null}; }
+      return {mode:'local',reason:r.status>=500?'5xx':'http',v:null};
+    }catch(e){ return {mode:'local',reason:e&&e.name==='AbortError'?'timeout':navigator.onLine===false?'offline':'network',v:null}; }
+    finally{ clearTimeout(tm); }
   }
+  const ENDED_MSG='Your sign-in has ended. Send yourself a fresh link.';
+  let endedNote='';
+  // The server no longer knows her: clear membership on this phone and point her to a fresh link.
+  function signinEnded(){ S.member=''; S.session=''; S.memberOk=false; save(); endedNote=ENDED_MSG; renderAll(); toast(ENDED_MSG); }
   let forcePreview=false;
+  // Non-members: one quick on-device sort a day.
+  const freeLeft=()=>!isMember()&&S.freeSortDate!==iso(today);
   const isMember=()=>!forcePreview&&!!S.memberOk;
   const OFFER=`<div class="member">
       <p class="eyebrow">Membership</p>
       <h2>Hand her the chaos.</h2>
-      <p>Brain dump it all. She carries the mental load.</p>
+      <p>Yap it all out. She carries the mental load.</p>
       <ul>
         <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
-        <li>Your inbox read for what truly needs you, with replies drafted in your voice</li>
+        <li>Paste the emails weighing on you. She tells you which need you and drafts the replies</li>
+        <li>Break it down and Help me decide, whenever you're stuck</li>
         <li>Quick questions that clear up anything unclear</li>
         <li>Your Galaxy from Life Design guiding every priority</li>
       </ul>
@@ -955,18 +1072,40 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   function openSheet(){
     if($('.sheet-bg')) return;
     const bg=document.createElement('div'); bg.className='sheet-bg';
-    bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Membership"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0"><b>Yap, sort, flow.</b> She handles the mental overload.</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px;color:var(--ink);flex:none">×</button></div></header><div class="sheet-in">${OFFER}</div></div>`;
+    bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Membership"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0">${TAGLINE}</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px;color:var(--ink);flex:none">×</button></div></header><div class="sheet-in">${OFFER}</div></div>`;
     document.body.appendChild(bg); wireOffer(bg);
-    bg.querySelector('#sheetX').onclick=closeSheet; bg.onclick=e=>{ if(e.target===bg) closeSheet(); };
-    document.addEventListener('keydown',escClose);
-    setTimeout(()=>{ const b=bg.querySelector('#joinBtn'); if(b) b.focus(); },30);
+    bg.querySelector('#sheetX').onclick=()=>closeSheet(); bg.onclick=e=>{ if(e.target===bg) closeSheet(); };
+    modalOpen(bg,bg.querySelector('#joinBtn'));
   }
-  function escClose(e){ if(e.key==='Escape') closeSheet(); }
-  function closeSheet(){ const bg=$('.sheet-bg'); if(bg) bg.remove(); document.removeEventListener('keydown',escClose); }
+  /* Sheets are modal: the app behind is inert, the page does not scroll, Tab stays inside, Escape closes, focus returns to the opener. */
+  let opener=null;
+  const focusables=r=>[...r.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([hidden]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(e=>e.getClientRects().length);
+  function modalOpen(bg,first){
+    if(!opener||!document.body.contains(opener)) opener=document.activeElement;
+    const app=$('.app'); app.inert=true; document.body.classList.add('locked');
+    document.removeEventListener('keydown',sheetKeys); document.addEventListener('keydown',sheetKeys);
+    setTimeout(()=>{ const f=first||focusables(bg.querySelector('.sheet-in')||bg)[0]||bg.querySelector('#sheetX'); if(f&&document.body.contains(f)) f.focus(); },30);
+  }
+  function sheetKeys(e){ const bg=$('.sheet-bg'); if(!bg) return;
+    if(e.key==='Escape'){ e.preventDefault(); const x=bg.querySelector('#sheetX'); if(x) x.click(); else closeSheet(); return; }
+    if(e.key==='Tab'){ const f=focusables(bg); if(!f.length) return; const a=f[0], z=f[f.length-1];
+      if(!bg.contains(document.activeElement)){ e.preventDefault(); a.focus(); }
+      else if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); }
+      else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } }
+  function escClose(){}
+  function closeSheet(keepOpener){ const bg=$('.sheet-bg'); if(bg) bg.remove(); $('.app').inert=false; document.body.classList.remove('locked'); document.removeEventListener('keydown',sheetKeys);
+    const o=opener; if(!keepOpener){ opener=null; if(o&&document.body.contains(o)&&o.focus&&!o.closest('.sheet-bg')) try{ o.focus({preventScroll:true}); }catch(e){} } }
+  // A small sheet that asks before something happens. Resolves with the id of the button she chose, or '' if she closed it.
+  function confirmSheet(label,inner,buttons){ return new Promise(done=>{ closeSheet(true);
+    const bg=sheetShell(label,`<div class="confirm">${inner}<div class="btnrow">${buttons.map(([id,l,cls])=>`<button class="btn ${cls||''}" type="button" data-pick="${id}">${esc(l)}</button>`).join('')}</div></div>`);
+    const pick=v=>{ closeSheet(); done(v); };
+    bg.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
+    bg.querySelector('#sheetX').onclick=()=>pick(''); bg.onclick=e=>{ if(e.target===bg) pick(''); }; }); }
   function renderModes(){
-    const t=isMember()?'':'Writing here is always free. Sorting is part of membership.';
+    const t=isMember()?'':freeLeft()?'Writing here is always free, and you get one quick sort on your phone each day. Feralina\u2019s full sort is part of membership.':'Writing here is always free. Today\u2019s quick sort is used; Feralina\u2019s full sort is part of membership.';
     $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Sorting your inbox is part of membership.';
-    $('#yapgo').innerHTML=isMember()?'Sort it for me':'<span class="lock"></span>Sort it for me';
+    $('#yapgo').innerHTML=isMember()||freeLeft()?'Sort it for me':'<span class="lock"></span>Sort it for me';
+    $('#yapqgo').innerHTML=isMember()||freeLeft()?'Sort it for me':'<span class="lock"></span>Sort it for me';
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
@@ -996,19 +1135,27 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   const LIMIT_MSG="You've used today's sorting. She'll be fresh again tomorrow.";
 
   /* on-device fallback sorter */
+  const FILLER_LEAD=/^(?:(?:ok(?:ay)?|so|um+|uh+|anyway|well|like|right|yeah|hmm+|honestly|basically|and|also|plus|oh and|actually)\b[,.\s]*)+/i;
+  const FEELING_RX=/\b(i feel|i'?m feeling|feel like|feeling|failing|worthless|lonely|sad|cry|crying|exhausted|burnt? out|burned out|overwhelm\w*|anxious|anxiety|worr\w*|scared|afraid|nervous|stress\w*|panic\w*|fear|dread\w*|what if|frustrat\w*|angry|hopeless|guilty|ashamed)\b/;
   function localSort(text){
-    const parts=text.split(/\n+|(?<=[.!?])\s+|,\s*(?:and\s+)?|;\s*/).map(x=>x.trim().replace(/^(and|also|plus|oh and|actually|so)[,\s]+/i,'').replace(/^i (?:need|have) to\s+/i,'').replace(/^i need\s+/i,'Get ')).filter(x=>x.length>2);
+    text=String(text||'').split(/\n+Her answers to your questions:/)[0]; // her answers are not tasks
+    // Split into sentences and list parts, but never inside a number like $1,200 or 3:40.
+    const parts=text.split(/\n+|(?<=[.!?])\s+|,(?!\d)\s*(?:and\s+)?|;\s*/).map(x=>x.trim().replace(FILLER_LEAD,'').replace(/[.,\s]+$/,'').replace(/^i (?:need|have) to\s+/i,'').replace(/^i need\s+/i,'Get ').trim()).filter(x=>x.replace(/[^a-z]/gi,'').length>2&&!FILLER.test(x));
     const o={note:'Here it is, sorted. Nothing here has to happen all at once.',today:[],tomorrow:[],week:[],month:[],waiting:[],ideas:[],worries:[],letgo:[],questions:[]};
-    const goes=G.items.filter(x=>x.s==='goes').map(x=>x.t.toLowerCase());
+    const goes=G.source==='sample'?[]:G.items.filter(x=>x.s==='goes').map(x=>x.t.toLowerCase().replace(/[^\w\s']/g,'').trim()).filter(g=>g.split(/\s+/).length>=2);
+    const whole=(l,g)=>new RegExp('(^|\\W)'+g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|\\W)').test(l);
     for(const p of parts){
-      const l=p.toLowerCase(), cap=p.charAt(0).toUpperCase()+p.slice(1);
-      if(goes.some(g=>g.split(' ').filter(w=>w.length>4).some(w=>l.includes(w)))) o.letgo.push({t:cap,why:'You listed this as something you are letting go.'});
-      else if(/worr|scared|afraid|anxious|what if|nervous|stress|panic|overwhelm|fear/.test(l)) o.worries.push({t:cap,reframe:'A worry is not a task. It can sit here while you do the next small thing.'});
-      else if(/idea|maybe|could|someday|what about|dream|start a|launch a|channel|podcast|write a book/.test(l)) o.ideas.push({t:cap});
-      else if(/waiting|hear back|they owe|pending|follow up/.test(l)) o.waiting.push({t:cap});
+      const l=p.toLowerCase(), cap=p.charAt(0).toUpperCase()+p.slice(1)+(/[.!?]$/.test(p)?'':'');
+      // feelings and worries first: a feeling is never something to let go of
+      if(FEELING_RX.test(l)) o.worries.push({t:cap,reframe:'A worry is not a task. It can sit here while you do the next small thing.'});
+      else if(goes.some(g=>whole(l,g))) o.letgo.push({t:cap,why:'You listed this as something you are letting go.'});
+      else if(/\b(idea|maybe|someday|one day|what about|dream|start a|launch a|podcast|write a book)\b/.test(l)) o.ideas.push({t:cap});
+      else if(/\b(waiting|hear back|they owe|pending|hasn'?t sent|still hasn'?t|follow up)\b/.test(l)) o.waiting.push({t:cap});
       else if(/\btomorrow\b/.test(l)) o.tomorrow.push({t:cap});
-      else if(/next month|in a few weeks|later this month|this summer|this spring|this fall|this winter|in (january|february|march|april|may|june|july|august|september|october|november|december)/.test(l)) o.month.push({t:cap});
-      else if(/today|tonight|asap|urgent|overdue|late|due|deadline|invoice|pay|bill|reply|answer|call|email|text|send/.test(l)&&o.today.length<capacity()) o.today.push({t:cap,why:'Someone or something is waiting on this.'});
+      else if(/\b(next month|in a few weeks|later this month|this summer|this spring|this fall|this autumn|this winter|in (january|february|march|april|may|june|july|august|september|october|november|december))\b/.test(l)) o.month.push({t:cap});
+      else if(/\b(today|tonight|asap|urgent|overdue|deadline|due|pay|bill|invoice|reply|answer|call|email|text|send)\b/.test(l)&&o.today.length<capacity()){
+        const why=/\b(today|tonight|asap|urgent)\b/.test(l)?'You said it is for today.':/\b(overdue|deadline|due)\b/.test(l)?'It has a deadline.':/\b(pay|bill|invoice)\b/.test(l)?'Money is involved.':'Someone is waiting on you.';
+        o.today.push({t:cap,why}); }
       else o.week.push({t:cap});
     }
     for(const k of ['today','tomorrow','week','month','waiting','ideas','worries','letgo']) o[k].forEach(x=>{ x.area=areaOf(x.t,k==='ideas'?'future':'work'); if(k!=='worries'&&k!=='letgo') x.find=localFind(x.t); });
@@ -1049,7 +1196,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl>${RDISC}`;
     const cap=capacity(), open=S.moves.map((m,i)=>({...m,i})), shown=open.slice(0,cap), rest=open.slice(cap);
-    $('#capnote').textContent=S.mailSample?'These are examples, so you can look around.':`Room for ${cap} ${cap===1?'move':'moves'} today.${S.ns?'':' Check in above and this adjusts to you.'}`;
+    const exm=new Set(defaults().moves.map(m=>m.t));
+    $('#capnote').textContent=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':`Room for ${cap} ${cap===1?'move':'moves'} today.${S.ns?'':' Check in above and this adjusts to you.'}`;
     const li=m=>`<li class="move ${m.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${esc(m.t)}${linksHTML(m.f)}${m.d?'':`<button class="act ghost tiny" data-break="m:${m.i}" type="button">${m.steps?'Break it down again':'Break it down'}</button>`}${stepsHTML(m,`m:${m.i}`)}</span><button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
     $('#moves').innerHTML=shown.length?shown.map(li).join(''):`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`;
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
@@ -1061,7 +1209,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       const goals=(fit.goals&&fit.goals.length?fit.goals:['walking']), g=goals[today.getDate()%goals.length];
       const vids=MOVE_VIDEOS[g]||MOVE_VIDEOS.walking, low=S.ns==='heavy'||S.ns==='frayed'; // from her own check-in only
       const pick=low?vids.gentle:vids.full; const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
-      mc.innerHTML=`<h2 class="sec">Move today</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
+      mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
     } else mc.innerHTML='';
     $('#close').value=S.close;
   }
@@ -1075,46 +1223,72 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   const BK=[['today','Today','var(--clay)'],['tomorrow','Tomorrow','#C28B5E'],['week','This week','var(--ochre)'],['month','Next month','#9C8B5A'],['waiting','Waiting on someone','var(--umber)'],['ideas','Ideas for your Galaxy','var(--moss)'],['worries','Worries, not tasks','#8E8475'],['letgo','You can let this go','#B5AA98']];
   const stepsHTML=(x,key)=>!x.steps?'':`<div class="brk">${x.first?`<p class="first"><b>Start here:</b> ${esc(x.first)}</p>`:''}<ol>${x.steps.map((st,si)=>`<li class="${st.d?'done':''}"><label><input type="checkbox" data-step="${key}:${si}" ${st.d?'checked':''}><span>${esc(st.t)}${st.min?` <em>${+st.min} min</em>`:''}</span></label></li>`).join('')}</ol></div>`;
   const decideHTML=(d,key)=>!d?'':`<div class="decide">${(d.options||[]).map(o=>`<div class="opt"><b>${esc(o.name)}</b><span><i>Gives:</i> ${esc(o.gives)}</span><span><i>Costs:</i> ${esc(o.costs)}</span></div>`).join('')}${d.blindspot?`<p><b>You might be missing:</b> ${esc(d.blindspot)}</p>`:''}${d.lean?`<p><b>Her lean:</b> ${esc(d.lean)}</p>`:''}${d.ask?`<p><b>Ask yourself:</b> ${esc(d.ask)}</p>`:''}${d.next?`<div class="item"><div><b>${esc(d.next)}</b><span>A small next step</span></div><button class="act" data-decnext="${key}" ${d.added?'disabled':''}>${d.added?'Added':'Add to today'}</button></div>`:''}</div>`;
+  const FALLBACK_HTML=`<div class="fallback" role="status"><p>Feralina couldn't reach her full mind just now, so this is a quick sort on your phone.</p><button class="btn small" data-retry="1" type="button">Retry</button></div>`;
+  const FREE_HTML=`<div class="freesort"><p>A quick sort on your phone. Members get Feralina's full sort, Break it down, Help me decide and Inbox.</p><button class="btn solid small" data-join="1" type="button">Join Feralina</button></div>`;
+  const BUCKETS=['today','tomorrow','week','month','waiting','ideas','worries','letgo'];
+  const laterCount=o=>BUCKETS.filter(k=>k!=='today').reduce((n,k)=>n+(o[k]||[]).length,0);
+  function sumHTML(o){
+    const n=o.addedN||0, m=laterCount(o);
+    const a=n?`Added ${n} to today.`:(o.today||[]).length?'Today’s were already on your list.':'Nothing new for today.';
+    const b=m?` ${m} more ${m===1?'is':'are'} sorted for later.`:'';
+    return `<div class="sortsum"><p>${a}${b}</p><button class="link" data-go="yap" type="button">See the full sort</button> <button class="link" type="button" data-clearsort="1">Clear this sort</button></div>`; }
+  // The examples are for looking around. Her first own sort replaces them.
+  function dropExampleMoves(){ const ex=new Set(defaults().moves.map(m=>m.t)); if(S.moves.some(m=>ex.has(m.t))){ S.moves=S.moves.filter(m=>!ex.has(m.t)); ex.forEach(t=>gone.add(t)); } }
+  // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
+  function addToday(o){
+    if(!o||o.autoAdded) return; dropExampleMoves();
+    let room=Math.max(0,capacity()-S.moves.filter(m=>!m.d).length), added=0;
+    const have=new Set(S.moves.map(m=>m.t.toLowerCase().trim())), keep=[], extra=[];
+    (o.today||[]).forEach(x=>{ const k=x.t.toLowerCase().trim();
+      if(have.has(k)){ x.added=true; keep.push(x); return; }
+      if(room>0){ S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); gone.delete(x.t); have.add(k); x.added=true; room--; added++; keep.push(x); }
+      else extra.push({...x,added:false,why:'No room left today, so it moved to tomorrow.'}); });
+    o.today=keep; o.tomorrow=extra.concat(o.tomorrow||[]); o.addedN=added; o.autoAdded=true; }
   function renderYap(){
     if(document.activeElement!==$('#yap')) $('#yap').value=S.yap;
-    const o=S.yapOut, out=$('#yapout');
-    if(!o){ out.innerHTML=''; $('#yapqout').innerHTML=''; }
+    const o=S.yapOut, out=$('#yapout'), q=$('#yapqout'), fromToday=S.sortedFrom==='today';
+    if(!o){ out.innerHTML=''; q.innerHTML=''; }
     else if(o.blank){
-      out.innerHTML=`<div class="blank"><p class="note" style="margin:0 0 8px">Quiet in there? Lucky. Or it\u2019s hiding behind the dishes.</p><p>Tap one to start a sentence, then keep going.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}\u2026</button>`).join('')}</div></div>`;
+      const h=`<div class="blank"><p class="note" style="margin:0 0 8px">Quiet in there? Lucky. Or it’s hiding behind the dishes.</p><p>Tap one to start a sentence, then keep going.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}…</button>`).join('')}</div></div>`;
+      out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
     }
     else if(o.crisis&&!o.showAnyway){
       // She may be unsafe: only the support card, nothing else, until she asks for her sort.
       const card=CRISIS_CARD(true);
-      out.innerHTML=S.sortedFrom==='today'?'':card;
-      $('#yapqout').innerHTML=S.sortedFrom==='today'?`<div class="todaysort">${card}</div>`:'';
+      out.innerHTML=card;
+      q.innerHTML=fromToday?`<div class="todaysort">${card}</div>`:'';
       return renderYapHist();
     }
     else{
-      let h=o.crisis?CRISIS_MINI:'';
+      const banner=o.local==='guest'?FREE_HTML:o.local==='fallback'?FALLBACK_HTML:'';
+      let h=(o.crisis?CRISIS_MINI:'')+banner;
       h+=`<p class="note">${esc(o.note||'')}</p>`;
-      if((o.questions||[]).length){
-        h+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((q,qi)=>{
+      if((o.questions||[]).length&&o.local!=='guest'){
+        h+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((qq,qi)=>{
           const a=S.answers[qi];
-          return `<div class="q"><p>${esc(q.q)}</p><div class="chips">${(q.options||[]).map((op,oi)=>`<button class="chip" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`).join('')}</div>${a!=null&&q.options[a]?`<p class="qreply">${esc(q.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="Or tell her in your own words" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
+          return `<div class="q"><p>${esc(qq.q)}</p><div class="chips">${(qq.options||[]).map((op,oi)=>`<button class="chip" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`).join('')}</div>${a!=null&&qq.options[a]?`<p class="qreply">${esc(qq.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="Or tell her in your own words" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
         }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Update my sort</button></div>`;
       }
       h+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
-      if(0){
-      }
       if(o.feeling&&FEEL[o.feeling]) h+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
+      let amzn=(o.shopping||[]).length>0;
       for(const [k,label,col] of BK){
         const arr=(o[k]||[]); if(!arr.length) continue;
         h+=`<div class="bucket bk-${k}"><h3><i style="background:${col}"></i>${label}</h3>`+arr.map((x,i)=>{
           const sub=x.why||x.reframe||''; let btn='';
-          if(k==='today'||k==='tomorrow'||k==='week'||k==='month') btn=`<button class="act" data-add="${k}:${i}" ${x.added?'disabled':''}>${x.added?'Added':'Add to today'}</button>`;
+          if((x.find||[]).some(f=>f.type==='amazon'||f.type==='shop')) amzn=true;
+          if(k==='today') btn=x.added?'<span class="ontoday" style="flex:none;font-size:13px;font-style:italic;color:var(--ink-soft);padding-top:4px">On today</span>':'';
+          if(k==='tomorrow'||k==='week'||k==='month') btn=`<button class="act" data-add="${k}:${i}" ${x.added?'disabled':''}>${x.added?'Added':'Add to today'}</button>`;
           if(k==='ideas') btn=`<button class="act" data-plant="${i}" ${x.added?'disabled':''}>${x.added?'In Galaxy':'To Galaxy'}</button>`;
           const tool=(k==='today'||k==='tomorrow'||k==='week'||k==='month')?`<button class="act ghost" data-break="y:${k}:${i}" type="button">${x.steps?'Break it down again':'Break it down'}</button>`:k==='worries'?`<button class="act ghost" data-decide="w:${i}" type="button">${x.think?'Think it through again':'Think it through'}</button>`:'';
           const ar=AREA[x.area]; return `<div class="item"><div><b>${esc(x.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${ar?`<span style="font-size:12px;margin-top:4px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ar.c};margin-right:5px"></i>${esc(ar.f)}</span>`:''}${linksHTML(x.find)}${tool?`<div class="tools">${tool}</div>`:''}</div>${btn}${stepsHTML(x,`y:${k}:${i}`)}${k==='worries'?decideHTML(x.think,`w:${i}`):''}</div>`;
         }).join('')+`</div>`;
       }
-      h+=mealsHTML(o);
-      out.innerHTML=S.sortedFrom==='today'?'':h;
-      $('#yapqout').innerHTML=S.sortedFrom==='today'?`<div class="todaysort">${h}<button class="btn small" type="button" data-clearsort="1" style="margin-top:10px">Clear this sort</button></div>`:'';
+      h+=mealsHTML(o).replace(AMZ_NOTE(),'');
+      if(amzn) h+=AMZ_NOTE();
+      h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
+      out.innerHTML=h;
+      q.innerHTML=fromToday?`<div class="todaysort">${o.crisis?CRISIS_MINI:''}${banner}${sumHTML(o)}</div>`:'';
       return renderYapHist();
     }
     renderYapHist();
@@ -1131,7 +1305,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const want=S.mf==='rest'?['read','notyours','unsub']:[S.mf];
     const lbl={today:'Today',week:'This week',read:'Just read',notyours:'Not yours',unsub:'Unsubscribe'};
     const list=S.mails.map((m,i)=>({...m,i})).filter(m=>want.includes(m.verdict));
-    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span><span class="tag t-${esc(m.verdict)}">${lbl[m.verdict]||esc(m.verdict)}</span></div><div class="sub">${esc(m.subject)}</div><div class="why">${esc(m.why)}</div>${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<input class="to" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" aria-label="Send to" inputmode="email">`:''}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${S.zap?`<button class="act chip" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}<button class="act chip" data-copy="${m.i}">Copy reply</button></div><div class="rw" aria-label="Rewrite this reply">${[['no','Say no kindly'],['short','Shorter'],['warm','Warmer'],['sure','More sure'],['nudge','Follow-up nudge']].map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="act chip" data-mdone="${m.i}">Done</button></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}</p>`:''}`:`<div style="margin-top:8px"><button class="act chip" data-mdone="${m.i}">Done</button></div>`}</div>`).join(''):'<p class="empty">Nothing here. Breathe.</p>';
+    const RWS=[['no','Say no kindly'],['short','Shorter'],['warm','Warmer'],['sure','Firmer'],['nudge','Follow-up nudge']];
+    const tag=m=>S.mf===m.verdict?'':`<span class="tag t-${esc(m.verdict)}">${lbl[m.verdict]||esc(m.verdict)}</span>`; // the filter already says it
+    const done=m=>`<button class="link done" type="button" data-mdone="${m.i}">Done</button>`;
+    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${esc(m.subject)}</div><div class="why">${esc(m.why)}</div>${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2"><button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${done(m)}</div>`}</div>`).join(''):'<p class="empty">Nothing here. Breathe.</p>';
     $('#mailsample').textContent=S.mailSample?'These are sample emails. Paste your own above to replace them.':'';
   }
 
@@ -1163,7 +1340,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     svg+=`<circle cx="${cx}" cy="${cy}" r="33" fill="#EAD7CB"/><circle cx="${cx}" cy="${cy}" r="25.5" fill="#C9A15A"/><circle cx="${cx}" cy="${cy}" r="23.5" fill="#4A0F1C"><title>${esc(nm)}</title></circle>${(()=>{ const ini=String(S.name||"").trim().charAt(0).toUpperCase(); return ini?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="500" font-size="30" fill="#F6EFE2">${ini.replace(/[&<>]/g,"")}</text>`:`<g transform="translate(${cx-16.2} ${cy-17.4}) scale(1.35)" fill="none" stroke="#F6EFE2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></g>`; })()}`;
     let dots='',labels='';
     // every dream gets a spot where its name touches nothing else (same spacing as the Life Design Galaxy)
-    const lh=15, wrapW=t=>{ const L=[]; let c=''; String(t||'').toLowerCase().replace(/&amp;/g,'&').split(/\s+/).forEach(x=>{ if(c&&(c+' '+x).length>14){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
+    const lh=15, wrapW=t=>{ const L=[]; let c=''; String(t||'').replace(/&amp;/g,'&').split(/\s+/).forEach(x=>{ if(c&&(c+' '+x).length>14){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
     const hit=(p,q)=>Math.max(0,Math.min(p[2],q[2])-Math.max(p[0],q[0]))*Math.max(0,Math.min(p[3],q[3])-Math.max(p[1],q[1]));
     const solid=[['CLOSEST',62],['NEXT',102],['STILL MINE',140]].map(([t,r])=>[cx-t.length*4.6-3,cy-r*ry-20,cx+t.length*4.6+3,cy-r*ry-5]).concat([[cx-34,cy-34,cx+34,cy+34]]);
     const todo=[]; Object.keys(orb).forEach(k=>{ const g=spheres.filter(x=>ringOf(x.closeness)===k); g.forEach((x,i)=>todo.push({x,k,i,n:g.length,L:wrapW(x.name)})); });
@@ -1178,7 +1355,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       if(!best||cost<best.cost) best={cost,done}; }
     (best?best.done:[]).forEach(({it,px,py,anc,lx,y0})=>{ const x=it.x, k=it.k, [,col,ink,pr]=orb[k], on=S.ga===x.area;
       dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}">`+
-        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr+9}" fill="transparent"/>`+
+        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(pr+9,17)}" fill="transparent"/>`+
         `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''} stroke="${on?'#C9A15A':'none'}" stroke-width="${on?2.2:0}"/>`+
         `<text text-anchor="${anc}" font-family="'Cormorant Garamond',Georgia,serif" font-size="14.5" font-weight="${on?700:600}" fill="${ink}" stroke="#F4E6DC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${it.L.map((w,li)=>`<tspan x="${lx.toFixed(1)}" y="${(y0+lh*(li+.8)).toFixed(1)}">${esc(w)}</tspan>`).join('')}</text></g>`; });
     svg+=dots+labels;
@@ -1196,22 +1373,23 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     let lc=$('#ldcta'); if(!lc){ lc=document.createElement('div'); lc.id='ldcta'; gn.after(lc); }
     let why=$('#whycenter'); if(!why){ why=document.createElement('details'); why.id='whycenter'; why.className='card whyc'; lc.before(why);
       why.innerHTML=`<summary><span>Why you’re at the center</span><i aria-hidden="true">+</i></summary>
-      <p class="whylede">When a woman orbits everyone else, the cost shows up in her mind and body. Research keeps finding it.</p>
+      <p class="whylede">This map is a planning tool. It shows where your time and attention go, with you in the middle.</p>
       <ul>
-        <li><b>The invisible list.</b> In a 2024 study of 322 mothers, they carried about 73% of the family’s planning, anticipating and remembering. The more of it they held, the more stress, burnout and depression they reported. <a href="https://dornsife.usc.edu/news/stories/moms-cognitive-burden-chores/" target="_blank" rel="noopener">USC Dornsife</a></li>
-        <li><b>Going quiet to keep the peace.</b> Psychologist Dana Jack calls it self-silencing: putting others’ needs above your own and staying agreeable while your own feelings go unsaid. A review of 126 studies across three decades links it with depression. <a href="https://link.springer.com/article/10.1007/s11199-025-01637-8" target="_blank" rel="noopener">Sex Roles, 2025</a></li>
-        <li><b>Carrying it alone.</b> Women report higher stress than men and are more likely to feel no one understands how stressed they are. <a href="https://www.apa.org/topics/stress/women-stress" target="_blank" rel="noopener">APA Stress in America</a></li>
-        <li><b>The way home.</b> Being kind to yourself, the way you are to everyone else, is linked with less stress and burnout. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6277494/" target="_blank" rel="noopener">Frontiers in Psychology</a></li>
+        <li><b>The middle ring</b> holds what matters most right now. Feralina looks here first when she sorts your day.</li>
+        <li><b>The next ring</b> holds what is important, just not first. It waits its turn without falling off the list.</li>
+        <li><b>The outer ring</b> holds what is still yours, but can sit further out for now. You can move anything, any time.</li>
+        <li><b>Why you sit in the center.</b> Plans built around everyone else tend to leave you with the time that is left over. Starting from you makes it easier to see what to protect and what to put down.</li>
       </ul>
       <p class="whyclose">So you sit at the center. Everything else orbits you.</p>`; }
-    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Galaxy PDF</label></div>`;
-    $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'';
+    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
+    $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'Add your north star: one line about the life you want.';
+    if($('#northedit').hidden) $('#northgo').textContent=G.northStar?'Edit':'Add it';
     if(document.activeElement!==$('#northin')) $('#northin').value=G.northStar||'';
     const A=AREA[S.ga], lbl={stays:'Closest',waits:'Next',goes:'Still mine'};
     const list=G.items.map((x,i)=>({...x,i})).filter(x=>x.a===S.ga), mine=mind.filter(x=>x.area===S.ga);
     const mk={today:'Today',tomorrow:'Tomorrow',week:'This week',month:'Next month',waiting:'Waiting',ideas:'Idea',worries:'Worry'};
     $('#area').innerHTML=`<div class="areahead"><i style="background:${A.c}"></i><h3>${esc(A.f)}</h3></div>`+
-      (list.length?`<div class="stack">${list.map(x=>`<div class="idea"><p>${esc(x.t)}</p><div class="acts">${Object.keys(lbl).map(st=>`<button data-gi="${x.i}" data-s="${st}" aria-pressed="${x.s===st}">${lbl[st]}</button>`).join('')}<select data-ga2="${x.i}" aria-label="Move to another part of your life">${AREAS.map(([k,,f])=>`<option value="${k}" ${k===x.a?'selected':''}>${esc(f)}</option>`).join('')}</select><button data-grm="${x.i}" aria-label="Delete">Delete</button></div></div>`).join('')}</div>`:`<p class="empty">Nothing in ${esc(A.f.toLowerCase())} yet. Add what matters here.</p>`)+
+      (list.length?`<div class="stack">${list.map(x=>`<button class="idea gitem" type="button" data-gopen="${x.i}">${esc(x.t)}<small>${lbl[x.s]}</small></button>`).join('')}</div>`:`<p class="empty">Nothing in ${esc(A.f.toLowerCase())} yet. Add what matters here.</p>`)+
       `<form class="addrow" id="addstar"><input id="newstar" placeholder="Add to ${esc(A.f.toLowerCase())}" aria-label="Add to ${esc(A.f)}" maxlength="160" autocomplete="off"><button class="btn solid" type="submit">Add</button></form>`+
       (mine.length?`<h2 class="sec">On your mind from your last yap</h2>${mine.map(x=>`<div class="item"><div><b>${esc(x.t)}</b><span>${mk[x.k]}</span>${linksHTML(x.find)}</div></div>`).join('')}`:'');
   }
@@ -1225,15 +1403,56 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     $('#startlbl').textContent=S.noCycle?'Start of your rhythm':'First day of your last period';
   }
   function renderMe(){
-    $('#name').value=S.name; $('#age').value=S.age||''; if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
+    renderKnows(); if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
     ['rev','goal','sales','aud','leads'].forEach(k=>{ if(document.activeElement!==$('#'+k)) $('#'+k).value=S.biz[k]; });
     const pct=S.biz.goal>0?Math.min(100,Math.round(S.biz.rev/S.biz.goal*100)):0;
     $('#revbar').style.width=pct+'%'; $('#revnote').textContent=`${pct}% of your monthly goal`; $('#brave').value=S.brave;
     $('#sharehealth').checked=S.shareHealth===true;
     $('#sharenote').textContent=S.shareHealth===true?'On: these go along when you ask Feralina for help.':S.shareHealth===false?'Off: these stay on this device.':'You haven\u2019t chosen yet. Feralina will ask the first time it matters.';
   }
+  /* ---------- What Feralina knows about you: every answer, editable and clearable ---------- */
+  function renderKnows(){
+    const k=$('#knows'); if(!k) return;
+    const ae=document.activeElement; if(k.contains(ae)&&ae.matches('input:not([type=checkbox]),textarea,select')) return; // never redraw under her fingers
+    const chips=(key,list,sel,lab)=>`<div class="chips" role="group" aria-labelledby="kh-${lab||key}">${list.map(([v,l])=>`<button class="chip" type="button" data-kc="${key}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(l)}</button>`).join('')}</div>`;
+    const row=(label,key,body,has)=>`<div class="krow"><div class="khead"><span id="kh-${key}">${label}</span>${has?`<button class="link" type="button" data-forget="${key}" aria-label="Clear ${esc(label.toLowerCase())}">Clear</button>`:''}</div>${body}</div>`;
+    const fit=S.fit||{}, st=S.stress||{}, sh=S.shareHealth;
+    k.innerHTML=[
+      row('Name','name',`<input id="name" data-kf="name" maxlength="40" autocomplete="given-name" aria-labelledby="kh-name" value="${esc(S.name||'')}">`,!!S.name),
+      row('Email','email',`<input data-kf="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-labelledby="kh-email" value="${esc(S.email||'')}">`,!!S.email),
+      row('Age group','age',`<select id="age" data-kf="age" aria-labelledby="kh-age"><option value="">Prefer not to say</option>${['20s','30s','40s','50s','60s+'].map(o=>`<option ${S.age===o?'selected':''}>${o}</option>`).join('')}</select>`,!!S.age),
+      row('What would lighten you most','focus',chips('focus',FOCUS,S.focus||[]),!!(S.focus||[]).length),
+      row('Rhythm','cycle',`<div class="toggle"><span>Plan around my period dates</span><input type="checkbox" class="switch" id="kcycle" aria-label="Plan around my period dates" ${S.noCycle?'':'checked'}></div>${S.noCycle?'':`<div class="field" style="margin:6px 0 0"><label for="kstart">First day of your last period</label><input type="date" id="kstart" value="${esc(S.start)}" max="${iso(today)}"></div>`}`,!S.noCycle),
+      row('How you like to eat','diet',chips('diet',DIETS.map(x=>[x,x]),S.diet||[]),!!(S.diet||[]).length),
+      row('Allergies or foods you avoid','allergies',`<input data-kf="allergies" maxlength="160" aria-labelledby="kh-allergies" value="${esc(S.allergies||'')}">`,!!S.allergies),
+      row('Movement','fit',chips('fitWant',[['yes','Keep me moving'],['gentle','Gently, now and then'],['no','Not right now']],fit.want?[fit.want]:[],'fit')+(fit.want&&fit.want!=='no'?`<div style="margin-top:8px">${chips('fitGoals',MOVES,fit.goals||[],'fit')}</div>`:''),!!fit.want),
+      row('Where you feel most overwhelmed','stress',chips('stress',STRESS.map(x=>[x,x]),st.areas||[])+`<textarea data-kf="stressText" rows="2" maxlength="400" aria-label="What stresses you most right now" placeholder="What stresses you most right now (optional)" style="margin-top:8px">${esc(st.text||'')}</textarea>`,!!((st.areas||[]).length||st.text)),
+      row('Gmail through Zapier','zap',`<p class="fine" style="margin:0">${S.zap?'Connected. Change the webhook under Gmail below.':'Not connected. Set it up under Gmail below.'}</p>`,!!S.zap),
+      row('Sharing your context','share',chips('share',[['yes','Include it'],['no','Keep it out']],sh===true?['yes']:sh===false?['no']:[])+(sh!==true&&sh!==false?'<p class="fine" style="margin:6px 0 0">Not chosen yet. Feralina will ask the first time it matters.</p>':''),sh===true||sh===false)
+    ].join(''); }
+  document.addEventListener('input',e=>{ const t=e.target; if(!t.dataset||!t.dataset.kf) return; const v=t.value, f=t.dataset.kf;
+    if(f==='name'){ S.name=v.trim(); renderToday(); } else if(f==='email') S.email=v.trim(); else if(f==='age') S.age=v; else if(f==='allergies') S.allergies=v;
+    else if(f==='stressText') S.stress=Object.assign({areas:[]},S.stress,{text:v.slice(0,400)});
+    save(); });
+  document.addEventListener('change',e=>{ const t=e.target;
+    if(t.id==='kcycle'){ S.noCycle=!t.checked; if(!S.noCycle&&!S.start) S.start=iso(today); S.rhythmAsked=true; save(); renderAll(); }
+    if(t.id==='kstart'&&t.value){ S.start=t.value; save(); renderAll(); }
+    if(t.dataset&&t.dataset.kf==='age') renderKnows(); });
+  document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-kc],[data-forget]'); if(!c||!c.closest('#knows')) return;
+    if(c.dataset.forget){ const f=c.dataset.forget;
+      ({name:()=>S.name='',email:()=>S.email='',age:()=>S.age='',focus:()=>S.focus=[],cycle:()=>{ S.noCycle=true; },diet:()=>S.diet=[],allergies:()=>S.allergies='',fit:()=>S.fit={want:'',goals:[]},stress:()=>S.stress={areas:[],text:''},zap:()=>S.zap='',share:()=>{ delete S.shareHealth; }})[f]();
+      save(); renderAll(); toast('Cleared.'); return; }
+    const key=c.dataset.kc, v=c.dataset.v;
+    if(key==='fitWant'){ S.fit=Object.assign({goals:[]},S.fit); S.fit.want=S.fit.want===v?'':v; }
+    else if(key==='share'){ S.shareHealth=v==='yes'; }
+    else { const max={focus:5,diet:10,fitGoals:7,stress:10}[key]; let arr;
+      if(key==='fitGoals'){ S.fit=Object.assign({want:'yes',goals:[]},S.fit); arr=S.fit.goals; } else if(key==='stress'){ S.stress=Object.assign({areas:[],text:''},S.stress); arr=S.stress.areas; } else { S[key]=S[key]||[]; arr=S[key]; }
+      const j=arr.indexOf(v); if(j>=0) arr.splice(j,1); else if(arr.length<max) arr.push(v); else { toast(`Up to ${max}.`); return; }
+      if(key==='diet'&&v==='No restrictions') S.diet=S.diet.includes(v)?[v]:[]; else if(key==='diet') S.diet=S.diet.filter(x=>x!=='No restrictions'); }
+    save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
-  const passThrough=t=>t.closest('.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  // Writing, her one free sort, support links and her own data on this phone are open to everyone.
+  const passThrough=t=>t.closest('.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -1248,7 +1467,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
       const so=$('#signout'); if(so) so.onclick=()=>{ S.member=''; S.session=''; S.memberEmail=''; S.memberOk=false; save(); renderAll(); }; }
-    else { c.innerHTML=OFFER+(forcePreview?'<button class="link" id="exitprev" type="button">Exit preview mode</button>':''); wireOffer(c); const ex=$('#exitprev'); if(ex) ex.onclick=()=>{ forcePreview=false; renderAll(); toast('Back to your own view.'); }; }
+    else { c.innerHTML=OFFER+(forcePreview?'<button class="link" id="exitprev" type="button">Exit preview mode</button>':''); wireOffer(c); const ex=$('#exitprev'); if(ex) ex.onclick=()=>{ forcePreview=false; renderAll(); toast('Back to your own view.'); };
+      if(endedNote){ const mo=c.querySelector('.mopen'), mt=c.querySelector('.mtile'); mt.hidden=false; mo.hidden=true; c.querySelector('.mnote').textContent=endedNote; } }
   }
   // She tapped the link in her email: trade it for a session on this phone.
   (async()=>{
@@ -1257,7 +1477,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     try{
       const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'verify',token:tok})});
       const v=r.ok?await r.json():null;
-      if(v&&v.session){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); return; }
+      if(v&&v.session){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; endedNote=''; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); setTimeout(memberSetup,900); return; }
     }catch(e){}
     toast('That link has expired. Ask for a fresh one from You.');
   })();
@@ -1293,8 +1513,10 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   }
 
   /* ---------- Navigation ---------- */
+  const TITLES={today:'Today',yap:'Yap',inbox:'Inbox',galaxy:'Galaxy',me:'You',rhythm:'Your rhythm'};
   function go(v){
     $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v);
+    document.body.classList.toggle('v-today',v==='today'); $('#ctitle').textContent=TITLES[v]||'';
     const tabv=v==='rhythm'?'today':v;
     $$('.tab').forEach(x=>{ if(x.dataset.go===tabv) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
     window.scrollTo(0,0);
@@ -1312,26 +1534,32 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     if(t.dataset.feel){ S.feel=S.feel===t.dataset.feel?null:t.dataset.feel; S.feelDate=iso(today); save(); renderToday(); return; }
     if(t.dataset.feelmore!=null){ S.feelN=(S.feelN||0)+1; save(); renderToday(); renderYap(); return; }
     if(t.dataset.stem!=null){ const v=(S.yap.trim()?S.yap.trim()+'\n':'')+STEMS[+t.dataset.stem]; S.yap=v; save(); const ta=$('#yap'); ta.value=v; $('#yapq').value=v; ta.focus(); try{ ta.setSelectionRange(v.length,v.length); }catch(err){} return; }
-    if(t.dataset.zsend!=null){ const i=+t.dataset.zsend, m=S.mails[i];
-      if(!m.email||!/@/.test(m.email)){ toast('Add their email address first.'); return; }
-      if(!t.dataset.sure){ t.dataset.sure='1'; t.textContent='Tap again to send'; setTimeout(()=>{ delete t.dataset.sure; t.textContent=m.sent?'Send again':'Send from Gmail'; },3500); return; }
-      t.disabled=true; t.textContent='Sending\u2026';
-      const ok=await zapPost({to:m.email,subject:/^re:/i.test(m.subject)?m.subject:'Re: '+m.subject,body:m.reply,from_name:S.name||''});
-      if(ok){ m.sent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); save(); renderInbox(); toast('Handed to Zapier. It lands in your Gmail Sent folder.'); }
-      else { t.disabled=false; t.textContent='Send from Gmail'; toast('Couldn\u2019t reach Zapier. Check the webhook URL under You.'); }
+    if(t.dataset.zsend!=null){ const i=+t.dataset.zsend, m=S.mails[i]; if(!m) return;
+      const ta=document.querySelector(`[data-dr="${i}"]`); if(ta) m.reply=ta.value;
+      const to=String(m.email||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(to)){ toast('Add their email address first.'); const f=document.querySelector(`[data-to="${i}"]`); if(f) f.focus(); return; }
+      const subject=/^re:/i.test(m.subject)?m.subject:'Re: '+m.subject, first=m.reply.split(/\n/).filter(Boolean).slice(0,3).join('\n');
+      const pick=await confirmSheet('Send from Gmail?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Send from Gmail?</h2><dl><dt>To</dt><dd>${esc(to)}</dd><dt>Subject</dt><dd>${esc(subject)}</dd><dt>Body</dt><dd>${esc(first.slice(0,280))}${m.reply.length>first.length?'…':''}</dd></dl>`,[['cancel','Cancel'],['send','Send','solid']]);
+      if(pick!=='send') return;
+      const ok=await zapPost({to,subject,body:m.reply,from_name:S.name||''});
+      // The webhook can't tell us it arrived, so never say it did.
+      if(ok){ m.sent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); save(); renderInbox(); toast('Sent to Zapier. Check your Gmail Sent folder to be sure.'); }
+      else toast('Couldn\u2019t reach Zapier. Check the webhook URL under You.');
       return; }
     if(t.dataset.ns){ S.ns=S.ns===t.dataset.ns?null:t.dataset.ns; S.nsDate=iso(today); save(); renderToday(); return; }
-    if(t.dataset.del!=null){ S.moves.splice(+t.dataset.del,1); save(); renderToday(); }
+    if(t.dataset.del!=null){ const i=+t.dataset.del, m=S.moves[i]; if(!m) return; S.moves.splice(i,1); gone.add(m.t); save(); renderToday();
+      undoToast('Move removed.',()=>{ gone.delete(m.t); S.moves.splice(Math.min(i,S.moves.length),0,m); save(); renderToday(); }); return; }
     if(t.dataset.add){ const [k,i]=t.dataset.add.split(':'); const x=S.yapOut[k][+i]; S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); x.added=true; save(); renderYap(); renderToday(); toast('Added to today.'); }
-    if(t.dataset.plant!=null){ const x=S.yapOut.ideas[+t.dataset.plant]; G.items.push({t:x.t,s:'waits',a:x.area||'future'}); x.added=true; gsave(); save(); renderYap(); renderGalaxy(); toast('Placed in Waits.'); }
+    if(t.dataset.plant!=null){ const x=S.yapOut.ideas[+t.dataset.plant]; G.items.push({t:x.t,s:'waits',a:x.area||'future'}); x.added=true; gsave(); save(); renderYap(); renderGalaxy(); toast('Placed in Next, in your Galaxy.'); }
     if(t.dataset.q){ const [qi,oi]=t.dataset.q.split(':').map(Number); S.answers[qi]=oi; save(); renderYap(); }
     if(t.dataset.mf){ S.mf=t.dataset.mf; save(); renderInbox(); }
     if(t.dataset.copy!=null){ try{ await navigator.clipboard.writeText(S.mails[+t.dataset.copy].reply); toast('Reply copied.'); }catch(err){ toast('Copy is not available here.'); } }
-    if(t.dataset.mdone!=null){ S.mails.splice(+t.dataset.mdone,1); save(); renderInbox(); renderToday(); toast('Off your plate.'); }
+    if(t.dataset.mdone!=null){ const i=+t.dataset.mdone, m=S.mails[i]; if(!m) return; S.mails.splice(i,1); save(); renderInbox(); renderToday();
+      undoToast('Off your plate.',()=>{ S.mails.splice(Math.min(i,S.mails.length),0,m); save(); renderInbox(); renderToday(); }); return; }
     if(t.dataset.gi!=null){ const i=+t.dataset.gi, s=t.dataset.s;
       if(s==='stays'&&G.items[i].s!=='stays'&&G.items.filter(x=>x.s==='stays').length>=5){ toast('Five things can stay at the center. Move one out first.'); return; }
       G.items[i].s=s; gsave(); renderGalaxy(); }
-    if(t.dataset.grm!=null){ G.items.splice(+t.dataset.grm,1); gsave(); renderGalaxy(); }
+    if(t.dataset.grm!=null){ const i=+t.dataset.grm, x=G.items[i]; if(!x) return; G.items.splice(i,1); gsave(); closeSheet(); renderGalaxy();
+      undoToast('Removed from your Galaxy.',()=>{ G.items.splice(Math.min(i,G.items.length),0,x); gsave(); renderGalaxy(); }); return; }
   });
   const pickArea=g=>{ S.ga=g.dataset.area; save(); renderGalaxy(); const n=$('#area'); if(n) n.scrollIntoView({behavior:S.calm?'auto':'smooth',block:'nearest'}); };
   document.addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('[data-area]'); if(g) pickArea(g); });
@@ -1356,35 +1584,40 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const b=e.target.closest&&e.target.closest('[data-break],[data-rw],[data-decide],[data-decnext]'); if(!b) return;
     if(b.dataset.break){ const it=itemByKey(b.dataset.break); if(!it) return;
       await askShare();
-      await busy(b,'Breaking it down…',async()=>{ const r=await askAI('steps',{t:String(it.t).slice(0,2000),ctx:ctx()}); const v=r.v; if(r.mode==='limit') return;
+      await busy(b,'Breaking it down…',async()=>{ const r=await askAI('steps',{t:String(it.t).slice(0,2000),ctx:ctx()}); const v=r.v; if(r.mode==='limit'||r.mode==='auth') return;
         if(r.mode!=='ai'||!v||!Array.isArray(v.steps)||!v.steps.length){ toast('She could not reach her notes. Try again in a moment.'); return; }
         it.steps=v.steps.slice(0,6).map(x=>({t:String(x.t||''),min:+x.min||0,d:false})).filter(x=>x.t); it.first=String(v.first||''); save(); rerender(); }); }
     else if(b.dataset.rw){ const [i,how]=b.dataset.rw.split(':'); const m=S.mails[+i]; if(!m) return; const ta=document.querySelector(`[data-dr="${i}"]`); const draft=ta?ta.value:m.reply;
-      await busy(b,'Rewriting…',async()=>{ const r=await askAI('rewrite',{mail:{from:String(m.from||'').slice(0,200),subject:String(m.subject||'').slice(0,300),why:String(m.why||'').slice(0,300)},draft:String(draft).slice(0,2000),how}); const v=r.v; if(r.mode==='limit') return;
+      await busy(b,'Rewriting…',async()=>{ const r=await askAI('rewrite',{mail:{from:String(m.from||'').slice(0,200),subject:String(m.subject||'').slice(0,300),why:String(m.why||'').slice(0,300)},draft:String(draft).slice(0,2000),how}); const v=r.v; if(r.mode==='limit'||r.mode==='auth') return;
         if(r.mode!=='ai'||!v||!v.reply){ toast('She could not rewrite it just now. Try again.'); return; }
         m.prev=draft; m.reply=String(v.reply); save(); renderInbox(); toast('Rewritten. Your old version is one tap away.'); }); }
     else if(b.dataset.decide){ const key=b.dataset.decide; const q=key==='box'?String(S.decQ||'').trim():(itemByKey(key)||{}).t; if(!q){ toast('Tell her what you are weighing first.'); return; }
       await askShare();
-      await busy(b,'Thinking it through…',async()=>{ const r=await askAI('decide',{q:String(q).slice(0,2000),ctx:ctx()}); const v=r.v; if(r.mode==='limit') return;
+      await busy(b,'Thinking it through…',async()=>{ const r=await askAI('decide',{q:String(q).slice(0,2000),ctx:ctx()}); const v=r.v; if(r.mode==='limit'||r.mode==='auth') return;
         if(r.mode!=='ai'||!v||!Array.isArray(v.options)){ toast('She could not think it through just now. Try again.'); return; }
         if(key==='box') S.decOut=v; else itemByKey(key).think=v; save(); renderYap(); }); }
     else if(b.dataset.decnext){ const key=b.dataset.decnext; const d=key==='box'?S.decOut:(itemByKey(key)||{}).think; if(!d||!d.next) return; S.moves.push({t:d.next,d:false,f:[]}); d.added=true; save(); rerender(); toast('Added to today.'); }
   });
-  async function sortYap(b,resort){
-    const raw=resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Yap first. Anything at all.'); return false; }
-    if(!isMember()){ openSheet(); return false; }
+  async function sortYap(b,resort,retry){
+    const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Yap first. Anything at all.'); return false; }
+    const member=isMember();
+    if(!member&&!freeLeft()){ openSheet(); return false; }
     const text=stripFiller(raw);
     if(text.replace(/[^a-z]/gi,'').length<3){ S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
-    if(!CRISIS.test(text)) await askShare(); // never hold the support card behind a question; without a yes, health context stays home
-    const label=b.textContent; b.disabled=true; b.textContent='Sorting…';
-    const r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
-    if(r.mode==='limit'){ b.disabled=false; b.textContent=label; return false; }
-    let o=r.v&&typeof r.v==='object'?r.v:localSort(text);
+    const label=b.textContent; let r={mode:'local',reason:'guest',v:null};
+    if(member){
+      if(!CRISIS.test(text)) await askShare(); // never hold the support card behind a question; without a yes, health context stays home
+      b.disabled=true; b.textContent='Sorting…';
+      r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
+      if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } return false; }
+    } else S.freeSortDate=iso(today);
+    let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
     ['today','tomorrow','week','month','waiting','ideas','worries','letgo','questions'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
-    for(const k of ['today','tomorrow','week','month','waiting','ideas','worries','letgo']) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
-    if(!crisis&&!['today','tomorrow','week','month','waiting','ideas','worries','letgo'].some(k=>o[k].length)){ b.disabled=false; b.textContent=label; S.yapOut={blank:true}; save(); renderYap(); return true; }
+    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
+    const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
@@ -1392,27 +1625,33 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     o.feeling=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text);
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));
     o.crisis=crisis; o.showAnyway=false; delete o.risk;
+    o.local=r.mode==='ai'?'':member?'fallback':'guest'; o.reason=r.reason||'';
     if(o.feeling&&!S.feel&&!crisis){ S.feel=o.feeling; S.feelDate=iso(today); }
+    if(!crisis) addToday(o); // with the support card up, nothing is added until she asks for her sort
     S.yapOut=o; S.answers={}; S.qtext={};
-    if(!resort){ S.lastYap=text; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),t:text.slice(0,400)}); S.yapHist=S.yapHist.slice(0,5); }
+    if(!resort&&!retry){ S.lastYap=text; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),t:text.slice(0,400)}); S.yapHist=S.yapHist.slice(0,5); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
-    save(); b.disabled=false; b.textContent=label; renderModes(); renderYap(); renderToday(); renderGalaxy();
+    save(); restore(); renderModes(); renderYap(); renderToday(); renderGalaxy();
     return true;
   }
-  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; save(); renderYap(); renderToday(); });
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; addToday(S.yapOut); save(); renderYap(); renderToday(); });
+  document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-retry]'); if(!t) return; const b=S.sortedFrom==='today'?$('#yapqgo'):$('#yapgo'); t.disabled=true; t.textContent='Trying again…'; await sortYap(b,'',true); });
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-join]'); if(t) openSheet(); });
   $('#yapgo').onclick=async()=>{ S.sortedFrom='yap'; if(await sortYap($('#yapgo'))) $('#yapout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
   $('#yapqgo').onclick=async()=>{ S.sortedFrom='today'; if(await sortYap($('#yapqgo'))) $('#yapqout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
   // answering her questions refines the sort
   document.addEventListener('input',e=>{ const t=e.target; if(t.dataset&&t.dataset.qt!=null){ S.qtext=S.qtext||{}; S.qtext[t.dataset.qt]=t.value.slice(0,300); save(); } });
   document.addEventListener('click',async e=>{
     const t=e.target.closest('#resort,[data-clearsort]'); if(!t) return;
-    if(t.dataset.clearsort){ S.yapOut=null; save(); renderYap(); return; }
+    if(t.dataset.clearsort){ const prev={o:S.yapOut,a:S.answers,q:S.qtext}; S.yapOut=null; save(); renderYap(); renderGalaxy();
+      undoToast('Sort cleared.',()=>{ S.yapOut=prev.o; S.answers=prev.a; S.qtext=prev.q; save(); renderYap(); renderGalaxy(); }); return; }
     const o=S.yapOut||{}; const qa=(o.questions||[]).map((q,qi)=>{ const ch=S.answers[qi]!=null&&q.options[S.answers[qi]]?q.options[S.answers[qi]].label:''; const tx=(S.qtext||{})[qi]||''; const ans=[ch,tx].filter(Boolean).join('. '); return ans?`Q: ${q.q}\nA: ${ans}`:''; }).filter(Boolean);
     if(!qa.length){ toast('Answer one first, by tapping or typing.'); return; }
     await sortYap(t,`\n\nHer answers to your questions:\n${qa.join('\n')}`);
     (S.sortedFrom==='today'?$('#yapqout'):$('#yapout')).scrollIntoView({behavior:'auto',block:'start'});
   });
-  $('#yapclear').onclick=()=>{ S.yap=''; S.yapOut=null; save(); renderYap(); renderToday(); renderGalaxy(); };
+  $('#yapclear').onclick=()=>{ const prev={y:S.yap,o:S.yapOut}; if(!prev.y&&!prev.o) return; S.yap=''; S.yapOut=null; save(); renderYap(); renderToday(); renderGalaxy();
+    undoToast('Yap cleared.',()=>{ S.yap=prev.y; S.yapOut=prev.o; save(); $('#yap').value=S.yap; $('#yapq').value=S.yap; renderYap(); renderToday(); renderGalaxy(); }); };
   $('#yap').oninput=e=>{ S.yap=e.target.value; save(); };
   $('#yapq').oninput=e=>{ S.yap=e.target.value; save(); };
   async function zapPost(fields){
@@ -1420,23 +1659,32 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     try{ await fetch(S.zap,{method:'POST',mode:'no-cors',body:new URLSearchParams(fields)}); return true; }catch(err){ return false; }
   }
   $('#zap').oninput=e=>{ S.zap=e.target.value.trim(); save(); renderInbox(); };
-  $('#age').onchange=e=>{ S.age=e.target.value; save(); };
   $('#zaptest').onclick=async()=>{ if(!/^https:\/\/hooks\.zapier\.com\//.test(S.zap||'')){ toast('Paste your Zapier webhook URL first.'); return; }
-    const ok=await zapPost({to:'',subject:'Test from FERALINA',body:'If you can see this in Zapier, you are connected.',from_name:S.name||'',test:'yes'});
+    const ok=await zapPost({to:'',subject:'Test from Feralina AI',body:'If you can see this in Zapier, you are connected.',from_name:S.name||'',test:'yes'});
     toast(ok?'Test sent. Now tap Test trigger in Zapier.':'Couldn\u2019t reach Zapier from here. It works once the app is on your own site.'); };
 
+  // Replies go only to an address that appears on a From line she pasted, never one the model wrote.
+  function fromLines(text){ return [...String(text).matchAll(/^[ \t>]*from:[ \t]*(.+)$/gim)].map(x=>{ const line=x[1].trim(), addr=(line.match(/[\w.+'-]+@[\w-]+(?:\.[\w-]+)+/)||[''])[0].toLowerCase(); return {line:line.toLowerCase(),addr}; }).filter(x=>x.addr); }
+  function replyTo(m,froms){
+    const said=String(m.email||'').trim().toLowerCase(), name=String(m.from||'').trim().toLowerCase();
+    let hit=froms.find(f=>said&&f.addr===said);
+    if(!hit&&name) hit=froms.find(f=>f.line.includes(name)||name.split(/[\s,]+/).filter(w=>w.length>2).some(w=>f.line.includes(w)));
+    if(!hit&&froms.length===1) hit=froms[0];
+    return hit?hit.addr:''; }
   $('#mailgo').onclick=async()=>{
     const text=$('#mailin').value.trim(); if(!text){ toast('Paste an email first.'); return; }
     if(!isMember()){ openSheet(); return; }
     const b=$('#mailgo'); b.disabled=true; b.textContent='Sorting…';
     const r=await askAI('inbox',{text:text.slice(0,20000)});
-    if(r.mode==='limit'){ b.disabled=false; renderModes(); return; }
-    const v=(r.v&&Array.isArray(r.v.emails))?r.v:localMail(text);
+    if(r.mode==='limit'||r.mode==='auth'){ b.disabled=false; renderModes(); return; }
+    const v=(r.mode==='ai'&&r.v&&Array.isArray(r.v.emails))?r.v:localMail(text);
     const ok=['today','week','read','notyours','unsub'];
-    const fresh=v.emails.map(m=>({from:String(m.from||'Unknown'),email:String(m.email||''),subject:String(m.subject||''),verdict:ok.includes(m.verdict)?m.verdict:'week',why:String(m.why||''),reply:String(m.reply||'')}));
+    const froms=fromLines(text);
+    const fresh=v.emails.map(m=>({from:String(m.from||'Unknown'),email:replyTo(m,froms),subject:String(m.subject||''),verdict:ok.includes(m.verdict)?m.verdict:'week',why:String(m.why||''),reply:String(m.reply||'')}));
     if(S.mailSample){ S.mails=[]; S.mailSample=false; }
     S.mails=fresh.concat(S.mails); S.mf=fresh.some(m=>m.verdict==='today')?'today':'week';
     $('#mailin').value=''; save(); b.disabled=false; renderModes(); renderInbox(); renderToday();
+    if(r.mode!=='ai') $('#mailmode').textContent='Feralina couldn\'t reach her full mind just now, so this is a quick sort on your phone. Paste them again in a minute for her full read.';
     toast(`${fresh.length} sorted.`);
   };
 
@@ -1454,13 +1702,52 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   $('#trackdates').onchange=e=>{ S.noCycle=!e.target.checked; save(); renderAll(); };
   $('#start').onchange=e=>{ if(e.target.value){ S.start=e.target.value; save(); renderAll(); toast('Rhythm updated.'); } };
   $('#len').onchange=e=>{ S.len=Math.min(40,Math.max(21,+e.target.value||28)); save(); renderAll(); };
-  $('#name').oninput=e=>{ S.name=e.target.value.trim(); save(); renderToday(); };
   $('#calm').onchange=e=>{ S.calm=e.target.checked; save(); renderMe(); };
   $('#sharehealth').onchange=e=>{ S.shareHealth=e.target.checked; save(); renderMe(); toast(S.shareHealth?'She\u2019ll include your context.':'Your context stays on this device.'); };
   $('#export').onclick=async()=>{ try{ await navigator.clipboard.writeText(JSON.stringify({dashboard:S,galaxy:G},null,2)); toast('Copied. Paste it somewhere safe.'); }catch(err){ toast('Copy is not available here.'); } };
-  $('#reset').onclick=()=>{ const b=$('#reset'); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to clear'; setTimeout(()=>{ delete b.dataset.sure; b.textContent='Start fresh'; },3000); return; }
-    try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); }catch(err){}
-    S=defaults(); S.ga=''; S.moves=[]; S.mails=[]; S.mailSample=false; S.biz={rev:0,goal:0,sales:0,aud:0,leads:0}; G={northStar:'',items:[],source:'',updated:iso(today)}; save(); gsave(); renderAll(); toast('Fresh start.'); };
+  /* ---------- Backups: everything Feralina keeps on this phone, in one file ---------- */
+  function backupNow(){
+    const data={}; ALLKEYS.forEach(k=>{ data[k]=store.get(k); });
+    const blob=new Blob([JSON.stringify({app:'feralina',version:1,saved:new Date().toISOString(),data},null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`feralina-backup-${iso(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast('Backup saved. Keep it somewhere safe.'); }
+  function readBackup(txt){ const j=JSON.parse(txt); const d=j&&typeof j==='object'&&j.data; if(!d||typeof d!=='object'||Array.isArray(d)) throw 0;
+    const keys=ALLKEYS.filter(k=>k in d); if(!keys.length) throw 0;
+    keys.forEach(k=>{ const v=d[k]; if(v!==null&&(typeof v!=='object'||Array.isArray(v))) throw 0; });
+    if(d[GKEY]&&!Array.isArray(d[GKEY].items)) throw 0; if(d[KEY]&&d[KEY].moves&&!Array.isArray(d[KEY].moves)) throw 0;
+    return {d,keys,saved:String(j.saved||'').slice(0,10)}; }
+  function reloadAll(){ S=Object.assign(defaults(),store.get(KEY)||{}); G=store.get(GKEY)||gDefault(); if(S.memberOk||G.source==='life-design') dropSamples(); renderAll(); }
+  $('#backup').onclick=backupNow;
+  $('#restorefile').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+    let b; try{ b=readBackup(await f.text()); }catch(err){ toast('That file isn’t a Feralina backup.'); return; }
+    const pick=await confirmSheet('Restore from backup?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Restore from backup?</h2><p class="lede">This replaces everything Feralina keeps on this phone with the backup${b.saved?` from ${esc(b.saved)}`:''}.</p>`,[['cancel','Cancel'],['restore','Restore','solid']]);
+    if(pick!=='restore') return;
+    ALLKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(err){} }); b.keys.forEach(k=>{ if(b.d[k]) store.set(k,b.d[k]); });
+    gone.clear(); reloadAll(); toast('Restored from your backup.'); };
+  $('#reset').onclick=async()=>{
+    const pick=await confirmSheet('Start fresh?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Start fresh?</h2><p class="lede">This clears everything Feralina keeps on this phone. Save a backup first?</p>`,[['backup','Save a backup'],['clear','Clear everything','destroy'],['cancel','Cancel']]);
+    if(pick==='backup'){ backupNow(); return; }
+    if(pick!=='clear') return;
+    ALLKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(err){} });
+    gone.clear(); S=defaults(); S.galaxyAsked=true; S.ga=''; S.moves=[]; S.mails=[]; S.mailSample=false; S.biz={rev:0,goal:0,sales:0,aud:0,leads:0}; G={northStar:'',items:[],source:'',updated:iso(today)};
+    renderAll(); toast('Fresh start. Everything on this phone is cleared.'); };
+  // Two tabs open: when the other one saves, take its copy so neither overwrites the other.
+  window.addEventListener('storage',e=>{ if(e.key&&!ALLKEYS.includes(e.key)) return;
+    if(e.key===KEY||e.key===null) S=Object.assign(defaults(),store.get(KEY)||{});
+    if(e.key===GKEY||e.key===null) G=store.get(GKEY)||gDefault();
+    renderAll(); });
+
+  // Tapping a Galaxy item opens a small sheet with its ring, its part of life and Delete.
+  function galaxyItemSheet(i){ const x=G.items[i]; if(!x) return; const lbl={stays:'Closest',waits:'Next',goes:'Still mine'};
+    const draw=()=>`<h2 class="greet" style="margin-top:14px;font-size:28px">${esc(x.t)}</h2><p class="fine" style="margin:0 0 8px">Where does it sit?</p><div class="chips" role="group" aria-label="Ring">${Object.keys(lbl).map(st=>`<button class="chip" type="button" data-gi="${i}" data-s="${st}" aria-pressed="${x.s===st}">${lbl[st]}</button>`).join('')}</div>
+      <div class="field" style="margin-top:14px"><label for="ga2">Part of your life</label><select id="ga2" data-ga2="${i}">${AREAS.map(([k,,f])=>`<option value="${k}" ${k===x.a?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+      <div class="btnrow"><button class="btn destroy" type="button" data-grm="${i}">Delete</button><button class="btn solid" type="button" id="gdone">Done</button></div>`;
+    closeSheet(true); const bg=sheetShell(x.t,`<div id="gsheet">${draw()}</div>`);
+    const wire=()=>{ const d=bg.querySelector('#gdone'); if(d) d.onclick=()=>closeSheet(); };
+    bg.querySelector('#sheetX').onclick=()=>closeSheet(); bg.onclick=e=>{ if(e.target===bg) closeSheet(); };
+    bg.addEventListener('click',e=>{ if(e.target.closest('[data-gi]')) setTimeout(()=>{ const g=bg.querySelector('#gsheet'); if(g&&G.items[i]===x){ g.innerHTML=draw(); wire(); } },0); }); wire(); }
+  document.addEventListener('click',e=>{ const g=e.target.closest&&e.target.closest('[data-gopen]'); if(g) galaxyItemSheet(+g.dataset.gopen); });
+  $('#northgo').onclick=()=>{ const ed=$('#northedit'), open=ed.hidden; ed.hidden=!open; $('#north').hidden=open; $('#northgo').textContent=open?'Done':(G.northStar?'Edit':'Add it'); if(open) $('#northin').focus(); };
 
   // Galaxy handoff from Life Design: #galaxy=<base64 JSON>
   function readGalaxyCode(raw){
@@ -1487,7 +1774,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       G=await readGalaxyPdf(file); gsave();
       if(G.ld&&G.ld.name&&!S.name){ S.name=G.ld.name; save(); }
       S.galaxyAsked=true; dropSamples(); save(); closeSheet(); renderAll(); go('galaxy'); toast('Your Galaxy is in. Welcome home.'); askRhythm();
-    }catch(err){ toast('That file isn’t a Galaxy from the Life Designer. Try the PDF it gave you.'); }
+    }catch(err){ toast('That file isn’t a Life Design PDF. Try the PDF your Life Design gave you.'); }
   }
   $('#gpdf').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) takeGalaxyPdf(f); e.target.value=''; };
 
@@ -1498,7 +1785,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const RAD={5:118,4:168,3:214,2:258,1:258}; const sph=(ld.spheres||[]).slice().sort((a,b)=>b.closeness-a.closeness);
     const used=[]; const spheres=sph.map((s,i)=>{ const R=RAD[s.closeness]||214; let a=-Math.PI/2+i*(Math.PI*2/Math.max(1,sph.length))+.35;
       for(let k=0;k<12&&used.some(u=>Math.abs(Math.atan2(Math.sin(u-a),Math.cos(u-a)))<.5);k++) a+=.18; used.push(a);
-      const [x,y]=P(R,a), label=s.name.toLowerCase(), tw=label.length*10.5;
+      const [x,y]=P(R,a), label=s.name, tw=label.length*10.5;
       let an=Math.cos(a)>.35?'start':Math.cos(a)<-.35?'end':'middle', lx=x+(an==='start'?16:an==='end'?-16:0), ly=y+(an==='middle'?(Math.sin(a)>0?34:-18):8);
       if((an==='start'&&lx+tw>W-16)||(an==='end'&&lx-tw<16)){an='middle';lx=x;ly=y+(Math.sin(a)>=0?34:-18);} if(an==='middle') lx=Math.min(W-16-tw/2,Math.max(16+tw/2,lx));
       return `<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="url(#gb)" stroke="${hi}" stroke-width=".8"/><text x="${f(lx)}" y="${f(ly)}" text-anchor="${an}" fill="${gold}" font-family="${serif}" font-style="italic" font-size="24">${esc(label)}</text>`; }).join('');
@@ -1508,7 +1795,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const rings=[118,168,214,258,300].map((r,i)=>`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="url(#gl)" stroke-width="${i===4?2:1.3}"/>`).join('');
     const dust=Array.from({length:40},(_,i)=>P(80+((i*47)%260),i*2.39996)).map((p,i)=>i%5===0?sp(p[0],p[1],4):`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${i%2?.9:1.4}"/>`).join('');
     const nm=esc(((ld.name||S.name||'me').split(' ')[0]));
-    return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Your Galaxy from the Life Designer"><defs><radialGradient id="sky" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1C2943"/><stop offset="1" stop-color="#18233B"/></radialGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${gold}"/><stop offset="1" stop-color="#9C7637"/></linearGradient><radialGradient id="gb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".6" stop-color="${gold}"/><stop offset="1" stop-color="#8A6328"/></radialGradient><radialGradient id="sun" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#F6DC9C"/><stop offset=".55" stop-color="${gold}"/><stop offset="1" stop-color="#9C7637"/></radialGradient></defs>
+    return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Your Galaxy from your Life Design"><defs><radialGradient id="sky" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1C2943"/><stop offset="1" stop-color="#18233B"/></radialGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${gold}"/><stop offset="1" stop-color="#9C7637"/></linearGradient><radialGradient id="gb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${hi}"/><stop offset=".6" stop-color="${gold}"/><stop offset="1" stop-color="#8A6328"/></radialGradient><radialGradient id="sun" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#F6DC9C"/><stop offset=".55" stop-color="${gold}"/><stop offset="1" stop-color="#9C7637"/></radialGradient></defs>
       <rect width="${W}" height="${W}" fill="url(#sky)"/>${rings}<g fill="${gold}" opacity=".7">${dust}</g><g fill="${hi}">${[[150,120],[575,600],[140,590],[600,230]].map(p=>sp(p[0],p[1],11)).join('')}</g>
       <path d="M630 96a30 30 0 1 0 22 46a24 24 0 1 1 -22 -46z" fill="url(#gb)" opacity=".9"/>
       <circle cx="${C}" cy="${C}" r="62" fill="url(#sun)" stroke="${hi}" stroke-width="1.2"/><text x="${C}" y="${C+12}" text-anchor="middle" fill="#2A1C0C" font-family="${serif}" font-style="italic" font-weight="500" font-size="${nm.length>7?26:34}">${nm}</text>${spheres}${stars}</svg>`;
@@ -1518,26 +1805,26 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const ld=G.ld; if(!ld||!(ld.spheres||[]).length){ w.innerHTML=''; return; }
     const c=ld.crew||{}, rows=[['Pets',c.pets],['Family and partner',c.family],['Friendships',c.friends],['Hobbies',c.hobbies],['Current work',c.job],['What you’d rather be doing',c.rather],['First step toward it',c.path]].filter(([,v])=>v);
     w.innerHTML=
-      (rows.length?`<h2 class="sec">Your Ground Crew</h2><p class="fine" style="margin:0 0 8px">From your Life Designer.</p><div class="card crewcard"><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:'');
+      (rows.length?`<h2 class="sec">Your Ground Crew</h2><p class="fine" style="margin:0 0 8px">From your Life Design.</p><div class="card crewcard"><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:'');
   }
   function sheetShell(label,inner){
     const bg=document.createElement('div'); bg.className='sheet-bg';
-    bg.innerHTML=`<div class="sheet welcomeg" role="dialog" aria-modal="true" aria-label="${label}"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0"><b>Yap, sort, flow.</b> She handles the mental overload.</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px">×</button></div></header><div class="sheet-in" id="wbody">${inner}</div></div>`;
-    document.body.appendChild(bg); return bg;
+    bg.innerHTML=`<div class="sheet welcomeg" role="dialog" aria-modal="true" aria-label="${esc(label)}"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0">${TAGLINE}</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px">×</button></div></header><div class="sheet-in" id="wbody">${inner}</div></div>`;
+    document.body.appendChild(bg); modalOpen(bg); return bg;
   }
   function welcomeGalaxy(){
     if($('.sheet-bg')) return;
     const bg=sheetShell('Welcome',`<h2 class="greet" style="margin-top:14px">Welcome. <em>Your world does in fact revolve around you.</em></h2>
       <p class="lede">Feralina works best when she knows your world. Start with your free Life Design: what lights you up, your ideal day, and what matters most. She builds your Galaxy from it.</p>
       <a class="upl" href="${LD_URL}" style="width:100%;text-decoration:none">Do my free Life Design</a>
-      <label class="btn" for="gpdf2" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">I did it on another device: upload my Life Design PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
+      <label class="btn" for="gpdf2" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">Upload your Life Design PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
       <button class="link" id="knowMe" type="button" style="display:block;margin:14px auto 0">Skip for now and let her get to know me here</button>
       <p class="fine" style="text-align:center">You can do your Life Design any time from the Galaxy tab.</p>`);
     const skip=()=>{ S.galaxyAsked=true; save(); closeSheet(); };
     bg.querySelector('#sheetX').onclick=skip;
     bg.querySelector('#knowMe').onclick=()=>knowMe(bg);
     bg.querySelector('#gpdf2').onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(f) takeGalaxyPdf(f); };
-    document.addEventListener('keydown',escClose);
+    
   }
   // Getting to know her, for women who skip the Life Design
   const FOCUS=[['todos','My to-do list'],['inbox','My inbox'],['meals','Meals and errands'],['feelings','How I feel'],['me','Time for me']];
@@ -1551,26 +1838,30 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const draw=()=>{ el.innerHTML=`<h2 class="greet" style="margin-top:14px">One last thing, <em>your rhythm.</em></h2><p class="lede">Should Feralina plan around a monthly cycle?</p><div class="chips"><button class="chip" type="button" id="ry" aria-pressed="${yes}">Yes, plan around my cycle</button><button class="chip" type="button" id="rn">No cycle right now</button></div>${yes?`<div class="field" style="margin-top:12px"><label for="rd">First day of your last period</label><input type="date" id="rd" max="${iso(new Date())}"></div><button class="btn solid" type="button" id="rk" style="width:100%">Save</button>`:''}<p class="fine">Menopause, birth control, pregnancy or anything else: choose no cycle and she uses a steady four-week rhythm.</p>`;
       el.querySelector('#ry').onclick=()=>{ yes=true; draw(); }; el.querySelector('#rn').onclick=()=>{ S.noCycle=true; shut(); };
       const k=el.querySelector('#rk'); if(k) k.onclick=()=>{ const v=el.querySelector('#rd').value; if(!v){ toast('Add the date, or choose no cycle.'); return; } S.noCycle=false; S.start=v; shut(); }; };
-    draw(); bg.querySelector('#sheetX').onclick=shut; document.addEventListener('keydown',escClose); },900); }
-  function knowMe(bg){
+    draw(); bg.querySelector('#sheetX').onclick=shut;  },900); }
+  // mode: full (everything), guest (before she joins: name and focus only), member (the rest, after she joins)
+  function knowMe(bg,mode){
+    mode=mode||(isMember()?'full':'guest');
     const fromLD=G.source==='life-design'; const A=AREAS.map(([k,,f])=>[k,f]);
     const back=(d,n)=>{ const x=new Date(d+'T00:00:00'); x.setDate(x.getDate()-n); return iso(x); };
     const ans={name:S.name||'',email:S.email||S.memberEmail||'',age:S.age||'',cycle:S.rhythmAsked?(S.noCycle?'no':'yes'):'',ended:S.rhythmAsked&&!S.noCycle?(S.ended||''):'',diet:(S.diet||[]).slice(),allergies:S.allergies||'',fitWant:(S.fit&&S.fit.want)||'',fitGoals:((S.fit&&S.fit.goals)||[]).slice(),stress:((S.stress&&S.stress.areas)||[]).slice(),stressText:(S.stress&&S.stress.text)||'',focus:(S.focus||[]).slice(),most:[],less:[],zap:S.zap||''};
     const chip=(k,v,l,on)=>`<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l||v)}</button>`;
     const H=(t,lede)=>`<h2 class="greet" style="margin-top:14px">${t}</h2>${lede?`<p class="lede">${lede}</p>`:''}`;
-    const steps=[
-      ()=>H(fromLD?`Welcome${ans.name?', '+esc(ans.name):''}. <em>Let’s set her up.</em>`:'First, <em>your name.</em>',fromLD?'Your Galaxy is already here. A few quick questions so Feralina can run your days, about two minutes.':'')+`<div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div><div class="field"><label for="kemail">Your email</label><input id="kemail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(ans.email)}"></div>`,
-      ()=>H('Your <em>age group.</em>','So meals, workouts and shopping fit you.')+`<div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>chip('age',x,x,!!ans.age&&ans.age===x)).join('')}</div>`,
-      ()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:''),
-      ()=>H('How do you <em>like to eat?</em>','Pick any. Her meal ideas and shopping lists will follow it.')+`<div class="chips">${DIETS.map(x=>chip('diet',x,x,ans.diet.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kall">Any allergies or foods you avoid?</label><input id="kall" maxlength="160" placeholder="Shellfish, peanuts, cilantro..." value="${esc(ans.allergies)}"></div>`,
-      ()=>H('Would you like <em>workout encouragement?</em>')+`<div class="chips">${chip('fitWant','yes','Yes, keep me moving',ans.fitWant==='yes')}${chip('fitWant','gentle','Gently, now and then',ans.fitWant==='gentle')}${chip('fitWant','no','Not right now',ans.fitWant==='no')}</div>`+(ans.fitWant&&ans.fitWant!=='no'?`<p class="lede" style="margin-top:14px">What are you focusing on?</p><div class="chips">${MOVES.map(([k,l])=>chip('fitGoals',k,l,ans.fitGoals.includes(k))).join('')}</div>`:''),
-      ()=>H('Where do you feel <em>most overwhelmed?</em>','Pick any. This is where she’ll lift first.')+`<div class="chips">${STRESS.map(x=>chip('stress',x,x,ans.stress.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kstress">What stresses you most right now? (optional)</label><textarea id="kstress" rows="3" maxlength="400">${esc(ans.stressText)}</textarea></div>`,
-      ()=>H('What would <em>lighten you most?</em>','Pick any.')+`<div class="chips">${FOCUS.map(([k,l])=>chip('focus',k,l,ans.focus.includes(k))).join('')}</div>`,
+    const all=[
+      ['name',()=>H(fromLD?`Welcome${ans.name?', '+esc(ans.name):''}. <em>Let’s set her up.</em>`:'First, <em>your name.</em>',fromLD?'Your Galaxy is already here. A few quick questions so Feralina can run your days, about two minutes.':'')+`<div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div>${mode==='guest'?'':`<div class="field"><label for="kemail">Your email</label><input id="kemail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(ans.email)}"></div>`}`],
+      ['age',()=>H('Your <em>age group.</em>','So meals, workouts and shopping fit you.')+`<div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>chip('age',x,x,!!ans.age&&ans.age===x)).join('')}</div>`],
+      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
+      ['diet',()=>H('How do you <em>like to eat?</em>','Pick any. Her meal ideas and shopping lists will follow it.')+`<div class="chips">${DIETS.map(x=>chip('diet',x,x,ans.diet.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kall">Any allergies or foods you avoid?</label><input id="kall" maxlength="160" placeholder="Shellfish, peanuts, cilantro..." value="${esc(ans.allergies)}"></div>`],
+      ['fit',()=>H('Would you like <em>workout encouragement?</em>')+`<div class="chips">${chip('fitWant','yes','Yes, keep me moving',ans.fitWant==='yes')}${chip('fitWant','gentle','Gently, now and then',ans.fitWant==='gentle')}${chip('fitWant','no','Not right now',ans.fitWant==='no')}</div>`+(ans.fitWant&&ans.fitWant!=='no'?`<p class="lede" style="margin-top:14px">What are you focusing on?</p><div class="chips">${MOVES.map(([k,l])=>chip('fitGoals',k,l,ans.fitGoals.includes(k))).join('')}</div>`:'')],
+      ['stress',()=>H('Where do you feel <em>most overwhelmed?</em>','Pick any. This is where she’ll lift first.')+`<div class="chips">${STRESS.map(x=>chip('stress',x,x,ans.stress.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kstress">What stresses you most right now? (optional)</label><textarea id="kstress" rows="3" maxlength="400">${esc(ans.stressText)}</textarea></div>`],
+      ['focus',()=>H('What would <em>lighten you most?</em>','Pick any.')+`<div class="chips">${FOCUS.map(([k,l])=>chip('focus',k,l,ans.focus.includes(k))).join('')}</div>`],
       ...(fromLD?[]:[
-        ()=>H('What do you want to <em>focus on most right now?</em>','Pick up to three that you value deeply. These sit closest to you at the center of your Galaxy.')+`<div class="chips">${A.map(([k,f])=>chip('most',k,f,ans.most.includes(k))).join('')}</div>`,
-        ()=>H('And where do you want <em>less?</em>','Pick up to two, or none. They’ll sit on the outer ring.')+`<div class="chips">${A.filter(([k])=>!ans.most.includes(k)).map(([k,f])=>chip('less',k,f,ans.less.includes(k))).join('')}</div>`]),
-      ()=>H('Connect <em>your email.</em>','So she can read what needs you and send replies you approve. It takes about five minutes in Zapier, and you can skip it for now.')+`<ol class="fine" style="line-height:1.6;padding-left:18px;margin:0 0 12px"><li>In Zapier, make a Zap with the trigger <b>Webhooks by Zapier → Catch Hook</b>.</li><li>Add the action <b>Gmail → Send Email</b> (or Outlook), using the fields <b>to</b>, <b>subject</b> and <b>body</b>.</li><li>Copy the webhook URL Zapier gives you and paste it here.</li></ol><div class="field"><label for="kzap">Zapier webhook URL</label><input id="kzap" inputmode="url" autocomplete="off" placeholder="https://hooks.zapier.com/hooks/catch/..." value="${esc(ans.zap)}"></div>`
+        ['most',()=>H('What do you want to <em>focus on most right now?</em>','Pick up to three that you value deeply. These sit closest to you at the center of your Galaxy.')+`<div class="chips">${A.map(([k,f])=>chip('most',k,f,ans.most.includes(k))).join('')}</div>`],
+        ['less',()=>H('And where do you want <em>less?</em>','Pick up to two, or none. They’ll sit on the outer ring.')+`<div class="chips">${A.filter(([k])=>!ans.most.includes(k)).map(([k,f])=>chip('less',k,f,ans.less.includes(k))).join('')}</div>`]]),
+      ['zap',()=>H('Connect <em>your Gmail.</em>','So you can send the replies she drafts from your own Gmail. It takes about five minutes in Zapier, and you can skip it for now.')+`<ol class="fine" style="line-height:1.6;padding-left:18px;margin:0 0 12px"><li>In Zapier, make a Zap with the trigger <b>Webhooks by Zapier → Catch Hook</b>.</li><li>Add the action <b>Gmail → Send Email</b> (or Outlook), using the fields <b>to</b>, <b>subject</b> and <b>body</b>.</li><li>Copy the webhook URL Zapier gives you and paste it here.</li></ol><div class="field"><label for="kzap">Zapier webhook URL</label><input id="kzap" inputmode="url" autocomplete="off" placeholder="https://hooks.zapier.com/hooks/catch/..." value="${esc(ans.zap)}"></div>`]
     ];
+    const want={guest:['name','focus','most'],member:['age','rhythm','diet','fit','stress','zap']}[mode];
+    const picked=all.filter(([id])=>!want||want.includes(id)), steps=picked.map(x=>x[1]), shown=new Set(picked.map(x=>x[0]));
     let i=0; const body=bg.querySelector('#wbody');
     const draw=()=>{ body.innerHTML=steps[i]()+`<p class="fine" style="text-align:center;margin:14px 0 0">${i+1} of ${steps.length}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" type="button" id="kback" ${i?'':'hidden'}>Back</button><span style="flex:1"></span><button class="btn solid" type="button" id="knext">${i===steps.length-1?(ans.zap?'Finish':'Skip and finish'):'Next'}</button></div>`;
       const bind=(id,k)=>{ const el=body.querySelector(id); if(el){ el.oninput=e=>{ ans[k]=e.target.value.trim(); if(k==='zap'){ body.querySelector('#knext').textContent=ans.zap?'Finish':'Skip and finish'; } }; el.onchange=el.oninput; } };
@@ -1585,26 +1876,40 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
         if(k==='diet'&&v==='No restrictions') ans.diet=ans.diet.includes(v)?[v]:[]; else if(k==='diet') ans.diet=ans.diet.filter(x=>x!=='No restrictions'); }
       draw(); };
     const finish=()=>{
-      S.name=ans.name||S.name; if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ans.email)) S.email=ans.email; S.age=ans.age;
-      S.noCycle=!(ans.cycle==='yes'&&ans.ended); if(!S.noCycle){ S.ended=ans.ended; S.start=back(ans.ended,4); } S.rhythmAsked=true;
-      S.diet=ans.diet; S.allergies=ans.allergies; S.fit={want:ans.fitWant||'no',goals:ans.fitGoals}; S.stress={areas:ans.stress,text:ans.stressText};
-      S.focus=ans.focus; if(!fromLD){ S.closeness={}; ans.most.forEach((k,n)=>S.closeness[k]=n===0?5:4); ans.less.forEach(k=>S.closeness[k]=1); }
-      if(/^https:\/\/hooks\.zapier\.com\//.test(ans.zap)) S.zap=ans.zap;
+      if(shown.has('name')){ S.name=ans.name||S.name; if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ans.email)) S.email=ans.email; }
+      if(shown.has('age')) S.age=ans.age;
+      if(shown.has('rhythm')){ S.noCycle=!(ans.cycle==='yes'&&ans.ended); if(!S.noCycle){ S.ended=ans.ended; S.start=back(ans.ended,4); } S.rhythmAsked=true; }
+      if(shown.has('diet')){ S.diet=ans.diet; S.allergies=ans.allergies; }
+      if(shown.has('fit')) S.fit={want:ans.fitWant||'no',goals:ans.fitGoals};
+      if(shown.has('stress')) S.stress={areas:ans.stress,text:ans.stressText};
+      if(shown.has('focus')) S.focus=ans.focus;
+      if(shown.has('most')&&!fromLD){ S.closeness={}; ans.most.forEach((k,n)=>S.closeness[k]=n===0?5:4); ans.less.forEach(k=>S.closeness[k]=1); }
+      if(shown.has('zap')&&/^https:\/\/hooks\.zapier\.com\//.test(ans.zap)) S.zap=ans.zap;
+      if(mode==='guest') S.guestOnboard=true; else S.memberSetup=true;
       S.known=true; S.galaxyAsked=true; save(); closeSheet(); renderAll();
-      toast(`Thank you${S.name?', '+S.name:''}. She’ll keep learning as you yap.`);
+      toast(mode==='guest'?`Thank you${S.name?', '+S.name:''}. Yap whenever you’re ready.`:`Thank you${S.name?', '+S.name:''}. She’s ready when you are.`);
     };
     draw();
   }
-  function onboard(){ if($('.sheet-bg')) return; const bg=sheetShell('Welcome',''); bg.querySelector('#sheetX').onclick=()=>{ S.galaxyAsked=true; save(); closeSheet(); }; knowMe(bg); document.addEventListener('keydown',escClose); }
+  function onboard(){ if($('.sheet-bg')) return; const bg=sheetShell('Welcome',''); bg.querySelector('#sheetX').onclick=()=>{ S.galaxyAsked=true; save(); closeSheet(); }; knowMe(bg);  }
+  // After she joins: the questions a guest wasn't asked. Always editable later under You.
+  function memberSetup(){ if($('.sheet-bg')||!isMember()||!S.guestOnboard||S.memberSetup) return;
+    const bg=sheetShell('Set up Feralina',`<h2 class="greet" style="margin-top:14px">Welcome in. <em>A few more questions.</em></h2><p class="lede">So Feralina can run your days: meals, movement, where you feel most overwhelmed, and your Gmail. About two minutes, and you can change any of it under You.</p><button class="btn solid big" type="button" id="msgo">Let’s do it</button><button class="link" type="button" id="mslater" style="display:block;margin:10px auto 0">Later, from You</button>`);
+    const later=()=>{ S.memberSetup=true; save(); closeSheet(); };
+    bg.querySelector('#sheetX').onclick=later; bg.querySelector('#mslater').onclick=later; bg.querySelector('#msgo').onclick=()=>knowMe(bg,'member'); }
 
   if(location.hash.startsWith('#galaxy=')){
     try{ const inc=readGalaxyCode(decodeURIComponent(location.hash.slice(8))), key=x=>JSON.stringify(x.items.map(y=>[y.t,y.s])); if(!(G.source==='life-design'&&key(G)===key(inc))){ G=inc; gsave(); } if(G.ld&&G.ld.name&&!S.name) S.name=G.ld.name; S.galaxyAsked=true; dropSamples(); save(); setTimeout(()=>{ go('galaxy'); toast('Your Galaxy is in. Welcome home.'); askRhythm(); },50); }catch(err){ setTimeout(()=>toast('That Galaxy link didn\u2019t read. Copy the code instead.'),50); }
     try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){}
   }
-  if(location.hash==='#yap') go('yap');
+  const startHash=location.hash;
+  if(startHash==='#signin'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){} if(!isMember()) endedNote=' '; }
+  go(startHash==='#yap'?'yap':startHash==='#signin'?'me':'today');
   renderAll();
+  if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
   if(G.source!=='life-design'&&!S.galaxyAsked) setTimeout(welcomeGalaxy,400);
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);
+  else setTimeout(memberSetup,400);
 }
 </script>
 </body>
