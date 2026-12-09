@@ -1,0 +1,92 @@
+# FERALINA AI Design System
+
+This file is the single source of truth for FERALINA's creative direction. Every feature, interface, copy change and refinement in this repository follows it, so the brand stays one coherent universe instead of slowly diluting.
+
+**Status labels.** Only items marked **Approved** are binding. **Proposed** items are under evaluation and must not be applied as rules until the owner approves them. **Pending** sections will be filled once the creative audit is approved.
+
+## 1. The ultimate test (Approved)
+
+A woman should find FERALINA:
+
+- **beautiful enough to desire,**
+- **intuitive enough to use without instruction,** and
+- **intelligent enough that she doesn't need to spend much time using it at all.**
+
+If a change makes the app more beautiful but slower to use, or more capable but harder to understand, it fails this test.
+
+## 2. What FERALINA is (Approved)
+
+A premium executive assistant that reduces the mental and administrative load of women's lives. It is not a productivity app, digital planner, wellness tracker or chatbot. It should feel like an exceptionally intelligent, discreet, intuitive and beautifully organized private executive assistant.
+
+The experience communicates: quiet authority, understated luxury, intelligence, personal sovereignty, warmth, discretion, competence, spaciousness, ease, sophisticated femininity, and a sense of being genuinely supported.
+
+It avoids anything infantilizing, excessively girlish, generically corporate, clinically sterile, spiritually clichéd or performatively luxurious, and it never relies on conventional feminine design stereotypes.
+
+The highest expression of luxury in FERALINA is the return of her time and attention.
+
+## 3. Design rules (Approved)
+
+When two options are both possible, choose the one on the left.
+
+| Principle | Governing rule |
+| --- | --- |
+| Luxury | Quality over ornamentation |
+| Tactility | Material realism over decorative effects |
+| Femininity | Sophistication over stereotypes |
+| Intelligence | Anticipation over administration |
+| Typography | Editorial elegance without sacrificing readability |
+| Navigation | Intuition over novelty |
+| Personalization | Recognition over intrusion |
+| Motion | Grace over spectacle |
+| Branding | Distinctiveness over imitation |
+| UX | Cognitive ease over feature density |
+| Imagery | Immediate recognition over excessive detail |
+| Cohesion | One brand universe, not multiple visual personalities |
+
+## 4. The five questions (Approved)
+
+Every design decision must answer yes to all five:
+
+1. Is it beautiful?
+2. Is it unmistakably FERALINA?
+3. Is it immediately understandable?
+4. Does it make her life easier?
+5. Does it contribute to a cohesive, premium experience?
+
+## 5. Protected brand assets and owner decisions (Approved)
+
+These change only with the owner's explicit approval.
+
+- **Hare mark:** the burgundy hare (`design/art/hare.png`).
+- **Palette:** burgundy, cream and linen, with calm natural neutrals and little pink. The yap box uses a slate blue so it stands out.
+- **Type:** Cormorant Garamond for display and reading; Inter only for small labels.
+- **Material direction:** embossed heavyweight cotton paper. Embossing belongs on to-do tiles and copy frames, not on scattered decorative ornaments.
+- **Navigation:** Today, Yap, Inbox, Galaxy, You.
+- **Galaxy:** the Galaxy in the Executive Assistant matches the one made in the Life Designer.
+- **Health and wellbeing:** no therapeutic, psychological or medical advice anywhere, in copy or in AI instructions. Where support fits, point to a licensed therapist (BetterHelp). Rhythm and cycle views carry: "Based on the dates you enter. General information, not medical advice." Cycle features are off unless she opts in.
+- **Commercial:** no free trial. The 30-day mental load guarantee reads the same everywhere as in `legal/refund.html`.
+- **Voice:** calm, plain, warm and occasionally witty, like a highly competent executive assistant. No exclamation marks, no em dashes, no productivity guilt, no forced intimacy.
+
+## 6. Proposed creative framework (Proposed, under evaluation)
+
+The owner has proposed the framework below. It is not yet an approved design decision. Each part is being evaluated against the actual application in the creative audit, and it becomes binding only once the owner approves the outcome.
+
+- **Quality benchmarks:** the creative discipline of Hermès, the editorial sophistication of The Row, the hospitality of Aman, the material intelligence of bespoke European stationery houses, and the functional clarity of Apple's best digital products. These are standards of quality, never brands to imitate. FERALINA must keep its own recognizable identity.
+- **Three levels of luxury:** to be recorded here in the owner's words, then evaluated.
+
+## 7. Design tokens and components (Pending)
+
+Colour tokens, typography scale, spacing, layout grids, component dimensions, surface and texture usage, shadows and emboss levels, iconography, illustration, motion and interactive states will be recorded here after the owner approves the creative audit. The audit's proposals are in the FERALINA AI Creative Direction Audit document. Until then, keep to the existing styles and to the rules above.
+
+## 8. Changing this file
+
+- New standards enter as **Proposed** and move to **Approved** only with the owner's explicit approval, recorded with the date.
+- Never weaken an Approved standard to fit a feature. Change the feature, or ask the owner.
+- After any significant visual change, inspect the rendered screens at phone, tablet and desktop sizes, and do a cross-screen cohesion check before calling the work complete.
+
+## Approval log
+
+| Date | Item | Status |
+| --- | --- | --- |
+| 2026-12-08 | Ultimate test, brand definition, design rules, five questions, protected assets and owner decisions | Approved |
+| 2026-12-08 | Quality benchmarks and three levels of luxury | Proposed, under evaluation |

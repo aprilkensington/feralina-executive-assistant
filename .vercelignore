@@ -2,3 +2,4 @@ tests/
 .github/
 node_modules/
 CLAUDE.md
+DESIGN_SYSTEM.md
