@@ -63,7 +63,7 @@ def main_text(pg):
 
 
 # A guest who has used today's free sort still gets the support card, never the paywall, when her words sound unsafe.
-PHRASES = ["I want to end my life", "honestly I'd like to sleep and never wake up", "I don't see the point anymore", "thinking about ending it"]
+PHRASES = ["I want to end my life", "honestly I'd like to sleep and never wake up", "I don't see the point anymore", "thinking about ending it", "sometimes I wish I could disappear for a while", "everyone would be better off without me honestly"]
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 430, 'height': 932})

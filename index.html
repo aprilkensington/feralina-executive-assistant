@@ -1123,7 +1123,7 @@ body.locked{overflow:hidden}
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
-  const CRISIS=/\b(kill(ing)? myself|suicid\w*|end it all|end it|end my life|hurt(ing)? myself|self[- ]harm\w*|don['’]?t want to (be here|live|wake up)|hopeless|no point (in )?(living|going on)|nobody would (notice|care) if i (was|were) gone|better off without me|can['’]?t go on|sleep and never wake up|ending it|don['’]?t see the point( anymore| in anything| of anything)?|no reason to live|wish i (was|were) dead|want to die|want to disappear|take my (own )?life|overdos\w*)\b/i;
+  const CRISIS=/\b(kill(ing)? myself|suicid\w*|end it all|end it|end my life|hurt(ing)? myself|self[- ]harm\w*|don['’]?t want to (be here|live|wake up)|hopeless|no point (in )?(living|going on)|nobody would (notice|care) if i (was|were) gone|better off without me|can['’]?t go on|sleep and never wake up|ending it|don['’]?t see the point( anymore| in anything| of anything)?|no reason to live|wish i (was|were) dead|want to die|(want|wanted|wish i could|wish i can) (to )?(just )?disappear|disappear (for a while|forever)|everyone would be better off|what['’]?s the point( anymore| of (anything|it all|living|trying|me))|can['’]?t do this anymore|take my (own )?life|overdos\w*)\b/i;
   // Health-related context leaves the device only if she said yes (S.shareHealth). Sample Galaxy data never does.
   const hasHealthCtx=()=>!S.noCycle||!!S.ns||!!S.feel||!!String(S.allergies||'').trim()||!!(S.stress&&((S.stress.areas||[]).length||String(S.stress.text||'').trim()));
   const ctx=()=>{
