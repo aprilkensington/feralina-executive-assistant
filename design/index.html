@@ -108,6 +108,9 @@ textarea{min-height:200px;resize:vertical}
 .invite .price{font-size:22px;font-style:italic;margin:0 0 4px}
 .invite .fine{font-size:15px;color:#DCC3B8;line-height:1.5;margin:0 0 18px}
 .invite .btn{background:linear-gradient(#FBF1EA,#EEDDD2);color:var(--ink);width:100%}
+.invite .policies a,.invite .guarantee a{color:#F6E8DE}
+.ldfoot{text-align:center;font-size:14px;color:var(--wine);margin:28px 0 110px;line-height:1.7}
+.ldfoot a{color:var(--wine)}
 .invite .btn.ghost{background:transparent;color:#F6E8DE;box-shadow:0 0 0 1px rgba(246,232,222,.5);margin-top:10px}
 .dl{display:flex;gap:10px;margin:0 0 10px}
 .hint{font-size:17px;font-style:italic;color:var(--wine);text-align:center;line-height:1.45;margin:6px 0 0}
@@ -148,6 +151,7 @@ textarea{min-height:200px;resize:vertical}
   </div>
   <div class="dots" id="dots" aria-hidden="true"></div>
   <main id="screen" aria-live="polite"></main>
+  <p class="ldfoot">FERALINA AI · April Kensington<br><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
 </div>
 <div class="bar"><div class="in2" id="bar"></div></div>
 
@@ -156,10 +160,12 @@ textarea{min-height:200px;resize:vertical}
 <script>
 (()=>{
 'use strict';
-const TRIAL_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
+const JOIN_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
 const AMAZON_TAG='aprilkensingt-20';
 const PRICE_LINE='$39 a month. Cancel anytime.';
-const GUARANTEE='30-day mental load guarantee: if your mental load isn’t lighter after 30 days, email hello@aprilkensington.com for a full refund.';
+const GUARANTEE="30-day mental load guarantee. If Feralina isn't lightening your mental load within 30 days, email hello@aprilkensington.com for a full refund. No questions asked.";
+const PRIVACY_URL='/legal/privacy.html', REFUND_URL='/legal/refund.html';
+const POLICIES=`<a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a> · <a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a>`;
 const DKEY='feralina.design.v1', SKEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -214,7 +220,7 @@ const CARE=[
   {k:'tone',label:'Speak to me',o:[['gently','Gently'],['directly','Straight to the point'],['playfully','Playfully'],['encouragingly','Like my biggest fan']]},
   {k:'much',label:'When it\u2019s all too much',o:[['choose for her','Choose for me'],['offer two options','Give me two options'],['listen first','Let me vent first']]},
   {k:'protect',label:'Nobody touches my',many:1,o:[['mornings','Mornings'],['lunch','Lunch'],['workouts','Workouts'],['creative time','Creative time'],['family dinner','Family dinner'],['evenings','Evenings'],['weekends','Weekends'],['sleep','Sleep']]}]},
- {title:'Let\u2019s plan around your body.',lede:'Your energy moves in a rhythm. FERALINA AI can give you lighter days when you need them and fuller ones when you\u2019re glowing.',fine:'Optional, and saved only on this device for now. It stays out of your letter, your PDF and your emails. If you join, FERALINA AI uses it to plan your days.',q:[
+ {title:'Two last details.',lede:'Both optional. If you like, FERALINA AI can plan your weeks around the dates you give her.',fine:'Saved only on this device for now. It stays out of your letter, your PDF and your emails. Based on the dates you enter. General information, not medical advice.',q:[
   {k:'cycle',label:'Should she plan around a monthly cycle?',o:[['yes','Yes, please'],['no','No cycle right now'],['skip','Rather not say']]},
   {k:'start',label:'First day of your last period',date:1,when:()=>D.care.cycle==='yes'},
   {k:'age',label:'My age',o:[['20s','20s'],['30s','30s'],['40s','40s'],['50s','50s'],['60s+','60s+'],['','Rather not say']]}]}
@@ -363,12 +369,13 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
     <ul>
       <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
       <li>Your inbox read for what truly needs you, with replies drafted in your voice</li>
-      <li>Daily priorities shaped by your top three, your energy and your cycle</li>
+      <li>Daily priorities shaped by your top three and your own check-ins</li>
       <li>Meals, shopping and the small things, handled</li>
     </ul>
-    <p class="price">3 days free, then ${PRICE_LINE.charAt(0).toLowerCase()+PRICE_LINE.slice(1)}</p>
-    <p class="fine">${GUARANTEE}</p>
-    <a class="btn" href="${TRIAL_URL}" target="_blank" rel="noopener">Start my 3-day free trial</a>
+    <p class="price">${PRICE_LINE}</p>
+    <p class="fine guarantee">${esc(GUARANTEE).replace('hello@aprilkensington.com','<a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a>')}</p>
+    <p class="fine policies">${POLICIES}</p>
+    <a class="btn" href="${JOIN_URL}" target="_blank" rel="noopener">Join FERALINA AI</a>
     <a class="btn ghost" href="/">Open my Assistant</a>
   </section>
   <p class="hint"><button class="skip" id="restart" type="button">Start over</button></p></div>`; },
