@@ -111,6 +111,17 @@ with sync_playwright() as p:
     view(pg, 'today'); at = pg.inner_text('#appts')
     check('Pelvic floor physio' in at and 'Mum visiting' in at, 'a member\'s calendar fills Appointments')
     pg.close()
+    # Gmail intake (2026-12-09): a member gets her private link; a new email arrives as a short note with Reply in Gmail.
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False})
+    view(pg, 'me'); pg.click('#intakekey'); pg.wait_for_selector('#intakeurl', timeout=4000)
+    link = pg.input_value('#intakeurl')
+    check('/api/inbox?k=' in link, 'a member sees her private Feralina link')
+    import urllib.request
+    req = urllib.request.Request(BASE + link[link.index('/api/inbox'):], data=json.dumps({'from': 'Nina', 'subject': 'Waitlist', 'body': 'A place opens in March. Please confirm by Friday.'}).encode(), headers={'Content-Type': 'application/json'}, method='POST')
+    urllib.request.urlopen(req).read()
+    pg.reload(); pg.wait_for_timeout(1200); view(pg, 'inbox'); t = pg.inner_text('#mails')
+    check('Confirm the place by Friday'.lower() in t.lower() and pg.locator('#mails a:has-text("Reply in Gmail")').count() >= 1, 'a new Gmail email arrives as a short note with Reply in Gmail')
+    pg.close()
     b.close()
 print(f"{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

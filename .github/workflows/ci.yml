@@ -18,3 +18,5 @@ jobs:
         run: node tests/api.test.mjs
       - name: Calendar
         run: node tests/calendar.test.mjs
+      - name: Gmail intake
+        run: node tests/inbox.test.mjs

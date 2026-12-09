@@ -364,3 +364,6 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'ai unavailable' });
   }
 }
+
+// Shared with /api/inbox (Gmail intake through Zapier).
+export { ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP };

@@ -73,7 +73,7 @@ with sync_playwright() as p:
     check(not re.search(r'trial|3 days|3-day|free for', t, re.I), 'EA offer has no trial wording')
     check(GUARANTEE in t, 'EA offer shows the guarantee wording')
     check(pg.locator('.sheet a[href="/legal/refund.html"]').count() == 1 and pg.locator('.sheet a[href="/legal/privacy.html"]').count() == 1, 'EA offer links Refund policy and Privacy policy')
-    check('$39 a month' in t, 'EA offer shows $39 a month')
+    check('$29 a month' in t and 'first 100' in t, 'EA offer shows the founding member price')
     check(pg.locator('.sheet .mcode, .sheet .mcheck').count() == 0, 'no member code entry in the offer')
     pg.locator('.sheet').screenshot(path=f'{SHOTS}/offer-sheet.png')
     pg.click('#sheetX'); view(pg, 'me')

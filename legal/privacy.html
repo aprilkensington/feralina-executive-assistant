@@ -41,6 +41,7 @@
     <li><strong>When you sign in:</strong> your email address, to check your membership and send your sign-in link. If you use a member code, the code is sent to check it.</li>
     <li><strong>When you ask us to email your Life Design:</strong> your email address, name and the letter Feralina wrote for you. The button in that email holds a short copy of your Life Design and Galaxy, so it can open them on another device. Keep that email private. We also receive a short note with your name and email address so we know a copy was sent.</li>
     <li><strong>When you pay:</strong> payment is handled by Stan, our checkout provider. Stan shares with us what we need to run your membership, such as your name, email address and membership status. We never receive your full card details.</li>
+    <li><strong>If you bring in new emails from Gmail</strong> (through your own Zapier account): each new email Zapier sends is read once by OpenAI to write a short note: who it’s from, the subject, what’s going on and what you need to do. Only that note is stored, in our database (Neon), so it can appear in your Inbox. The email itself is not stored by us. Notes are deleted after 14 days, or when you tap Done.</li>
     <li><strong>If you connect your calendar</strong> (a Google or Apple calendar link): the link is sent to our server each time Feralina refreshes your appointments, so it can fetch your next two weeks of events from Google or Apple. We don’t store the link or your events on our server; they are kept on your device. Appointments are not sent to OpenAI.</li>
     <li><strong>If you connect Zapier</strong> to send replies from Gmail: the reply, its recipient and subject go to the Zapier webhook you set up, under your own Zapier account.</li>
     <li><strong>When you tap a suggested link</strong> (such as Google, Google Maps, YouTube, Pinterest or Amazon): the search words in that link go to that site, under its own privacy policy. Some Amazon links are affiliate links, so if you buy something we may earn a small commission at no extra cost to you.</li>
@@ -53,7 +54,7 @@
   <ul>
     <li><strong>OpenAI</strong> processes the text and images in AI requests to produce Feralina's answers, under its API data terms.</li>
     <li><strong>Vercel</strong> hosts the app and runs the small server that passes your requests to OpenAI. Like most hosts, it keeps standard technical logs, such as IP addresses.</li>
-    <li><strong>Neon</strong> stores member records, such as email address and membership status.</li>
+    <li><strong>Neon</strong> stores member records, such as email address and membership status, and the short notes about new Gmail emails if you turn that on.</li>
     <li><strong>Resend</strong> sends sign-in links and the Life Design emails you ask for.</li>
     <li><strong>Stan</strong> runs checkout, billing and cancellations.</li>
     <li><strong>Google Fonts</strong> and <strong>cdnjs</strong> deliver fonts and a PDF tool to your browser, which means they can see your IP address when the app loads.</li>
@@ -64,6 +65,7 @@
   <ul>
     <li>Member records are kept while you're a member, and afterwards only as long as we need them for refunds, accounting or legal reasons, unless you ask us to delete them sooner.</li>
     <li>Our server doesn't save the content of your AI requests or your images. To slow down misuse, it briefly keeps IP addresses and email addresses in temporary memory, which is not saved and is cleared when the server restarts. Our providers may keep request logs for a limited time under their own terms, for example to prevent abuse.</li>
+    <li>Notes about your new Gmail emails, if you turn that on, are kept for 14 days and then deleted, or sooner when you tap Done. The emails themselves are never stored by us.</li>
     <li>Emails we send are kept in our email provider's logs, and in our own inbox, for a limited time.</li>
   </ul>
 
