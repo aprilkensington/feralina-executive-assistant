@@ -207,8 +207,9 @@ const TILE='/design/art/';
 const tile=()=>'';
 // her vision board: her own uploads first, then the illustrations she chose to add
 const VB=window.FeralinaVision; let vbPick={};
-function boardSrcs(){ return [...(D.images||[]),...(D.board||[]).map(k=>VB.src(k))]; }
-function boardHtml(mine){ const im=mine?[]:(D.images||[]), bd=(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}${im.map(src=>`<img src="${src}" alt="">`).join('')}</div></div>`:''}</div>`; }
+// Her vision board is the photos she shared. The etchings only stand in when she shared none.
+function boardSrcs(){ const im=D.images||[]; return im.length?im.slice():(D.board||[]).map(k=>VB.src(k)); }
+function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
 function suggestFor(text){ return VB.suggest(text,D.board,D.nope,[],4).map(a=>{ const p=VB.get(vbPick[a.group]); return p&&!(D.nope||[]).includes(p.id)?p:a; }); }
 const CARE=[

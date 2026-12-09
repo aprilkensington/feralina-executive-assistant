@@ -1382,7 +1382,7 @@ body.locked{overflow:hidden}
     let gn=$('#gnote'); if(!gn){ gn=document.createElement('p'); gn.id='gnote'; gn.className='ldkey'; gn.style.margin='8px 0 0'; $('#galaxy').after(gn); }
     gn.textContent=hasLD?'Closer to you means more of your time and heart.':''; gn.hidden=!hasLD;
     let vb=$('#vboard'); if(!vb){ vb=document.createElement('div'); vb.id='vboard'; gn.after(vb); }
-    const DD=store.get('feralina.design.v1')||{}; const srcs=[...(DD.images||[]),...(DD.board||[]).map(k=>'/design/art/'+k+'.jpg')].slice(0,12);
+    const DD=store.get('feralina.design.v1')||{}; const own=DD.images||[]; const srcs=(own.length?own:(DD.board||[]).map(k=>'/design/vision-board/images/'+k+'.webp')).slice(0,12); // her own photos; etchings only if she shared none
     const goal=G.dream&&G.dream.incomeGoal;
     vb.innerHTML=(srcs.length?`<h2 class="sec" style="margin-top:22px">Your vision board</h2><div class="vgrid">${srcs.map(x=>`<img src="${esc(x)}" alt="">`).join('')}</div>`:'')+(goal?`<p class="ldkey" style="margin-top:12px">Income goal: <b>${esc(goal)}</b> a year${G.dream.money?` · ${esc(String(G.dream.money).replace(/\s*\(.*\)$/,''))}`:''}</p>`:'');
     let lc=$('#ldcta'); if(!lc){ lc=document.createElement('div'); lc.id='ldcta'; gn.after(lc); }
