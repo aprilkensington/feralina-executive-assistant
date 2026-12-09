@@ -20,7 +20,7 @@ JOKES = ['laundry has never once', 'scream into a pillow', 'strongly worded emai
          '47 tabs open', 'houseplant', 'Screenshot this feeling', 'That counts as a plan', 'Quiet in there']
 CYCLE_WORDS = re.compile(r'\b(cycles?|phases?|inner|spring|summer|autumn|winter|follicular|luteal)\b|ovulat|menstru', re.I)
 HEALTH_KEYS = ['phase', 'phaseGoodFor', 'phaseGoEasy', 'body', 'feeling', 'allergies', 'mostOverwhelmedBy', 'cycleTracked']
-GUARANTEE = "30-day mental load guarantee. If Feralina isn't reducing your mental load after 30 days, email hello@aprilkensington.com for a full refund. No questions asked."
+GUARANTEE = "30-day mental load guarantee. If Feralina isn't reducing your mental load, email hello@aprilkensington.com within 30 days of joining for a full refund. No questions asked."
 
 passed = failed = 0
 def check(cond, name):

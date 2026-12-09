@@ -21,7 +21,7 @@
   <section class="promise">
     <h2>The short version</h2>
     <ul>
-      <li>Your plans, notes, Galaxy, Life Design answers and check-ins are kept in your browser on your own device, not on our servers.</li>
+      <li>Your plans, notes, Galaxy, Life Design answers and check-ins are kept in your browser on your own device, not on our servers. The one exception is optional: short notes about new Gmail emails, if you turn that on, are kept on our server for 14 days.</li>
       <li>When you use an AI feature, the words you give Feralina, and the context described below, are sent through our server to our AI provider, OpenAI, to be processed and sent straight back. Our server doesn't save them.</li>
       <li>We never sell your information or use it for advertising.</li>
       <li>Cycle, mood and wellbeing details are only shared with the AI if you choose to include them, and you can change that at any time.</li>
@@ -54,7 +54,7 @@
   <ul>
     <li><strong>OpenAI</strong> processes the text and images in AI requests to produce Feralina's answers, under its API data terms.</li>
     <li><strong>Vercel</strong> hosts the app and runs the small server that passes your requests to OpenAI. Like most hosts, it keeps standard technical logs, such as IP addresses.</li>
-    <li><strong>Neon</strong> stores member records, such as email address and membership status, and the short notes about new Gmail emails if you turn that on.</li>
+    <li><strong>Neon</strong> stores member records, such as email address and membership status, the short notes about new Gmail emails if you turn that on (with the private link key that lets Zapier send them), and a daily count of AI requests per member so we can apply fair-use limits.</li>
     <li><strong>Resend</strong> sends sign-in links and the Life Design emails you ask for.</li>
     <li><strong>Stan</strong> runs checkout, billing and cancellations.</li>
     <li><strong>Google Fonts</strong> and <strong>cdnjs</strong> deliver fonts and a PDF tool to your browser, which means they can see your IP address when the app loads.</li>

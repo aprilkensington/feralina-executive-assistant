@@ -640,7 +640,7 @@ body.locked{overflow:hidden}
 
       <h2 class="sec">Calendar</h2>
       <div class="card" id="calcard">
-        <p style="margin:0 0 12px;font-size:15px">Bring your Google or Apple calendar into Appointments. Feralina reads it; she never changes it. The link stays on this phone and is only used to fetch your next two weeks.</p>
+        <p style="margin:0 0 12px;font-size:15px">Bring your Google or Apple calendar into Appointments. Feralina reads it; she never changes it. The link is saved on this phone and sent to our server only to fetch your next two weeks.</p>
         <div class="field"><label for="calurl">Your calendar link</label><input id="calurl" placeholder="https://calendar.google.com/… or webcal://…icloud.com/…" inputmode="url" autocomplete="off"></div>
         <div class="addrow" style="margin-top:8px"><button class="btn solid small" id="calsave" type="button">Connect calendar</button><button class="btn small" id="caloff" type="button">Disconnect</button></div>
         <details class="fine" style="margin-top:12px"><summary>Where to find the link</summary>
@@ -686,7 +686,7 @@ body.locked{overflow:hidden}
 
       <h2 class="sec">Your data</h2>
       <div class="card">
-        <p style="margin:0 0 10px;font-size:15px" id="datatext">Your plans stay on this device. When you ask Feralina to sort, break down, decide or reply, your words go to OpenAI to be processed, along with the context you've allowed: your focus areas, your Galaxy and goals, your food needs, and, if you choose, your check-ins, stress notes and rhythm dates. Nothing is sold or used for ads.</p>
+        <p style="margin:0 0 10px;font-size:15px" id="datatext">Your plans stay on this device, apart from the short notes about new Gmail emails if you turn that on, which are kept for 14 days. When you ask Feralina to sort, break down, decide or reply, your words go to OpenAI to be processed, along with the context you've allowed: your focus areas, your Galaxy and goals, your food needs, and, if you choose, your check-ins, stress notes and rhythm dates. Nothing is sold or used for ads.</p>
         <div class="toggle"><span>Include check-ins, stress notes, allergies and rhythm dates</span><input type="checkbox" class="switch" id="sharehealth" aria-label="Include check-ins, stress notes, allergies and rhythm dates"></div>
         <p class="fine" id="sharenote" style="margin:-4px 0 12px"></p>
         <p class="fine" style="margin:0 0 12px"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
@@ -749,9 +749,9 @@ body.locked{overflow:hidden}
     {name:'Online coaching program',url:'',goals:['strength','pilates','yoga']}
   ];
   const TAGLINE='<b>Yap, sort, flow.</b> She carries the mental load.';
-  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t reducing your mental load after 30 days, email hello@aprilkensington.com for a full refund. No questions asked.';
+  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t reducing your mental load, email hello@aprilkensington.com within 30 days of joining for a full refund. No questions asked.';
   const PRIVACY_URL='/legal/privacy.html', REFUND_URL='/legal/refund.html', THERAPY_URL='https://www.betterhelp.com';
-  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't reducing your mental load after 30 days, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
+  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't reducing your mental load, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> within 30 days of joining for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
   // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
   const AMAZON_TAG='aprilkensingt-20';
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1137,7 +1137,7 @@ body.locked{overflow:hidden}
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
   S.gmailSeen=Array.isArray(S.gmailSeen)?S.gmailSeen:[];
   async function intakeCall(task,extra){ try{ const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
-  async function syncGmail(){ if(!isMember()||!S.intakeOn) return; const r=await intakeCall('list'); if(!r.ok||!Array.isArray(r.v.items)) return;
+  async function syncGmail(){ if(!isMember()) return; const r=await intakeCall('list'); if(!r.ok||!Array.isArray(r.v.items)) return;
     S.gmailSeen=Array.isArray(S.gmailSeen)?S.gmailSeen:[]; let n=0;
     for(const x of r.v.items.slice().reverse()){ if(S.gmailSeen.includes(x.id)) continue; S.gmailSeen.push(x.id); n++;
       if(S.mailSample){ S.mails=[]; S.mailSample=false; }
@@ -1158,8 +1158,11 @@ body.locked{overflow:hidden}
   function apptList(){
     const now=new Date(), end=new Date(now.getTime()+7*DAY), out=[];
     for(const e of (S.calEvents||[])){ const st=new Date(e.start); if(isNaN(st)) continue; const en=new Date(e.end||e.start);
-      const day=e.allDay?new Date(st.getUTCFullYear(),st.getUTCMonth(),st.getUTCDate()):st;
-      if((e.allDay?day.getTime()+DAY:en.getTime())<now.getTime()||day>end) continue; out.push({t:e.title,where:e.where,day,time:e.allDay?'':apptTime(st),cal:true}); }
+      if(e.allDay){ // an all-day event shows on each of its days
+        const n=Math.max(1,Math.round((en-st)/DAY));
+        for(let k=0;k<n&&k<14;k++){ const day=new Date(st.getUTCFullYear(),st.getUTCMonth(),st.getUTCDate()+k); if(day.getTime()+DAY<now.getTime()||day>end) continue; out.push({t:e.title,where:e.where,day,time:'',cal:true}); }
+        continue; }
+      if(en.getTime()<now.getTime()||st>end) continue; out.push({t:e.title,where:e.where,day:st,time:apptTime(st),cal:true}); }
     (S.appts||[]).forEach((a,i)=>{ const d=new Date(a.date+'T'+(a.time||'00:00')); if(isNaN(d)) return; const keep=new Date(d); keep.setHours(23,59,59);
       if(keep<now||d>end) return; out.push({t:a.t,where:a.where||'',day:d,time:a.time?apptTime(d):'',i}); });
     return out.sort((a,b)=>a.day-b.day); }
@@ -1633,12 +1636,13 @@ body.locked{overflow:hidden}
       if(k&&!CRISIS.test(text)&&text.length<=220&&bits.length&&bits.every(x=>FEELING_RX.test(x.toLowerCase())||feelOf(x))){
         S.feel=k; S.feelDate=iso(today); S.yapOut={feelOnly:k}; S.yap=''; $('#yap').value=''; $('#yapq').value=''; save(); renderYap(); renderToday(); return true; } }
     const label=b.textContent; let r={mode:'local',reason:'guest',v:null};
-    if(member){
-      if(!CRISIS.test(text)) await askShare(); // never hold the support card behind a question; without a yes, health context stays home
+    // Her words sound unsafe: the support card comes first, for everyone, whatever the AI, her limit or her sign-in would say.
+    if(member&&!CRISIS.test(text)){
+      await askShare(); // without a yes, health context stays home
       b.disabled=true; b.textContent='Sorting…';
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
       if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } return false; }
-    } else S.freeSortDate=iso(today);
+    } else if(!member) S.freeSortDate=iso(today);
     let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
@@ -1687,7 +1691,7 @@ body.locked{overflow:hidden}
     try{ await fetch(S.zap,{method:'POST',mode:'no-cors',body:new URLSearchParams(fields)}); return true; }catch(err){ return false; }
   }
   $('#zap').oninput=e=>{ S.zap=e.target.value.trim(); save(); renderInbox(); };
-  const CAL_OK=/^(https|webcals?):\/\/(calendar\.google\.com|p\d+-(caldav|calendars)\.icloud\.com|outlook\.(office365|live)\.com)\//i;
+  const CAL_OK=/^(https|webcals?):\/\/(calendar\.google\.com|p\d+-(caldav|calendars)\.icloud\.com)\//i;
   $('#calsave').onclick=async()=>{ const v=$('#calurl').value.trim();
     if(!CAL_OK.test(v)){ toast('Paste the Google secret address or the Apple share link.'); return; }
     if(!isMember()){ toast('Your calendar comes with membership.'); openSheet(); return; }

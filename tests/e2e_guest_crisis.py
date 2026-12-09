@@ -20,7 +20,7 @@ JOKES = ['laundry has never once', 'scream into a pillow', 'strongly worded emai
          '47 tabs open', 'houseplant', 'Screenshot this feeling', 'That counts as a plan', 'Quiet in there']
 CYCLE_WORDS = re.compile(r'\b(cycles?|phases?|inner|spring|summer|autumn|winter|follicular|luteal)\b|ovulat|menstru', re.I)
 HEALTH_KEYS = ['phase', 'phaseGoodFor', 'phaseGoEasy', 'body', 'feeling', 'allergies', 'mostOverwhelmedBy', 'cycleTracked']
-GUARANTEE = "30-day mental load guarantee. If Feralina isn't reducing your mental load after 30 days, email hello@aprilkensington.com for a full refund. No questions asked."
+GUARANTEE = "30-day mental load guarantee. If Feralina isn't reducing your mental load, email hello@aprilkensington.com within 30 days of joining for a full refund. No questions asked."
 
 passed = failed = 0
 def check(cond, name):
@@ -121,7 +121,16 @@ with sync_playwright() as p:
     urllib.request.urlopen(req).read()
     pg.reload(); pg.wait_for_timeout(1200); view(pg, 'inbox'); t = pg.inner_text('#mails')
     check('Confirm the place by Friday'.lower() in t.lower() and pg.locator('#mails a:has-text("Reply in Gmail")').count() >= 1, 'a new Gmail email arrives as a short note with Reply in Gmail')
+    pg.evaluate("async()=>{ const h={'Content-Type':'application/json','X-Member-Code':'TEST'}; const r=await (await fetch('/api/inbox',{method:'POST',headers:h,body:JSON.stringify({task:'list'})})).json(); for(const x of r.items||[]) await fetch('/api/inbox',{method:'POST',headers:h,body:JSON.stringify({task:'done',id:x.id})}); }")  # leave the shared test server clean
     pg.close()
+    # Pre-launch review B1: a member at her daily limit, or whose sign-in ended, still gets the support card.
+    for status, body in [(429, '{"error":"daily_limit"}'), (401, '{"error":"not a member"}')]:
+        pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'shareHealth': False})
+        pg.route('**/api/ai', lambda route, st=status, bd=body: route.fulfill(status=st, content_type='application/json', body=bd))
+        view(pg, 'yap'); pg.fill('#yap', "I want to die, I can't do this anymore"); pg.click('#yapgo'); pg.wait_for_timeout(800)
+        txt = main_text(pg)
+        check('988' in txt and 'Samaritans' in txt, f'member crisis shows support even when the AI answers {status}')
+        pg.close()
     b.close()
 print(f"{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

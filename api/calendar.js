@@ -2,7 +2,7 @@
 // Google Calendar ("Secret address in iCal format") and Apple iCloud ("Public Calendar" share link) both publish one.
 // The link is sent with each request and never stored here. Only the next 14 days of events come back.
 
-const ALLOWED_HOSTS = [/^calendar\.google\.com$/, /^p\d+-caldav\.icloud\.com$/, /^p\d+-calendars\.icloud\.com$/, /^outlook\.office365\.com$/, /^outlook\.live\.com$/];
+const ALLOWED_HOSTS = [/^calendar\.google\.com$/, /^p\d+-caldav\.icloud\.com$/, /^p\d+-calendars\.icloud\.com$/];
 const DAY = 86400000;
 
 // Accepts https:// or webcal:// links on known calendar hosts only, so this can't be used to fetch arbitrary URLs.
@@ -16,36 +16,46 @@ export function cleanCalUrl(raw) {
   return u.toString();
 }
 
-// Wall-clock time in a named zone to a UTC Date.
+// Wall-clock time in a named zone to a UTC Date (checked twice so clock changes land right).
 function zoned(y, mo, d, h, mi, s, tz) {
   const guess = Date.UTC(y, mo - 1, d, h, mi, s);
   if (!tz) return new Date(guess);
   try {
     const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const p = Object.fromEntries(f.formatToParts(new Date(guess)).map(x => [x.type, x.value]));
-    const asIf = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
-    return new Date(guess - (asIf - guess));
+    const off = t => { const p = Object.fromEntries(f.formatToParts(new Date(t)).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - t; };
+    let t = guess - off(guess); t = guess - off(t);
+    return new Date(t);
   } catch (e) { return new Date(guess); }
 }
+const validTz = tz => { if (!tz) return ''; try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return tz; } catch (e) { return ''; } };
 
-function parseWhen(prop) {
+// A date-time value as its wall-clock parts plus zone. Times ending in Z are read in the calendar's own zone for repeats.
+function parseWhen(prop, calTz) {
   if (!prop) return null;
-  const tz = (prop.params.TZID || '').replace(/^"|"$/g, '');
+  const tz = validTz((prop.params.TZID || '').replace(/^"|"$/g, ''));
   const v = prop.value.trim();
   let m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
-  if (m) return { date: new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])), allDay: true };
+  if (m) return { allDay: true, y: +m[1], mo: +m[2], d: +m[3], h: 0, mi: 0, s: 0, tz: '', date: new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) };
   m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
   if (!m) return null;
-  const parts = [+m[1], +m[2], +m[3], +m[4], +m[5], +m[6]];
-  return { date: m[7] ? new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5])) : zoned(...parts, tz), allDay: false, tz };
+  const P = [+m[1], +m[2], +m[3], +m[4], +m[5], +m[6]];
+  if (m[7]) { // UTC: re-express in the calendar's zone so weekly days and clock changes follow her local time
+    const date = new Date(Date.UTC(P[0], P[1] - 1, P[2], P[3], P[4], P[5]));
+    const z = validTz(calTz);
+    if (!z) return { allDay: false, y: P[0], mo: P[1], d: P[2], h: P[3], mi: P[4], s: P[5], tz: 'UTC', date };
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(date).map(x => [x.type, x.value]));
+    return { allDay: false, y: +p.year, mo: +p.month, d: +p.day, h: +p.hour % 24, mi: +p.minute, s: +p.second, tz: z, date };
+  }
+  return { allDay: false, y: P[0], mo: P[1], d: P[2], h: P[3], mi: P[4], s: P[5], tz, date: zoned(...P, tz) };
 }
 
 const unescapeText = s => String(s || '').replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
 
 export function parseICS(text) {
   const lines = String(text || '').replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
-  const events = []; let cur = null;
+  const events = []; let cur = null, calTz = '';
   for (const line of lines) {
+    if (!cur && /^X-WR-TIMEZONE:/i.test(line)) calTz = line.slice(line.indexOf(':') + 1).trim();
     if (line === 'BEGIN:VEVENT') { cur = { props: {}, exdates: [] }; continue; }
     if (line === 'END:VEVENT') { if (cur) events.push(cur); cur = null; continue; }
     if (!cur) continue;
@@ -54,54 +64,60 @@ export function parseICS(text) {
     const params = Object.fromEntries(ps.map(p => p.split('=')).map(([k, v]) => [k.toUpperCase(), v || '']));
     const prop = { params, value: line.slice(i + 1) };
     const key = name.toUpperCase();
-    if (key === 'EXDATE') cur.exdates.push(...prop.value.split(',').map(v => parseWhen({ params, value: v })).filter(Boolean).map(x => x.date.getTime()));
+    if (key === 'EXDATE') cur.exdates.push(...prop.value.split(',').map(v => ({ params, value: v })));
     else cur.props[key] = prop;
   }
+  events.calTz = calTz;
   return events;
 }
 
-// Occurrences of one event that start inside [from, to).
-function occurrences(ev, from, to) {
-  const st = parseWhen(ev.props.DTSTART); if (!st) return [];
-  const en = parseWhen(ev.props.DTEND);
-  const dur = en ? Math.max(0, en.date - st.date) : (st.allDay ? DAY : 0);
+// Occurrences of one event that start inside [from, to), stepping day by day in her own wall-clock time.
+function occurrences(ev, from, to, calTz, skip) {
+  const st = parseWhen(ev.props.DTSTART, calTz); if (!st) return [];
   if ((ev.props.STATUS || {}).value === 'CANCELLED') return [];
-  const rrule = ev.props.RRULE ? Object.fromEntries(ev.props.RRULE.value.split(';').map(x => x.split('='))) : null;
+  const en = parseWhen(ev.props.DTEND, calTz);
+  const dur = en ? Math.max(0, en.date - st.date) : (st.allDay ? DAY : 0);
+  const ex = new Set(ev.exdates.map(x => parseWhen(x, calTz)).filter(Boolean).map(x => x.date.getTime()));
   const out = [];
-  const push = d => { if (d >= from && d < to && !ev.exdates.includes(d.getTime())) out.push({ start: d, end: new Date(d.getTime() + dur), allDay: st.allDay }); };
-  if (!rrule) { push(st.date); if (!out.length && st.date < from && st.date.getTime() + dur > from.getTime()) out.push({ start: st.date, end: new Date(st.date.getTime() + dur), allDay: st.allDay }); return out; }
+  const push = d => { const t = d.getTime(); if (ex.has(t) || (skip && skip.has(t))) return; if (t < to.getTime() && t + Math.max(dur, 1) > from.getTime()) out.push({ start: d, end: new Date(t + dur), allDay: st.allDay }); };
+  const rrule = ev.props.RRULE ? Object.fromEntries(ev.props.RRULE.value.split(';').map(x => x.split('='))) : null;
+  if (!rrule) { push(st.date); return out; }
   const freq = rrule.FREQ, interval = Math.max(1, +rrule.INTERVAL || 1);
-  const until = rrule.UNTIL ? (parseWhen({ params: {}, value: rrule.UNTIL }) || {}).date : null;
+  const until = rrule.UNTIL ? (parseWhen({ params: {}, value: rrule.UNTIL }, calTz) || {}).date : null;
   const count = +rrule.COUNT || Infinity;
   const days = rrule.BYDAY ? rrule.BYDAY.split(',').map(x => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].indexOf(x.slice(-2))).filter(x => x >= 0) : null;
-  let n = 0;
-  // Step in whole days from the first start, which keeps wall-clock times for zoned events close enough for a two-week view.
+  const base = Date.UTC(st.y, st.mo - 1, st.d); let n = 0;
   for (let k = 0; k < 3700 && n < count; k++) {
-    const d = new Date(st.date.getTime() + k * DAY);
-    if (until && d > until) break;
-    if (d >= to) break;
-    const dd = Math.round((d - st.date) / DAY);
+    const ld = new Date(base + k * DAY); // her local calendar date
+    const y = ld.getUTCFullYear(), mo = ld.getUTCMonth() + 1, d = ld.getUTCDate(), wd = ld.getUTCDay();
+    const inst = st.allDay ? new Date(Date.UTC(y, mo - 1, d)) : (st.tz === 'UTC' ? new Date(Date.UTC(y, mo - 1, d, st.h, st.mi, st.s)) : zoned(y, mo, d, st.h, st.mi, st.s, st.tz));
+    if (until && inst > until) break;
+    if (inst >= to) break;
     let hit = false;
-    if (freq === 'DAILY') hit = dd % interval === 0;
-    else if (freq === 'WEEKLY') { const wk = Math.floor(dd / 7); hit = wk % interval === 0 && (days ? days.includes(d.getUTCDay()) : dd % 7 === 0); }
-    else if (freq === 'MONTHLY') { const mo = (d.getUTCFullYear() - st.date.getUTCFullYear()) * 12 + d.getUTCMonth() - st.date.getUTCMonth(); hit = mo % interval === 0 && d.getUTCDate() === st.date.getUTCDate(); }
-    else if (freq === 'YEARLY') hit = d.getUTCMonth() === st.date.getUTCMonth() && d.getUTCDate() === st.date.getUTCDate() && (d.getUTCFullYear() - st.date.getUTCFullYear()) % interval === 0;
-    else { if (k === 0) hit = true; else break; }
-    if (hit) { n++; push(d); }
+    if (freq === 'DAILY') hit = k % interval === 0;
+    else if (freq === 'WEEKLY') hit = Math.floor(k / 7) % interval === 0 && (days ? days.includes(wd) : k % 7 === 0);
+    else if (freq === 'MONTHLY') hit = ((y - st.y) * 12 + mo - st.mo) % interval === 0 && d === st.d;
+    else if (freq === 'YEARLY') hit = mo === st.mo && d === st.d && (y - st.y) % interval === 0;
+    else hit = k === 0;
+    if (hit) { n++; push(inst); }
+    if (!['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'].includes(freq)) break;
   }
   return out;
 }
 
 export function upcoming(text, now = new Date(), days = 14) {
   const from = new Date(now.getTime() - 12 * 3600000), to = new Date(now.getTime() + days * DAY);
+  const evs = parseICS(text), calTz = evs.calTz;
+  // A moved or cancelled single occurrence comes as its own event with RECURRENCE-ID: it replaces that slot in the series.
+  const moved = new Map();
+  for (const ev of evs) if (ev.props['RECURRENCE-ID'] && ev.props.UID) { const w = parseWhen(ev.props['RECURRENCE-ID'], calTz); if (!w) continue; const u = ev.props.UID.value; if (!moved.has(u)) moved.set(u, new Set()); moved.get(u).add(w.date.getTime()); }
   const list = [];
-  for (const ev of parseICS(text)) for (const o of occurrences(ev, from, to)) {
-    if (o.end < now && !o.allDay) continue;
-    list.push({
-      title: unescapeText((ev.props.SUMMARY || {}).value).slice(0, 120) || 'Busy',
-      where: unescapeText((ev.props.LOCATION || {}).value).slice(0, 120),
-      start: o.start.toISOString(), end: o.end.toISOString(), allDay: o.allDay
-    });
+  for (const ev of evs) {
+    const skip = !ev.props['RECURRENCE-ID'] && ev.props.UID ? moved.get(ev.props.UID.value) : null;
+    for (const o of occurrences(ev, from, to, calTz, skip)) {
+      if (o.end < now && !o.allDay) continue;
+      list.push({ title: unescapeText((ev.props.SUMMARY || {}).value).slice(0, 120) || 'Busy', where: unescapeText((ev.props.LOCATION || {}).value).slice(0, 120), start: o.start.toISOString(), end: o.end.toISOString(), allDay: o.allDay });
+    }
   }
   list.sort((a, b) => a.start.localeCompare(b.start));
   return list.slice(0, 60);

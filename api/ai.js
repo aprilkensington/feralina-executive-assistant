@@ -366,4 +366,4 @@ export default async function handler(req, res) {
 }
 
 // Shared with /api/inbox (Gmail intake through Zapier).
-export { ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP };
+export { ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk };

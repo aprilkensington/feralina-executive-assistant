@@ -8,7 +8,12 @@
 
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, SAFETY, APP } from './ai.js';
+import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, VOICE, SAFETY, APP, isMember, codeOk } from './ai.js';
+
+// Emails have their own daily allowance, so a busy inbox never uses up her own sorting.
+const inboxLimit = () => Math.max(1, parseInt(process.env.INBOX_DAILY_LIMIT, 10) || 150);
+// Only a current member's link works: when membership ends, Zapier's posts are refused.
+const stillMember = m => m.startsWith('code:') ? codeOk(m.slice(5)) : isMember(m);
 
 const KEEP_DAYS = 14, MAX_ITEMS = 60;
 const VERDICTS = ['today', 'week', 'read', 'notyours', 'unsub'];
@@ -73,6 +78,7 @@ async function store(member, it) {
 async function list(member) {
   const sql = await db();
   if (sql) {
+    await sql.query('DELETE FROM inbox_items WHERE received < now() - interval \'14 days\'');
     const r = await sql.query('SELECT id, sender, subject, gist, needs, verdict, received FROM inbox_items WHERE member = $1 AND received >= now() - interval \'14 days\' ORDER BY received DESC LIMIT $2', [member, MAX_ITEMS]);
     return r.map(x => ({ id: x.id, from: x.sender, subject: x.subject, gist: x.gist, needs: x.needs, verdict: x.verdict, received: new Date(x.received).toISOString() }));
   }
@@ -98,11 +104,12 @@ export default async function handler(req, res) {
   if (k) {
     const member = await memberFromKey(k);
     if (!member) return res.status(401).json({ error: 'bad_key' });
+    if (!(await stillMember(member))) return res.status(401).json({ error: 'not a member' });
     if (String(body.test || '') === 'yes') return res.status(200).json({ ok: true, test: true });
     const m = { from: clip(body.from || body.from_name || body.sender, 200), subject: clip(body.subject, 300), body: String(body.body || body.body_plain || body.text || '').slice(0, 12000) };
     if (!m.subject && !m.body) return res.status(400).json({ error: 'empty' });
     let s = null;
-    if (await countUse(member) <= dailyLimit()) { try { s = await ask(summaryPrompt(m), { maxTokens: 300, temperature: 0.3 }); } catch (e) { s = null; } }
+    if (await countUse('inbox:' + member) <= inboxLimit()) { try { s = await ask(summaryPrompt(m), { maxTokens: 300, temperature: 0.3 }); } catch (e) { s = null; } }
     const it = s && typeof s === 'object'
       ? { from: clip(s.from || m.from, 120), subject: clip(s.subject || m.subject, 200), gist: clip(s.gist, 160), needs: clip(s.needs, 120), verdict: VERDICTS.includes(s.verdict) ? s.verdict : 'read' }
       : { from: clip(m.from, 120), subject: clip(m.subject, 200), gist: '', needs: '', verdict: 'read' }; // over the limit or AI down: subject only, never the body

@@ -60,5 +60,18 @@ ok(urlA2 !== urlA && (await call({ subject: 'x', body: 'y' }, {}, pathA)).status
 ok((await call({ subject: 'Hello', body: 'Test' }, {}, urlA2.replace('https://assistant.aprilkensington.com', ''))).status === 200, 'the new link works');
 ok((await call({ test: 'yes' }, {}, urlA2.replace('https://assistant.aprilkensington.com', ''))).json.test === true, 'a Zapier test call is accepted and stores nothing');
 
+
+// Pre-launch review M1/M2: emails have their own allowance; a link stops when membership ends.
+{
+  const { countUse } = await import(here + '../api/ai.js');
+  for (let i = 0; i < 60; i++) await countUse('code:CODEB'); // her own sorting allowance used up
+  const urlB = (await call({ task: 'key' }, B)).json.url.replace('https://assistant.aprilkensington.com', '');
+  const before = prompts.length;
+  await call({ from: 'Ann', subject: 'Lunch', body: 'Lunch Friday?' }, {}, urlB);
+  ok(prompts.length === before + 1, 'emails still get read when her own sorting allowance is used up');
+  process.env.MEMBER_CODES = 'CODEA';
+  ok((await call({ subject: 'x', body: 'y' }, {}, urlB)).status === 401, 'a link stops working when membership ends');
+  process.env.MEMBER_CODES = 'CODEA,CODEB';
+}
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

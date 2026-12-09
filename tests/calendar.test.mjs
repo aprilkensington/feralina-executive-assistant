@@ -38,3 +38,17 @@ ok(!e.some(x=>x.start.startsWith('2026-12-16')),'excluded date skipped');
 ok(e.filter(x=>x.title==='Pelvic floor physio').length===1,'only repeats inside the two-week window');
 ok(e.some(x=>x.title==='Mum visiting'&&x.allDay),'all-day event kept');
 ok(!e.some(x=>x.title==='Old thing'),'past events dropped');
+
+// From the pre-launch review (2026-12-09): local weekdays, clock changes, moved occurrences.
+{
+  const ics = d => `BEGIN:VCALENDAR\nX-WR-TIMEZONE:America/New_York\n${d}\nEND:VCALENDAR`;
+  let e = upcoming(ics(`BEGIN:VEVENT\nUID:a\nSUMMARY:Book club\nDTSTART;TZID=America/New_York:20261201T200000\nDTEND;TZID=America/New_York:20261201T210000\nRRULE:FREQ=WEEKLY;BYDAY=TU\nEND:VEVENT`), new Date('2026-12-09T15:00:00Z'));
+  ok(e.length && e.every(x => x.start.endsWith('T01:00:00.000Z') && new Date(x.start).getUTCDay() === 3), 'an 8pm Tuesday repeat stays on Tuesday evening in New York');
+  e = upcoming(ics(`BEGIN:VEVENT\nUID:b\nSUMMARY:Physio\nDTSTART;TZID=America/New_York:20270303T150000\nDTEND;TZID=America/New_York:20270303T160000\nRRULE:FREQ=WEEKLY\nEND:VEVENT`), new Date('2027-03-09T12:00:00Z'));
+  ok(e.some(x => x.start === '2027-03-10T20:00:00.000Z') && e.some(x => x.start === '2027-03-17T19:00:00.000Z'), 'a 3pm repeat stays at 3pm after the clocks change');
+  e = upcoming(ics(`BEGIN:VEVENT\nUID:c\nSUMMARY:Session\nDTSTART;TZID=America/New_York:20261202T150000\nDTEND;TZID=America/New_York:20261202T160000\nRRULE:FREQ=WEEKLY\nEND:VEVENT\nBEGIN:VEVENT\nUID:c\nRECURRENCE-ID;TZID=America/New_York:20261209T150000\nSUMMARY:Session\nDTSTART;TZID=America/New_York:20261210T090000\nDTEND;TZID=America/New_York:20261210T100000\nEND:VEVENT`), new Date('2026-12-09T12:00:00Z'));
+  ok(!e.some(x => x.start === '2026-12-09T20:00:00.000Z') && e.some(x => x.start === '2026-12-10T14:00:00.000Z'), 'a moved occurrence shows once, at its new time');
+  e = upcoming(ics(`BEGIN:VEVENT\nUID:d\nSUMMARY:Stand-up\nDTSTART;TZID=America/New_York:20261207T090000\nRRULE:FREQ=DAILY\nEND:VEVENT\nBEGIN:VEVENT\nUID:d\nRECURRENCE-ID;TZID=America/New_York:20261210T090000\nSTATUS:CANCELLED\nDTSTART;TZID=America/New_York:20261210T090000\nEND:VEVENT`), new Date('2026-12-09T12:00:00Z'));
+  ok(!e.some(x => x.start.startsWith('2026-12-10')), 'a cancelled single occurrence is gone');
+  ok(cleanCalUrl('https://outlook.office365.com/owa/calendar/x/reachcalendar.ics') === '', 'Outlook links are not accepted (only Google and Apple are promised)');
+}
