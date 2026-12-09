@@ -442,6 +442,21 @@ body.locked{overflow:hidden}
 .bk-waiting,.bk-ideas,.bk-worries,.bk-letgo{--acc:#5E4A47;--tint:#F3EEE5}
 .bucket h3{font-weight:600!important;font-family:var(--sans)}
 .decidebox textarea,.decq{background:#FCFAF5!important}
+
+/* appointments */
+#appts .aday{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink-soft);margin:12px 2px 6px}
+#appts .appt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+#appts .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:#3E5676;line-height:1.25}
+#appts .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
+#appts .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
+#appts .appt .x{margin-left:auto}
+#appts .aempty{background:var(--card);border:1px dashed var(--line-strong,#9C7F76);border-radius:14px;padding:12px 14px;font-size:15px}
+#appts .aadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#appts .aadd input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px;background:#FCFAF5;width:100%;box-sizing:border-box}
+#appts .aadd input[name=t]{grid-column:1/-1}
+#appts .aadd button{grid-column:1/-1}
+#calcard summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#appts .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
 </style>
 </head>
 <body class="v-today">
@@ -486,6 +501,9 @@ body.locked{overflow:hidden}
       <h2 class="sec">How are you, really?</h2>
       <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
       <div id="feelcard"></div>
+
+      <h2 class="sec">Appointments</h2>
+      <div id="appts"></div>
 
       <h2 class="sec">Your moves today</h2>
       <p class="capnote" id="capnote"></p>
@@ -619,6 +637,17 @@ body.locked{overflow:hidden}
       </div>
       <h2 class="sec">One brave thing this week</h2>
       <div class="card"><div class="field" style="margin:0"><label for="brave">The ask, the post, the price raise</label><textarea id="brave" rows="2" maxlength="200"></textarea></div></div>
+
+      <h2 class="sec">Calendar</h2>
+      <div class="card" id="calcard">
+        <p style="margin:0 0 12px;font-size:15px">Bring your Google or Apple calendar into Appointments. Feralina reads it; she never changes it. The link stays on this phone and is only used to fetch your next two weeks.</p>
+        <div class="field"><label for="calurl">Your calendar link</label><input id="calurl" placeholder="https://calendar.google.com/… or webcal://…icloud.com/…" inputmode="url" autocomplete="off"></div>
+        <div class="addrow" style="margin-top:8px"><button class="btn solid small" id="calsave" type="button">Connect calendar</button><button class="btn small" id="caloff" type="button">Disconnect</button></div>
+        <details class="fine" style="margin-top:12px"><summary>Where to find the link</summary>
+          <p><b>Google Calendar</b> (on a computer): Settings, choose your calendar on the left, then copy <b>Secret address in iCal format</b>.</p>
+          <p><b>Apple Calendar</b> (on iPhone): Calendar, Calendars, tap the ⓘ next to your calendar, turn on <b>Public Calendar</b>, then <b>Share Link</b> and copy it. Anyone with that link can see the calendar, so keep it private.</p>
+        </details>
+      </div>
 
       <h2 class="sec">Gmail</h2>
       <div class="card">
@@ -1087,11 +1116,50 @@ body.locked{overflow:hidden}
   }
 
   /* ---------- Render: Today ---------- */
+
+  // ---------- Appointments: her own calendar (Google or Apple link) plus ones she adds here ----------
+  S.appts=Array.isArray(S.appts)?S.appts:[];
+  const apptTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  function apptList(){
+    const now=new Date(), end=new Date(now.getTime()+7*DAY), out=[];
+    for(const e of (S.calEvents||[])){ const st=new Date(e.start); if(isNaN(st)) continue; const en=new Date(e.end||e.start);
+      const day=e.allDay?new Date(st.getUTCFullYear(),st.getUTCMonth(),st.getUTCDate()):st;
+      if((e.allDay?day.getTime()+DAY:en.getTime())<now.getTime()||day>end) continue; out.push({t:e.title,where:e.where,day,time:e.allDay?'':apptTime(st),cal:true}); }
+    (S.appts||[]).forEach((a,i)=>{ const d=new Date(a.date+'T'+(a.time||'00:00')); if(isNaN(d)) return; const keep=new Date(d); keep.setHours(23,59,59);
+      if(keep<now||d>end) return; out.push({t:a.t,where:a.where||'',day:d,time:a.time?apptTime(d):'',i}); });
+    return out.sort((a,b)=>a.day-b.day); }
+  function apptsToday(){ const k=iso(today); return apptList().filter(a=>iso(a.day)===k); }
+  function renderAppts(){
+    const el=$('#appts'); if(!el) return; const list=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
+    const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
+    let h='', last='';
+    for(const a of list){ const l=label(a.day); if(l!==last){ h+=`<p class="aday">${esc(l)}</p>`; last=l; }
+      h+=`<div class="appt"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
+    h+=`<form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form>`;
+    if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
+    el.innerHTML=h; }
+  document.addEventListener('submit',e=>{ if(e.target.id!=='apptadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), date=String(f.get('date')||'');
+    if(!t){ toast('Add what the appointment is.'); return; } if(!date){ toast('Add the date.'); return; }
+    S.appts=Array.isArray(S.appts)?S.appts:[]; S.appts.push({t:t.slice(0,80),date,time:String(f.get('time')||'')}); S.appts=S.appts.slice(-60); save(); renderAppts(); renderToday(); toast('Added to your appointments.'); });
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-apptx]'); if(!t) return; const i=+t.dataset.apptx; S.appts=Array.isArray(S.appts)?S.appts:[]; const prev=S.appts.slice(); S.appts.splice(i,1); save(); renderAppts(); renderToday();
+    undoToast('Appointment removed.',()=>{ S.appts=prev; save(); renderAppts(); renderToday(); }); });
+  const CAL_ERR={bad_link:'That link isn\u2019t a Google or Apple calendar link. Check it under You.',link_not_found:'Your calendar link no longer works. Paste a fresh one under You.',not_a_calendar:'That link didn\u2019t return a calendar. Check it under You.'};
+  async function syncCal(force){
+    if(!S.calUrl||!isMember()) return; if(!force&&S.calAt&&Date.now()-S.calAt<30*60000) return;
+    try{ const r=await fetch('/api/calendar',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({url:S.calUrl})});
+      const v=await r.json().catch(()=>({}));
+      if(r.ok&&Array.isArray(v.events)){ S.calEvents=v.events; S.calAt=Date.now(); S.calErr=''; }
+      else if(r.status===401){ S.calErr='Sign in to bring in your calendar.'; }
+      else S.calErr=CAL_ERR[v.error]||'Your calendar didn\u2019t answer just now. I\u2019ll try again later.';
+    }catch(err){ S.calErr='Your calendar didn\u2019t answer just now. I\u2019ll try again later.'; }
+    save(); renderAppts(); renderToday(); }
   // An executive assistant greets her client with what is already done.
   function assistantLine(){ const W=n=>['No','One','Two','Three','Four','Five','Six'][n]||String(n);
+    const ap=apptsToday().filter(a=>a.time&&a.day>new Date())[0], lead=ap?`First up: ${ap.t} at ${ap.time}. `:'';
     const open=(S.moves||[]).filter(m=>!m.d).length, mails=S.mailSample?[]:(S.mails||[]).filter(m=>m.verdict==='today'&&!m.done&&!m.sent), drafted=mails.filter(m=>m.reply).length;
-    if(mails.length) return `Your day is ready. ${W(mails.length)} email${mails.length>1?'s':''} need${mails.length>1?'':'s'} you${drafted?`, and I\u2019ve drafted ${drafted===mails.length?(mails.length===2?'both replies':mails.length>1?'every reply':'the reply'):W(drafted).toLowerCase()+(drafted>1?' replies':' reply')}`:''}.`;
-    if(open) return `Your day is ready. I\u2019ve kept it to ${W(open).toLowerCase()} move${open>1?'s':''}.`;
+    if(mails.length) return `Your day is ready. ${lead}${W(mails.length)} email${mails.length>1?'s':''} need${mails.length>1?'':'s'} you${drafted?`, and I\u2019ve drafted ${drafted===mails.length?(mails.length===2?'both replies':mails.length>1?'every reply':'the reply'):W(drafted).toLowerCase()+(drafted>1?' replies':' reply')}`:''}.`;
+    if(open) return `Your day is ready. ${lead}I\u2019ve kept it to ${W(open).toLowerCase()} move${open>1?'s':''}.`;
     return (S.moves||[]).length?'Everything on today\u2019s list is done. The rest can wait.':'Everything is in hand. Tell me what\u2019s on your mind and I\u2019ll sort it.'; }
   function renderToday(){
     { const me=$('#mailex'), ne=$('#northex'); if(me) me.hidden=!S.mailSample; if(ne) ne.hidden=G.source!=='sample'; }
@@ -1324,7 +1392,7 @@ body.locked{overflow:hidden}
     $('#startlbl').textContent=S.noCycle?'Start of your rhythm':'First day of your last period';
   }
   function renderMe(){
-    renderKnows(); if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
+    renderKnows(); if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; if(document.activeElement!==$('#calurl')) $('#calurl').value=S.calUrl||''; $('#caloff').hidden=!S.calUrl; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
     ['rev','goal','sales','aud','leads'].forEach(k=>{ if(document.activeElement!==$('#'+k)) $('#'+k).value=S.biz[k]; });
     const pct=S.biz.goal>0?Math.min(100,Math.round(S.biz.rev/S.biz.goal*100)):0;
     $('#revbar').style.width=pct+'%'; $('#revnote').textContent=`${pct}% of your monthly goal`; $('#brave').value=S.brave;
@@ -1373,7 +1441,7 @@ body.locked{overflow:hidden}
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
-  const passThrough=t=>t.closest('.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('#appts,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -1402,7 +1470,7 @@ body.locked{overflow:hidden}
     }catch(e){}
     toast('That link has expired. Ask for a fresh one from You.');
   })();
-  function renderAll(){ renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
+  function renderAll(){ renderAppts(); renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
 
   /* ---------- Breath ---------- */
   let bt=null;
@@ -1583,6 +1651,12 @@ body.locked{overflow:hidden}
     try{ await fetch(S.zap,{method:'POST',mode:'no-cors',body:new URLSearchParams(fields)}); return true; }catch(err){ return false; }
   }
   $('#zap').oninput=e=>{ S.zap=e.target.value.trim(); save(); renderInbox(); };
+  const CAL_OK=/^(https|webcals?):\/\/(calendar\.google\.com|p\d+-(caldav|calendars)\.icloud\.com|outlook\.(office365|live)\.com)\//i;
+  $('#calsave').onclick=async()=>{ const v=$('#calurl').value.trim();
+    if(!CAL_OK.test(v)){ toast('Paste the Google secret address or the Apple share link.'); return; }
+    if(!isMember()){ toast('Your calendar comes with membership.'); openSheet(); return; }
+    S.calUrl=v; S.calAt=0; S.calErr=''; save(); renderMe(); renderAppts(); await syncCal(true); toast(S.calErr?S.calErr:'Calendar connected.'); };
+  $('#caloff').onclick=()=>{ S.calUrl=''; S.calEvents=[]; S.calAt=0; S.calErr=''; save(); renderMe(); renderAppts(); renderToday(); toast('Calendar disconnected. Nothing was changed in it.'); };
   $('#zaptest').onclick=async()=>{ if(!/^https:\/\/hooks\.zapier\.com\//.test(S.zap||'')){ toast('Paste your Zapier webhook URL first.'); return; }
     const ok=await zapPost({to:'',subject:'Test from Feralina AI',body:'If you can see this in Zapier, you are connected.',from_name:S.name||'',test:'yes'});
     toast(ok?'Test sent. Now tap Test trigger in Zapier.':'Couldn\u2019t reach Zapier from here. It works once the app is on your own site.'); };
@@ -1830,6 +1904,7 @@ body.locked{overflow:hidden}
   if(startHash==='#signin'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){} if(!isMember()) endedNote=' '; }
   go(startHash==='#yap'?'yap':startHash==='#signin'?'me':'today');
   renderAll();
+  syncCal(false); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncCal(false); });
   if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
   if(G.source!=='life-design'&&!S.galaxyAsked) setTimeout(welcomeGalaxy,400);
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);

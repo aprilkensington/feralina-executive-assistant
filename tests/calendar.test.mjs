@@ -1,0 +1,40 @@
+// Calendar link checks and iCal parsing for the Appointments section.
+import { cleanCalUrl, upcoming } from '../api/calendar.js';
+const ok=(c,n)=>{console.log((c?'ok   ':'FAIL ')+n); if(!c) process.exitCode=1;};
+ok(cleanCalUrl('webcal://p52-caldav.icloud.com/published/2/abc')==='https://p52-caldav.icloud.com/published/2/abc','webcal iCloud link accepted');
+ok(cleanCalUrl('https://calendar.google.com/calendar/ical/x%40gmail.com/private-abc/basic.ics').startsWith('https://calendar.google.com/'),'Google secret link accepted');
+ok(cleanCalUrl('https://evil.example.com/a.ics')==='','other hosts refused');
+ok(cleanCalUrl('http://calendar.google.com/x')==='','plain http refused');
+ok(cleanCalUrl('https://calendar.google.com.evil.com/x')==='','look-alike host refused');
+const now=new Date('2026-12-09T15:00:00Z');
+const ics=`BEGIN:VCALENDAR
+BEGIN:VEVENT
+SUMMARY:8 week jabs\\, Dr Patel
+LOCATION:Chapel Hill Pediatrics
+DTSTART;TZID=America/New_York:20261210T093000
+DTEND;TZID=America/New_York:20261210T100000
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Pelvic floor physio
+DTSTART:20261202T190000Z
+DTEND:20261202T200000Z
+RRULE:FREQ=WEEKLY;BYDAY=WE
+EXDATE:20261216T190000Z
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Mum visiting
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261214
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Old thing
+DTSTART:20261101T100000Z
+END:VEVENT
+END:VCALENDAR`;
+const e=upcoming(ics,now);
+ok(e[0].title==='Pelvic floor physio'&&e[0].start==='2026-12-09T19:00:00.000Z','weekly repeat lands today');
+const jab=e.find(x=>x.title==='8 week jabs, Dr Patel'); ok(jab&&jab.start==='2026-12-10T14:30:00.000Z'&&jab.where==='Chapel Hill Pediatrics','zoned time converted and text unescaped');
+ok(!e.some(x=>x.start.startsWith('2026-12-16')),'excluded date skipped');
+ok(e.filter(x=>x.title==='Pelvic floor physio').length===1,'only repeats inside the two-week window');
+ok(e.some(x=>x.title==='Mum visiting'&&x.allDay),'all-day event kept');
+ok(!e.some(x=>x.title==='Old thing'),'past events dropped');

@@ -273,6 +273,15 @@ export function buildPrompt(task, body) {
   return '';
 }
 
+// The signed-in member behind a request ('' when none). Shared with /api/calendar.
+export async function memberFrom(req) {
+  const code = String((req.headers || {})['x-member-code'] || '').trim().toUpperCase().slice(0, 64);
+  const sessEmail = readToken('sess', (req.headers || {})['x-member-session']);
+  if (sessEmail && await isMember(sessEmail)) return sessEmail;
+  if (codeOk(code)) return 'code:' + code;
+  return '';
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   let body;
@@ -337,11 +346,7 @@ export default async function handler(req, res) {
 
   // Everything else needs a signed-in member (or, only when allowed, a backup code).
   if (body.task === 'check' && !checkOk(req)) return res.status(429).json({ error: 'slow down' });
-  const code = String((req.headers || {})['x-member-code'] || '').trim().toUpperCase().slice(0, 64);
-  const sessEmail = readToken('sess', (req.headers || {})['x-member-session']);
-  let member = '';
-  if (sessEmail && await isMember(sessEmail)) member = sessEmail;
-  else if (codeOk(code)) member = 'code:' + code;
+  const member = await memberFrom(req);
   if (!member) return res.status(401).json({ error: 'not a member' });
 
   if (body.task === 'check') return res.status(200).json({ ok: true });

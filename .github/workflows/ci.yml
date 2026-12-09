@@ -16,3 +16,5 @@ jobs:
         run: node tests/syntax.mjs
       - name: API tests
         run: node tests/api.test.mjs
+      - name: Calendar
+        run: node tests/calendar.test.mjs
