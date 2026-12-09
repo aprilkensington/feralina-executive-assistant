@@ -731,7 +731,7 @@ body.locked{overflow:hidden}
   // Membership: set these to your live Stan Store product and price.
   const JOIN_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
   const PRICE_LINE='Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
-  const LD_URL='/design/';
+  const LD_URL='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; // free Life Designer: Stan emails her private link
   // Workout ideas by focus: free video searches, gentler on low days
   const MOVE_VIDEOS={
     mobility:{full:['20 minute full body mobility routine','hip and back mobility flow'],gentle:['10 minute gentle stretch before bed']},
@@ -1409,7 +1409,7 @@ body.locked{overflow:hidden}
         <li><b>Why you sit in the center.</b> Plans built around everyone else tend to leave you with the time that is left over. Starting from you makes it easier to see what to protect and what to put down.</li>
       </ul>
       <p class="whyclose">So you sit at the center. Everything else orbits you.</p>`; }
-    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
+    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Do your free Life Design and Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" target="_blank" rel="noopener" style="text-decoration:none">Do my free Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
     $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'Add your north star: one line about the life you want.';
     if($('#northedit').hidden) $('#northgo').textContent=G.northStar?'Edit':'Add it';
     if(document.activeElement!==$('#northin')) $('#northin').value=G.northStar||'';
@@ -1855,7 +1855,7 @@ body.locked{overflow:hidden}
     if($('.sheet-bg')) return;
     const bg=sheetShell('Welcome',`<h2 class="greet" style="margin-top:14px">Welcome. <em>Your world does in fact revolve around you.</em></h2>
       <p class="lede">Feralina works best when she knows your world. Start with your free Life Design: what lights you up, your ideal day, and what matters most. She builds your Galaxy from it.</p>
-      <a class="upl" href="${LD_URL}" style="width:100%;text-decoration:none">Do my free Life Design</a>
+      <a class="upl" href="${LD_URL}" target="_blank" rel="noopener" style="width:100%;text-decoration:none">Do my free Life Design</a>
       <label class="btn" for="gpdf2" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">Upload your Life Design PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
       <button class="link" id="knowMe" type="button" style="display:block;margin:14px auto 0">Skip for now and let her get to know me here</button>
       <p class="fine" style="text-align:center">You can do your Life Design any time from the Galaxy tab.</p>`);
