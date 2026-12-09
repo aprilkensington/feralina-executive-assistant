@@ -147,10 +147,10 @@ ${code ? '<p style="font-size:14px;line-height:1.5;color:#5c3a33;text-align:cent
   return sendMail({ to: [email], reply_to: admins()[0], subject: 'Your Life Design', html, text: `${name ? name + ', your' : 'Your'} world does revolve around you.\n\n${north ? `"${north}"\n\n` : ''}${paras.join('\n\n')}${paras.length ? '\n\n' : ''}${label}: ${link}` });
 }
 
-async function ask(content, { maxTokens = 900, temperature = 0.7 } = {}) {
+async function ask(content, { maxTokens = 900, temperature = 0.7, timeoutMs = 0 } = {}) {
   const messages = typeof content === 'string' ? [{ role: 'user', content }] : Array.isArray(content) && content[0] && content[0].role ? content : [{ role: 'user', content }];
   const r = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
+    method: 'POST', ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4o-mini', response_format: { type: 'json_object' }, temperature, max_tokens: maxTokens, messages })
   });

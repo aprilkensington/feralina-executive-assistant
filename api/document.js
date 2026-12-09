@@ -21,7 +21,7 @@ Return JSON only:
 {"kind":"return|travel|bill|event|other","title":"what the document is, 2 to 6 words","summary":"what it means for her, under 20 words",
 "tasks":[{"t":"short action starting with a verb, naming the company or thing","why":"under 12 words, with the deadline if there is one","due":"YYYY-MM-DD or empty","area":"AREA","steps":["short step", "..."],"find":[{"type":"TYPE","label":"2 to 4 whole words","q":"search words"}]}],
 "appts":[{"t":"what it is, with the flight or booking number if given","date":"YYYY-MM-DD","time":"HH:MM in 24 hours, or empty","where":"place or terminal, or empty","details":"confirmation code, seat, gate or what to bring, under 20 words"}],
-"unreadable":false}
+"nothing_yet":false,"unreadable":false}
 Rules:
 - Only use facts in the document. Never guess a date, time, price or address. If a year is missing, use the next date that is not in the past.
 - A return or refund: one task with the deadline, and steps in order (for example: find the receipt, print the label, pack the item, drop it off), at most 6. Add a "read" link to the company's returns page when it would help.
@@ -29,7 +29,10 @@ Rules:
 - A bill: one task to pay it by its due date. An event or invitation: an appointment, plus a task to reply if it asks for one.
 - AREA is one of: ${AREAS.join(', ')}. TYPE is one of: ${LINK_TYPES.join(', ')}. At most 2 links per task.
 - Never copy card numbers, full account numbers, passwords, security codes or one-time codes. Booking and confirmation references are fine.
-- If it is medical or legal, only list the dates and actions it states, without interpreting them.
+- If it is medical or legal, only list the dates and practical actions it states (book, attend, bring, reply), without interpreting them. Never turn medicine, dosing, aftercare or clinical instructions into tasks or steps; add one task "Read the aftercare notes on the letter" instead. Keep health words out of "summary".
+- If something is for another person (her partner's flight, her baby's appointment), name them in "t", for example "James's flight FI 615" or "Baby's 8 week jabs".
+- For a bill, never copy bank details; write "Bank details are on the invoice" in "why".
+- If you can read it but there is nothing to do or book yet (for example "you will be sent a date"), return empty lists with "nothing_yet":true.
 - If you cannot read it, return "unreadable":true with empty lists.
 ${VOICE} ${SAFETY}`;
 }
@@ -38,7 +41,8 @@ ${VOICE} ${SAFETY}`;
 export function cleanResult(v, today) {
   const o = v && typeof v === 'object' ? v : {};
   const t0 = Date.parse(today + 'T00:00:00Z');
-  const whenFor = due => { if (!due) return 'week'; const d = Math.round((Date.parse(due + 'T00:00:00Z') - t0) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : d <= 7 ? 'week' : 'month'; };
+  const toSunday = (7 - new Date(t0).getUTCDay()) % 7;
+  const whenFor = due => { if (!due) return 'week'; const d = Math.round((Date.parse(due + 'T00:00:00Z') - t0) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : d <= Math.max(toSunday, 2) ? 'week' : 'month'; };
   const tasks = (Array.isArray(o.tasks) ? o.tasks : []).slice(0, 8).map(x => {
     const due = isoDay(x && x.due);
     return {
@@ -51,8 +55,11 @@ export function cleanResult(v, today) {
   const appts = (Array.isArray(o.appts) ? o.appts : []).slice(0, 10).map(x => ({
     t: clip(x && x.t, 90), date: isoDay(x && x.date), time: hhmm(x && x.time), where: clip(x && x.where, 80), details: clip(x && x.details, 120)
   })).filter(x => x.t && x.date);
-  return { kind: ['return', 'travel', 'bill', 'event', 'other'].includes(o.kind) ? o.kind : 'other', title: clip(o.title, 60), summary: clip(o.summary, 140), tasks, appts, unreadable: o.unreadable === true || (!tasks.length && !appts.length) };
+  const empty = !tasks.length && !appts.length;
+  return { kind: ['return', 'travel', 'bill', 'event', 'other'].includes(o.kind) ? o.kind : 'other', title: clip(o.title, 60), summary: clip(o.summary, 140), tasks, appts, nothing_yet: empty && o.unreadable !== true, unreadable: empty && o.unreadable === true };
 }
+
+export const config = { maxDuration: 90 };
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
@@ -65,7 +72,9 @@ export default async function handler(req, res) {
   for (const f of files) { const d = String((f && f.data) || ''); total += d.length; if (!RX.test(d)) return res.status(400).json({ error: 'file_type' }); }
   if (total > MAX_CHARS) return res.status(413).json({ error: 'too_big' });
   const today = isoDay(body.date) || new Date().toISOString().slice(0, 10);
-  if (await countUse(member) > dailyLimit()) return res.status(429).json({ error: 'daily_limit' });
+  // each page or photo counts as one use of her daily allowance
+  let used = 0; for (let i = 0; i < files.length; i++) used = await countUse(member);
+  if (used > dailyLimit()) return res.status(429).json({ error: 'daily_limit' });
   const parts = [{ type: 'text', text: docPrompt(today) }];
   files.forEach((f, i) => {
     const d = String(f.data);
@@ -73,7 +82,7 @@ export default async function handler(req, res) {
     else parts.push({ type: 'image_url', image_url: { url: d, detail: 'high' } });
   });
   try {
-    const v = await ask(parts, { maxTokens: 1400, temperature: 0.2 });
+    const v = await ask(parts, { maxTokens: 2500, temperature: 0.2, timeoutMs: 60000 });
     return res.status(200).json(cleanResult(v, today));
   } catch (e) {
     return res.status(502).json({ error: 'ai unavailable' });

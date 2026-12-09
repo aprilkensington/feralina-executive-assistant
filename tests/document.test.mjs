@@ -42,7 +42,7 @@ ok(/Today is 2026-12-09/.test(parts[0].text), 'the reader knows today\'s date');
 const c = cleanResult({ tasks: [{ t: 'Pay the water bill', due: '2026-12-09', area: 'nonsense', steps: [{ t: 'Open the app' }], find: [{ type: 'javascript', q: 'x' }] }, { t: '' }], appts: [{ t: 'No date' }, { t: 'Dinner', date: '2026-12-10', time: '7pm' }], kind: 'weird' }, '2026-12-09');
 ok(c.tasks.length === 1 && c.tasks[0].when === 'today' && c.tasks[0].area === 'family' && c.tasks[0].steps[0] === 'Open the app' && c.tasks[0].find.length === 0, 'results are checked: due today lands on Today, unknown areas and link types are dropped');
 ok(c.appts.length === 1 && c.appts[0].time === '' && c.kind === 'other', 'appointments need a date, and times must be real times');
-ok(cleanResult({}, '2026-12-09').unreadable === true, 'nothing found reads as unreadable');
+ok(cleanResult({}, '2026-12-09').nothing_yet === true && cleanResult({ unreadable: true }, '2026-12-09').unreadable === true, 'nothing to do yet is told apart from unreadable');
 ok(cleanResult({ tasks: [{ t: 'Reply to the invite', due: '2026-12-10' }] }, '2026-12-09').tasks[0].when === 'tomorrow', 'due tomorrow lands on Tomorrow');
 
 console.log(`${passed} passed, ${failed} failed`);

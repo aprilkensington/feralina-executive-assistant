@@ -374,7 +374,7 @@ body:not(.v-today) .cbar{display:flex}
 .sortsum p{margin:0 0 6px;font-size:17px}
 .sortsum .link{margin-right:16px}
 /* toast with undo */
-.toast{display:flex;align-items:center;gap:12px}
+.toast{display:flex;align-items:center;gap:12px;width:max-content;max-width:min(90vw,360px);border-radius:18px;text-align:left}
 .toast.undo{pointer-events:auto}
 .toast button{border:0;background:none;color:#FBF1EA;font:inherit;font-weight:600;text-decoration:underline;min-height:44px;min-width:44px;padding:0 6px}
 /* destructive, kept apart */
@@ -463,7 +463,9 @@ body.locked{overflow:hidden}
 .docadd .docgo{font-size:15px;min-height:44px;padding:0 2px;font-weight:600}
 .docadd .dochint{display:block;font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;margin-top:-6px;padding-left:2px}
 .docadd.busy .docgo{opacity:.55;pointer-events:none}
-.bucket .fromdoc{display:block;font-size:12.5px;margin-top:3px;color:var(--ink-soft);font-style:italic}
+.bucket .due{display:block;font-size:13.5px;font-weight:600;margin-top:3px;color:var(--acc,#561611)}
+.bucket .yx{display:block;font-size:13.5px;min-height:36px;padding:0;margin-top:2px;color:var(--ink-soft)}
+.bucket .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
 </style>
 </head>
 <body class="v-today">
@@ -494,7 +496,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, a letter</span></p>
+      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, an appointment letter</span></p>
       <div id="yapqout"></div>
 
       <h2 class="sec">How does your body feel?</h2>
@@ -561,7 +563,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, a letter</span></p>
+      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, an appointment letter</span></p>
       <input type="file" id="docfile" accept="image/*,application/pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
       <div id="yapout"></div>
@@ -1155,22 +1157,24 @@ body.locked{overflow:hidden}
   async function shrinkImage(file){
     let bmp; try{ bmp=await createImageBitmap(file); }catch(e){ throw new Error('unreadable_image'); }
     const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)); const c=document.createElement('canvas'); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
-    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height); if(bmp.close) bmp.close(); return c.toDataURL('image/jpeg',0.82); }
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height); if(bmp.close) bmp.close(); return c.toDataURL('image/jpeg',0.82); }
   const readData=file=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result)); r.onerror=()=>no(new Error('read')); r.readAsDataURL(file); });
   let docBusy=false;
   async function addDocument(list){
-    const files=[...(list||[])].slice(0,6); if(!files.length) return;
+    const all=[...(list||[])], files=all.slice(0,6); if(!files.length) return; if(all.length>6) toast('I’ll read the first six. Add the rest after.');
+    if(files.some(f=>!/^image\//.test(f.type)&&f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name||''))){ toast('Add a photo or a PDF.'); return; }
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
-    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); e.querySelector('.docgo').textContent='Reading your document…'; });
+    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); const g=e.querySelector('.docgo'); g.disabled=true; g.textContent=files.length>1?`Reading your ${files.length} pages…`:'Reading your document…'; const h=e.querySelector('.dochint'); if(h) h.textContent='Read once, never stored. This takes a few seconds.'; });
     try{
       const out=[]; let total=0;
       for(const f of files){
         const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
         const data=pdf?await readData(f):await shrinkImage(f);
-        total+=data.length; if(total>DOC_MAX){ toast(pdf?'That PDF is too large. Try a screenshot of the pages that matter.':'That’s a lot of photos at once. Try up to three.'); return; }
+        total+=data.length; if(total>DOC_MAX){ toast(pdf?'That PDF is too large. Try a screenshot of the pages that matter.':'Those are too large together. Try fewer photos.'); return; }
         out.push({data:pdf?data.replace(/^data:[^;]*;/,'data:application/pdf;'):data});
       }
-      const r=await fetch('/api/document',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({files:out,date:iso(today)})});
+      const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),80000);
+      const r=await fetch('/api/document',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({files:out,date:iso(today)})}); clearTimeout(tm);
       const v=await r.json().catch(()=>({}));
       if(r.status===401){ toast('Sign in again to add documents.'); return; }
       if(r.status===429){ toast('You’ve used today’s Feralina. Try again tomorrow.'); return; }
@@ -1178,22 +1182,33 @@ body.locked{overflow:hidden}
       if(!r.ok){ toast('Feralina couldn’t read that just now. Try again in a moment.'); return; }
       fileDocument(v);
     }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
-    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelector('.docgo').textContent='or add a document or photo'; }); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); const g=e.querySelector('.docgo'); g.disabled=false; g.textContent='or add a document or photo'; const h=e.querySelector('.dochint'); if(h) h.textContent='a return, a booking, an appointment letter'; }); }
   }
   function fileDocument(v){
-    if(!v||v.unreadable){ toast('I couldn’t find anything to do in that one. Try a clearer photo or the PDF.'); return; }
-    const src=v.title||'your document';
-    if(!S.yapOut||S.yapOut.blank||S.yapOut.feelOnly||(S.yapOut.crisis&&!S.yapOut.showAnyway)) S.yapOut={note:'',today:[],tomorrow:[],week:[],month:[]};
-    const o=S.yapOut; let nt=0;
-    for(const x of (v.tasks||[])){ const k=['today','tomorrow','week','month'].includes(x.when)?x.when:'week'; o[k]=Array.isArray(o[k])?o[k]:[];
-      o[k].push({t:x.t,why:x.why||'',area:AK.includes(x.area)?x.area:'family',find:cleanFind(x.find),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,first:'',doc:src}); nt++; }
-    S.appts=Array.isArray(S.appts)?S.appts:[]; let na=0;
-    for(const a of (v.appts||[])){ if(S.appts.some(b=>b.t===a.t&&b.date===a.date&&b.time===a.time)) continue; S.appts.push({t:a.t,date:a.date,time:a.time||'',where:[a.where,a.details].filter(Boolean).join(' · ')}); na++; }
-    S.appts=S.appts.slice(-60);
-    o.note=`From ${src}: ${[nt?`${nt} task${nt>1?'s':''}`:'',na?`${na} appointment${na>1?'s':''}`:''].filter(Boolean).join(' and ')||'nothing new to add'}.${v.summary?' '+v.summary:''}`;
-    save(); renderAll(); go('yap');
-    toast(na&&!nt?'Added to your appointments.':'Done. It’s in your sort.'); }
-  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.docgo'); if(!b) return;
+    if(v&&v.nothing_yet){ toast('Nothing to do in that one yet. Add it again when the date arrives.'); return; }
+    if(!v||v.unreadable){ toast('I couldn’t read that one. Try a clearer photo or the PDF.'); return; }
+    const src=v.title||'your document', before=JSON.stringify(S.yapOut||null), beforeA=JSON.stringify(S.appts||[]), beforeM=JSON.stringify(S.moves||[]);
+    // a showing support card stays: the document's tasks wait underneath until she asks for her sort
+    if(!S.yapOut||S.yapOut.blank||S.yapOut.feelOnly) S.yapOut={note:'',today:[],tomorrow:[],week:[],month:[]};
+    const o=S.yapOut; let nt=0, dup=0, onToday=0;
+    const have=new Set(['today','tomorrow','week','month'].flatMap(k=>(o[k]||[]).map(x=>(x.t||'').toLowerCase().trim())));
+    for(const x of (v.tasks||[])){ const key=String(x.t).toLowerCase().trim(); if(have.has(key)){ dup++; continue; }
+      const k=['today','tomorrow','week','month'].includes(x.when)?x.when:'week'; o[k]=Array.isArray(o[k])?o[k]:[];
+      const it={t:x.t,why:x.why||'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',area:AK.includes(x.area)?x.area:'family',find:cleanFind(x.find),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,docSteps:(x.steps||[]).length>0,first:'',doc:src};
+      // due today or overdue: straight onto her moves, as a sort does
+      if(k==='today'&&!(o.crisis&&!o.showAnyway)){ S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.t===it.t)) S.moves.push({t:it.t,d:false,f:it.find,steps:it.steps,first:''}); it.added=true; onToday++; }
+      o[k].push(it); have.add(key); nt++; }
+    S.appts=Array.isArray(S.appts)?S.appts:[]; let na=0; const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    for(const a of (v.appts||[])){ if(S.appts.some(b=>b.date===a.date&&(norm(b.t)===norm(a.t)||(a.time&&b.time===a.time)))){ dup++; continue; }
+      S.appts.push({t:a.t,date:a.date,time:a.time||'',where:[a.where,a.details].filter(Boolean).join(' · '),doc:src}); na++; }
+    { const k0=iso(today); S.appts=S.appts.filter(a=>a.date>=k0).concat(S.appts.filter(a=>a.date<k0)).slice(0,60); } // keep what's coming; drop the past first
+    const what=[nt?`${nt} task${nt>1?'s':''} in your sort${onToday?` (${onToday} on today)`:''}`:'',na?`${na} appointment${na>1?'s':''} on Today`:''].filter(Boolean).join(' and ');
+    o.docNotes=(Array.isArray(o.docNotes)?o.docNotes:[]).concat(`From ${src}: ${what||'nothing new'}${dup?', the rest was already here':''}.${v.summary?' '+v.summary:''}`).slice(-4);
+    save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&['yap','today'].includes(here.view)) go(nt?'yap':'today');
+    undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); save(); renderAll(); }); }
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-yx]'); if(!t||!S.yapOut) return; const [k,i]=t.dataset.yx.split(':'); const arr=S.yapOut[k]; if(!arr||!arr[+i]) return;
+    const prev=JSON.stringify(S.yapOut); arr.splice(+i,1); save(); renderYap(); renderToday(); undoToast('Removed from your sort.',()=>{ S.yapOut=JSON.parse(prev); save(); renderYap(); renderToday(); }); });
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.docgo'); if(!b||docBusy) return;
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; } const f=$('#docfile'); f.value=''; f.click(); });
   $('#docfile').addEventListener('change',e=>addDocument(e.target.files));
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
@@ -1225,9 +1240,9 @@ body.locked{overflow:hidden}
         for(let k=0;k<n&&k<14;k++){ const day=new Date(st.getUTCFullYear(),st.getUTCMonth(),st.getUTCDate()+k); if(day.getTime()+DAY<now.getTime()||day>end) continue; out.push({t:e.title,where:e.where,day,time:'',cal:true}); }
         continue; }
       if(en.getTime()<now.getTime()||st>end) continue; out.push({t:e.title,where:e.where,day:st,time:apptTime(st),cal:true}); }
-    const later=new Date(now.getTime()+90*DAY); // ones she added, or that came from a document, show further ahead
+    const later=new Date(now.getTime()+366*DAY); // ones she added, or that came from a document, show further ahead
     (S.appts||[]).forEach((a,i)=>{ const d=new Date(a.date+'T'+(a.time||'00:00')); if(isNaN(d)) return; const keep=new Date(d); keep.setHours(23,59,59);
-      if(keep<now||d>later) return; out.push({t:a.t,where:a.where||'',day:d,time:a.time?apptTime(d):'',i}); });
+      if(keep<now||d>later) return; out.push({t:a.t,where:a.where||'',doc:a.doc||'',day:d,time:a.time?apptTime(d):'',i}); });
     return out.sort((a,b)=>a.day-b.day); }
   function apptsToday(){ const k=iso(today); return apptList().filter(a=>iso(a.day)===k); }
   function renderAppts(){
@@ -1235,7 +1250,7 @@ body.locked{overflow:hidden}
     const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
     let h='', last='';
     for(const a of list){ const l=label(a.day); if(l!==last){ h+=`<p class="aday">${esc(l)}</p>`; last=l; }
-      h+=`<div class="appt"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+      h+=`<div class="appt"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
     h+=`<form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
@@ -1352,17 +1367,17 @@ body.locked{overflow:hidden}
     else{
       const banner=o.local==='guest'?FREE_HTML:o.local==='fallback'?FALLBACK_HTML:'';
       let h=(o.crisis?CRISIS_MINI:'')+banner;
-      h+=`<p class="note">${esc(o.note||'')}</p>`;
+      h+=`<p class="note">${esc(o.note||'')}</p>`+(o.docNotes||[]).map(n=>`<p class="note" style="font-size:16px">${esc(n)}</p>`).join('');
       let amzn=(o.shopping||[]).length>0;
       for(const [k,label,col] of BK){
         const arr=(o[k]||[]); if(!arr.length) continue;
         h+=`<div class="bucket bk-${k}"><h3><i style="background:${col}"></i>${label}</h3>`+arr.map((x,i)=>{
-          const sub=(x.why||x.reframe||'')+''; let btn=''; const fromDoc=x.doc?`<small class="fromdoc">From ${esc(x.doc)}</small>`:'';
+          const sub=(x.why||x.reframe||'')+''; let btn=''; const dueTxt=x.due?`<small class="due">Due ${esc(new Date(x.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small>`:''; const fromDoc=dueTxt+(x.doc?`<small class="fromdoc">From ${esc(x.doc)}</small>`:'')+(['today','tomorrow','week','month'].includes(k)?`<button class="link yx" type="button" data-yx="${k}:${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`:'');
           if((x.find||[]).some(f=>f.type==='amazon'||f.type==='shop')) amzn=true;
-          if(k==='today') btn=x.added?'<span class="ontoday" style="flex:none;font-size:13px;font-style:italic;color:var(--ink-soft);padding-top:4px">On today</span>':'';
+          if(k==='today') btn=x.added?'<span class="ontoday" style="flex:none;font-size:13px;font-style:italic;color:var(--ink-soft);padding-top:4px">On today</span>':`<button class="act" data-add="${k}:${i}">Add to today</button>`;
           if(k==='tomorrow'||k==='week'||k==='month') btn=`<button class="act" data-add="${k}:${i}" ${x.added?'disabled':''}>${x.added?'Added':'Add to today'}</button>`;
           if(k==='ideas') btn=`<button class="act" data-plant="${i}" ${x.added?'disabled':''}>${x.added?'In Galaxy':'To Galaxy'}</button>`;
-          const tool=(k==='today'||k==='tomorrow'||k==='week'||k==='month')?`<button class="act ghost" data-break="y:${k}:${i}" type="button">${x.steps?'Break it down again':'Break it down'}</button>`:k==='worries'?`<button class="act ghost" data-decide="w:${i}" type="button">${x.think?'Think it through again':'Think it through'}</button>`:'';
+          const tool=(k==='today'||k==='tomorrow'||k==='week'||k==='month')?`<button class="act ghost" data-break="y:${k}:${i}" type="button">${x.steps&&!x.docSteps?'Break it down again':'Break it down'}</button>`:k==='worries'?`<button class="act ghost" data-decide="w:${i}" type="button">${x.think?'Think it through again':'Think it through'}</button>`:'';
           const ar=AREA[x.area]; return `<div class="item"><div><b>${esc(x.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${fromDoc}${ar?`<span style="font-size:12px;margin-top:4px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ar.c};margin-right:5px"></i>${esc(ar.f)}</span>`:''}${linksHTML(x.find)}${tool?`<div class="tools">${tool}</div>`:''}</div>${btn}${stepsHTML(x,`y:${k}:${i}`)}${k==='worries'?decideHTML(x.think,`w:${i}`):''}</div>`;
         }).join('')+`</div>`;
       }
