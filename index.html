@@ -1290,14 +1290,6 @@ body.locked{overflow:hidden}
       const banner=o.local==='guest'?FREE_HTML:o.local==='fallback'?FALLBACK_HTML:'';
       let h=(o.crisis?CRISIS_MINI:'')+banner;
       h+=`<p class="note">${esc(o.note||'')}</p>`;
-      if((o.questions||[]).length&&o.local!=='guest'){
-        h+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((qq,qi)=>{
-          const a=S.answers[qi];
-          return `<div class="q"><p>${esc(qq.q)}</p><div class="chips">${(qq.options||[]).map((op,oi)=>`<button class="chip" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`).join('')}</div>${a!=null&&qq.options[a]?`<p class="qreply">${esc(qq.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="Or tell her in your own words" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
-        }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Update my sort</button></div>`;
-      }
-      h+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
-      if(o.feeling&&FEEL[o.feeling]) h+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
       let amzn=(o.shopping||[]).length>0;
       for(const [k,label,col] of BK){
         const arr=(o[k]||[]); if(!arr.length) continue;
@@ -1313,6 +1305,17 @@ body.locked{overflow:hidden}
       }
       h+=mealsHTML(o).replace(AMZ_NOTE(),'');
       if(amzn) h+=AMZ_NOTE();
+      // Follow up, after the sort: her questions, the feeling card and Stuck on a choice?
+      let fu='';
+      if((o.questions||[]).length&&o.local!=='guest'){
+        fu+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((qq,qi)=>{
+          const a=S.answers[qi];
+          return `<div class="q"><p>${esc(qq.q)}</p><div class="chips">${(qq.options||[]).map((op,oi)=>`<button class="chip" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`).join('')}</div>${a!=null&&qq.options[a]?`<p class="qreply">${esc(qq.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="Or tell her in your own words" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
+        }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Update my sort</button></div>`;
+      }
+      fu+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
+      if(o.feeling&&FEEL[o.feeling]) fu+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
+      if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
       out.innerHTML=h;
       q.innerHTML=fromToday?`<div class="todaysort">${o.crisis?CRISIS_MINI:''}${banner}${sumHTML(o)}</div>`:'';
