@@ -136,6 +136,18 @@ with sync_playwright() as p:
     hrefs = pg.evaluate("()=>[...document.querySelectorAll('a')].map(a=>a.href).filter(h=>/design|life-designer/i.test(h) && !/personal-assistant/.test(h))")  # the paid join link is separate
     check(hrefs and all(h.startswith('https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer') for h in hrefs), f'Life Designer buttons open the Stan checkout ({hrefs})')
     pg.close()
+    # From April's live sort (2026-12-09): flight rebooking, guest supplies, whole-word labels.
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    view(pg, 'yap'); pg.fill('#yap', 'Rebook Iceland Air flight today. Order more body wash for guests next week.'); pg.click('#yapgo'); pg.wait_for_timeout(600)
+    o = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2')).yapOut")
+    items = {x['t']: x for k in ['today','tomorrow','week','month'] for x in o.get(k, [])}
+    fl = next((x for t, x in items.items() if 'Iceland' in t), {}); bw = next((x for t, x in items.items() if 'body wash' in t), {})
+    labels = [f['label'] for f in fl.get('find', [])]
+    check(labels and not any(l in ('Trip ideas', 'Pinterest') for l in labels) and 'manage booking' in ' '.join(labels).lower(), f'a flight rebooking links to managing the booking ({labels})')
+    check(bw.get('area') == 'family', f"supplies for guests are home, not body ({bw.get('area')})")
+    bl = [f['label'] for f in bw.get('find', [])]
+    check(bl and all(not l.endswith(('gues', 'gue', 'gu')) for l in bl), f'shop labels end on a whole word ({bl})')
+    pg.close()
     b.close()
 print(f"{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

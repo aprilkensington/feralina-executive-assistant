@@ -793,7 +793,7 @@ body.locked{overflow:hidden}
   const PASTEL={work:'#F3C4C0',money:'#F4E2A4',love:'#F6C3D6',friends:'#FBD3B1',family:'#E5D3BF',body:'#C6E2C1',travel:'#BCD7F0',joy:'#D8C6EC',future:'#C3E3DE'};
   const AK=AREAS.map(a=>a[0]), AREA=Object.fromEntries(AREAS.map(([k,s,f,c])=>[k,{s,f,c}]));
   const AREA_RX=[
-    ['family',/\b((partner|husband|wife)('s)? (is )?(away|work trip|travel\w*|trip)|baby|newborn|bub|nursery|night feeds?|feeding|bottles?|formula|pump( parts)?|pumping|steril\w*|nappy|nappies|diapers?|jabs|vaccin\w*|immunis\w*|immuniz\w*|paediatric\w*|pediatric\w*|health visitor|midwife|in-?laws?|mother-in-law|childcare|daycare|thank[- ]you cards?)\b/],
+    ['family',/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies|loo roll|toilet paper|(partner|husband|wife)('s)? (is )?(away|work trip|travel\w*|trip)|baby|newborn|bub|nursery|night feeds?|feeding|bottles?|formula|pump( parts)?|pumping|steril\w*|nappy|nappies|diapers?|jabs|vaccin\w*|immunis\w*|immuniz\w*|paediatric\w*|pediatric\w*|health visitor|midwife|in-?laws?|mother-in-law|childcare|daycare|thank[- ]you cards?)\b/],
     ['body',/\b(postnatal|postpartum|post-natal|pelvic floor|physio\w*|check-?up|gp|ob-?gyn|obgyn|6[- ]week check|six[- ]week check)\b/],
     ['travel',/\b(trip|travel|flight|fly|hotel|vacation|holiday|airbnb|pack(ing)?|passport|visa|itinerary|getaway|lisbon|paris|london|italy|cruise)\b/],
     ['money',/\b(pay|paid|bill|bills|tax|taxes|budget|bank|stripe|payout|invoice|overdue|invest|savings?|save money|rent|mortgage|debt|credit card|refund|price|pricing|revenue|income|accountant|insurance)\b/],
@@ -822,20 +822,24 @@ body.locked{overflow:hidden}
     read:[q=>'https://www.google.com/search?q='+enc(q),'Look up']
   };
   const ageWords=()=>S.age?(S.age==='60s+'?'for women over 60':`for women in their ${S.age}`):'for women';
+  const wordCut=(x,n)=>{ x=String(x||'').trim(); if(x.length<=n) return x; const c=x.slice(0,n+1); const i=c.lastIndexOf(' '); return (i>8?c.slice(0,i):x.slice(0,n)).replace(/[\s,.;:-]+$/,''); };
   function localFind(t){
     const l=String(t||'').toLowerCase(), f=[], aw=ageWords();
     const meal=(l.match(/\b(breakfast|lunch|lunches|dinner|dinners|snack|snacks|meal prep|meals?)\b/)||[])[1];
     if(meal||/\b(protein|recipe|cook|cooking)\b/.test(l)){ const m=({lunches:'lunch',dinners:'dinner',snacks:'snack',meals:'meal'})[meal]||meal||'meal'; const base=/protein/.test(l)?`high protein ${m}`:`easy healthy ${m}`;
       f.push({type:'recipe',label:base.replace(/^./,c=>c.toUpperCase()),q:`${base} ideas ${aw}`},{type:'inspo',label:'Pinterest ideas',q:`${base} ideas`}); }
     else if(/\b(groceries|grocery|food shop|food shopping)\b/.test(l)) f.push({type:'recipe',label:'Easy weekly meal plan',q:`easy high protein weekly meal plan ${aw}`},{type:'amazon',label:'Pantry staples',q:'healthy pantry staples'});
-    if(/\b(buy|order|shop|shopping|get a new|need a new|gift|present|replace)\b/.test(l)){ const what=(l.match(/\b(?:buy|order|shop for|get a new|need a new|replace)\s+(?:a |an |some |new |the )?([a-z][a-z\s-]{2,30})/)||[])[1]; const q=(what||(/gift|present/.test(l)?'gift ideas':t)).trim().split(/\s+/).slice(0,5).join(' ');
-      f.push({type:'amazon',label:`Shop ${q}`.slice(0,28),q}); }
+    if(/\b(buy|order|shop|shopping|get a new|need a new|gift|present|replace)\b/.test(l)){ const what=(l.match(/\b(?:buy|order|shop for|get a new|need a new|replace)\s+(?:a |an |some |new |the |more |extra )?([a-z][a-z\s-]{2,30})/)||[])[1]; const q=(what||(/gift|present/.test(l)?'gift ideas':t)).trim().split(/\s+/).slice(0,5).join(' ');
+      f.push({type:'amazon',label:wordCut(`Shop ${q.replace(/\s+for\s+.*$/,'')}`,28),q}); }
     if(/\b(workout|work out|gym|pilates|yoga|stretch|strength|fitness|exercise|walk|run)\b/.test(l)){ const k=(l.match(/\b(pilates|yoga|strength|stretch|walking|running|hiit)\b/)||['','workout'])[1]; f.push({type:'video',label:`${k.replace(/^./,c=>c.toUpperCase())} ${aw.replace('for women ','')}`.trim(),q:`20 minute ${k} workout ${aw}`}); }
-    if(/\b(trip|travel|vacation|holiday|getaway|weekend away|hotel|flight)\b/.test(l)){ const dest=(t.match(/\b(?:to|in)\s+([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)?)/)||[])[1]||''; f.push({type:'read',label:dest?`${dest} ideas`:'Trip ideas',q:`${dest||'weekend getaway'} itinerary ${aw}`},{type:'inspo',label:'Pinterest',q:`${dest||'getaway'} travel inspiration`}); }
+    if(/\b(rebook|re-book|change|cancel|reschedule|check in|check-in|delayed|refund|confirm)\b[^.]*\b(flight|booking|reservation|hotel|train|ticket)\b|\b(flight|booking|reservation)\b[^.]*\b(rebook|change|cancel|refund)\b/.test(l)){
+      const co=([...t.matchAll(/\b([A-Z][a-zA-Z]+(?:\s(?:Air|Airways|Airlines|Air Lines))?)\b/g)].map(m=>m[1]).find(w=>!/^(Rebook|Re|Change|Cancel|Reschedule|Check|Confirm|Refund|My|The|Our|Book|Call|Email)$/.test(w))||'');
+      f.push({type:'read',label:wordCut(co?`${co} manage booking`:'Manage booking',28),q:`${co||'airline'} manage booking change flight`}); }
+    else if(/\b(trip|travel|vacation|holiday|getaway|weekend away|hotel|flight)\b/.test(l)){ const dest=(t.match(/\b(?:to|in)\s+([A-Z][a-zA-Z]+(?:\s[A-Z][a-zA-Z]+)?)/)||[])[1]||''; f.push({type:'read',label:dest?`${dest} ideas`:'Trip ideas',q:`${dest||'weekend getaway'} itinerary ${aw}`},{type:'inspo',label:'Pinterest',q:`${dest||'getaway'} travel inspiration`}); }
     if(/\b(doctor|dentist|vet|nail|hair|massage|facial|physio|book a|appointment)\b/.test(l)){ const k=(l.match(/\b(doctor|dentist|vet|nail salon|nails|hair salon|hair|massage|facial|physio)\b/)||['','appointment'])[1]; f.push({type:'place',label:`${k.replace(/^./,c=>c.toUpperCase())} near me`,q:`${k} near me`}); }
     return f.slice(0,2);
   }
-  function cleanFind(arr){ return (Array.isArray(arr)?arr:[]).filter(x=>x&&LINK[x.type]&&x.q).slice(0,2).map(x=>({type:x.type,label:String(x.label||LINK[x.type][1]).slice(0,32),q:String(x.q).slice(0,120)})); }
+  function cleanFind(arr){ return (Array.isArray(arr)?arr:[]).filter(x=>x&&LINK[x.type]&&x.q).slice(0,2).map(x=>({type:x.type,label:wordCut(x.label||LINK[x.type][1],32),q:String(x.q).slice(0,120)})); }
   const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('')}</div>`:'';
 
   /* ---------- Meals and shopping (local fallback) ---------- */
@@ -1651,7 +1655,7 @@ body.locked{overflow:hidden}
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
     ['today','tomorrow','week','month','waiting','ideas','worries','letgo','questions'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
-    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
+    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
     if(!crisis&&!BUCKETS.some(k=>o[k].length)){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
