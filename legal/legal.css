@@ -1,0 +1,22 @@
+:root{--ink:#4A0F1C;--ink-soft:#7A4A4E;--page:#F4E6DC;--card:#F6EAE1;--line:#E6D2C6;--gold:#C9A15A;--burgundy:#6B0F1F}
+*{box-sizing:border-box}
+html{background:var(--page);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:18px/1.6 'Cormorant Garamond',Georgia,serif;
+  background:var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sheet{max-width:640px;margin:24px auto 48px;padding:28px 24px 36px;background:var(--card);border-radius:24px;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(90,30,30,.12),0 14px 30px -18px rgba(90,30,30,.35)}
+.back{display:inline-block;min-height:44px;line-height:44px;color:var(--ink);text-underline-offset:3px}
+.hare{display:block;margin:4px auto 0;height:auto}
+.eyebrow{text-align:center;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:12px 0 0;color:var(--ink-soft)}
+h1{font-weight:500;font-size:34px;line-height:1.15;text-align:center;margin:6px 0 2px}
+.updated{text-align:center;color:var(--ink-soft);font-style:italic;margin:0 0 20px}
+h2{font-weight:600;font-size:22px;line-height:1.25;margin:26px 0 6px}
+p,li{color:var(--ink)}
+ul,ol{padding-left:22px}li{margin:6px 0}
+a{color:var(--burgundy);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.promise{border:1px solid var(--line);border-radius:16px;padding:6px 18px 10px;background:rgba(255,255,255,.35);
+  box-shadow:inset 2px 2px 5px rgba(120,58,50,.12),inset -2px -2px 4px rgba(255,255,255,.9)}
+.promise h2{margin-top:12px}
+.links{margin-top:28px;text-align:center}
+@media (max-width:420px){.sheet{margin:0;border-radius:0;padding:20px 18px 32px}h1{font-size:30px}}
