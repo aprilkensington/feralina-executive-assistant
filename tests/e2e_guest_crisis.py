@@ -148,6 +148,22 @@ with sync_playwright() as p:
     bl = [f['label'] for f in bw.get('find', [])]
     check(bl and all(not l.endswith(('gues', 'gue', 'gu')) for l in bl), f'shop labels end on a whole word ({bl})')
     pg.close()
+    # Add a document or photo (2026-12-09): guests see the membership sheet; a member's photo becomes tasks and appointments.
+    from PIL import Image
+    Image.new('RGB', (900, 1200), 'white').save('/tmp/feralina_doc_test.jpg')
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    view(pg, 'yap'); pg.click('#view-yap .docgo, section[data-view=yap] .docgo'); pg.wait_for_timeout(300)
+    check(pg.locator('.sheet-bg').count() == 1, 'a guest who taps add a document sees membership')
+    pg.close()
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'appts': []})
+    view(pg, 'yap'); pg.set_input_files('#docfile', ['/tmp/feralina_doc_test.jpg']); pg.wait_for_timeout(2500)
+    st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
+    tasks = [x for k in ['today','tomorrow','week','month'] for x in (st.get('yapOut') or {}).get(k, [])]
+    zara = next((x for x in tasks if 'Zara' in x['t']), None)
+    check(zara and len(zara.get('steps') or []) == 4 and zara.get('doc') == 'Zara returns slip', 'a returns slip becomes a task with its steps, marked with where it came from')
+    check(any(a['t'].startswith('Flight FI 615') and a['time'] == '08:40' and 'KX7P2Q' in a['where'] for a in st.get('appts', [])), 'a booking becomes an appointment with its reference')
+    check('From Zara returns slip' in pg.inner_text('#yapout'), 'her sort shows which document a task came from')
+    pg.close()
     b.close()
 print(f"{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

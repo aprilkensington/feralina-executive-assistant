@@ -457,6 +457,13 @@ body.locked{overflow:hidden}
 #appts .aadd button{grid-column:1/-1}
 #calcard summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #appts .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
+
+/* add a document or photo */
+.docadd{margin:8px 2px 0;font-size:15px;color:var(--ink-soft)}
+.docadd .docgo{font-size:15px;min-height:44px;padding:0 2px;font-weight:600}
+.docadd .dochint{display:block;font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;margin-top:-6px;padding-left:2px}
+.docadd.busy .docgo{opacity:.55;pointer-events:none}
+.bucket .fromdoc{display:block;font-size:12.5px;margin-top:3px;color:var(--ink-soft);font-style:italic}
 </style>
 </head>
 <body class="v-today">
@@ -487,6 +494,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
         </div>
       </div>
+      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, a letter</span></p>
       <div id="yapqout"></div>
 
       <h2 class="sec">How does your body feel?</h2>
@@ -553,6 +561,8 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapgo" type="button">Sort it for me</button>
         </div>
       </div>
+      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, a letter</span></p>
+      <input type="file" id="docfile" accept="image/*,application/pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
       <div id="yapout"></div>
       <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
@@ -1138,6 +1148,54 @@ body.locked{overflow:hidden}
   /* ---------- Render: Today ---------- */
 
 
+
+  // ---------- Add a document or photo: she hands Feralina a return, a booking or a letter ----------
+  // Photos are made smaller on her phone first. The files are read once and never kept anywhere.
+  const DOC_MAX=3_900_000;
+  async function shrinkImage(file){
+    let bmp; try{ bmp=await createImageBitmap(file); }catch(e){ throw new Error('unreadable_image'); }
+    const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)); const c=document.createElement('canvas'); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height); if(bmp.close) bmp.close(); return c.toDataURL('image/jpeg',0.82); }
+  const readData=file=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result)); r.onerror=()=>no(new Error('read')); r.readAsDataURL(file); });
+  let docBusy=false;
+  async function addDocument(list){
+    const files=[...(list||[])].slice(0,6); if(!files.length) return;
+    if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
+    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); e.querySelector('.docgo').textContent='Reading your document…'; });
+    try{
+      const out=[]; let total=0;
+      for(const f of files){
+        const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
+        const data=pdf?await readData(f):await shrinkImage(f);
+        total+=data.length; if(total>DOC_MAX){ toast(pdf?'That PDF is too large. Try a screenshot of the pages that matter.':'That’s a lot of photos at once. Try up to three.'); return; }
+        out.push({data:pdf?data.replace(/^data:[^;]*;/,'data:application/pdf;'):data});
+      }
+      const r=await fetch('/api/document',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({files:out,date:iso(today)})});
+      const v=await r.json().catch(()=>({}));
+      if(r.status===401){ toast('Sign in again to add documents.'); return; }
+      if(r.status===429){ toast('You’ve used today’s Feralina. Try again tomorrow.'); return; }
+      if(r.status===413){ toast('That file is too large. Try a screenshot of the pages that matter.'); return; }
+      if(!r.ok){ toast('Feralina couldn’t read that just now. Try again in a moment.'); return; }
+      fileDocument(v);
+    }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelector('.docgo').textContent='or add a document or photo'; }); }
+  }
+  function fileDocument(v){
+    if(!v||v.unreadable){ toast('I couldn’t find anything to do in that one. Try a clearer photo or the PDF.'); return; }
+    const src=v.title||'your document';
+    if(!S.yapOut||S.yapOut.blank||S.yapOut.feelOnly||(S.yapOut.crisis&&!S.yapOut.showAnyway)) S.yapOut={note:'',today:[],tomorrow:[],week:[],month:[]};
+    const o=S.yapOut; let nt=0;
+    for(const x of (v.tasks||[])){ const k=['today','tomorrow','week','month'].includes(x.when)?x.when:'week'; o[k]=Array.isArray(o[k])?o[k]:[];
+      o[k].push({t:x.t,why:x.why||'',area:AK.includes(x.area)?x.area:'family',find:cleanFind(x.find),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,first:'',doc:src}); nt++; }
+    S.appts=Array.isArray(S.appts)?S.appts:[]; let na=0;
+    for(const a of (v.appts||[])){ if(S.appts.some(b=>b.t===a.t&&b.date===a.date&&b.time===a.time)) continue; S.appts.push({t:a.t,date:a.date,time:a.time||'',where:[a.where,a.details].filter(Boolean).join(' · ')}); na++; }
+    S.appts=S.appts.slice(-60);
+    o.note=`From ${src}: ${[nt?`${nt} task${nt>1?'s':''}`:'',na?`${na} appointment${na>1?'s':''}`:''].filter(Boolean).join(' and ')||'nothing new to add'}.${v.summary?' '+v.summary:''}`;
+    save(); renderAll(); go('yap');
+    toast(na&&!nt?'Added to your appointments.':'Done. It’s in your sort.'); }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.docgo'); if(!b) return;
+    if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; } const f=$('#docfile'); f.value=''; f.click(); });
+  $('#docfile').addEventListener('change',e=>addDocument(e.target.files));
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
   S.gmailSeen=Array.isArray(S.gmailSeen)?S.gmailSeen:[];
   async function intakeCall(task,extra){ try{ const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
@@ -1167,8 +1225,9 @@ body.locked{overflow:hidden}
         for(let k=0;k<n&&k<14;k++){ const day=new Date(st.getUTCFullYear(),st.getUTCMonth(),st.getUTCDate()+k); if(day.getTime()+DAY<now.getTime()||day>end) continue; out.push({t:e.title,where:e.where,day,time:'',cal:true}); }
         continue; }
       if(en.getTime()<now.getTime()||st>end) continue; out.push({t:e.title,where:e.where,day:st,time:apptTime(st),cal:true}); }
+    const later=new Date(now.getTime()+90*DAY); // ones she added, or that came from a document, show further ahead
     (S.appts||[]).forEach((a,i)=>{ const d=new Date(a.date+'T'+(a.time||'00:00')); if(isNaN(d)) return; const keep=new Date(d); keep.setHours(23,59,59);
-      if(keep<now||d>end) return; out.push({t:a.t,where:a.where||'',day:d,time:a.time?apptTime(d):'',i}); });
+      if(keep<now||d>later) return; out.push({t:a.t,where:a.where||'',day:d,time:a.time?apptTime(d):'',i}); });
     return out.sort((a,b)=>a.day-b.day); }
   function apptsToday(){ const k=iso(today); return apptList().filter(a=>iso(a.day)===k); }
   function renderAppts(){
@@ -1298,13 +1357,13 @@ body.locked{overflow:hidden}
       for(const [k,label,col] of BK){
         const arr=(o[k]||[]); if(!arr.length) continue;
         h+=`<div class="bucket bk-${k}"><h3><i style="background:${col}"></i>${label}</h3>`+arr.map((x,i)=>{
-          const sub=x.why||x.reframe||''; let btn='';
+          const sub=(x.why||x.reframe||'')+''; let btn=''; const fromDoc=x.doc?`<small class="fromdoc">From ${esc(x.doc)}</small>`:'';
           if((x.find||[]).some(f=>f.type==='amazon'||f.type==='shop')) amzn=true;
           if(k==='today') btn=x.added?'<span class="ontoday" style="flex:none;font-size:13px;font-style:italic;color:var(--ink-soft);padding-top:4px">On today</span>':'';
           if(k==='tomorrow'||k==='week'||k==='month') btn=`<button class="act" data-add="${k}:${i}" ${x.added?'disabled':''}>${x.added?'Added':'Add to today'}</button>`;
           if(k==='ideas') btn=`<button class="act" data-plant="${i}" ${x.added?'disabled':''}>${x.added?'In Galaxy':'To Galaxy'}</button>`;
           const tool=(k==='today'||k==='tomorrow'||k==='week'||k==='month')?`<button class="act ghost" data-break="y:${k}:${i}" type="button">${x.steps?'Break it down again':'Break it down'}</button>`:k==='worries'?`<button class="act ghost" data-decide="w:${i}" type="button">${x.think?'Think it through again':'Think it through'}</button>`:'';
-          const ar=AREA[x.area]; return `<div class="item"><div><b>${esc(x.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${ar?`<span style="font-size:12px;margin-top:4px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ar.c};margin-right:5px"></i>${esc(ar.f)}</span>`:''}${linksHTML(x.find)}${tool?`<div class="tools">${tool}</div>`:''}</div>${btn}${stepsHTML(x,`y:${k}:${i}`)}${k==='worries'?decideHTML(x.think,`w:${i}`):''}</div>`;
+          const ar=AREA[x.area]; return `<div class="item"><div><b>${esc(x.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${fromDoc}${ar?`<span style="font-size:12px;margin-top:4px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ar.c};margin-right:5px"></i>${esc(ar.f)}</span>`:''}${linksHTML(x.find)}${tool?`<div class="tools">${tool}</div>`:''}</div>${btn}${stepsHTML(x,`y:${k}:${i}`)}${k==='worries'?decideHTML(x.think,`w:${i}`):''}</div>`;
         }).join('')+`</div>`;
       }
       h+=mealsHTML(o).replace(AMZ_NOTE(),'');
