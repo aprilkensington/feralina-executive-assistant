@@ -3,7 +3,8 @@
 Runs against a local server that serves this repo and api/ai.js with OpenAI and
 Resend mocked (see the README of the test setup). Default: http://localhost:8790
   python3 tests/e2e.py [base_url]
-Exits non-zero if any check fails. Screenshots go to $SHOTS (default /tmp/fix/shots).
+Exits non-zero if any check fails. Screenshots go to $SHOTS (default /tmp/fix/shots) and,
+for the Batch 2 and 3 checks, $SHOTS2 (default /tmp/fix/shots2), with a11y-results.json.
 """
 import datetime, json, os, re, sys
 from playwright.sync_api import sync_playwright
@@ -129,7 +130,8 @@ with sync_playwright() as p:
         if i == 0:
             pg.locator(f'{out} .crisis').screenshot(path=f'{SHOTS}/crisis-card.png')
         pg.click(f'{out} [data-showsort]'); pg.wait_for_timeout(300)
-        check(pg.locator(f'{out} .bucket').count() > 0, f'crisis {i+1}: Show my sort anyway reveals the sort')
+        # the full sort lives in Yap; on Today she sees the short summary
+        check(pg.locator(f'{out} .bucket, {out} .sortsum').count() > 0 and pg.locator('#yapout .bucket').count() > 0, f'crisis {i+1}: Show my sort anyway reveals the sort')
         check(pg.locator('.sheet').count() == 0, f'crisis {i+1}: no sheet in front of the card')
         check(not pg.errors, f'crisis {i+1}: no page errors')
         pg.close()
@@ -155,7 +157,7 @@ with sync_playwright() as p:
     sheet = pg.inner_text('.sheet')
     check('Share your context?' in sheet and 'Include it' in sheet and 'Keep it out' in sheet, 'consent sheet has its title and both buttons')
     pg.locator('.sheet').screenshot(path=f'{SHOTS}/consent-sheet.png')
-    pg.click('.sheet #shareno'); pg.wait_for_selector('#yapqout .bucket', timeout=5000)
+    pg.click('.sheet #shareno'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
     sent = bodies[-1] if bodies else {}
     check(bool(sent) and 'prompt' not in sent and set(sent) <= {'task', 'text', 'ctx'}, 'sort sends only typed fields')
     check(bool(sent) and not any(k in sent.get('ctx', {}) for k in HEALTH_KEYS), 'Keep it out: no health fields in the request')
@@ -200,10 +202,12 @@ with sync_playwright() as p:
     # 6. Break it down, reply rewrite and Help me decide through the typed API.
     pg = open_ea(ctx, MEMBER)
     steps = capture(pg, 'steps'); rw = capture(pg, 'rewrite'); dec = capture(pg, 'decide')
-    pg.fill('#yapq', 'pay electric bill today, call vet tomorrow, book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .bucket', timeout=5000)
-    pg.click('[data-break="y:today:0"]'); pg.wait_for_selector('#yapqout .brk li', timeout=5000)
-    check(pg.locator('#yapqout .brk li').count() == 3, 'Break it down shows steps')
+    pg.fill('#yapq', 'pay electric bill today, call vet tomorrow, book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
+    # today's items are on her moves now; Break it down stays on moves
+    pg.locator('#moves [data-break^="m:"]').first.click(); pg.wait_for_selector('#moves .brk li', timeout=5000)
+    check(pg.locator('#moves .brk li').count() == 3, 'Break it down shows steps')
     check(bool(steps) and set(steps[-1]) <= {'task', 't', 'ctx'} and steps[-1].get('t'), 'steps sends {t, ctx}')
+    view(pg, 'yap')
     pg.locator('.decq:visible').first.fill('keep the studio or move it home')
     pg.locator('[data-decide="box"]:visible').first.click(); pg.wait_for_selector('.decidebox .opt', timeout=5000)
     check(pg.locator('.decidebox:visible .opt').count() == 2, 'Help me decide shows options')
@@ -222,6 +226,345 @@ with sync_playwright() as p:
     pg.unroute('**/api/ai')
     check(not pg.errors, f'no page errors (tools) {pg.errors}')
     pg.close()
+
+    # ======================= Batch 2 and 3 =======================
+    SHOTS2 = os.environ.get('SHOTS2', '/tmp/fix/shots2'); os.makedirs(SHOTS2, exist_ok=True)
+    A11Y = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'a11y.js')).read()
+    FALLBACK = "Feralina couldn't reach her full mind just now, so this is a quick sort on your phone."
+    ENDED = 'Your sign-in has ended. Send yourself a fresh link.'
+    FULL = "Your phone's storage for Feralina is full. Save a backup, then clear old yaps."
+    ZAPMSG = 'Sent to Zapier. Check your Gmail Sent folder to be sure.'
+    AMZ = 'Some links are Amazon links. Feralina may earn a small commission.'
+    M2 = dict(MEMBER, shareHealth=False, mailSample=False)
+    def stored(pg, k='feralina.dash.v2'):
+        return json.loads(pg.evaluate(f"localStorage.getItem('{k}')") or 'null')
+    def toast_text(pg):
+        return pg.inner_text('#toast')
+    def route_task(pg, task, status, body='{"error":"x"}'):
+        def h(r):
+            try: t = json.loads(r.request.post_data or '{}').get('task')
+            except Exception: t = None
+            if t == task: r.fulfill(status=status, content_type='application/json', body=body)
+            else: r.continue_()
+        pg.route('**/api/ai', h)
+
+    # B1. Honest failure: fallback banner and Retry; offline; 401 ends the sign-in.
+    pg = open_ea(ctx, M2)
+    route_task(pg, 'sort', 500)
+    view(pg, 'yap'); pg.fill('#yap', 'pay the electric bill today and book pilates'); pg.click('#yapgo')
+    pg.wait_for_selector('#yapout .fallback', timeout=5000)
+    check(FALLBACK in pg.inner_text('#yapout .fallback') and pg.locator('#yapout [data-retry]').count() == 1, 'fallback: calm line at the top with Retry')
+    check(pg.evaluate("()=>document.querySelector('#yapout').firstElementChild.classList.contains('fallback')"), 'fallback: banner is first')
+    pg.locator('#yapout .fallback').screenshot(path=f'{SHOTS2}/fallback-banner.png')
+    pg.unroute('**/api/ai')
+    pg.click('#yapout [data-retry]'); pg.wait_for_timeout(1200)
+    check(pg.locator('#yapout .fallback').count() == 0 and 'Here it is, sorted.' in pg.inner_text('#yapout .note'), 'Retry brings the full sort')
+    ctx.set_offline(True)
+    pg.fill('#yap', 'call the bank today'); pg.click('#yapgo'); pg.wait_for_timeout(600)
+    check(pg.locator('#yapout .fallback').count() == 1 and stored(pg)['yapOut'].get('reason') == 'offline', 'offline: quick sort with reason offline')
+    ctx.set_offline(False)
+    route_task(pg, 'sort', 401, '{"error":"not a member"}')
+    pg.fill('#yap', 'reply to Dana'); pg.click('#yapgo'); pg.wait_for_timeout(700)
+    st = stored(pg)
+    check(ENDED in toast_text(pg), '401: she sees the sign-in has ended')
+    check(st.get('memberOk') is False and not st.get('session') and pg.locator('#joinbar').is_visible(), '401: membership cleared on this phone')
+    view(pg, 'me')
+    check(ENDED in pg.inner_text('#memberCard .mnote') and pg.locator('#memberCard .mtile').is_visible(), '401: sign-in tile open with the fresh-link note')
+    check(pg.input_value('#yap') == 'reply to Dana', '401: her words are kept')
+    pg.unroute('**/api/ai'); pg.close()
+
+    # B2. localSort on a messy dump (server unreachable).
+    DUMP = ("ok so. the Hartley proposal has to go out by Thursday 5pm and I still haven't done the pricing page. dentist for Kenz is Tuesday at 3:40 and I have the client call at 4 so that won't work, need to move one. "
+            "also I'm honestly so anxious about money this month, the Stripe payout is late again and rent is due on the 1st. need to buy dog food, printer ink and a birthday present for mum, her birthday is the 14th. "
+            "Jess still hasn't sent the contract back, waiting on her since last week. want to start a podcast someday. book pilates. reply to the venue about the March retreat deposit, it's $1,200 and due Friday. "
+            "I feel like I'm failing at everything. every Monday I need to do invoices. um. anyway.")
+    gx = {'northStar': 'A soft life', 'source': 'life-design', 'updated': '2026-12-01', 'items': [{'t': 'Saying yes to every collab', 's': 'goes', 'a': 'work'}, {'t': 'Answering email at night', 's': 'goes', 'a': 'work'}]}
+    pg = open_ea(ctx, M2, gx)
+    pg.route('**/api/ai', lambda r: r.abort())
+    view(pg, 'yap'); pg.fill('#yap', DUMP + ' Answering email at night again.'); pg.click('#yapgo'); pg.wait_for_timeout(900)
+    o = stored(pg)['yapOut']
+    items = [(k, x['t'], x.get('why', '')) for k in ['today', 'tomorrow', 'week', 'month', 'waiting', 'ideas', 'worries', 'letgo'] for x in o.get(k, [])]
+    texts = [t for _, t, _ in items]
+    check(any('$1,200' in t for t in texts) and not any(re.fullmatch(r"It's \$1|200.*", t) for t in texts), 'localSort keeps $1,200 in one item')
+    check(not any(re.fullmatch(r'(?i)(ok so|um|anyway|ok)\.?', t) for t in texts), 'localSort ignores filler')
+    feel = [k for k, t, _ in items if 'failing at everything' in t]
+    check(feel == ['worries'], f'a feeling goes to worries, never let go ({feel})')
+    check(not any(k == 'letgo' and 'invoices' in t for k, t, _ in items), 'partial word match never lets go of a task')
+    check(any(k == 'letgo' and 'Answering email at night' in t and 'You listed this' in w for k, t, w in items), '"You listed this" only for a whole-phrase match')
+    check(not any(k == 'letgo' and 'You listed this' in w and 'answering email at night' not in t.lower() for k, t, w in items), 'no other let-go claims')
+    check([t for k, t, _ in items if 'anxious about money' in t] and all(k == 'worries' for k, t, _ in items if 'anxious about money' in t), 'worries are checked before let go')
+    pg.close()
+
+    # B3. Zapier: recipient from the pasted From line, confirm sheet, honest toast, not marked done.
+    pg = open_ea(ctx, dict(M2, zap='https://hooks.zapier.com/hooks/catch/123/abc/'))
+    zap_calls = []
+    pg.route('https://hooks.zapier.com/**', lambda r: (zap_calls.append(r.request.post_data), r.fulfill(status=200, body='{}')))
+    view(pg, 'inbox')
+    pg.fill('#mailin', 'From: Dana Reyes <dana.reyes@realmail.com>\nSubject: Contract\nCan you sign today?')
+    pg.click('#mailgo'); pg.wait_for_selector('[data-zsend]', timeout=5000)
+    check(pg.input_value('[data-to="0"]') == 'dana.reyes@realmail.com', 'recipient comes from the pasted From line, not the model')
+    pg.fill('[data-to="0"]', 'dana@studio.com'); pg.click('[data-zsend="0"]'); pg.wait_for_selector('.sheet .confirm', timeout=3000)
+    sh = pg.inner_text('.sheet')
+    check('Send from Gmail?' in sh and 'dana@studio.com' in sh and 'Re: Contract' in sh and 'signing it now' in sh, 'confirm sheet shows To, Subject and the first lines')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS2}/zapier-confirm.png')
+    pg.click('.sheet [data-pick="cancel"]'); pg.wait_for_timeout(200)
+    check(not zap_calls and pg.locator('.sheet').count() == 0, 'Cancel sends nothing')
+    pg.click('[data-zsend="0"]'); pg.click('.sheet [data-pick="send"]'); pg.wait_for_timeout(600)
+    check(len(zap_calls) == 1 and 'to=dana%40studio.com' in (zap_calls[0] or ''), 'Send posts to the edited address')
+    check(ZAPMSG in toast_text(pg), 'toast never claims it arrived')
+    check(len(stored(pg)['mails']) >= 1 and pg.locator('[data-mdone="0"]').count() == 1, 'email is not marked done automatically')
+    pg.close()
+
+    # B4. Inbox hierarchy.
+    pg = open_ea(ctx, dict(M2, mf='today', mails=[{'from': 'Jen', 'email': 'jen@x.com', 'subject': 'Panel', 'why': 'Asks you to speak', 'verdict': 'today', 'reply': 'Hi Jen, thank you.'}]))
+    view(pg, 'inbox'); t = main_text(pg)
+    check('Firmer' in t and 'More sure' not in t, 'rewrite chip renamed Firmer')
+    check(pg.locator('.mail .btn.solid[data-copy]').count() == 1, 'Copy reply is the primary button')
+    check(pg.locator('.mail .link[data-mdone]').count() == 1, 'Done is a quiet text button')
+    check(pg.locator('.mail .tag').count() == 0, 'verdict badge hidden when its filter is selected')
+    check(pg.locator('.rwrow .rwl').inner_text().strip().lower() == 'rewrite' and pg.evaluate("getComputedStyle(document.querySelector('.rwrow .rw')).flexWrap") == 'nowrap', 'rewrite chips in one labelled row')
+    check('Paste the emails weighing on you. She tells you which need you and drafts the replies.' in t and pg.get_attribute('#mailin', 'placeholder') == 'Include who each one is from', 'Inbox subtitle and placeholder')
+    pg.click('[data-mdone="0"]'); check(pg.locator('.mail').count() == 0, 'Done removes the email')
+    pg.click('#toast button'); check(pg.locator('.mail').count() == 1, 'Undo brings the email back')
+    pg.close()
+
+    # B5. Backup, restore, storage full, start fresh.
+    pg = open_ea(ctx, dict(M2, moves=[{'t': 'Backup move', 'd': False}]))
+    pg.evaluate("localStorage.setItem('feralina.design.v1', JSON.stringify({step:3,name:'April'}))")
+    view(pg, 'me')
+    with pg.expect_download() as dl: pg.click('#backup')
+    d = dl.value; path = f'{SHOTS2}/{d.suggested_filename}'; d.save_as(path)
+    bk = json.load(open(path))
+    check(re.fullmatch(r'feralina-backup-\d{4}-\d\d-\d\d\.json', d.suggested_filename) is not None, 'backup file name has the date')
+    check(set(bk['data']) == {'feralina.dash.v2', 'feralina.galaxy.v1', 'feralina.design.v1'} and bk['data']['feralina.design.v1']['name'] == 'April', 'backup holds all three keys')
+    pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('feralina.dash.v2')); s.moves=[{t:'Changed',d:false}]; localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); localStorage.removeItem('feralina.design.v1');}")
+    pg.reload(); fonts(pg); view(pg, 'me')
+    bad = f'{SHOTS2}/not-a-backup.json'; open(bad, 'w').write('{"hello":1}')
+    pg.set_input_files('#restorefile', bad); pg.wait_for_timeout(300)
+    check("isn’t a Feralina backup" in toast_text(pg) and pg.locator('.sheet').count() == 0, 'restore rejects a file that is not a backup')
+    pg.set_input_files('#restorefile', path); pg.wait_for_selector('.sheet [data-pick="restore"]', timeout=3000)
+    check('Restore from backup?' in pg.inner_text('.sheet'), 'restore asks before replacing')
+    pg.click('.sheet [data-pick="restore"]'); pg.wait_for_timeout(300)
+    check([m['t'] for m in stored(pg)['moves']] == ['Backup move'] and stored(pg, 'feralina.design.v1')['name'] == 'April', 'restore round trip brings everything back')
+    check('Backup move' in pg.evaluate("()=>document.querySelector('#moves').innerText"), 'restored moves show on Today')
+    pg.evaluate("()=>{ Storage.prototype._set=Storage.prototype.setItem; Storage.prototype.setItem=function(){ throw new DOMException('full','QuotaExceededError'); }; }")
+    view(pg, 'today'); pg.fill('#newmove', 'One more'); pg.press('#newmove', 'Enter'); pg.wait_for_timeout(200)
+    check(FULL in toast_text(pg), 'storage full shows the calm message')
+    pg.evaluate("()=>{ Storage.prototype.setItem=Storage.prototype._set; }")
+    view(pg, 'me')
+    check(pg.evaluate("()=>{const r=document.querySelector('#reset'), e=document.querySelector('#export'); return !!r.closest('.danger') && !e.closest('.danger');}"), 'Start fresh sits apart from Copy my data')
+    check('destroy' in pg.get_attribute('#reset', 'class'), 'Start fresh is styled as destructive')
+    pg.click('#reset'); pg.wait_for_selector('.sheet [data-pick="clear"]', timeout=3000)
+    sh = pg.inner_text('.sheet')
+    check('This clears everything Feralina keeps on this phone. Save a backup first?' in sh and 'Save a backup' in sh and 'Clear everything' in sh and 'Cancel' in sh, 'Start fresh asks first, offering a backup')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS2}/start-fresh-confirm.png')
+    pg.click('.sheet [data-pick="cancel"]'); check(stored(pg) is not None, 'Cancel keeps everything')
+    pg.click('#reset'); pg.click('.sheet [data-pick="clear"]'); pg.wait_for_timeout(200)
+    check(all(pg.evaluate(f"localStorage.getItem('{k}')") is None for k in ['feralina.dash.v2', 'feralina.galaxy.v1', 'feralina.design.v1']), 'Clear everything removes all three keys')
+    check(not pg.errors, f'no page errors (data safety) {pg.errors}')
+    pg.close()
+
+    # B6. Two tabs: neither overwrites the other.
+    p1 = open_ea(ctx, dict(M2, moves=[])); p2 = ctx.new_page(); p2.goto(BASE + '/'); fonts(p2)
+    p1.fill('#newmove', 'From tab one'); p1.press('#newmove', 'Enter'); p1.wait_for_timeout(200)
+    p2.fill('#newmove', 'From tab two'); p2.press('#newmove', 'Enter'); p2.wait_for_timeout(200)
+    ts = [m['t'] for m in stored(p1)['moves']]
+    check('From tab one' in ts and 'From tab two' in ts, f'two tabs: no move lost ({ts})')
+    check('From tab two' in p1.inner_text('#moves'), 'two tabs: the other tab re-renders')
+    p1.close(); p2.close()
+
+    # B7. Non-member: write, one free quick sort a day, short onboarding.
+    pg = open_ea(ctx, {'galaxyAsked': True})
+    view(pg, 'yap')
+    check('Writing here is always free' in pg.inner_text('#yapmode'), 'non-member: writing is free, said plainly')
+    pg.fill('#yap', 'pay the electric bill today, book pilates')
+    check(pg.locator('.sheet').count() == 0 and pg.input_value('#yap').startswith('pay the'), 'non-member can write in the Yap')
+    bodies = capture(pg, 'sort')
+    pg.click('#yapgo'); pg.wait_for_selector('#yapout .freesort', timeout=4000)
+    check("A quick sort on your phone. Members get Feralina's full sort, Break it down, Help me decide and Inbox." in pg.inner_text('#yapout .freesort'), 'free sort is labelled')
+    check(pg.locator('#yapout .bucket').count() > 0 and not bodies, 'free sort runs on the phone, nothing sent')
+    pg.locator('#yapout .freesort').screenshot(path=f'{SHOTS2}/free-sort-label.png')
+    pg.click('#yapout [data-join]'); check(pg.locator('.sheet #joinBtn').count() == 1, 'free sort offers to join'); pg.click('#sheetX')
+    pg.fill('#yap', 'call mum'); pg.click('#yapgo'); pg.wait_for_timeout(300)
+    check(pg.locator('.sheet #joinBtn').count() == 1, 'the second sort that day opens the invitation')
+    pg.close()
+    pg = ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)))
+    pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); fonts(pg)
+    pg.wait_for_selector('.sheet #knowMe', timeout=4000); pg.click('.sheet #knowMe'); pg.wait_for_timeout(200)
+    seen = []
+    for _ in range(6):
+        seen.append(pg.inner_text('.sheet h2'))
+        if pg.locator('.sheet #knext').inner_text().strip() != 'Next': break
+        pg.click('.sheet #knext'); pg.wait_for_timeout(100)
+    check(len(seen) == 3 and not any(re.search(r'age|rhythm|eat|workout|overwhelmed|Gmail', h, re.I) for h in seen), f'guest onboarding asks only name and focus ({seen})')
+    pg.click('.sheet #knext'); pg.wait_for_timeout(200)
+    check(stored(pg).get('guestOnboard') is True, 'guest onboarding remembered')
+    pg.close()
+    pg = open_ea(ctx, dict(MEMBER, guestOnboard=True))
+    pg.wait_for_selector('.sheet #msgo', timeout=4000)
+    check('A few more questions' in pg.inner_text('.sheet'), 'after joining, the rest of the questions are offered')
+    pg.click('.sheet #msgo'); pg.wait_for_timeout(100)
+    check(re.search(r'age group', pg.inner_text('.sheet h2'), re.I) is not None, 'member setup starts with the questions a guest skipped')
+    pg.close()
+
+    # B8. Accessibility: focus trap, inert, scroll lock, Escape, focus return; colours and targets.
+    pg = open_ea(ctx, {'galaxyAsked': True})
+    pg.focus('#joingo'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet #joinBtn', timeout=3000); pg.wait_for_timeout(100)
+    check(pg.evaluate("document.querySelector('.app').inert") and pg.evaluate("getComputedStyle(document.body).overflow") == 'hidden', 'sheet: app behind is inert and the page is locked')
+    inside = True
+    for k in ['Tab'] * 14 + ['Shift+Tab'] * 5:
+        pg.keyboard.press(k); inside = inside and pg.evaluate("!!document.activeElement.closest('.sheet-bg')")
+    check(inside, 'sheet: Tab stays inside')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    check(pg.locator('.sheet').count() == 0 and pg.evaluate("document.activeElement.id") == 'joingo' and not pg.evaluate("document.querySelector('.app').inert"), 'Escape closes and focus returns to the opener')
+    pg.close()
+    pg = open_ea(ctx, dict(M2, noCycle=False, start='2026-12-01', zap='https://hooks.zapier.com/hooks/catch/1/x/', shareHealth=True,
+                          mails=[{'from': 'Jen', 'email': 'jen@x.com', 'subject': 'Panel', 'why': 'Asks', 'verdict': 'today', 'reply': 'Hi Jen'}]))
+    pg.fill('#yapq', 'pay the electric bill and book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
+    report = {}
+    for w in [360, 430]:
+        pg.set_viewport_size({'width': w, 'height': 900})
+        for v in ['today', 'yap', 'inbox', 'galaxy', 'me', 'rhythm']:
+            view(pg, v); report[f'ea-{v}-{w}'] = pg.evaluate(A11Y)
+    check(pg.evaluate("(()=>{document.querySelector(`[data-go='today']`).click(); const t=document.querySelector('#yapq'); t.focus(); return getComputedStyle(t.closest('.bubble')).outlineStyle;})()") == 'solid', 'Yap field shows a visible focus ring')
+    groups = pg.evaluate("()=>['today','tomorrow','week','month','waiting','ideas','worries','letgo'].map(k=>{const d=document.createElement('div'); d.className='bucket bk-'+k; document.body.appendChild(d); const c=getComputedStyle(d).backgroundColor; d.remove(); return c;})")
+    want = ['rgb(91, 70, 62)', 'rgb(85, 97, 107)', 'rgb(107, 101, 91)', 'rgb(95, 102, 86)', 'rgb(110, 102, 92)', 'rgb(119, 96, 90)', 'rgb(102, 96, 106)', 'rgb(111, 104, 95)']
+    check(groups == want, f'sort-group colours ({groups})')
+    pg.close()
+    pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'yap'); report['ea-yap-guest'] = pg.evaluate(A11Y)
+    pg.click('#joingo'); pg.wait_for_timeout(200); report['ea-offer-sheet'] = pg.evaluate(A11Y); pg.close()
+    pg = open_ea(ctx, dict(MEMBER, noCycle=False, start='2026-12-01', allergies='nuts'))
+    pg.fill('#yapq', 'book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('.sheet #shareyes', timeout=4000)
+    report['ea-consent-sheet'] = pg.evaluate(A11Y)
+    bgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).backgroundColor"); fgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).color")
+    check(bgc == 'rgb(107, 15, 31)' and fgc == 'rgb(251, 241, 234)', f'Include it uses the primary tier ({bgc} / {fgc})')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS2}/consent-sheet.png'); pg.close()
+    pg = ctx.new_page(); pg.goto(BASE + '/design/')
+    for step in [0, 3, 4, 8, 14, 15, 16]:
+        pg.evaluate("s=>{localStorage.clear();localStorage.setItem('feralina.design.v1',JSON.stringify(s))}", {'flow': 2, 'step': step, 'name': 'Ana', 'focuses': [{'id': 'f0', 'name': 'morning pilates', 'area': 'body'}, {'id': 'f1', 'name': 'a garden', 'area': 'family'}, {'id': 'f2', 'name': 'my studio', 'area': 'joy'}, {'id': 'f3', 'name': 'Italy with Marco', 'area': 'travel'}], 'tiers': {'f0': 1, 'f1': 1, 'f2': 1}, 'letter': {'paras': ['Ana, read this slowly.'], 'seal': ''}, 'northStar': 'A soft life.', 'products': [{'phrase': 'a reformer mat', 'query': 'pilates mat'}], 'care': {}, 'day': {}, 'time': {'self': 3}})
+        pg.reload(); pg.wait_for_timeout(300); report[f'ld-step{step}'] = pg.evaluate(A11Y)
+    pg.close()
+    json.dump(report, open(f'{SHOTS2}/a11y-results.json', 'w'), indent=1)
+    cfails = [(k, x) for k, r in report.items() for x in r['contrast']]
+    tfails = [(k, x) for k, r in report.items() for x in r['targets']]
+    check(not cfails, f'contrast: every text meets AA ({len(cfails)} fails: {cfails[:4]})')
+    check(not tfails, f'target size: AA 24px, 44px where asked ({len(tfails)} fails: {tfails[:4]})')
+    print('      a11y checked', sum(r['checked']['text'] for r in report.values()), 'texts and', sum(r['checked']['targets'] for r in report.values()), 'targets; results in', f'{SHOTS2}/a11y-results.json')
+
+    # B9. Compact header, one Today list, undo, preferences, Galaxy sheet.
+    pg = open_ea(ctx, dict(M2, moves=[{'t': 'Existing one', 'd': False}, {'t': 'Existing two', 'd': False}]))
+    check(pg.locator('#fullhead').is_visible() and not pg.locator('#cbar').is_visible(), 'Today: full hare header')
+    for v in ['yap', 'inbox', 'galaxy', 'me']:
+        view(pg, v); hb = pg.locator('#cbar').bounding_box()
+        check(pg.locator('#cbar').is_visible() and not pg.locator('#fullhead').is_visible() and 54 <= hb['height'] <= 60 and pg.inner_text('#ctitle'), f'{v}: compact header bar ({hb["height"]:.0f}px)')
+    check(pg.locator('.gdivider').count() == 0 and pg.evaluate("getComputedStyle(document.querySelector('.frame'),'::before').content") in ('none', 'normal'), 'no gold diamond rule or crest ornament')
+    view(pg, 'today')
+    pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
+    check('Pay the electric bill' in pg.inner_text('#moves'), 'after a sort, today items join Your moves today')
+    check(re.search(r'Added 1 to today\. \d+ more (is|are) sorted for later\.', pg.inner_text('#yapqout .sortsum')) is not None, 'Today shows the short summary')
+    check(pg.locator('#yapqout .bucket').count() == 0 and pg.locator('#yapqout [data-go="yap"]').count() == 1, 'the full sort lives in Yap, linked from Today')
+    check(pg.locator('[data-add^="today:"]').count() == 0, 'no Add to today inside the Today group')
+    pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
+    check([m['t'] for m in stored(pg)['moves']].count('Pay the electric bill') == 1, 'a second sort does not add it twice')
+    pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('feralina.dash.v2')); s.ns='frayed'; s.nsDate=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10); s.moves=[{t:'Only room for this',d:false}]; localStorage.setItem('feralina.dash.v2',JSON.stringify(s));}")
+    pg.reload(); fonts(pg)
+    pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
+    o = stored(pg)['yapOut']
+    check(not any(m['t'] == 'Pay the electric bill' for m in stored(pg)['moves']) and any(x['t'] == 'Pay the electric bill' and 'No room left today' in x.get('why', '') for x in o['tomorrow']), 'over her room, extras go to Tomorrow with a note')
+    pg.screenshot(path=f'{SHOTS2}/today-after-sort.png', full_page=True)
+    # undo: move, clear sort, clear yap
+    n0 = len(stored(pg)['moves']); pg.click('#moves [data-del="0"]')
+    check(len(stored(pg)['moves']) == n0 - 1 and 'Undo' in toast_text(pg), 'removing a move offers Undo')
+    pg.click('#toast button'); check(len(stored(pg)['moves']) == n0, 'Undo restores the move')
+    pg.click('#yapqout [data-clearsort]'); check(stored(pg)['yapOut'] is None, 'Clear sort clears'); pg.click('#toast button')
+    check(stored(pg)['yapOut'] is not None and pg.locator('#yapqout .sortsum').count() == 1, 'Undo restores the sort')
+    view(pg, 'yap'); pg.fill('#yap', 'half a thought'); pg.click('#yapclear')
+    check(pg.input_value('#yap') == '', 'Clear yap clears'); pg.click('#toast button')
+    check(pg.input_value('#yap') == 'half a thought', 'Undo restores the yap')
+    pg.close()
+    gx2 = {'northStar': 'A soft life', 'source': 'life-design', 'updated': '2026-12-01', 'items': [{'t': 'Painting in Lisbon with Ana', 's': 'stays', 'a': 'joy'}]}
+    pg = open_ea(ctx, dict(M2, ga='joy'), gx2); view(pg, 'galaxy')
+    check(pg.locator('#area [data-gi], #area select, #area [data-grm]').count() == 0 and pg.locator('#area .gitem').count() == 1, 'Galaxy list shows items only')
+    check(main_text(pg).count('A soft life') == 1, 'north star shown once')
+    check('depression' not in main_text(pg).lower() and 'research' not in pg.evaluate("document.querySelector('#whycenter').innerText").lower(), 'Why you are at the center makes no clinical claims')
+    pg.click('#area .gitem'); pg.wait_for_selector('.sheet [data-grm]', timeout=3000)
+    check(pg.locator('.sheet [data-gi]').count() == 3 and pg.locator('.sheet select').count() == 1, 'tapping an item opens its small sheet')
+    pg.locator('.sheet').screenshot(path=f'{SHOTS2}/galaxy-item-sheet.png')
+    pg.click('.sheet [data-s="waits"]'); pg.wait_for_timeout(100)
+    check(stored(pg, 'feralina.galaxy.v1')['items'][0]['s'] == 'waits', 'ring changes from the sheet')
+    pg.click('.sheet [data-grm]'); pg.wait_for_timeout(100)
+    check(stored(pg, 'feralina.galaxy.v1')['items'] == [], 'Galaxy delete'); pg.click('#toast button')
+    check(len(stored(pg, 'feralina.galaxy.v1')['items']) == 1, 'Undo restores the Galaxy item')
+    pg.close()
+    pg = open_ea(ctx, dict(M2, name='April', allergies='peanuts', diet=['Vegan'], focus=['inbox'], stress={'areas': ['Money'], 'text': 'rent'}, fit={'want': 'yes', 'goals': ['yoga']}))
+    view(pg, 'me'); k = pg.inner_text('#knows')
+    check(all(x in k.upper() for x in ['NAME', 'EMAIL', 'AGE GROUP', 'LIGHTEN', 'RHYTHM', 'EAT', 'ALLERGIES', 'MOVEMENT', 'OVERWHELMED', 'GMAIL', 'SHARING']), 'What Feralina knows lists every answer')
+    pg.fill('#knows [data-kf="allergies"]', 'shellfish'); pg.click('#knows [data-kc="diet"][data-v="High protein"]')
+    pg.click('#knows [data-forget="name"]'); pg.click('#knows [data-kc="share"][data-v="yes"]'); pg.check('#kcycle'); pg.fill('#kstart', '2026-12-02'); pg.dispatch_event('#kstart', 'change')
+    st = stored(pg)
+    check(st['allergies'] == 'shellfish' and set(st['diet']) == {'Vegan', 'High protein'} and st['name'] == '' and st['shareHealth'] is True and st['noCycle'] is False and st['start'] == '2026-12-02', 'answers are editable and clearable')
+    pg.locator('#knows').screenshot(path=f'{SHOTS2}/you-what-she-knows.png')
+    pg.click('#knows [data-forget="stress"]'); check(stored(pg)['stress'] == {'areas': [], 'text': ''}, 'stresses clear')
+    pg.close()
+
+    # B10. Copy.
+    pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
+    check('Yap, sort, flow. She carries the mental load.' in t and 'Sort it for me' in pg.inner_text('#yapqgo'), 'tagline and Sort it for me')
+    pg.click('#joingo'); t = pg.inner_text('.sheet')
+    check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
+    pg.close()
+    pg = open_ea(ctx, MEMBER); t = main_text(pg)
+    check('MOVE YOUR BODY' in t.upper() and 'MOVE TODAY' not in t.upper(), 'Move your body')
+    view(pg, 'galaxy'); check('Upload your Life Design PDF' in main_text(pg) and 'Life Designer' not in main_text(pg), 'Life Design naming')
+    pg.close()
+
+    # B11. Life Design: one progress system, speaks to you, top three, one call to action, products apart.
+    pg = ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e))); pg.goto(BASE + '/design/')
+    def ld(step, **kw):
+        st = {'flow': 2, 'step': step, 'name': 'Ana', 'focuses': [{'id': 'f%d' % i, 'name': n, 'area': 'joy'} for i, n in enumerate(['morning pilates', 'a garden', 'my studio', 'Italy with Marco', 'friends'])], 'tiers': {}, 'letter': None, 'northStar': '', 'products': [], 'care': {}, 'day': {}, 'time': {}}
+        st.update(kw); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('feralina.design.v1',JSON.stringify(s))}", st); pg.reload(); fonts(pg); pg.wait_for_timeout(300)
+    ld(5)
+    check(pg.inner_text('#prog p') == 'STEP 5 OF 15' or pg.inner_text('#prog p').lower() == 'step 5 of 15', 'LD: Step n of N')
+    check(pg.locator('#prog [role=progressbar]').count() == 1 and pg.locator('.dots i').count() == 0 and not re.search(r'\d of \d', pg.inner_text('#screen')), 'LD: one progress system')
+    pg.screenshot(path=f'{SHOTS2}/ld-step5-430.png', full_page=True)
+    texts = []
+    for step in range(1, 16): ld(step); texts.append(pg.inner_text('#screen'))
+    check(not any(re.search(r'\b(where does she|does she go|with her\?)\b', x, re.I) for x in texts), 'LD: every step speaks to you')
+    ld(14); check('Choose what matters most' in pg.inner_text('#bar'), 'LD: Choose what matters most')
+    ld(15, tiers={'f0': 1})
+    check(pg.locator('#bar button[disabled]').inner_text().strip() == 'Pick 3 to continue', 'LD: Pick 3 to continue, disabled')
+    pg.screenshot(path=f'{SHOTS2}/ld-pick3-430.png', full_page=True)
+    ld(15, tiers={'f0': 1, 'f1': 1, 'f2': 1}); check(pg.locator('#bar #next').is_enabled(), 'LD: top three opens the result')
+    ld(16, tiers={'f0': 1, 'f1': 1, 'f2': 1}, letter={'paras': ['Ana, read this slowly.', 'Your morning pilates matters.'], 'seal': ''}, northStar='A soft life.', products=[{'phrase': 'a reformer mat', 'query': 'pilates mat'}])
+    t = pg.inner_text('#screen')
+    check(pg.locator('.invite a.btn').count() == 1 and 'Join Feralina' in pg.inner_text('.invite a.btn') and pg.locator('.invite a[href="/#signin"]').inner_text() == 'Already a member? Sign in', 'LD: one call to action and a sign-in link')
+    check('Open my Assistant' not in t and 'Brain dump' not in t, 'LD: no second CTA')
+    check(pg.locator('.letter a').count() == 0 and pg.locator('.prods a[href*="amazon.com"]').count() == 1 and AMZ in pg.inner_text('.prods'), 'LD: products listed under the letter with the disclosure')
+    check(t.count('revolve around you') <= 1, 'LD: the letter does not repeat the headline')
+    check('Italy' in pg.evaluate("document.querySelector('.galaxy svg').textContent"), 'LD: Galaxy labels keep proper capitals')
+    pg.screenshot(path=f'{SHOTS2}/ld-result-430.png', full_page=True)
+    pg.set_viewport_size({'width': 360, 'height': 800}); pg.screenshot(path=f'{SHOTS2}/ld-result-360.png', full_page=True)
+    ld(4); pg.screenshot(path=f'{SHOTS2}/ld-time-360.png', full_page=True)
+    check(pg.locator('.rate .pips button').first.bounding_box()['width'] >= 44, 'LD: rating dots are 44px targets')
+    check(all(pg.locator('.rate .pips button').nth(i).get_attribute('aria-label') for i in range(5)), 'LD: rating dots are named')
+    ld(0); pg.screenshot(path=f'{SHOTS2}/ld-cover-360.png', full_page=True)
+    pg.set_viewport_size({'width': 430, 'height': 932})
+    check(not pg.errors, f'no page errors (LD) {pg.errors}')
+    pg.close()
+    pg = ctx.new_page(); pg.goto(BASE + '/#signin'); pg.evaluate("localStorage.setItem('feralina.dash.v2', JSON.stringify({galaxyAsked:true}))"); pg.goto(BASE + '/#signin'); fonts(pg); pg.wait_for_timeout(300)
+    check(pg.locator('[data-view="me"]').is_visible() and pg.locator('#memberCard .mtile').is_visible(), 'LD sign-in link opens the sign-in tile')
+    pg.close()
+
+    # B12. Screenshots: every tab at 360 and 430.
+    for w in [360, 430]:
+        c2 = b.new_context(viewport={'width': w, 'height': 800}, device_scale_factor=2)
+        pg = open_ea(c2, dict(M2, noCycle=False, start='2026-12-01', zap='https://hooks.zapier.com/hooks/catch/1/x/', ga='family',
+                              mails=[{'from': 'Jen Alvarez', 'email': 'jen@x.com', 'subject': 'Shoot date?', 'why': 'She is holding the photographer.', 'verdict': 'today', 'reply': 'Hi Jen, Thursday works. Thank you for holding it.'}]),
+                     {'northStar': 'A soft, free life I pay for myself.', 'source': 'life-design', 'updated': '2026-12-01', 'items': [{'t': 'Time with my daughter', 's': 'stays', 'a': 'family'}, {'t': 'A garden with roses', 's': 'waits', 'a': 'family'}]})
+        pg.fill('#yapq', 'pay the electric bill and book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
+        for v in ['today', 'yap', 'inbox', 'galaxy', 'me', 'rhythm']:
+            view(pg, v); pg.screenshot(path=f'{SHOTS2}/ea-{v}-{w}.png', full_page=True)
+        pg.close(); c2.close()
     b.close()
 
 print(f'\n{passed} passed, {failed} failed')

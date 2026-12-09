@@ -18,7 +18,11 @@ Set these to your live Stan Store product and price.
 TESTS
    node tests/api.test.mjs          (API, no network)
    python3 tests/e2e.py [base_url]  (Playwright, against a local server that
-                                     mocks OpenAI and Resend)
+                                     mocks OpenAI and Resend; also runs the
+                                     contrast and target-size checks in
+                                     tests/a11y.js)
+   node tests/syntax.mjs            (every inline script parses)
+   GitHub Actions runs syntax.mjs and api.test.mjs on every push and PR.
 
 GMAIL REPLIES THROUGH ZAPIER (each member sets up her own)
 1. In Zapier, make a new Zap.
@@ -26,7 +30,9 @@ GMAIL REPLIES THROUGH ZAPIER (each member sets up her own)
 3. In the app: You > Gmail, paste the URL, tap "Send a test".
 4. In Zapier tap Test trigger, then add the action Gmail > Send Email.
    To = to, Subject = subject, Body = body. Publish.
-5. Every drafted reply in Inbox now has "Send from Gmail" (tap twice to send).
+5. Every drafted reply in Inbox now has "Send from Gmail". She shows To, Subject
+   and the first lines and asks before sending. The address comes from the From
+   line you pasted, and you can change it.
 Full emails are never stored in the app: only sender, subject, the reason it
 matters and the reply she chooses.
 
