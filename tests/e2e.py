@@ -20,7 +20,7 @@ JOKES = ['laundry has never once', 'scream into a pillow', 'strongly worded emai
          '47 tabs open', 'houseplant', 'Screenshot this feeling', 'That counts as a plan', 'Quiet in there']
 CYCLE_WORDS = re.compile(r'\b(cycles?|phases?|inner|spring|summer|autumn|winter|follicular|luteal)\b|ovulat|menstru', re.I)
 HEALTH_KEYS = ['phase', 'phaseGoodFor', 'phaseGoEasy', 'body', 'feeling', 'allergies', 'mostOverwhelmedBy', 'cycleTracked']
-GUARANTEE = "30-day mental load guarantee. If Feralina isn't lightening your mental load within 30 days, email hello@aprilkensington.com for a full refund. No questions asked."
+GUARANTEE = "30-day mental load guarantee. If Feralina isn't reducing your mental load after 30 days, email hello@aprilkensington.com for a full refund. No questions asked."
 
 passed = failed = 0
 def check(cond, name):
@@ -302,7 +302,10 @@ with sync_playwright() as p:
     view(pg, 'inbox')
     pg.fill('#mailin', 'From: Dana Reyes <dana.reyes@realmail.com>\nSubject: Contract\nCan you sign today?')
     pg.click('#mailgo'); pg.wait_for_selector('[data-zsend]', timeout=5000)
-    check(pg.input_value('[data-to="0"]') == 'dana.reyes@realmail.com', 'recipient comes from the pasted From line, not the model')
+    try: pg.wait_for_function("()=>{const e=document.querySelector('[data-to=\"0\"]'); return e&&e.value.includes('@realmail.com')}", timeout=4000)
+    except Exception: pass
+    _to = [pg.input_value(f'[data-to="{i}"]') for i in range(pg.locator('[data-to]').count())]
+    check('dana.reyes@realmail.com' in _to[:1], f'recipient comes from the pasted From line, not the model ({_to})')
     pg.fill('[data-to="0"]', 'dana@studio.com'); pg.click('[data-zsend="0"]'); pg.wait_for_selector('.sheet .confirm', timeout=3000)
     sh = pg.inner_text('.sheet')
     check('Send from Gmail?' in sh and 'dana@studio.com' in sh and 'Re: Contract' in sh and 'signing it now' in sh, 'confirm sheet shows To, Subject and the first lines')

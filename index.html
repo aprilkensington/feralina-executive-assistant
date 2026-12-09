@@ -547,6 +547,12 @@ body.locked{overflow:hidden}
 .move .act.ghost.tiny,.move button.act{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0;padding:0 14px;border:1px solid #9C7F76;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:1;cursor:pointer}
 .move .act.ghost.tiny:focus-visible{outline:2px solid #4A0F1C;outline-offset:2px}
 .move>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+
+.exnote{margin:-2px 0 8px;font-style:italic;color:#7A4A4E}
+/* raw textareas: give them the sunken field style */
+.qbox textarea,.decidebox textarea,.decq,section[data-view="me"] textarea,.card textarea:not(.bubble textarea){-webkit-appearance:none;appearance:none;width:100%;box-sizing:border-box;border:1px solid #9C7F76;border-radius:16px;background:#EFE0D5;color:var(--ink);font:inherit;font-size:17px;line-height:1.45;padding:12px 14px;box-shadow:inset 2px 2px 5px rgba(120,58,50,.18),inset -2px -2px 4px rgba(255,255,255,.9)}
+.qbox textarea::placeholder,.decq::placeholder,section[data-view="me"] textarea::placeholder{color:#6E5053!important}
+.qbox textarea:focus-visible,.decq:focus-visible,section[data-view="me"] textarea:focus-visible{outline:2px solid #4A0F1C;outline-offset:2px}
 </style>
 </head>
 <body class="v-today">
@@ -603,6 +609,7 @@ body.locked{overflow:hidden}
       <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
 
       <h2 class="sec">Needs your reply</h2>
+      <p class="fine exnote" id="mailex" hidden>These are examples, so you can look around. Paste your own emails in Inbox.</p>
       <div id="todaymail"></div>
 
       <h2 class="sec">Your rhythm</h2>
@@ -610,6 +617,7 @@ body.locked{overflow:hidden}
       <button class="link" data-go="rhythm" type="button">See your whole rhythm</button>
 
       <h2 class="sec">Your north star</h2>
+      <p class="fine exnote" id="northex" hidden>An example, so you can look around. Add your own in Galaxy.</p>
       <div class="frame small"><p class="north" id="todaynorth" style="margin:0"></p></div>
       <div id="movecard"></div>
 
@@ -804,9 +812,9 @@ body.locked{overflow:hidden}
     {name:'Online coaching program',url:'',goals:['strength','pilates','yoga']}
   ];
   const TAGLINE='<b>Yap, sort, flow.</b> She carries the mental load.';
-  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t lightening your mental load within 30 days, email hello@aprilkensington.com for a full refund. No questions asked.';
+  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t reducing your mental load after 30 days, email hello@aprilkensington.com for a full refund. No questions asked.';
   const PRIVACY_URL='/legal/privacy.html', REFUND_URL='/legal/refund.html', THERAPY_URL='https://www.betterhelp.com';
-  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't lightening your mental load within 30 days, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
+  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't reducing your mental load after 30 days, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
   // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
   const AMAZON_TAG='aprilkensingt-20';
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1115,7 +1123,7 @@ body.locked{overflow:hidden}
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
-  const CRISIS=/\b(kill(ing)? myself|suicid\w*|end it all|end it|end my life|hurt(ing)? myself|self[- ]harm\w*|don['’]?t want to (be here|live|wake up)|hopeless|no point (in )?(living|going on)|nobody would (notice|care) if i (was|were) gone|better off without me|can['’]?t go on|want to disappear|take my (own )?life|overdos\w*)\b/i;
+  const CRISIS=/\b(kill(ing)? myself|suicid\w*|end it all|end it|end my life|hurt(ing)? myself|self[- ]harm\w*|don['’]?t want to (be here|live|wake up)|hopeless|no point (in )?(living|going on)|nobody would (notice|care) if i (was|were) gone|better off without me|can['’]?t go on|sleep and never wake up|ending it|don['’]?t see the point( anymore| in anything| of anything)?|no reason to live|wish i (was|were) dead|want to die|want to disappear|take my (own )?life|overdos\w*)\b/i;
   // Health-related context leaves the device only if she said yes (S.shareHealth). Sample Galaxy data never does.
   const hasHealthCtx=()=>!S.noCycle||!!S.ns||!!S.feel||!!String(S.allergies||'').trim()||!!(S.stress&&((S.stress.areas||[]).length||String(S.stress.text||'').trim()));
   const ctx=()=>{
@@ -1185,6 +1193,7 @@ body.locked{overflow:hidden}
 
   /* ---------- Render: Today ---------- */
   function renderToday(){
+    { const me=$('#mailex'), ne=$('#northex'); if(me) me.hidden=!S.mailSample; if(ne) ne.hidden=G.source!=='sample'; }
     const R=rhythm(), P=PH[R.key], h=new Date().getHours();
     const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
     $('#greet').innerHTML=S.name?`${part}, <em>${esc(S.name)}</em>.`:`${part}.`;
@@ -1607,7 +1616,7 @@ body.locked{overflow:hidden}
   async function sortYap(b,resort,retry){
     const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Yap first. Anything at all.'); return false; }
     const member=isMember();
-    if(!member&&!freeLeft()){ openSheet(); return false; }
+    if(!member&&!freeLeft()&&!CRISIS.test(raw)){ openSheet(); return false; } // the support card is never behind the paywall
     const text=stripFiller(raw);
     if(text.replace(/[^a-z]/gi,'').length<3){ S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
     const label=b.textContent; let r={mode:'local',reason:'guest',v:null};
