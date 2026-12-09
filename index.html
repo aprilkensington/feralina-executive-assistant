@@ -541,6 +541,12 @@ body.locked{overflow:hidden}
 .sheet select{min-height:44px;padding:8px 12px;width:100%}
 .phase .nowtag{background:#4A0F1C!important;color:#FBF1EA!important}
 .whyc summary i{color:var(--ink)!important}
+
+/* review fixes: selected body state keeps its label; Break it down on moves uses the quiet pill */
+.state[aria-pressed="true"]{color:var(--ink)!important;background:var(--card)!important}
+.move .act.ghost.tiny,.move button.act{-webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0;padding:0 14px;border:1px solid #9C7F76;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.move .act.ghost.tiny:focus-visible{outline:2px solid #4A0F1C;outline-offset:2px}
+.move>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 </style>
 </head>
 <body class="v-today">
