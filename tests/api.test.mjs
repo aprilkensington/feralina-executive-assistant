@@ -20,7 +20,7 @@ global.fetch = async (url, opts) => {
     const txt = body.messages.map(m => typeof m.content === 'string' ? m.content : m.content.map(x => x.text || '').join(' ')).join('\n');
     let out = { ok: true };
     if (txt.includes('Sort her brain dump')) out = { note: 'Sorted.', risk: 'yes', today: [] };
-    if (txt.includes('Write a short letter')) out = { paras: ['Para one <b>bold</b>.', 'Para two.'], northStar: 'A soft life.', products: [] };
+    if (txt.includes('Write a short letter')) out = { paras: ['Para one <b>bold</b>. Your world does revolve around you, Ana.', 'Para two.', 'Your world revolves around you.'], northStar: 'A soft life.', products: [] };
     return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(out) } }] }) };
   }
   throw new Error('unexpected fetch ' + url);
@@ -148,6 +148,15 @@ ok((await call({ task: 'sort' }, { 'x-member-code': 'CODEA' })).status === 400, 
   await call({ task: 'lead', email: 'ana4@example.com', paras: tampered, northStar: d.json.northStar, seal: d.json.seal });
   m = calls.find(c => c.url.includes('resend') && c.body.to[0] === 'ana4@example.com');
   ok(m && !m.body.html.includes('evil.example') && !m.body.html.includes('Para two.'), 'an edited letter loses its seal'); }
+
+// 11. Life Design prompts and letter (Batch 3).
+{ const d = await call({ task: 'dream', stage: 'letter', answers: { name: 'Ana' }, top: ['a'], next: [], rest: [] });
+  const p = lastAI().body.messages[0].content;
+  ok(!/Say plainly that her world does revolve/.test(p) && p.includes("Don't say that her world revolves around her"), 'letter prompt no longer asks for the headline line');
+  ok(p.includes('Never put links or product names for sale inside the letter itself'), 'products are kept out of the letter');
+  ok(d.json.paras.length === 2 && !d.json.paras.join(' ').includes('revolve'), 'the letter never repeats "revolves around you"');
+  await call({ task: 'dream', stage: 'focus', answers: { name: 'Ana' } });
+  ok(lastAI().body.messages[0].content.includes('lowercase except proper nouns'), 'focus names keep proper capitals'); }
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
