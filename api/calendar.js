@@ -87,6 +87,7 @@ function occurrences(ev, from, to, calTz, skip) {
   const count = +rrule.COUNT || Infinity;
   const days = rrule.BYDAY ? rrule.BYDAY.split(',').map(x => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].indexOf(x.slice(-2))).filter(x => x >= 0) : null;
   const base = Date.UTC(st.y, st.mo - 1, st.d); let n = 0;
+  const wkOff = (new Date(base).getUTCDay() + 6) % 7; // days since the Monday on or before the first date
   for (let k = 0; k < 3700 && n < count; k++) {
     const ld = new Date(base + k * DAY); // her local calendar date
     const y = ld.getUTCFullYear(), mo = ld.getUTCMonth() + 1, d = ld.getUTCDate(), wd = ld.getUTCDay();
@@ -95,7 +96,7 @@ function occurrences(ev, from, to, calTz, skip) {
     if (inst >= to) break;
     let hit = false;
     if (freq === 'DAILY') hit = k % interval === 0;
-    else if (freq === 'WEEKLY') hit = Math.floor(k / 7) % interval === 0 && (days ? days.includes(wd) : k % 7 === 0);
+    else if (freq === 'WEEKLY') hit = Math.floor((k + wkOff) / 7) % interval === 0 && (days ? days.includes(wd) : k % 7 === 0); // weeks run Monday to Sunday, as calendars count them
     else if (freq === 'MONTHLY') hit = ((y - st.y) * 12 + mo - st.mo) % interval === 0 && d === st.d;
     else if (freq === 'YEARLY') hit = mo === st.mo && d === st.d && (y - st.y) % interval === 0;
     else hit = k === 0;

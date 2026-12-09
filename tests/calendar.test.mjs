@@ -52,3 +52,7 @@ ok(!e.some(x=>x.title==='Old thing'),'past events dropped');
   ok(!e.some(x => x.start.startsWith('2026-12-10')), 'a cancelled single occurrence is gone');
   ok(cleanCalUrl('https://outlook.office365.com/owa/calendar/x/reachcalendar.ics') === '', 'Outlook links are not accepted (only Google and Apple are promised)');
 }
+{
+  const e = upcoming(`BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:w\nSUMMARY:Coach\nDTSTART;TZID=America/New_York:20270304T100000\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH\nEND:VEVENT\nEND:VCALENDAR`, new Date('2027-03-04T12:00:00Z'));
+  ok(e.some(x => x.start.startsWith('2027-03-16')) && !e.some(x => x.start.startsWith('2027-03-09')), 'every-other-week events count weeks Monday to Sunday');
+}

@@ -1643,6 +1643,7 @@ body.locked{overflow:hidden}
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
       if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } return false; }
     } else if(!member) S.freeSortDate=iso(today);
+    else r={mode:'local',reason:'crisis',v:null}; // the AI was skipped on purpose for the support card
     let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
@@ -1657,7 +1658,7 @@ body.locked{overflow:hidden}
     o.feeling=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text);
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));
     o.crisis=crisis; o.showAnyway=false; delete o.risk;
-    o.local=r.mode==='ai'?'':member?'fallback':'guest'; o.reason=r.reason||'';
+    o.local=r.mode==='ai'||r.reason==='crisis'?'':member?'fallback':'guest'; o.reason=r.reason||'';
     if(o.feeling&&!S.feel&&!crisis){ S.feel=o.feeling; S.feelDate=iso(today); }
     if(!crisis) addToday(o); // with the support card up, nothing is added until she asks for her sort
     S.yapOut=o; S.answers={}; S.qtext={};
@@ -1767,7 +1768,7 @@ body.locked{overflow:hidden}
     if(pick==='backup'){ backupNow(); return; }
     if(pick!=='clear') return;
     ALLKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(err){} });
-    gone.clear(); S=defaults(); S.galaxyAsked=true; S.ga=''; S.moves=[]; S.mails=[]; S.mailSample=false; S.biz={rev:0,goal:0,sales:0,aud:0,leads:0}; G={northStar:'',items:[],source:'',updated:iso(today)};
+    const seen=S.gmailSeen; gone.clear(); S=defaults(); S.gmailSeen=Array.isArray(seen)?seen:[]; /* notes already seen stay gone */ S.galaxyAsked=true; S.ga=''; S.moves=[]; S.mails=[]; S.mailSample=false; S.biz={rev:0,goal:0,sales:0,aud:0,leads:0}; G={northStar:'',items:[],source:'',updated:iso(today)};
     renderAll(); toast('Fresh start. Everything on this phone is cleared.'); };
   // Two tabs open: when the other one saves, take its copy so neither overwrites the other.
   window.addEventListener('storage',e=>{ if(e.key&&!ALLKEYS.includes(e.key)) return;
