@@ -133,7 +133,7 @@ with sync_playwright() as p:
         pg.close()
     # Life Designer buttons go to the free Stan checkout (2026-12-09).
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
-    hrefs = pg.evaluate("()=>[...document.querySelectorAll('a')].map(a=>a.href).filter(h=>/design|life-designer/i.test(h))")
+    hrefs = pg.evaluate("()=>[...document.querySelectorAll('a')].map(a=>a.href).filter(h=>/design|life-designer/i.test(h) && !/personal-assistant/.test(h))")  # the paid join link is separate
     check(hrefs and all(h.startswith('https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer') for h in hrefs), f'Life Designer buttons open the Stan checkout ({hrefs})')
     pg.close()
     b.close()
