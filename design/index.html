@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Life Design · FERALINA AI</title>
+<title>Life Design · Feralina AI</title>
 <meta name="description" content="A free, quiet half hour to imagine the rich, beautiful life you actually want. Feralina draws your Galaxy at the end.">
 <meta name="theme-color" content="#F4E6DC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -149,9 +149,9 @@ textarea{min-height:200px;resize:vertical}
     <button class="back" id="back" type="button" aria-label="Back">&larr; Back</button>
     <a class="mark" href="/"><img src="/design/art/ref/hare-engraved.png" alt=""><b>FERALINA AI</b><small>LIFE DESIGN</small></a>
   </div>
-  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="prog" id="prog"></div>
   <main id="screen" aria-live="polite"></main>
-  <p class="ldfoot">FERALINA AI · April Kensington<br><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
+  <p class="ldfoot">Feralina AI · April Kensington<br><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
 </div>
 <div class="bar"><div class="in2" id="bar"></div></div>
 
@@ -215,12 +215,12 @@ const CARE=[
  {title:'What\u2019s taking up room in your head?',lede:'An executive assistant asks this on day one. Choose as many as you like.',q:[
   {k:'load',label:'What I\u2019m always thinking about',many:1,o:[['todos','Remembering everything'],['first','What to do first'],['inbox','My inbox'],['meals','Meals and groceries'],['errands','Errands and shopping'],['house','Running the house'],['family','Family logistics'],['gifts','Birthdays and gifts'],['admin','Bills and paperwork'],['appts','Appointments'],['trips','Planning trips'],['business','My business'],['feelings','How everyone feels, including me'],['me','Finding time for myself']]},
   {k:'people',label:'Who I look after',many:1,o:[['partner','A partner'],['little','Little ones'],['teens','Teenagers'],['grown','Grown children'],['parents','My parents'],['pets','Pets'],['team','A team'],['clients','Clients'],['just me','Just me']]}]},
- {title:'How do you like to be looked after?',lede:'So FERALINA AI can work the way you do.',q:[
+ {title:'How do you like to be looked after?',lede:'So Feralina AI can work the way you do.',q:[
   {k:'best',label:'I\u2019m at my best',o:[['early morning','Early morning'],['late morning','Late morning'],['afternoon','Afternoon'],['evening','Evening'],['it changes','It changes']]},
   {k:'tone',label:'Speak to me',o:[['gently','Gently'],['directly','Straight to the point'],['playfully','Playfully'],['encouragingly','Like my biggest fan']]},
   {k:'much',label:'When it\u2019s all too much',o:[['choose for her','Choose for me'],['offer two options','Give me two options'],['listen first','Let me vent first']]},
   {k:'protect',label:'Nobody touches my',many:1,o:[['mornings','Mornings'],['lunch','Lunch'],['workouts','Workouts'],['creative time','Creative time'],['family dinner','Family dinner'],['evenings','Evenings'],['weekends','Weekends'],['sleep','Sleep']]}]},
- {title:'Two last details.',lede:'Both optional. If you like, FERALINA AI can plan your weeks around the dates you give her.',fine:'Saved only on this device for now. It stays out of your letter, your PDF and your emails. Based on the dates you enter. General information, not medical advice.',q:[
+ {title:'Two last details.',lede:'Both optional. If you like, Feralina AI can plan your weeks around the dates you give her.',fine:'Saved only on this device for now. It stays out of your letter, your PDF and your emails. Based on the dates you enter. General information, not medical advice.',q:[
   {k:'cycle',label:'Should she plan around a monthly cycle?',o:[['yes','Yes, please'],['no','No cycle right now'],['skip','Rather not say']]},
   {k:'start',label:'First day of your last period',date:1,when:()=>D.care.cycle==='yes'},
   {k:'age',label:'My age',o:[['20s','20s'],['30s','30s'],['40s','40s'],['50s','50s'],['60s+','60s+'],['','Rather not say']]}]}
@@ -256,7 +256,7 @@ const DAY=[
   {k:'midday',tile:'fitness',lede:'The middle of your day. Lunch, movement, and whatever work looks like for you.',ph:'For lunch I...',title:'Midday',prompts:['What are you eating for lunch, and where?','Where do you move your body? How does it feel?','What does your work look like today, if you work at all?']},
   {k:'evening',tile:'candles',lede:'Evening. The table, the people, the light.',ph:'In the evening...',title:'Evening',prompts:['Home-cooked, takeout, or a chef in the kitchen?','Who is at the table with you?','What makes you light up before bed?']},
   {k:'love',tile:'love',lede:'Love and intimacy. As much or as little as you want to share.',ph:'I feel loved when...',title:'Love & intimacy',prompts:['How are you loved and cherished?','What does your love life feel like now?','Only what you want to share. You can skip this one.'],optional:true},
-  {k:'escape',tile:'coast',lede:'Friends, travel and escape. Where does she go, and who goes with her?',ph:'On weekends...',title:'Friends & escape',prompts:['Who do you travel to see, and how often?','Spa days and weekends away, or a good book in a cozy home?','Where in the world does she go next?']}
+  {k:'escape',tile:'coast',lede:'Friends, travel and escape. Where do you go, and who goes with you?',ph:'On weekends...',title:'Friends & escape',prompts:['Who do you travel to see, and how often?','Spa days and weekends away, or a good book in a cozy home?','Where in the world do you go next?']}
 ];
 const AREAS={work:'Work',money:'Money',love:'Love & partner',friends:'Friendships',family:'Home & family',body:'Body & fitness',travel:'Travel',joy:'Creativity & joy',future:'Future ideas'};
 const TIME_AREA={self:'joy',love:'love',friends:'friends',family:'family',pets:'family',hobbies:'joy',projects:'work',sleep:'body',movement:'body',travel:'travel',spa:'body',home:'family'};
@@ -269,7 +269,9 @@ if(!D.flow){ const was=['cover','inspire','money','time',...DAY.map((d,i)=>'day'
 if(!D.care) D.care={};
 function go(n){ D.step=Math.max(0,Math.min(STEPS.length-1,n)); save(); render(); window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
 
-function dots(){ const n=STEPS.length; $('#dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<=D.step?'on':''}"></i>`).join(''); }
+// One progress system: "Step n of N" and a thin bar. The cover and the result stand on their own.
+function dots(){ const N=STEPS.length-2, n=D.step, el=$('#prog'); if(n<1||n>N){ el.innerHTML=''; el.hidden=true; return; } el.hidden=false;
+  el.innerHTML=`<p>Step ${n} of ${N}</p><div class="pbar" role="progressbar" aria-label="Your Life Design" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${n}" aria-valuetext="Step ${n} of ${N}"><i style="width:${Math.round(n/N*100)}%"></i></div>`; }
 function bar(html){ $('#bar').innerHTML=html; document.querySelector('.bar').style.display=html?'':'none'; }
 
 async function api(task,payload){
@@ -297,37 +299,37 @@ why(){ const row=(k,h,t)=>`<div class="why"><img src="${VB.src(k)}" alt=""><div>
   return `<div class="fade"><p class="eyebrow">Before we begin</p><h2>${D.name?esc(D.name)+', here':'Here'}'s why this matters.</h2>
   ${row('open-journal','Why design your life?','Most planners start with your to-do list, so you get very good at everyone else\u2019s priorities. We start with what you want. Then your days have something to live up to.')}
   ${row('quiet-window','Why are you at the center?','When everyone else comes first, you get whatever time is left over. From the center, you decide what comes close, what can wait, and what was never yours to carry.')}
-  ${row('concierge-bell','How does this help your assistant?','A great executive assistant learns your life before she touches your day. Everything you share here teaches FERALINA AI what to protect, what to put first, and what to take off your mind.')}
-  <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is free and yours to keep. The FERALINA AI Executive Assistant is a separate membership.</p></div>`; },
+  ${row('concierge-bell','How does this help your assistant?','A great executive assistant learns your life before she touches your day. Everything you share here teaches Feralina AI what to protect, what to put first, and what to take off your mind.')}
+  <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is free and yours to keep. The Feralina AI Executive Assistant is a separate membership.</p></div>`; },
 whyBar(){ return `<button class="btn" id="next" type="button">Design my life</button>`; },
 
-care(i){ const c=CARE[i]; return `<div class="fade"><p class="eyebrow">Five · Meet your assistant · ${i+1} of ${CARE.length}</p><h2>${c.title}</h2><p class="lede">${c.lede}</p>
+care(i){ const c=CARE[i]; return `<div class="fade"><p class="eyebrow">Meet your assistant</p><h2>${c.title}</h2><p class="lede">${c.lede}</p>
   ${c.q.filter(q=>!q.when||q.when()).map(q=>q.date?`<label class="field"><span>${q.label}</span><input class="in" type="date" id="cdate" max="${new Date().toLocaleDateString('en-CA')}" value="${esc(D.care[q.k]||'')}"></label>`:`<fieldset class="care"><legend>${q.label}</legend><div class="chips">${q.o.map(([v,l])=>{ const on=q.many?(D.care[q.k]||[]).includes(v):D.care[q.k]===v; return `<button type="button" class="chip ${on?'t1':''}" data-ck="${q.k}" data-cv="${v}" data-cm="${q.many?1:''}" aria-pressed="${on}">${l}</button>`; }).join('')}</div></fieldset>`).join('')}
   ${c.fine?`<p class="note">${c.fine}</p>`:''}</div>`; },
-careBar(i){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">${i===CARE.length-1?'Show me what matters most':'Continue'}</button>`; },
+careBar(i){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">${i===CARE.length-1?'Choose what matters most':'Continue'}</button>`; },
 
 inspire(){ const ph=D.images.map((src,i)=>`<div class="ph"><img src="${src}" alt="Inspiration ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove image ${i+1}">&times;</button></div>`).join('');
   const add=D.images.length<6?`<label class="ph" aria-label="Add images">+<input class="sr" id="up" type="file" accept="image/*" multiple></label>`:'';
-  return `<div class="fade">${tile('studio')}<p class="eyebrow">One · Inspiration</p><h2>What lights you up?</h2>
+  return `<div class="fade">${tile('studio')}<p class="eyebrow">Inspiration</p><h2>What lights you up?</h2>
   <p class="lede">Hand me your Pinterest board, or any pictures that make you feel something. The homes, the places, the outfits, the mornings. Up to six.</p>
   <div class="uploads">${ph}${add}${Array.from({length:Math.max(0,5-D.images.length)},()=>'<label class="ph wait" for="up" aria-hidden="true"></label>').join('')}</div>
   <label class="field"><span>What inspires you right now? (optional)</span><textarea id="insp" style="min-height:110px" placeholder="Linen, slow mornings, Italian coastline, my own studio...">${esc(D.inspireText)}</textarea></label><div id="sugg">${vbHtml('inspire')}</div>${boardHtml(true)}</div>`; },
 inspireBar(){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">Continue</button>`; },
 
-money(){ const [t,d]=MONEY[D.money-1]; return `<div class="fade">${tile('wealth')}<p class="eyebrow">Two · Money</p><h2>How much do you want to make?</h2>
+money(){ const [t,d]=MONEY[D.money-1]; return `<div class="fade">${tile('wealth')}<p class="eyebrow">Money</p><h2>How much do you want to make?</h2>
   <p class="lede">No judgment either way. This is your life, and wanting more is allowed.</p>
   <div class="mlabel" id="ml"><b>${t}</b><span>${d}</span></div>
   <div class="money"><input type="range" id="mr" min="1" max="${MONEY.length}" step="1" value="${D.money}" aria-label="How much money you want" aria-valuetext="${t}"><div class="ends"><span>Comfortable</span><span>Private jet on a whim</span></div></div>
   <label class="field"><span>Your yearly income goal</span><input class="in" id="mn" inputmode="decimal" value="${esc(D.moneyNumber||MONEY[D.money-1][2])}"></label><p class="note" style="margin:-8px 0 22px">A starting number for this lifestyle. Make it your own.</p><div class="tues" id="tues">${tuesHtml()}</div>${boardHtml()}</div>`; },
 moneyBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
 
-time(){ return `<div class="fade">${tile('cafe')}<p class="eyebrow">Three · Your time</p><h2>Who and what do you want more of?</h2>
+time(){ return `<div class="fade">${tile('cafe')}<p class="eyebrow">Your time</p><h2>Who and what do you want more of?</h2>
   <p class="lede">Rate each one. One is less of it, five is a lot more of it.</p>
   <div class="scale"><span>Less</span><span>&rarr;</span><span>More</span></div>
   <ul class="rate">${TIME.map(([k,l])=>{ const v=D.time[k]||0; return `<li><span>${l}</span><div class="pips" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="${l} ${n} of 5" data-k="${k}" data-v="${n}" class="${n<=v?'on':''}"></button>`).join('')}</div></li>`; }).join('')}</ul><div style="margin-top:22px">${boardHtml()}</div></div>`; },
 timeBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
 
-day(i){ const d=DAY[i]; return `<div class="fade">${tile(d.tile)}<p class="eyebrow">Four · Your ideal day · ${i+1} of ${DAY.length}</p><h2>${d.title}</h2>
+day(i){ const d=DAY[i]; return `<div class="fade">${tile(d.tile)}<p class="eyebrow">Your ideal day</p><h2>${d.title}</h2>
   <p class="lede" style="margin-bottom:10px">${d.lede}</p>
   <ul class="prompts">${d.prompts.map(p=>`<li>${p}</li>`).join('')}</ul>
   <label class="field"><span class="sr">${d.title}</span><textarea id="dt" placeholder="${d.ph}">${esc(D.day[d.k]||'')}</textarea></label><div id="sugg">${vbHtml('day'+i)}</div>${boardHtml()}</div>`; },
@@ -335,7 +337,7 @@ dayBar(i){ return `${DAY[i].optional?'<button class="skip" id="skip" type="butto
 
 imagine(){ return `<div class="fade" style="text-align:center;padding-top:10px">${tile('night',1)}${boardSrcs().length?`<div class="collage">${boardSrcs().slice(0,6).map(src=>`<img src="${src}" alt="">`).join('')}</div>`:''}
   <h1 style="font-size:40px">Now imagine it all actually happening.</h1>${herWords()}
-  <p class="lede">Not someday. Starting now, one small, sorted step at a time, with someone carrying the mental load beside you. That is what FERALINA AI was made for.</p>
+  <p class="lede">Not someday. Starting now, one small, sorted step at a time, with someone carrying the mental load beside you. That is what Feralina AI was made for.</p>
   <p class="ital" style="font-size:20px;color:var(--umber);margin:0">Now, the questions any great assistant would ask you.</p></div>`; },
 imagineBar(){ return `<button class="btn olive" id="next" type="button">Let her get to know me</button>`; },
 
@@ -343,12 +345,12 @@ sort(){ if(!D.focuses) return `<div class="loading fade"><svg width="120" height
   const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
   const phase=t1<3?1:2;
   const head=phase===1?`<h2>Pick your top three.</h2><p class="count">${t1} of 3 chosen</p><p class="lede">The three that matter most right now. These sit closest to you at the center of your Galaxy.</p>`
-    :`<h2>Now two or three that come next.</h2><p class="count">${t2} chosen</p><p class="lede">Important, just not first. Everything you leave unpicked sits gently on the outer ring, still part of your life.</p>`;
-  return `<div class="fade"><p class="eyebrow">Six · What matters most</p>${head}
+    :`<h2>Now, if you like, two or three that come next.</h2><p class="count">${t2} chosen</p><p class="lede">Important, just not first. Everything you leave unpicked sits gently on the outer ring, still part of your life.</p>`;
+  return `<div class="fade"><p class="eyebrow">What matters most</p>${head}
   <div class="chips">${D.focuses.map(f=>`<button type="button" class="chip ${D.tiers[f.id]===1?'t1':D.tiers[f.id]===2?'t2':''}" data-f="${f.id}" aria-pressed="${!!D.tiers[f.id]}">${esc(f.name)}</button>`).join('')}</div>
   ${t1?`<p class="note">Tap a chosen one again to put it back.</p>`:''}<div class="places"><p class="eyebrow">Closest to you</p>${[0,1,2].map(n=>{ const f=D.focuses.filter(x=>D.tiers[x.id]===1)[n]; return `<div class="place${f?' on':''}">${f?esc(f.name):['First','Second','Third'][n]}</div>`; }).join('')}</div></div>`; },
 sortBar(){ if(!D.focuses) return ''; const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
-  return t1<3?`<button class="btn" type="button" disabled>Choose ${3-t1} more</button>`:`<button class="btn olive" id="next" type="button" ${t2<2?'disabled':''}>${t2<2?`Choose ${2-t2} more`:'Draw my Galaxy'}</button>`; },
+  return t1<3?`<button class="btn" type="button" disabled>Pick 3 to continue</button>`:`<button class="btn olive" id="next" type="button">Draw my Galaxy</button>`; },
 
 result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9A15A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#4A0F1C"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#B08A4A"/></g></svg><p>Drawing your Galaxy…</p></div>`;
   return `<div class="fade"><p class="eyebrow" style="text-align:center">${D.name?esc(D.name)+'’s':'Your'} Galaxy</p>
@@ -356,8 +358,8 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   <div class="galaxy">${galaxySvg()}</div>
   ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}
   ${boardSrcs().length?`<div class="collage">${boardSrcs().map(src=>`<img src="${src}" alt="">`).join('')}</div>`:''}
-  <div class="letter">${letterHtml()}</div>
-  <div class="dl"><button class="btn" id="dlp" type="button">Save my Life Design (PDF)</button></div>
+  <div class="letter">${letterHtml()}</div>${productsHtml()}
+  <div class="dl"><button class="btn ghost" id="dlp" type="button">Save my Life Design (PDF)</button></div>
   <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
   <div class="emailme"><input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="Email me my Life Design" value="${esc(D.email||'')}"><button class="btn ghost" id="emgo" type="button">Send</button></div>
@@ -365,18 +367,18 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   <section class="invite" aria-labelledby="invh">
     <p class="eyebrow">The next step</p>
     <h2 id="invh">Let her carry it with you.</h2>
-    <p style="line-height:1.6;color:#E6E0D4;margin:0 0 12px">FERALINA AI Executive Assistant takes this Galaxy and works from it every day. Brain dump it all. She carries the mental load.</p>
+    <p style="line-height:1.6;color:#F2E6DC;margin:0 0 12px">The Feralina AI Executive Assistant takes this Galaxy and works from it every day. Yap it all out. She carries the mental load.</p>
     <ul>
       <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
-      <li>Your inbox read for what truly needs you, with replies drafted in your voice</li>
+      <li>Paste the emails weighing on you. She tells you which need you and drafts the replies</li>
       <li>Daily priorities shaped by your top three and your own check-ins</li>
-      <li>Meals, shopping and the small things, handled</li>
+      <li>Meal ideas and shopping lists from what you yap</li>
     </ul>
     <p class="price">${PRICE_LINE}</p>
     <p class="fine guarantee">${esc(GUARANTEE).replace('hello@aprilkensington.com','<a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a>')}</p>
     <p class="fine policies">${POLICIES}</p>
-    <a class="btn" href="${JOIN_URL}" target="_blank" rel="noopener">Join FERALINA AI</a>
-    <a class="btn ghost" href="/">Open my Assistant</a>
+    <a class="btn" href="${JOIN_URL}" target="_blank" rel="noopener">Join Feralina</a>
+    <p class="signin"><a href="/#signin">Already a member? Sign in</a></p>
   </section>
   <p class="hint"><button class="skip" id="restart" type="button">Start over</button></p></div>`; },
 resultBar(){ return ''; }
@@ -399,7 +401,7 @@ function galaxySvg(opts={}){
   // place every label where it touches nothing else
   const cw=fs*.47, titles=[['CLOSEST',70,'#4A0F1C'],['NEXT',108,'#7A5A24'],['STILL MINE',144,'#7A4A4E']].map(([t,r,c])=>({t,c,y:cy-r*ry-8,w:t.length*8.2}));
   const solid=titles.map(t=>[cx-t.w/2-3,t.y-10,cx+t.w/2+3,t.y+3]).concat([[cx-44,cy-42,cx+44,cy+42]]);
-  const wrap=t=>{ const w=String(t||'').toLowerCase().split(/\s+/), L=[]; let c=''; w.forEach(x=>{ if(c&&(c+' '+x).length>13){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
+  const wrap=t=>{ const w=String(t||'').split(/\s+/), L=[]; let c=''; w.forEach(x=>{ if(c&&(c+' '+x).length>13){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
   const hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
   const its=[]; Object.keys(orb).forEach(k=>{ const g=sp.filter(x=>ringOf(x.closeness)===k); g.forEach((x,i)=>its.push({k,i,n:g.length,L:wrap(x.name)})); });
   const spots=(it,a)=>{ const [r,,,pr]=orb[it.k], px=cx+r*Math.cos(a), py=cy+r*ry*Math.sin(a), w=Math.max(...it.L.map(l=>l.length))*cw+2, h=it.L.length*lh, g=pr+5, out=[];
@@ -424,11 +426,12 @@ function galaxySvg(opts={}){
 const SAMPLE=[['Love',5],['Health',5],['Joy',5],['Friendship',3],['Work',3],['Family',3],['Exercise',1],['Money',1],['Travel',1],['Home',1]].map(([name,closeness])=>({name,closeness}));
 
 function letterHtml(){
-  const L=D.letter||{paras:[]}; const prods=(D.products||[]).filter(p=>p&&p.phrase&&p.query);
-  const paras=L.paras.map(p=>{ let h=esc(p); prods.forEach(pr=>{ const e=esc(pr.phrase); const i=h.indexOf(e); if(i>=0&&!pr._used){ h=h.slice(0,i)+`<a href="${amz(pr.query)}" target="_blank" rel="noopener sponsored">${e}</a>`+h.slice(i+e.length); pr._used=1; } }); return `<p>${h}</p>`; });
-  prods.forEach(p=>delete p._used);
-  return paras.join('')+`<p class="sig">With you, always.<br>Feralina</p>`;
+  const L=D.letter||{paras:[]};
+  return L.paras.map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="sig">With you, always.<br>Feralina</p>`;
 }
+// Things that might help, kept out of the letter itself, with the Amazon disclosure beside them.
+function productsHtml(){ const prods=(D.products||[]).filter(p=>p&&p.phrase&&p.query).slice(0,3); if(!prods.length) return '';
+  return `<section class="prods" aria-labelledby="prodh"><p class="eyebrow" id="prodh">Things that might help</p><ul>${prods.map(p=>`<li><a href="${amz(p.query)}" target="_blank" rel="noopener sponsored">${esc(String(p.phrase).slice(0,60))}</a></li>`).join('')}</ul><p class="note">Some links are Amazon links. Feralina may earn a small commission.</p></section>`; }
 
 // ---------- understanding her answers ----------
 const LOCAL_FOCUS=[[/garden|plant|flower/,'a garden of my own','family'],[/pilates|yoga|gym|workout|strength|run|walk|swim/,'moving my body daily','body'],[/cook|kitchen|home-?cooked|meal/,'home-cooked dinners','body'],[/chef/,'a private chef','money'],[/travel|italy|paris|coast|beach|trip|abroad|europe|villa/,'travel that feels like home','travel'],[/friend|girls|dinner party/,'long dinners with friends','friends'],[/dog|cat|horse|pet/,'my animals close','family'],[/spa|massage|sauna|bath/,'spa days','body'],[/book|read|library/,'slow reading hours','joy'],[/paint|art|studio|write|create|design/,'my creative studio','joy'],[/business|brand|company|clients|work/,'work I love','work'],[/partner|husband|boyfriend|lover|wife|date/,'deep love','love'],[/kid|daughter|son|family|mom|mother/,'time with family','family'],[/sleep|rest|slow|lie in/,'deep rest','body'],[/money|invest|wealth|jet|free/,'financial freedom','money']];
