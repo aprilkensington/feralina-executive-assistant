@@ -504,8 +504,8 @@ body.locked{overflow:hidden}
       <p class="fine exnote" id="mailex" hidden>These are examples, so you can look around. Paste your own emails in Inbox.</p>
       <div id="todaymail"></div>
 
-      <h2 class="sec">Your rhythm</h2>
-      <div class="card" id="energy"></div>
+      <div id="rhythmsec"><h2 class="sec">Your rhythm</h2>
+      <div class="card" id="energy"></div></div>
       <button class="link" data-go="rhythm" type="button">See your whole rhythm</button>
 
       <h2 class="sec">Your north star</h2>
@@ -748,6 +748,8 @@ body.locked{overflow:hidden}
   const PASTEL={work:'#F3C4C0',money:'#F4E2A4',love:'#F6C3D6',friends:'#FBD3B1',family:'#E5D3BF',body:'#C6E2C1',travel:'#BCD7F0',joy:'#D8C6EC',future:'#C3E3DE'};
   const AK=AREAS.map(a=>a[0]), AREA=Object.fromEntries(AREAS.map(([k,s,f,c])=>[k,{s,f,c}]));
   const AREA_RX=[
+    ['family',/\b((partner|husband|wife)('s)? (is )?(away|work trip|travel\w*|trip)|baby|newborn|bub|nursery|night feeds?|feeding|bottles?|formula|pump( parts)?|pumping|steril\w*|nappy|nappies|diapers?|jabs|vaccin\w*|immunis\w*|immuniz\w*|paediatric\w*|pediatric\w*|health visitor|midwife|in-?laws?|mother-in-law|childcare|daycare|thank[- ]you cards?)\b/],
+    ['body',/\b(postnatal|postpartum|post-natal|pelvic floor|physio\w*|check-?up|gp|ob-?gyn|obgyn|6[- ]week check|six[- ]week check)\b/],
     ['travel',/\b(trip|travel|flight|fly|hotel|vacation|holiday|airbnb|pack(ing)?|passport|visa|itinerary|getaway|lisbon|paris|london|italy|cruise)\b/],
     ['money',/\b(pay|paid|bill|bills|tax|taxes|budget|bank|stripe|payout|invoice|overdue|invest|savings?|save money|rent|mortgage|debt|credit card|refund|price|pricing|revenue|income|accountant|insurance)\b/],
     ['love',/\b(boyfriend|husband|partner|date night|dating|wife|girlfriend|fianc|relationship|my man|anniversary|marriage)\b/],
@@ -796,7 +798,7 @@ body.locked{overflow:hidden}
     const l=String(t||'').toLowerCase(), aw=ageWords();
     const m=(l.match(/\b(breakfast|lunch|dinner|snack)/)||[])[1]||(/\b(meal|cook|food|eat|protein|recipe)/.test(l)?'dinner':'');
     const buys=[...l.matchAll(/\b(?:buy|order|pick up|grab|shop for|restock|out of)\s+([^.;!?\n]{3,80})/g)].flatMap(x=>x[1].split(/,|\band\b/)).map(x=>x.replace(/^\s*(?:a|an|some|new|more|the|of)\s+/g,'').replace(/^\s*(?:a|an|some|new|more|the)\s+/,'').trim()).filter(x=>x.length>2&&x.split(/\s+/).length<=4&&!/^(to|it|this|that|time|done|help|out|me|her|him)\b/.test(x)).slice(0,8);
-    const shopping=buys.map(x=>({item:x,q:x}));
+    const shopping=buys.filter(x=>x&&x.split(/\s+/).length<=4&&!/ing\b|\b(away|every|night|tonight|tomorrow|today|partner|husband|need|feel)\b/.test(x)).map(x=>({item:x,q:x}));
     if(!m) return {meals:[],shopping};
     const quick=/no time|zero bandwidth|tired|exhausted|quick|easy|busy/.test(l);
     const base=quick?['15 minute high protein','sheet pan high protein','no cook high protein']:['high protein','one pan high protein','meal prep high protein'];
@@ -836,7 +838,7 @@ body.locked{overflow:hidden}
       laugh:['Screenshot this feeling. Future you will want proof.']}
   };
   const THERAPY_LINE=`<p class="fine therapy">If this keeps coming back, talking it through with a licensed therapist can help. <a href="${THERAPY_URL}" target="_blank" rel="noopener">BetterHelp</a></p>`;
-  const FEEL_RX=[['sad',/\b(sad|crying|cry|cried|lonely|heartbroken|grief|grieving|depressed|down in the dumps|hopeless)\b/],['overwhelmed',/\b(overwhelm\w*|too much|drowning|can'?t keep up|so much to do|swamped)\b/],['anxious',/\b(anxious|anxiety|panic\w*|nervous|scared|dread\w*|freaking out)\b/],['frustrated',/\b(frustrat\w*|annoy\w*|irritat\w*|pissed|angry|furious|fed up|so mad)\b/],['flat',/\b(exhausted|burnt out|burned out|unmotivated|meh|numb|drained|no energy)\b/]];
+  const FEEL_RX=[['flat',/\b(so tired|too tired|exhausted|can'?t think|running on empty|no sleep|not sleeping|don'?t feel like myself|not myself|numb)\b/],['overwhelmed',/\b(failing at (everything|it all)|i'?m failing|can'?t cope)\b/],['sad',/\b(sad|crying|cry|cried|lonely|heartbroken|grief|grieving|depressed|down in the dumps|hopeless)\b/],['overwhelmed',/\b(overwhelm\w*|too much|drowning|can'?t keep up|so much to do|swamped)\b/],['anxious',/\b(anxious|anxiety|panic\w*|nervous|scared|dread\w*|freaking out)\b/],['frustrated',/\b(frustrat\w*|annoy\w*|irritat\w*|pissed|angry|furious|fed up|so mad)\b/],['flat',/\b(exhausted|burnt out|burned out|unmotivated|meh|numb|drained|no energy)\b/]];
   const feelOf=t=>{ const l=String(t||'').toLowerCase(); for(const [k,rx] of FEEL_RX) if(rx.test(l)) return k; return null; };
   function feelHTML(k){
     const F=FEEL[k]; if(!F) return ''; const n=S.feelN||0;
@@ -1042,7 +1044,7 @@ body.locked{overflow:hidden}
 
   /* on-device fallback sorter */
   const FILLER_LEAD=/^(?:(?:ok(?:ay)?|so|um+|uh+|anyway|well|like|right|yeah|hmm+|honestly|basically|and|also|plus|oh and|actually)\b[,.\s]*)+/i;
-  const FEELING_RX=/\b(i feel|i'?m feeling|feel like|feeling|failing|worthless|lonely|sad|cry|crying|exhausted|burnt? out|burned out|overwhelm\w*|anxious|anxiety|worr\w*|scared|afraid|nervous|stress\w*|panic\w*|fear|dread\w*|what if|frustrat\w*|angry|hopeless|guilty|ashamed)\b/;
+  const FEELING_RX=/\b(so tired|too tired|can'?t think|running on empty|no sleep|not sleeping|don'?t feel like myself|not myself|failing at|i feel|i'?m feeling|feel like|feeling|failing|worthless|lonely|sad|cry|crying|exhausted|burnt? out|burned out|overwhelm\w*|anxious|anxiety|worr\w*|scared|afraid|nervous|stress\w*|panic\w*|fear|dread\w*|what if|frustrat\w*|angry|hopeless|guilty|ashamed)\b/;
   function localSort(text){
     text=String(text||'').split(/\n+Her answers to your questions:/)[0]; // her answers are not tasks
     // Split into sentences and list parts, but never inside a number like $1,200 or 3:40.
@@ -1058,7 +1060,8 @@ body.locked{overflow:hidden}
       else if(/\b(idea|maybe|someday|one day|what about|dream|start a|launch a|podcast|write a book)\b/.test(l)) o.ideas.push({t:cap});
       else if(/\b(waiting|hear back|they owe|pending|hasn'?t sent|still hasn'?t|follow up)\b/.test(l)) o.waiting.push({t:cap});
       else if(/\btomorrow\b/.test(l)) o.tomorrow.push({t:cap});
-      else if(/\b(next month|in a few weeks|later this month|this summer|this spring|this fall|this autumn|this winter|in (january|february|march|april|may|june|july|august|september|october|november|december))\b/.test(l)) o.month.push({t:cap});
+      else if(/\b(next week|this week|by friday|by monday|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/.test(l)) o.week.push({t:cap});
+      else if(/\b(end of (the )?(month|january|february|march|april|may|june|july|august|september|october|november|december)|by (january|february|march|april|may|june|july|august|september|october|november|december)|(due|before|by|in) (the )?(end of )?(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\w*|next month|in a few weeks|later this month|this summer|this spring|this fall|this autumn|this winter|in (january|february|march|april|may|june|july|august|september|october|november|december))\b/.test(l)) o.month.push({t:cap});
       else if(/\b(today|tonight|asap|urgent|overdue|deadline|due|pay|bill|invoice|reply|answer|call|email|text|send)\b/.test(l)&&o.today.length<capacity()){
         const why=/\b(today|tonight|asap|urgent)\b/.test(l)?'You said it is for today.':/\b(overdue|deadline|due)\b/.test(l)?'It has a deadline.':/\b(pay|bill|invoice)\b/.test(l)?'Money is involved.':'Someone is waiting on you.';
         o.today.push({t:cap,why}); }
@@ -1096,6 +1099,7 @@ body.locked{overflow:hidden}
     const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
     $('#greet').innerHTML=S.name?`${part}, <em>${esc(S.name)}</em>.`:`${part}.`;
     $('#lede').textContent=assistantLine();
+    { const rs=$('#rhythmsec'); if(rs) rs.hidden=!!S.noCycle; } // no cycle: no invented cycle card on Today
     $('#datechip').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
     $$('.state').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ns===S.ns)));
     const pr=$('#practice');
@@ -1161,6 +1165,10 @@ body.locked{overflow:hidden}
     if(document.activeElement!==$('#yap')) $('#yap').value=S.yap;
     const o=S.yapOut, out=$('#yapout'), q=$('#yapqout'), fromToday=S.sortedFrom==='today';
     if(!o){ out.innerHTML=''; q.innerHTML=''; }
+    else if(o.feelOnly){
+      const h=`<div class="blank feelonly"><p class="note" style="margin:0 0 8px">That sounds like a feeling, not a to-do list. Here\u2019s something for it.</p>${feelHTML(o.feelOnly)}<p class="fine" style="margin-top:10px">When you\u2019re ready, yap the tasks too and I\u2019ll sort them.</p></div>`;
+      out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
+    }
     else if(o.blank){
       const h=`<div class="blank"><p class="note" style="margin:0 0 8px">Quiet in there? Lucky. Or it’s hiding behind the dishes.</p><p>Tap one to start a sentence, then keep going.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}…</button>`).join('')}</div></div>`;
       out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
@@ -1365,7 +1373,7 @@ body.locked{overflow:hidden}
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
-  const passThrough=t=>t.closest('.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -1517,6 +1525,9 @@ body.locked{overflow:hidden}
     if(!member&&!freeLeft()&&!CRISIS.test(raw)){ openSheet(); return false; } // the support card is never behind the paywall
     const text=stripFiller(raw);
     if(text.replace(/[^a-z]/gi,'').length<3){ S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
+    { const bits=text.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.replace(/[^a-z]/gi,'').length>2), k=feelOf(text);
+      if(k&&!CRISIS.test(text)&&text.length<=220&&bits.length&&bits.every(x=>FEELING_RX.test(x.toLowerCase())||feelOf(x))){
+        S.feel=k; S.feelDate=iso(today); S.yapOut={feelOnly:k}; S.yap=''; $('#yap').value=''; $('#yapq').value=''; save(); renderYap(); renderToday(); return true; } }
     const label=b.textContent; let r={mode:'local',reason:'guest',v:null};
     if(member){
       if(!CRISIS.test(text)) await askShare(); // never hold the support card behind a question; without a yes, health context stays home
@@ -1748,8 +1759,8 @@ body.locked{overflow:hidden}
   // A Galaxy from another device never carries her cycle, so ask once.
   function askRhythm(){ if(S.rhythmAsked||(!S.noCycle&&S.start)) return; setTimeout(()=>{ if($('.sheet-bg')) return; let yes=false;
     const bg=sheetShell('Your rhythm','<div id="rhy"></div>'), el=bg.querySelector('#rhy'), shut=()=>{ S.rhythmAsked=true; save(); closeSheet(); renderAll(); };
-    const draw=()=>{ el.innerHTML=`<h2 class="greet" style="margin-top:14px">One last thing, <em>your rhythm.</em></h2><p class="lede">Should Feralina plan around a monthly cycle?</p><div class="chips"><button class="chip" type="button" id="ry" aria-pressed="${yes}">Yes, plan around my cycle</button><button class="chip" type="button" id="rn">No cycle right now</button></div>${yes?`<div class="field" style="margin-top:12px"><label for="rd">First day of your last period</label><input type="date" id="rd" max="${iso(new Date())}"></div><button class="btn solid" type="button" id="rk" style="width:100%">Save</button>`:''}<p class="fine">Menopause, birth control, pregnancy or anything else: choose no cycle and she uses a steady four-week rhythm.</p>`;
-      el.querySelector('#ry').onclick=()=>{ yes=true; draw(); }; el.querySelector('#rn').onclick=()=>{ S.noCycle=true; shut(); };
+    const draw=()=>{ el.innerHTML=`<h2 class="greet" style="margin-top:14px">One last thing, <em>your rhythm.</em></h2><p class="lede">Should Feralina plan around a monthly cycle?</p><div class="chips"><button class="chip" type="button" id="ry" aria-pressed="${yes}">Yes, plan around my cycle</button><button class="chip" type="button" id="rn">No cycle right now</button><button class="chip" type="button" id="rb">Just had a baby</button></div>${yes?`<div class="field" style="margin-top:12px"><label for="rd">First day of your last period</label><input type="date" id="rd" max="${iso(new Date())}"></div><button class="btn solid" type="button" id="rk" style="width:100%">Save</button>`:''}<p class="fine">Menopause, birth control, pregnancy or anything else: choose no cycle and she uses a steady four-week rhythm.</p>`;
+      el.querySelector('#ry').onclick=()=>{ yes=true; draw(); }; el.querySelector('#rn').onclick=()=>{ S.noCycle=true; shut(); }; el.querySelector('#rb').onclick=()=>{ S.noCycle=true; S.postpartum=true; shut(); };
       const k=el.querySelector('#rk'); if(k) k.onclick=()=>{ const v=el.querySelector('#rd').value; if(!v){ toast('Add the date, or choose no cycle.'); return; } S.noCycle=false; S.start=v; shut(); }; };
     draw(); bg.querySelector('#sheetX').onclick=shut;  },900); }
   // mode: full (everything), guest (before she joins: name and focus only), member (the rest, after she joins)
@@ -1757,13 +1768,13 @@ body.locked{overflow:hidden}
     mode=mode||(isMember()?'full':'guest');
     const fromLD=G.source==='life-design'; const A=AREAS.map(([k,,f])=>[k,f]);
     const back=(d,n)=>{ const x=new Date(d+'T00:00:00'); x.setDate(x.getDate()-n); return iso(x); };
-    const ans={name:S.name||'',email:S.email||S.memberEmail||'',age:S.age||'',cycle:S.rhythmAsked?(S.noCycle?'no':'yes'):'',ended:S.rhythmAsked&&!S.noCycle?(S.ended||''):'',diet:(S.diet||[]).slice(),allergies:S.allergies||'',fitWant:(S.fit&&S.fit.want)||'',fitGoals:((S.fit&&S.fit.goals)||[]).slice(),stress:((S.stress&&S.stress.areas)||[]).slice(),stressText:(S.stress&&S.stress.text)||'',focus:(S.focus||[]).slice(),most:[],less:[],zap:S.zap||''};
+    const ans={name:S.name||'',email:S.email||S.memberEmail||'',age:S.age||'',cycle:S.rhythmAsked?(S.postpartum?'baby':S.noCycle?'no':'yes'):'',ended:S.rhythmAsked&&!S.noCycle?(S.ended||''):'',diet:(S.diet||[]).slice(),allergies:S.allergies||'',fitWant:(S.fit&&S.fit.want)||'',fitGoals:((S.fit&&S.fit.goals)||[]).slice(),stress:((S.stress&&S.stress.areas)||[]).slice(),stressText:(S.stress&&S.stress.text)||'',focus:(S.focus||[]).slice(),most:[],less:[],zap:S.zap||''};
     const chip=(k,v,l,on)=>`<button class="chip" type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l||v)}</button>`;
     const H=(t,lede)=>`<h2 class="greet" style="margin-top:14px">${t}</h2>${lede?`<p class="lede">${lede}</p>`:''}`;
     const all=[
       ['name',()=>H(fromLD?`Welcome${ans.name?', '+esc(ans.name):''}. <em>Let’s set her up.</em>`:'First, <em>your name.</em>',fromLD?'Your Galaxy is already here. A few quick questions so Feralina can run your days, about two minutes.':'')+`<div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div>${mode==='guest'?'':`<div class="field"><label for="kemail">Your email</label><input id="kemail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(ans.email)}"></div>`}`],
       ['age',()=>H('Your <em>age group.</em>','So meals, workouts and shopping fit you.')+`<div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>chip('age',x,x,!!ans.age&&ans.age===x)).join('')}</div>`],
-      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
+      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}${chip('cycle','baby','Just had a baby or breastfeeding',ans.cycle==='baby')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='baby'?`<p class="fine">Congratulations. She\u2019ll plan by the week, keep your days light and never mention cycles. You can change this under You whenever you like.</p>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
       ['diet',()=>H('How do you <em>like to eat?</em>','Pick any. Her meal ideas and shopping lists will follow it.')+`<div class="chips">${DIETS.map(x=>chip('diet',x,x,ans.diet.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kall">Any allergies or foods you avoid?</label><input id="kall" maxlength="160" placeholder="Shellfish, peanuts, cilantro..." value="${esc(ans.allergies)}"></div>`],
       ['fit',()=>H('Would you like <em>workout encouragement?</em>')+`<div class="chips">${chip('fitWant','yes','Yes, keep me moving',ans.fitWant==='yes')}${chip('fitWant','gentle','Gently, now and then',ans.fitWant==='gentle')}${chip('fitWant','no','Not right now',ans.fitWant==='no')}</div>`+(ans.fitWant&&ans.fitWant!=='no'?`<p class="lede" style="margin-top:14px">What are you focusing on?</p><div class="chips">${MOVES.map(([k,l])=>chip('fitGoals',k,l,ans.fitGoals.includes(k))).join('')}</div>`:'')],
       ['stress',()=>H('Where do you feel <em>most overwhelmed?</em>','Pick any. This is where she’ll lift first.')+`<div class="chips">${STRESS.map(x=>chip('stress',x,x,ans.stress.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kstress">What stresses you most right now? (optional)</label><textarea id="kstress" rows="3" maxlength="400">${esc(ans.stressText)}</textarea></div>`],
@@ -1791,7 +1802,7 @@ body.locked{overflow:hidden}
     const finish=()=>{
       if(shown.has('name')){ S.name=ans.name||S.name; if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(ans.email)) S.email=ans.email; }
       if(shown.has('age')) S.age=ans.age;
-      if(shown.has('rhythm')){ S.noCycle=!(ans.cycle==='yes'&&ans.ended); if(!S.noCycle){ S.ended=ans.ended; S.start=back(ans.ended,4); } S.rhythmAsked=true; }
+      if(shown.has('rhythm')){ S.noCycle=!(ans.cycle==='yes'&&ans.ended); if(!S.noCycle){ S.ended=ans.ended; S.start=back(ans.ended,4); } S.postpartum=ans.cycle==='baby'; S.rhythmAsked=true; }
       if(shown.has('diet')){ S.diet=ans.diet; S.allergies=ans.allergies; }
       if(shown.has('fit')) S.fit={want:ans.fitWant||'no',goals:ans.fitGoals};
       if(shown.has('stress')) S.stress={areas:ans.stress,text:ans.stressText};
