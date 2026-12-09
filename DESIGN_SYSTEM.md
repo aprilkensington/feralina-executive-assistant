@@ -92,3 +92,7 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-08 | Ultimate test, brand definition, design rules, five questions, protected assets and owner decisions | Approved |
 | 2026-12-08 | Quality benchmarks and three levels of luxury | Proposed, under evaluation |
 | 2026-12-08 | Keep the body check-in | Approved |
+| 2026-12-09 | Yap time sections each get their own tone: Today buttercream with a fine blood red outline, Tomorrow dusty blush (#F1E1DE, ink #7A2E2A), This week pale blue (#E6EDF6, ink #3E5676), Next month garden green tint (#E7EADB, ink #4F5A35), To buy antique gold tint (#F2E7D1, ink #7A5A24) | Approved |
+| 2026-12-09 | Section labels bolder, with a rule in the section colour running the length of the label and just past it | Approved |
+| 2026-12-09 | Italic text heavier (Cormorant 600 italic) and darker so it reads at a glance | Approved |
+| 2026-12-09 | Coastal Heritage applied to the Executive Assistant (blue ground, buttercream surfaces, blood red as ink and fine lines only, no velvet, original hare) | Proposed, renders shown, awaiting go-ahead to build |
