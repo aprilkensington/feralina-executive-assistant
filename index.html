@@ -234,7 +234,15 @@ details.wait[open] summary::before{content:"− ";}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .qreply{margin:10px 0 0;font-size:15px}
 .mode{font-size:12.5px;color:var(--ink-soft);margin:8px 2px 0}
-.crisis{background:#F6E6E1;border:1px solid rgba(138,58,48,.35);border-radius:var(--r);padding:14px 16px;margin-top:14px;font-size:15px}
+.crisis{background:#F6E6E1;border:1px solid rgba(138,58,48,.35);border-radius:var(--r);padding:16px 18px;margin-top:14px;font-size:15.5px;line-height:1.5}
+.crisis .crisis-h{font-family:var(--serif);font-size:22px;line-height:1.3;margin:0 0 10px}
+.crisis ul{margin:0 0 10px;padding-left:18px;display:grid;gap:6px}
+.crisis a{color:var(--oxblood,#6B0F1F);font-weight:600}
+.crisis p{margin:0 0 10px}
+.crisis.mini{padding:10px 14px;font-size:14px}
+body.crisis-on .laugh{display:none!important}
+.rdisc{margin:10px 2px 0}
+.fine a,#datatext a{color:var(--oxblood,#6B0F1F)}
 .mail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .mail .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .mail .from{font-weight:600;font-size:15px}
@@ -269,17 +277,17 @@ details.wait[open] summary::before{content:"− ";}
 .btn.big{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;font-size:16px;text-decoration:none}
 .member .fine a{color:var(--moss-ink)}
 .lock{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--oxblood);margin-right:6px;vertical-align:middle}
-.trialbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--card);padding:12px var(--pad)}
-.trialbar p{margin:0;font-family:var(--serif);font-size:18px;line-height:1.25}
-.trialbar .btn{border-color:var(--card);color:var(--ink);background:var(--card);white-space:nowrap}
+.joinbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--card);padding:12px var(--pad)}
+.joinbar p{margin:0;font-family:var(--serif);font-size:18px;line-height:1.25}
+.joinbar .btn{border-color:var(--card);color:var(--ink);background:var(--card);white-space:nowrap}
 
 
 .paper .tagline b{color:var(--oxblood);font-weight:600}
 .gdivider{margin:14px auto 2px;max-width:320px;height:16px}
 .gdivider svg{width:100%;height:16px;display:block}
 
-.trialbar{background:#6B0F1F!important;color:#F3ECE0!important}
-.trialbar .btn{background:#F3ECE0!important;color:#6B0F1F!important;border-color:#F3ECE0!important;font-weight:600}
+.joinbar{background:#6B0F1F!important;color:#F3ECE0!important}
+.joinbar .btn{background:#F3ECE0!important;color:#6B0F1F!important;border-color:#F3ECE0!important;font-weight:600}
 
 .eatitle{text-transform:uppercase;font-style:normal!important;font-weight:600!important;letter-spacing:.05em;font-size:27px!important;color:#14233F!important;line-height:1!important}
 .eatitle span{letter-spacing:.2em!important;color:#14233F!important;margin-top:7px!important;font-size:10.5px!important}
@@ -305,8 +313,6 @@ details.wait[open] summary::before{content:"− ";}
 .mtile .msend{width:100%;border-radius:999px;min-height:46px}
 .mtile .mnote:empty{display:none}
 .mtile .mnote{margin:10px 0 0}
-.mcodebox{margin-top:12px}.mcodebox summary{cursor:pointer;text-decoration:underline;list-style:none}.mcodebox summary::-webkit-details-marker{display:none}
-.mcodebox .addrow{margin-top:10px}
 .qbox{background:var(--card,#FBF8F2);border:1px solid #D9B46A;border-radius:18px;padding:14px 14px 16px;margin:14px 0}
 .qbox .q{margin-bottom:12px}.qtext{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line,#DDD4C4);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff}
 .todaysort{margin-top:14px}
@@ -361,9 +367,9 @@ input[type=checkbox]:checked{background:var(--ink)!important;border-color:var(--
 .btn.solid.big{font-size:22px;min-height:56px}
 .yapcta b{color:#FBF1EA}
 /* join banner: a quiet embossed strip, not a block of color */
-.trialbar{background:var(--card)!important;color:var(--ink)!important;margin:10px var(--pad) 0;border-radius:18px;box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),0 0 0 1px #E9D6CA!important}
-.trialbar p{font-style:italic;color:var(--ink)}
-#trialgo{background:linear-gradient(rgba(74,15,28,.35),rgba(74,15,28,.35)),var(--velvet) center/cover!important;color:#F8EADF!important;box-shadow:0 0 0 1.5px var(--gold)!important;font-style:italic}
+.joinbar{background:var(--card)!important;color:var(--ink)!important;margin:10px var(--pad) 0;border-radius:18px;box-shadow:inset 1px 1px 0 var(--hi),inset -1px -1px 0 var(--lo),0 0 0 1px #E9D6CA!important}
+.joinbar p{font-style:italic;color:var(--ink)}
+#joingo{background:linear-gradient(rgba(74,15,28,.35),rgba(74,15,28,.35)),var(--velvet) center/cover!important;color:#F8EADF!important;box-shadow:0 0 0 1.5px var(--gold)!important;font-style:italic}
 /* bottom menu: burgundy velvet with a gold edge */
 .tabs{background:linear-gradient(rgba(40,4,12,.25),rgba(40,4,12,.25)),var(--velvet) center/cover!important;border-top:2px solid var(--gold)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .tab{color:#EEDBD0!important;font-family:var(--serif);font-size:13px;letter-spacing:.06em}
@@ -396,7 +402,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 .chip{box-shadow:var(--raised)!important}
 .chip:active,.state:active,.btn:active{box-shadow:var(--pressed)!important}
 .btn:not(.solid){box-shadow:var(--raised)!important}
-.btn.solid,.yapcta,.mtile .msend,.upl,#trialgo{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.3),0 0 0 2px var(--gold),0 0 0 3px #7E5A22,0 1px 0 4px rgba(255,255,255,.6),0 8px 16px -8px rgba(74,15,28,.7)!important;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+.btn.solid,.yapcta,.mtile .msend,.upl,#joingo{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 6px rgba(0,0,0,.3),0 0 0 2px var(--gold),0 0 0 3px #7E5A22,0 1px 0 4px rgba(255,255,255,.6),0 8px 16px -8px rgba(74,15,28,.7)!important;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
 .tabs{box-shadow:inset 0 1px 0 rgba(241,215,156,.35),0 -8px 18px -10px rgba(74,15,28,.55)}
 .tab svg{filter:drop-shadow(0 -1px 0 rgba(0,0,0,.35)) drop-shadow(0 1px 0 rgba(255,255,255,.12))}
 /* the yap: heavyweight powder-blue cotton paper */
@@ -467,7 +473,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     <div class="datechip" id="datechip"></div>
     <p class="tagline"><b>Yap, sort, flow.</b> She handles the mental overload.</p>
   </header>
-  <div class="trialbar" id="trialbar" hidden><p>30 days to a lighter mind, or your money back.</p><button class="btn small" id="trialgo" type="button">Try 3 days free</button></div>
+  <div class="joinbar" id="joinbar" hidden><p>Hand her the mental load. $39 a month.</p><button class="btn small" id="joingo" type="button">Join Feralina</button></div>
 
   <main class="main" id="main">
     <!-- TODAY -->
@@ -516,7 +522,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       <h2 class="sec">Needs your reply</h2>
       <div id="todaymail"></div>
 
-      <h2 class="sec">Your energy</h2>
+      <h2 class="sec">Your rhythm</h2>
       <div class="card" id="energy"></div>
       <button class="link" data-go="rhythm" type="button">See your whole rhythm</button>
 
@@ -596,12 +602,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       <div class="phases" id="phases"></div>
       <h2 class="sec">Settings</h2>
       <div class="card">
-        <div class="toggle"><span>I don’t have a cycle right now</span><input type="checkbox" class="switch" id="nocycle" aria-label="I don’t have a cycle right now"></div>
-        <p class="fine" style="margin:0 0 14px">For menopause, birth control, pregnancy, medical reasons, or if you’d simply rather not. Feralina switches to a steady four-week rhythm from any start date you choose, and won’t mention periods or hormones.</p>
-        <div class="field"><label for="start" id="startlbl">First day of your last period</label><input type="date" id="start"></div>
-        <div class="field" id="lenfield" style="margin:0"><label for="len">Cycle length in days</label><input type="number" id="len" min="21" max="40" inputmode="numeric"></div>
+        <div class="toggle"><span>Plan around my period dates</span><input type="checkbox" class="switch" id="trackdates" aria-label="Plan around my period dates"></div>
+        <p class="fine" style="margin:0 0 14px">Off unless you turn it on. When it’s off, Feralina uses a steady four-week rhythm from any start date you choose and never mentions periods.</p>
+        <div class="field"><label for="start" id="startlbl">Start of your rhythm</label><input type="date" id="start"></div>
+        <div class="field" id="lenfield" style="margin:0"><label for="len">Usual length in days</label><input type="number" id="len" min="21" max="40" inputmode="numeric"></div>
       </div>
-      <p class="fine">A gentle guide, not medical advice. Estimates get closer as you log each start date.</p>
+      <p class="fine rdisc">Based on the dates you enter. General information, not medical advice.</p>
     </section>
 
     <!-- YOU -->
@@ -612,7 +618,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
         <div class="field"><label for="age">Your age group</label><select id="age" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px"><option value="">Prefer not to say</option><option>20s</option><option>30s</option><option>40s</option><option>50s</option><option>60s+</option></select></div>
         <p class="fine" style="margin:-4px 2px 12px">Feralina uses this to tailor meal, fitness and shopping links to you.</p>
         <div class="toggle"><span>Calm mode (no animation)</span><input type="checkbox" class="switch" id="calm" aria-label="Calm mode"></div>
-        <button class="link" data-go="rhythm" type="button">Cycle and rhythm settings (turn cycle off)</button>
+        <button class="link" data-go="rhythm" type="button">Rhythm settings</button>
       </div>
 
       <h2 class="sec">Your business this month</h2>
@@ -652,13 +658,17 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 
       <h2 class="sec">Your data</h2>
       <div class="card">
-        <p style="margin:0 0 12px;font-size:15px">Your plans stay on this device. When you ask Feralina to sort a yap or your inbox, only that text is sent to be sorted, and it isn't kept.</p>
+        <p style="margin:0 0 10px;font-size:15px" id="datatext">Your plans stay on this device. When you ask Feralina to sort, break down, decide or reply, your words go to OpenAI to be processed, along with the context you've allowed: your focus areas, your Galaxy and goals, your food needs, and, if you choose, your check-ins, stress notes and rhythm dates. Nothing is sold or used for ads.</p>
+        <div class="toggle"><span>Include check-ins, stress notes, allergies and rhythm dates</span><input type="checkbox" class="switch" id="sharehealth" aria-label="Include check-ins, stress notes, allergies and rhythm dates"></div>
+        <p class="fine" id="sharenote" style="margin:-4px 0 12px"></p>
+        <p class="fine" style="margin:0 0 12px"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn small" id="export">Copy my data</button>
           <button class="btn small" id="reset">Start fresh</button>
         </div>
       </div>
-      <p class="fine">Feralina is a planning companion, not therapy or medical advice. If you're in crisis in the US, call or text 988.</p>
+      <p class="fine" id="advicenote">Feralina is a planning assistant. She doesn't give medical, mental health, legal or financial advice.</p>
+      <p class="fine">If you're struggling, talking with a licensed therapist can help: <a href="https://www.betterhelp.com" target="_blank" rel="noopener">BetterHelp</a>. If you might be in danger, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, or call your local emergency number.</p>
       <p class="fine">To keep it on your phone: open in Safari, tap Share, then Add to Home Screen.</p>
       <p class="foot">FERALINA AI · April Kensington</p>
     </section>
@@ -678,7 +688,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 {
   const KEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
   // Membership: set these to your live Stan Store product and price.
-  const TRIAL_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
+  const JOIN_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
   const PRICE_LINE='$39 a month. Cancel anytime.';
   const LD_URL='/design/';
   // Workout ideas by focus: free video searches, gentler on low days
@@ -697,7 +707,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     {name:'Planet Fitness',url:'',goals:['strength','cardio','walking']},
     {name:'Online coaching program',url:'',goals:['strength','pilates','yoga']}
   ];
-  const GUARANTEE='30-day mental load guarantee: if your mental load isn\u2019t lighter after 30 days, email hello@aprilkensington.com for a full refund.';
+  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t lightening your mental load within 30 days, email hello@aprilkensington.com for a full refund. No questions asked.';
+  const PRIVACY_URL='/legal/privacy.html', REFUND_URL='/legal/refund.html', THERAPY_URL='https://www.betterhelp.com';
+  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't lightening your mental load within 30 days, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
   // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
   const AMAZON_TAG='aprilkensingt-20';
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -708,7 +720,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
   const SAMPLE_MAIL=[
-    {from:'Jen Alvarez',email:'jen@example.com',subject:'Shoot date for the spring campaign?',verdict:'today',why:'She is holding the photographer until tomorrow.',reply:'Hi Jen, Thursday the 10th works for me. Morning light if we can. Thank you for holding it.'},
+    {from:'Jen Alvarez',email:'jen@example.com',subject:'Shoot date for the new campaign?',verdict:'today',why:'She is holding the photographer until tomorrow.',reply:'Hi Jen, Thursday the 10th works for me. Morning light if we can. Thank you for holding it.'},
     {from:'Stripe',subject:'Payout failed: update your bank details',verdict:'today',why:'Money is stuck until this is fixed.',reply:''},
     {from:'Marcus, Bloom Studio',email:'marcus@example.com',subject:'Following up on the collab proposal',verdict:'week',why:'Warm lead, no deadline given.',reply:'Hi Marcus, thank you for your patience. I am reviewing the proposal this week and will come back to you by Friday.'},
     {from:'Canva',subject:'New templates for December',verdict:'unsub',why:'Promotional, nothing needed.',reply:''},
@@ -803,42 +815,32 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
 
   /* ---------- Feelings check-in ---------- */
   const FEEL={
-    overwhelmed:{l:'Overwhelmed',what:'Too many tabs open. Your brain isn\u2019t broken, it\u2019s holding everything at once.',
-      worth:['You are not behind. You\u2019re a person with a lot of tabs open, not a to-do list with hair.','Your worth isn\u2019t measured in tasks done. Nobody\u2019s eulogy says \u201cinbox zero.\u201d'],
-      tries:['Three slow sighs: two short inhales through your nose, then one long exhale through your mouth.','Yap it out at the top of Today. Getting it out of your head frees up room to think.','Pick the one move that makes the rest easier. Hide everything else until it\u2019s done.'],
-      laugh:['The laundry has never once thanked you for folding it at midnight.','Breaking news: you\u2019re allowed to do one thing at a time. Revolutionary.']},
-    frustrated:{l:'Frustrated',what:'Frustration usually means something you care about is blocked. That\u2019s information, not a flaw.',
-      worth:['You\u2019re allowed to be annoyed and still be lovely. Both. Same day.','Frustration means you have standards. Keep them. Lose the clenched jaw.'],
-      tries:['Finish this sentence: \u201cI\u2019m frustrated because\u2026\u201d Naming a feeling tends to turn its volume down.','Burn it off: a brisk five-minute walk, the stairs, or shake out your hands.','Draft the reply, don\u2019t send it. Send the calmer version tomorrow.'],
-      laugh:['You may scream into a pillow. The pillow has signed a waiver.','Mentally drafting a strongly worded email counts as cardio. Sending it is optional.']},
-    sad:{l:'Sad',what:'Sad doesn\u2019t need fixing first. It needs a little room.',
-      worth:['Your worth didn\u2019t take the day off just because your mood did.','You don\u2019t have to be okay to be loved, or productive to matter.'],
-      tries:['Hand on your chest, a slow breath, and talk to yourself like you\u2019d talk to your best friend.','Text one person \u201cthinking of you.\u201d Small connection still counts.','Make today smaller: one move, something warm to drink, daylight if you can get it.'],
-      laugh:['Crying is reverse hydration. Drink a glass of water to balance the books.','Permission to wear the softest thing you own and call it a strategy.']},
-    anxious:{l:'Anxious',what:'Anxiety is your brain rehearsing things that haven\u2019t happened. Very committed to the role.',
-      worth:['You\u2019ve survived every one of your worst days so far. That\u2019s a perfect record.','A worry is a thought, not a forecast.'],
-      tries:['Breathe out longer than you breathe in. Five rounds.','Write the worry, the realistic worst case, and what you\u2019d do. Worries shrink on paper.','Feet on the floor. Name five things you can see.'],
-      laugh:['Your brain has 47 tabs open and one of them is playing music. Go find the tab.','Anxiety: working unpaid overtime on problems that haven\u2019t applied for the job.']},
-    flat:{l:'Flat',what:'Low and flat is still information. Sometimes it\u2019s your body asking for less.',
-      worth:['You don\u2019t have to earn rest by being exhausted first.','Low battery isn\u2019t a character flaw. Phones do it too, and we still love them.'],
-      tries:['Two minutes of movement, any kind. Momentum comes before motivation.','Eat something with protein. Running low on fuel can feel a lot like low mood.','Do the smallest move on your list and call it a win.'],
-      laugh:['Today\u2019s vibe: houseplant. Water, light, minimal conversation. Valid.','The bar is low today. If you\u2019re reading this, you\u2019ve already cleared it.']},
-    fine:{l:'Fine, actually',what:'Love that. Let\u2019s not make it weird.',worth:[],
-      tries:['Use it: today\u2019s a good day for the move you keep avoiding.'],
+    overwhelmed:{l:'Overwhelmed',what:'A lot at once. Let’s make it smaller.',
+      tries:['Yap it all out at the top of Today and let Feralina sort it.','Pick one small thing and hide the rest until it’s done.','Step outside for five minutes before the next thing.'],
+      laugh:['The laundry has never once thanked you for folding it at midnight.','Breaking news: you’re allowed to do one thing at a time.']},
+    frustrated:{l:'Frustrated',what:'Something’s in the way. Let’s find the next move.',
+      tries:['Write down what’s blocking you, in one line.','Take a brisk five-minute walk, then come back to it.','Draft the reply, don’t send it. Look again tomorrow.'],
+      laugh:['Mentally drafting a strongly worded email counts as cardio. Sending it is optional.','You may scream into a pillow. The pillow has signed a waiver.']},
+    sad:{l:'Sad',what:'Thank you for saying so. Today can be smaller.',
+      tries:['Pick one small thing, and let that be enough.','Text a friend “thinking of you.”','Step outside, or sit by a window, for a few minutes.'],
+      laugh:['Permission to wear the softest thing you own and call it a strategy.']},
+    anxious:{l:'Anxious',what:'A lot on your mind. Let’s put some of it somewhere.',
+      tries:['Write the worry down, then one thing you could do about it.','Pick one small thing you can finish in ten minutes.','Text a friend and make a plan for later this week.'],
+      laugh:['Your brain has 47 tabs open and one of them is playing music. Go find the tab.']},
+    flat:{l:'Flat',what:'A slow day. Let’s keep it simple.',
+      tries:['Do the smallest move on your list and call it a win.','Step outside for a short walk.','Have something to eat and a glass of water, then decide what’s next.'],
+      laugh:['Today’s vibe: houseplant. Water, light, minimal conversation. Valid.']},
+    fine:{l:'Fine, actually',what:'Love that. Let’s not make it weird.',
+      tries:['Use it: today’s a good day for the move you keep avoiding.'],
       laugh:['Screenshot this feeling. Future you will want proof.']}
   };
-  const PHASE_FEEL={
-    m:'You\u2019re in your period days. Energy often runs lowest here, so feelings can land heavier than the facts. Lower the bar on purpose.',
-    f:'You\u2019re in your rising days, when energy usually climbs. Feeling this way now is worth listening to, not pushing past.',
-    o:'You\u2019re near ovulation, when energy is often at its peak. A heavy feeling now usually has a real cause. Trust it.',
-    l:'You\u2019re in your luteal days. As hormones shift before your period, many women feel everything louder and get more sensitive to stress. Same life, higher volume. It passes.'
-  };
+  const THERAPY_LINE=`<p class="fine therapy">If this keeps coming back, talking it through with a licensed therapist can help. <a href="${THERAPY_URL}" target="_blank" rel="noopener">BetterHelp</a></p>`;
   const FEEL_RX=[['sad',/\b(sad|crying|cry|cried|lonely|heartbroken|grief|grieving|depressed|down in the dumps|hopeless)\b/],['overwhelmed',/\b(overwhelm\w*|too much|drowning|can'?t keep up|so much to do|swamped)\b/],['anxious',/\b(anxious|anxiety|panic\w*|nervous|scared|dread\w*|freaking out)\b/],['frustrated',/\b(frustrat\w*|annoy\w*|irritat\w*|pissed|angry|furious|fed up|so mad)\b/],['flat',/\b(exhausted|burnt out|burned out|unmotivated|meh|numb|drained|no energy)\b/]];
   const feelOf=t=>{ const l=String(t||'').toLowerCase(); for(const [k,rx] of FEEL_RX) if(rx.test(l)) return k; return null; };
   function feelHTML(k){
-    const F=FEEL[k]; if(!F) return ''; const n=S.feelN||0, R=rhythm();
+    const F=FEEL[k]; if(!F) return ''; const n=S.feelN||0;
     const pick=a=>a.length?a[n%a.length]:'';
-    return `<div class="feelcard"><p class="what">${esc(F.what)}</p>${k!=='fine'&&!S.noCycle?`<p class="phase">${esc(PHASE_FEEL[R.key])}</p>`:''}${F.worth.length?`<p class="lab">Worth remembering</p><p class="worth">${esc(pick(F.worth))}</p>`:''}<p class="lab">Try one</p><ul>${F.tries.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="laugh">${esc(pick(F.laugh))}</p>${k==='sad'?'<p class="fine">If sad has turned into not wanting to be here, call or text 988 (US), any time.</p>':''}<button class="link" data-feelmore type="button">Another one</button></div>`;
+    return `<div class="feelcard"><p class="what">${esc(F.what)}</p><p class="lab">Try one</p><ul>${F.tries.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="laugh">${esc(pick(F.laugh))}</p>${k!=='fine'?THERAPY_LINE:''}${k==='sad'?'<p class="fine">If sad has turned into not wanting to be here, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, any time.</p>':''}<button class="link" data-feelmore type="button">Another one</button></div>`;
   }
 
   /* ---------- Blank yaps ---------- */
@@ -866,13 +868,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
   function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2400); }
 
   /* ---------- Rhythm ---------- */
+  // Planning themes for each week of her rhythm. Never about energy, hormones or bodies.
   const PH={
-    m:{n:'Menstrual',c:'var(--ph-m)',hex:'#8A3A30',e:1,good:'Rest, reflection, reviewing what is working',easy:'Big launches, packed calendars, hard conversations',line:'Your inner winter. Less is the plan today.'},
-    f:{n:'Follicular',c:'var(--ph-f)',hex:'#55634A',e:3,good:'New ideas, planning, learning, starting',easy:'Committing to everything that excites you',line:'Your inner spring. Ideas come easily, so pick one and plant it.'},
-    o:{n:'Ovulatory',c:'var(--ph-o)',hex:'#A47A36',e:4,good:'Being seen: posts, pitches, calls, asking for the sale',easy:'Hiding the work you are proud of',line:'Your inner summer. A good day to be visible.'},
-    l:{n:'Luteal',c:'var(--ph-l)',hex:'#6E5A47',e:2,good:'Finishing, editing, admin, tidying systems',easy:'Starting new things, reading criticism late at night',line:'Your inner autumn. Finish and gather.'}
+    m:{n:'Review week',c:'var(--ph-m)',hex:'#8A3A30',good:'Reviewing what’s working, light planning',easy:'Packing the calendar'},
+    f:{n:'Start week',c:'var(--ph-f)',hex:'#55634A',good:'New ideas, planning, learning, starting',easy:'Saying yes to everything at once'},
+    o:{n:'Show week',c:'var(--ph-o)',hex:'#A47A36',good:'Being seen: posts, pitches, calls, asking for the sale',easy:'Hiding the work you’re proud of'},
+    l:{n:'Finish week',c:'var(--ph-l)',hex:'#6E5A47',good:'Finishing, editing, admin, tidying systems',easy:'Starting brand new projects'}
   };
-  const WK={m:'Rest week',f:'Rise week',o:'Bloom week',l:'Gather week'};
+  const RDISC='<p class="fine rdisc">Based on the dates you enter. General information, not medical advice.</p>';
   const ranges=len=>S.noCycle?[['m',1,7],['f',8,14],['o',15,21],['l',22,28]]:(o=>[['m',1,5],['f',6,o-2],['o',o-1,o+1],['l',o+2,len]])(Math.max(10,len-14));
   function rhythm(){
     const len=S.noCycle?28:(+S.len||28); const st=new Date(S.start+'T00:00:00');
@@ -880,7 +883,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     const day=((diff%len)+len)%len+1, r=ranges(len), cur=r.find(x=>day>=x[1]&&day<=x[2])||r[r.length-1];
     return {len,day,key:cur[0],r};
   }
-  const pname=k=>S.noCycle?WK[k]:PH[k].n;
+  const pname=k=>PH[k].n;
   function wheelSVG(size,stroke,showText){
     const R=rhythm(), c=size/2, rad=c-stroke/2-2, C=2*Math.PI*rad; let segs='';
     R.r.forEach(([k,a,b])=>{ const frac=(b-a+1)/R.len, off=(a-1)/R.len;
@@ -897,27 +900,24 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     heavy:{cap:2,p:'Move before you think. Two minutes of walking or stretching, then the smallest move on the list.'},
     frayed:{cap:1,p:'Lower the stakes. One move today is a full day. Feet on the floor, water, dim the screen.',breath:true}
   };
-  const capacity=()=>{ let cap=S.ns?NS[S.ns].cap:3; if(rhythm().key==='m'&&!S.noCycle) cap=Math.max(1,cap-1); return cap; };
+  const capacity=()=>S.ns&&NS[S.ns]?NS[S.ns].cap:3; // only her own check-in sets her room for the day
 
-  /* ---------- AI: Claude (preview) -> /api/ai (deployed) -> on-device ---------- */
-  let claudeSample=null, dictation=null;
+  /* ---------- AI: /api/ai (deployed) -> on-device ---------- */
+  let dictation=null;
   if(window.claude&&window.claude.use){
-    window.claude.use('sample').then(s=>{claudeSample=s; renderModes(); renderMember();}).catch(()=>{});
     window.claude.use('dictation').then(d=>{ if(d){dictation=d; setupMic();} }).catch(()=>{});
   }
-  async function askAI(task,prompt,data){
-    if(claudeSample){
-      try{ return {mode:'ai',v:await claudeSample.json(prompt,{modelTier:'default'})}; }
-      catch(e){ if(e&&e.code==='not_granted') claudeSample=null; }
-    }
+  // The browser sends only typed fields. Feralina's instructions live on the server.
+  async function askAI(task,fields){
     try{
-      const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({task,prompt,data})});
+      const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},fields))});
+      if(r.status===429){ const e=await r.json().catch(()=>({})); if(e&&e.error==='daily_limit'){ toast(LIMIT_MSG); return {mode:'limit',v:null}; } }
       if(r.ok){ const v=await r.json(); if(v&&!v.error) return {mode:'ai',v}; }
     }catch(e){}
     return {mode:'local',v:null};
   }
   let forcePreview=false;
-  const isMember=()=>!forcePreview&&!!(S.memberOk||claudeSample);
+  const isMember=()=>!forcePreview&&!!S.memberOk;
   const OFFER=`<div class="member">
       <p class="eyebrow">Membership</p>
       <h2>Hand her the chaos.</h2>
@@ -925,12 +925,12 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
       <ul>
         <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
         <li>Your inbox read for what truly needs you, with replies drafted in your voice</li>
-        <li>Gentle questions that settle an anxious mind</li>
+        <li>Quick questions that clear up anything unclear</li>
         <li>Your Galaxy from Life Design guiding every priority</li>
       </ul>
-      <p class="price">3 days free, then ${PRICE_LINE.charAt(0).toLowerCase()+PRICE_LINE.slice(1)}</p>
-      <p class="fine" style="margin-top:6px">${GUARANTEE}</p>
-      <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">Start my 3-day free trial</a>
+      <p class="price">${PRICE_LINE}</p>
+      ${GUARANTEE_HTML()}
+      <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">Join Feralina</a>
       <button class="btn mopen" type="button" aria-expanded="false">Already a member? Sign in</button>
       <div class="mtile" hidden>
         <p class="mtile-h">Welcome back.</p>
@@ -938,29 +938,18 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
         <input class="memail" type="email" inputmode="email" placeholder="Your email" aria-label="Your email" autocomplete="email">
         <button class="btn solid msend" type="button">Send my link</button>
         <p class="fine mnote" aria-live="polite"></p>
-        <details class="mcodebox"><summary class="fine">Have a member code instead?</summary>
-        <div class="addrow"><input class="mcode" placeholder="Member code" aria-label="Member code" autocomplete="off" autocapitalize="characters"><button class="btn mcheck" type="button">Unlock</button></div></details>
       </div>
     </div>`;
   function wireOffer(root){
-    root.querySelector('#joinBtn').href=TRIAL_URL;
+    root.querySelector('#joinBtn').href=JOIN_URL;
     const mo=root.querySelector('.mopen'), mt=root.querySelector('.mtile');
     mo.onclick=()=>{ mt.hidden=false; mo.hidden=true; mo.setAttribute('aria-expanded','true'); const i=mt.querySelector('.memail'); if(i) setTimeout(()=>i.focus(),30); };
     root.querySelector('.msend').onclick=async()=>{
       const email=root.querySelector('.memail').value.trim(), note=root.querySelector('.mnote');
       if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ note.textContent='Enter the email you used at checkout.'; return; }
       note.textContent='Sending…'; let ok=false;
-      try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'signin',email})}); ok=r.ok; }catch(e){}
-      note.textContent=ok?'If that email has a membership, your link is on its way. Check your inbox, and your spam folder too. New members, it can take up to 15 minutes after joining.':'Something went wrong. Try again in a moment.';
-    };
-    root.querySelector('.mcheck').onclick=async()=>{
-      const code=root.querySelector('.mcode').value.trim(), note=root.querySelector('.mnote');
-      if(!code){ note.textContent='Enter your code first.'; return; }
-      note.textContent='Checking…';
-      let ok=false;
-      try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':code},body:JSON.stringify({task:'check'})}); ok=r.ok; }catch(e){}
-      if(ok){ S.member=code; S.memberOk=true; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); }
-      else note.textContent='That code didn\u2019t work. Check your welcome email, or write to April.';
+      let st=0; try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'signin',email})}); ok=r.ok; st=r.status; }catch(e){}
+      note.textContent=ok?'If that email has a membership, your link is on its way. Check your inbox, and your spam folder too. New members, it can take up to 15 minutes after joining.':st===503?"We couldn't send your link just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.';
     };
   }
   function openSheet(){
@@ -981,59 +970,30 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),.field input,.fie
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
-  const CRISIS=/\b(kill myself|suicid|end it all|end my life|hurt myself|self[- ]harm|don'?t want to (be here|live))\b/i;
-  const ctx=()=>{ const R=rhythm(); return {date:today.toDateString(),ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]<=1).join(', ')||'not given',cycleTracked:!S.noCycle,capacity:capacity(),body:S.ns||'not checked in',feeling:S.feel||'not checked in',phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy,northStar:G.northStar,stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t),diet:(S.diet||[]).join(', ')||'not given',allergies:S.allergies||'none given',movement:S.fit&&S.fit.want!=='no'?{encouragement:S.fit.want,focus:(S.fit.goals||[]).join(', ')}:'no encouragement wanted',mostOverwhelmedBy:S.stress?{areas:(S.stress.areas||[]).join(', '),inHerWords:S.stress.text||''}:'not given',lifeDesign:G.dream?{incomeGoal:G.dream.incomeGoal||'',money:G.dream.money,wantsMoreOf:G.dream.moreOf,wantsLessOf:G.dream.lessOf,inspiration:G.dream.inspiration,idealDay:Object.values(G.dream.day||{}).filter(Boolean).join(' ').slice(0,1800)}:'not done yet',herPreferences:G.care||'not given'}; };
-
-  const sortPrompt=(text,c)=>`You are Feralina, a calm personal assistant for a woman whose mind runs fast and wide and can feel scattered or overwhelmed. Sort her brain dump so she feels lighter.
-Context: ${JSON.stringify(c)}
-Brain dump:
-"""${text}"""
-Return JSON only, with this shape:
-{"note":"one warm, plain sentence to her, no exclamation marks",
-"feeling":"overwhelmed|frustrated|sad|anxious|flat|none",
-"today":[{"t":"short action starting with a verb","why":"under 12 words","area":"AREA","find":[{"type":"TYPE","label":"2 to 4 words","q":"search words"}]}],
-"tomorrow":[{"t":"...","area":"AREA","find":[]}], "week":[{"t":"...","area":"AREA","find":[]}], "month":[{"t":"something for next month or later","area":"AREA","find":[]}], "waiting":[{"t":"...","area":"AREA"}], "ideas":[{"t":"...","area":"AREA","find":[]}],
-"worries":[{"t":"the worry, short, in her words","reframe":"one calm, true sentence, no toxic positivity","area":"AREA"}],
-"letgo":[{"t":"...","why":"under 12 words","area":"AREA"}],
-"meals":[{"name":"a specific recipe name","why":"under 10 words, e.g. 25 minutes, 35g protein","q":"recipe search words"}],
-"shopping":[{"item":"one thing to buy, short","q":"Amazon search words"}],
-"questions":[{"q":"a short clarifying question about something genuinely unclear in her dump, such as a missing day, who it is for, or which of two things she means","options":[{"label":"2 to 5 words","reply":"one or two warm, plain sentences"}]}]}
-Time buckets: "today" is only what must or truly should happen today; "tomorrow" is what belongs tomorrow; "week" is the rest of this week; "month" is next month or later. Use the date in Context to place things she ties to a day or date. If an item has no clear timing, ask about it in "questions" rather than guessing, and place your best guess meanwhile.
-AREA is one of: work, money, love, friends, family, body, travel, joy, future (ideas for someday go in future).
-TYPE is one of: recipe, shop, amazon, video, place, inspo, read. Add "find" only where a link would truly help her act (meals, lunches, dinners, groceries, things to buy, workouts, trips, booking appointments), at most 2 per item, otherwise an empty array. Tailor food and fitness searches to a woman in her ${c.ageGroup==='not given'?'stated life stage':c.ageGroup} (for example high-protein, strength training). "q" is plain search words, never a URL.
-If she says she has nothing on her mind, or writes filler like "I don't have anything in my head", ignore that line and sort only the real items. If there are no real items, return every list empty.
-Set "feeling" from what she actually says; use "none" if she doesn't express a feeling.
-Every meal and grocery idea must fit her diet (${c.diet}) and avoid her allergies (${c.allergies}). Where she is most overwhelmed (see mostOverwhelmedBy), lift that first and keep it light. If she mentions food, meals, lunch, dinner or having no time to cook, give exactly 3 "meals" that fit her energy today (quick and high-protein when she is low on bandwidth), otherwise an empty array. Put the key ingredients for those meals, plus anything else she says she needs to buy, in "shopping" (at most 12, pantry basics left out), otherwise an empty array.
-If cycleTracked is false, never mention periods, cycles, hormones or cycle phases; treat the phase only as her weekly rhythm.
-If herPreferences is given, honor it: use the tone in speakToHer, follow whenOverwhelmed when she sounds overloaded, never put tasks in protectedTime, suggest demanding work for atHerBest, and keep looksAfter and onHerMind in mind. Do not recite it back to her.
-Rules: "today" holds at most ${c.capacity} items: real deadlines first, then what serves her north star and the things that stay. Match the phase: avoid stacking draining tasks on low energy days. Anything matching what she is letting go of, or not hers to carry, goes in "letgo". Ideas never go in "today". Ask 2 or 3 questions, each with 2 or 3 options. Keep her words where you can. No em dashes. Never diagnose or give medical, legal or financial advice. If she says she is unsafe or wants to hurt herself, make the note ask her to call or text 988 now (US) or local emergency services.`;
-
-  const mailPrompt=text=>`You are Feralina, a calm executive assistant. Sort these pasted emails by what actually needs her.
-Emails:
-"""${text}"""
-Return JSON only: {"emails":[{"from":"sender name","email":"sender email address if shown, else empty","subject":"subject or a short summary","verdict":"today|week|read|notyours|unsub","why":"under 12 words","reply":"a short warm, direct reply in her voice if one is needed, else empty"}]}
-"today" only for real deadlines, money, or someone waiting on her. No em dashes. Never invent facts, dates or prices that are not in the email; leave a blank like [date] instead.`;
-
-  const VOICE='Calm, plain and warm. No exclamation marks, no em dashes, no hype, no toxic positivity. Never invent facts, dates, prices or names that were not given.';
-  const stepsPrompt=(t,c)=>`You are Feralina, a calm assistant for a woman whose mind runs fast and who freezes when a task feels too big. Break this task into steps small enough to start.
-Task: "${t}"
-Context: ${JSON.stringify(c)}
-Return JSON only: {"first":"one 2-minute action to start right now, starting with a verb","steps":[{"t":"a concrete step starting with a verb, under 12 words","min":5}]}
-3 to 5 steps in order, each with honest minutes. Match her energy today if the context shows it. ${VOICE}`;
-  const RW={no:'Say no kindly. Decline clearly in one or two sentences, protect the relationship, give no long excuse, offer an alternative only if natural.',short:'Make it about half as long. Keep every fact and ask.',warm:'Make it warmer and less stiff, still direct.',sure:'Make it confident. Remove hedging, apologies and filler like just, sorry, I think.',nudge:'Turn it into a short, friendly follow-up nudge for when they have not replied.'};
-  const rewritePrompt=(m,draft,how)=>`You are Feralina, writing an email reply in her voice.
-Email from: ${m.from}
-Subject: ${m.subject}
-What it is about: ${m.why}
-Current draft:
-"""${draft}"""
-Rewrite it: ${RW[how]}
-Return JSON only: {"reply":"the rewritten reply"}. ${VOICE} Leave a blank like [date] for anything unknown.`;
-  const decidePrompt=(q,c)=>`You are Feralina, a calm thinking partner for a woman who can spin on choices. Help her think this through without pressure.
-What she is weighing: "${q}"
-Context: ${JSON.stringify(c)}
-Return JSON only: {"options":[{"name":"short option name","gives":"what it gives her, under 14 words","costs":"what it costs her, under 14 words"}],"blindspot":"one thing she might be missing, one sentence","lean":"a gentle lean based on what she values in the context, one or two sentences, or empty if it truly depends on her","ask":"one question that would settle it","next":"one small next step starting with a verb"}
-2 or 3 options. If it is a worry, not a choice, the options are ways to respond to it. ${VOICE}`;
+  const CRISIS=/\b(kill(ing)? myself|suicid\w*|end it all|end it|end my life|hurt(ing)? myself|self[- ]harm\w*|don['’]?t want to (be here|live|wake up)|hopeless|no point (in )?(living|going on)|nobody would (notice|care) if i (was|were) gone|better off without me|can['’]?t go on|want to disappear|take my (own )?life|overdos\w*)\b/i;
+  // Health-related context leaves the device only if she said yes (S.shareHealth). Sample Galaxy data never does.
+  const hasHealthCtx=()=>!S.noCycle||!!S.ns||!!S.feel||!!String(S.allergies||'').trim()||!!(S.stress&&((S.stress.areas||[]).length||String(S.stress.text||'').trim()));
+  const ctx=()=>{
+    const c={date:today.toDateString(),ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]<=1).join(', ')||'not given',capacity:capacity(),diet:(S.diet||[]).join(', ')||'not given',movement:S.fit&&S.fit.want!=='no'?{encouragement:S.fit.want,focus:(S.fit.goals||[]).join(', ')}:'no encouragement wanted'};
+    if(G.source!=='sample') Object.assign(c,{northStar:G.northStar||'',stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t),lifeDesign:G.dream?{incomeGoal:G.dream.incomeGoal||'',money:G.dream.money,wantsMoreOf:G.dream.moreOf,wantsLessOf:G.dream.lessOf,inspiration:G.dream.inspiration,idealDay:Object.values(G.dream.day||{}).filter(Boolean).join(' ').slice(0,1800)}:'not done yet',herPreferences:G.care||'not given'});
+    if(S.shareHealth===true){
+      Object.assign(c,{cycleTracked:!S.noCycle,body:S.ns||'not checked in',feeling:S.feel||'not checked in',allergies:S.allergies||'none given',mostOverwhelmedBy:S.stress?{areas:(S.stress.areas||[]).join(', '),inHerWords:S.stress.text||''}:'not given'});
+      if(!S.noCycle){ const R=rhythm(); Object.assign(c,{phase:pname(R.key),phaseGoodFor:PH[R.key].good,phaseGoEasy:PH[R.key].easy}); }
+    }
+    return c; };
+  // One-time question before the first request that would carry health-related context.
+  function askShare(){
+    if(S.shareHealth===true||S.shareHealth===false||!hasHealthCtx()) return Promise.resolve();
+    return new Promise(done=>{ closeSheet();
+      const bg=sheetShell('Share your context?',`<h2 class="greet" style="margin-top:14px">Share your <em>context?</em></h2>
+        <p class="lede">When Feralina sorts, breaks down or helps you decide, your words go to OpenAI to be processed. She can also include your check-ins (how your body feels and how you are), your stress notes, your allergies and your rhythm dates, so the sort fits your day.</p>
+        <p class="fine">Include it, and those go along with each request. Keep it out, and they stay on this device. Either way, nothing is sold or used for ads, and you can change this any time under You. <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>
+        <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" id="shareno" style="flex:1">Keep it out</button><button class="btn solid" type="button" id="shareyes" style="flex:1">Include it</button></div>`);
+      const pick=v=>{ S.shareHealth=v; save(); closeSheet(); renderMe(); done(); };
+      bg.querySelector('#shareyes').onclick=()=>pick(true); bg.querySelector('#shareno').onclick=()=>pick(false);
+      bg.querySelector('#sheetX').onclick=()=>pick(false);
+    }); }
+  const LIMIT_MSG="You've used today's sorting. She'll be fresh again tomorrow.";
 
   /* on-device fallback sorter */
   function localSort(text){
@@ -1075,7 +1035,7 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     const R=rhythm(), P=PH[R.key], h=new Date().getHours();
     const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
     $('#greet').innerHTML=S.name?`${part}, <em>${esc(S.name)}</em>.`:`${part}.`;
-    $('#lede').textContent=P.line;
+    $('#lede').textContent='One clear head, one small step at a time.';
     $('#datechip').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
     $$('.state').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ns===S.ns)));
     const pr=$('#practice');
@@ -1087,12 +1047,11 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     $('#feelcard').innerHTML=S.feel?feelHTML(S.feel):'';
     $('#listwrap').hidden=!(S.list||[]).length; $('#shoplist').innerHTML=listHTML();
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
-    const bars=[1,2,3,4].map(i=>`<b class="${i<=P.e?'on':''}"></b>`).join('');
-    $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Week day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3><div class="meter" aria-label="Energy ${P.e} of 4">${bars}</div></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Go easy on</dt><dd>${esc(P.easy)}</dd></div></dl>`;
+    $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl>${RDISC}`;
     const cap=capacity(), open=S.moves.map((m,i)=>({...m,i})), shown=open.slice(0,cap), rest=open.slice(cap);
     $('#capnote').textContent=S.mailSample?'These are examples, so you can look around.':`Room for ${cap} ${cap===1?'move':'moves'} today.${S.ns?'':' Check in above and this adjusts to you.'}`;
     const li=m=>`<li class="move ${m.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${esc(m.t)}${linksHTML(m.f)}${m.d?'':`<button class="act ghost tiny" data-break="m:${m.i}" type="button">${m.steps?'Break it down again':'Break it down'}</button>`}${stepsHTML(m,`m:${m.i}`)}</span><button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
-    $('#moves').innerHTML=shown.length?shown.map(li).join(''):'<li class="empty">Nothing planned. That counts as a plan.</li>';
+    $('#moves').innerHTML=shown.length?shown.map(li).join(''):`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`;
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
     const tm=S.mails.filter(m=>m.verdict==='today');
     $('#todaymail').innerHTML=tm.length?tm.slice(0,3).map(m=>`<div class="item"><div><b>${esc(m.from)}</b><span>${esc(m.subject)}</span></div><button class="act" data-go="inbox" type="button">Open</button></div>`).join(''):'<p class="empty">Nothing needs you today.</p>';
@@ -1100,12 +1059,17 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     const mc=$('#movecard'); const fit=S.fit||{};
     if(fit.want&&fit.want!=='no'){
       const goals=(fit.goals&&fit.goals.length?fit.goals:['walking']), g=goals[today.getDate()%goals.length];
-      const vids=MOVE_VIDEOS[g]||MOVE_VIDEOS.walking, low=S.ns==='heavy'||S.ns==='frayed'||(rhythm().key==='m'&&!S.noCycle);
+      const vids=MOVE_VIDEOS[g]||MOVE_VIDEOS.walking, low=S.ns==='heavy'||S.ns==='frayed'; // from her own check-in only
       const pick=low?vids.gentle:vids.full; const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
-      mc.innerHTML=`<h2 class="sec">Move today</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A gentle one today. Your body has asked for kindness.':'Twenty minutes is plenty. You will feel it all afternoon.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
+      mc.innerHTML=`<h2 class="sec">Move today</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
     } else mc.innerHTML='';
     $('#close').value=S.close;
   }
+
+  /* ---------- Support card ---------- */
+  const crisisOn=()=>!!(S.yapOut&&S.yapOut.crisis&&!S.yapOut.showAnyway);
+  const CRISIS_CARD=withButton=>`<div class="crisis" role="alert"><p class="crisis-h"><b>You matter, and you don't have to carry this alone.</b></p><ul><li>US: <a href="tel:988">call</a> or <a href="sms:988">text</a> 988</li><li>UK and Ireland: Samaritans <a href="tel:116123">116 123</a></li><li>Elsewhere: your local emergency number, and <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></li></ul><p>If you'd like to talk with a licensed therapist, <a href="${THERAPY_URL}" target="_blank" rel="noopener">BetterHelp</a> offers online therapy.</p>${withButton?'<button class="btn small" data-showsort="1" type="button">Show my sort anyway</button>':''}</div>`;
+  const CRISIS_MINI=`<div class="crisis mini">Support is here any time: in the US call or text <a href="tel:988">988</a>, in the UK and Ireland call Samaritans on <a href="tel:116123">116 123</a>, elsewhere <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</div>`;
 
   /* ---------- Render: Yap ---------- */
   const BK=[['today','Today','var(--clay)'],['tomorrow','Tomorrow','#C28B5E'],['week','This week','var(--ochre)'],['month','Next month','#9C8B5A'],['waiting','Waiting on someone','var(--umber)'],['ideas','Ideas for your Galaxy','var(--moss)'],['worries','Worries, not tasks','#8E8475'],['letgo','You can let this go','#B5AA98']];
@@ -1118,8 +1082,16 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     else if(o.blank){
       out.innerHTML=`<div class="blank"><p class="note" style="margin:0 0 8px">Quiet in there? Lucky. Or it\u2019s hiding behind the dishes.</p><p>Tap one to start a sentence, then keep going.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}\u2026</button>`).join('')}</div></div>`;
     }
+    else if(o.crisis&&!o.showAnyway){
+      // She may be unsafe: only the support card, nothing else, until she asks for her sort.
+      const card=CRISIS_CARD(true);
+      out.innerHTML=S.sortedFrom==='today'?'':card;
+      $('#yapqout').innerHTML=S.sortedFrom==='today'?`<div class="todaysort">${card}</div>`:'';
+      return renderYapHist();
+    }
     else{
-      let h=`<p class="note">${esc(o.note||'')}</p>`;
+      let h=o.crisis?CRISIS_MINI:'';
+      h+=`<p class="note">${esc(o.note||'')}</p>`;
       if((o.questions||[]).length){
         h+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((q,qi)=>{
           const a=S.answers[qi];
@@ -1130,7 +1102,6 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
       if(0){
       }
       if(o.feeling&&FEEL[o.feeling]) h+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
-      if(o.crisis) h+=`<div class="crisis"><b>You matter, and you don't have to carry this alone.</b> If you might hurt yourself, call or text 988 now (US), or your local emergency number.</div>`;
       for(const [k,label,col] of BK){
         const arr=(o[k]||[]); if(!arr.length) continue;
         h+=`<div class="bucket bk-${k}"><h3><i style="background:${col}"></i>${label}</h3>`+arr.map((x,i)=>{
@@ -1149,6 +1120,7 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     renderYapHist();
   }
   function renderYapHist(){
+    document.body.classList.toggle('crisis-on',crisisOn());
     $('#yaphist').hidden=!S.yapHist.length;
     $('#yaphistlist').innerHTML=S.yapHist.map(x=>`<p>${esc(x.d)}: ${esc(x.t)}</p>`).join('');
   }
@@ -1246,10 +1218,10 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
 
   function renderRhythm(){
     const R=rhythm();
-    $('#rlede').textContent=`${S.noCycle?'Week day':'Day'} ${R.day} of ${R.len}. You are in your ${pname(R.key).toLowerCase()}${S.noCycle?'':' phase'}.`;
+    $('#rlede').textContent=S.noCycle?`Day ${R.day} of your four-week rhythm. This is your ${pname(R.key).toLowerCase()}.`:`Day ${R.day} of ${R.len}, from the dates you entered. This is your ${pname(R.key).toLowerCase()}.`;
     $('#wheel').innerHTML=wheelSVG(210,18,true);
-    $('#phases').innerHTML=R.r.map(([k,a,b])=>{const P=PH[k];return `<div class="card phase ${k===R.key?'now':''}" style="--c:${P.c}"><h3>${esc(pname(k))}${k===R.key?'<span class="nowtag">Now</span>':''}</h3><p class="days">Days ${a} to ${b}</p><dl class="kv" style="margin:0"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Go easy on</dt><dd>${esc(P.easy)}</dd></div></dl></div>`}).join('');
-    $('#nocycle').checked=S.noCycle; $('#start').value=S.start; $('#len').value=S.len; $('#lenfield').hidden=S.noCycle;
+    $('#phases').innerHTML=R.r.map(([k,a,b])=>{const P=PH[k];return `<div class="card phase ${k===R.key?'now':''}" style="--c:${P.c}"><h3>${esc(pname(k))}${k===R.key?'<span class="nowtag">Now</span>':''}</h3><p class="days">Days ${a} to ${b}</p><dl class="kv" style="margin:0"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl></div>`}).join('');
+    $('#trackdates').checked=!S.noCycle; $('#start').value=S.start; $('#len').value=S.len; $('#lenfield').hidden=S.noCycle;
     $('#startlbl').textContent=S.noCycle?'Start of your rhythm':'First day of your last period';
   }
   function renderMe(){
@@ -1257,9 +1229,11 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     ['rev','goal','sales','aud','leads'].forEach(k=>{ if(document.activeElement!==$('#'+k)) $('#'+k).value=S.biz[k]; });
     const pct=S.biz.goal>0?Math.min(100,Math.round(S.biz.rev/S.biz.goal*100)):0;
     $('#revbar').style.width=pct+'%'; $('#revnote').textContent=`${pct}% of your monthly goal`; $('#brave').value=S.brave;
+    $('#sharehealth').checked=S.shareHealth===true;
+    $('#sharenote').textContent=S.shareHealth===true?'On: these go along when you ask Feralina for help.':S.shareHealth===false?'Off: these stay on this device.':'You haven\u2019t chosen yet. Feralina will ask the first time it matters.';
   }
   // Preview mode: she can look around, but using anything opens the invitation.
-  const passThrough=t=>t.closest('.sheet-bg,.trialbar,.tabs,#memberCard,#achips,#whycenter,#gnote')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -1269,7 +1243,7 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     t.blur(); openSheet();
   },true);
   function renderMember(){
-    $('#trialbar').hidden=isMember(); $('#trialgo').onclick=openSheet;
+    $('#joinbar').hidden=isMember(); $('#joingo').onclick=openSheet;
     const c=$('#memberCard');
     if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
@@ -1381,15 +1355,17 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     if(!isMember()) return;
     const b=e.target.closest&&e.target.closest('[data-break],[data-rw],[data-decide],[data-decnext]'); if(!b) return;
     if(b.dataset.break){ const it=itemByKey(b.dataset.break); if(!it) return;
-      await busy(b,'Breaking it down…',async()=>{ const r=await askAI('steps',stepsPrompt(it.t,ctx()),{t:it.t}); const v=r.v;
+      await askShare();
+      await busy(b,'Breaking it down…',async()=>{ const r=await askAI('steps',{t:String(it.t).slice(0,2000),ctx:ctx()}); const v=r.v; if(r.mode==='limit') return;
         if(r.mode!=='ai'||!v||!Array.isArray(v.steps)||!v.steps.length){ toast('She could not reach her notes. Try again in a moment.'); return; }
         it.steps=v.steps.slice(0,6).map(x=>({t:String(x.t||''),min:+x.min||0,d:false})).filter(x=>x.t); it.first=String(v.first||''); save(); rerender(); }); }
     else if(b.dataset.rw){ const [i,how]=b.dataset.rw.split(':'); const m=S.mails[+i]; if(!m) return; const ta=document.querySelector(`[data-dr="${i}"]`); const draft=ta?ta.value:m.reply;
-      await busy(b,'Rewriting…',async()=>{ const r=await askAI('rewrite',rewritePrompt(m,draft,how),{how}); const v=r.v;
+      await busy(b,'Rewriting…',async()=>{ const r=await askAI('rewrite',{mail:{from:String(m.from||'').slice(0,200),subject:String(m.subject||'').slice(0,300),why:String(m.why||'').slice(0,300)},draft:String(draft).slice(0,2000),how}); const v=r.v; if(r.mode==='limit') return;
         if(r.mode!=='ai'||!v||!v.reply){ toast('She could not rewrite it just now. Try again.'); return; }
         m.prev=draft; m.reply=String(v.reply); save(); renderInbox(); toast('Rewritten. Your old version is one tap away.'); }); }
     else if(b.dataset.decide){ const key=b.dataset.decide; const q=key==='box'?String(S.decQ||'').trim():(itemByKey(key)||{}).t; if(!q){ toast('Tell her what you are weighing first.'); return; }
-      await busy(b,'Thinking it through…',async()=>{ const r=await askAI('decide',decidePrompt(q,ctx()),{q}); const v=r.v;
+      await askShare();
+      await busy(b,'Thinking it through…',async()=>{ const r=await askAI('decide',{q:String(q).slice(0,2000),ctx:ctx()}); const v=r.v; if(r.mode==='limit') return;
         if(r.mode!=='ai'||!v||!Array.isArray(v.options)){ toast('She could not think it through just now. Try again.'); return; }
         if(key==='box') S.decOut=v; else itemByKey(key).think=v; save(); renderYap(); }); }
     else if(b.dataset.decnext){ const key=b.dataset.decnext; const d=key==='box'?S.decOut:(itemByKey(key)||{}).think; if(!d||!d.next) return; S.moves.push({t:d.next,d:false,f:[]}); d.added=true; save(); rerender(); toast('Added to today.'); }
@@ -1399,26 +1375,31 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     if(!isMember()){ openSheet(); return false; }
     const text=stripFiller(raw);
     if(text.replace(/[^a-z]/gi,'').length<3){ S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
-    const label=b.textContent; b.disabled=true; b.textContent='Sorting\u2026';
-    const r=await askAI('sort',sortPrompt(text,ctx()),{text,ctx:ctx()});
+    if(!CRISIS.test(text)) await askShare(); // never hold the support card behind a question; without a yes, health context stays home
+    const label=b.textContent; b.disabled=true; b.textContent='Sorting…';
+    const r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
+    if(r.mode==='limit'){ b.disabled=false; b.textContent=label; return false; }
     let o=r.v&&typeof r.v==='object'?r.v:localSort(text);
+    // Her own words, or Feralina's reading of them: either one brings up the support card first.
+    const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
     ['today','tomorrow','week','month','waiting','ideas','worries','letgo','questions'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
     for(const k of ['today','tomorrow','week','month','waiting','ideas','worries','letgo']) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
-    if(!['today','tomorrow','week','month','waiting','ideas','worries','letgo'].some(k=>o[k].length)){ b.disabled=false; b.textContent=label; S.yapOut={blank:true}; save(); renderYap(); return true; }
+    if(!crisis&&!['today','tomorrow','week','month','waiting','ideas','worries','letgo'].some(k=>o[k].length)){ b.disabled=false; b.textContent=label; S.yapOut={blank:true}; save(); renderYap(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
     o.today=o.today.slice(0,Math.max(capacity(),1)+1);
     o.feeling=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text);
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));
-    if(o.feeling&&!S.feel){ S.feel=o.feeling; S.feelDate=iso(today); }
-    if(CRISIS.test(text)) o.crisis=true;
+    o.crisis=crisis; o.showAnyway=false; delete o.risk;
+    if(o.feeling&&!S.feel&&!crisis){ S.feel=o.feeling; S.feelDate=iso(today); }
     S.yapOut=o; S.answers={}; S.qtext={};
     if(!resort){ S.lastYap=text; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),t:text.slice(0,400)}); S.yapHist=S.yapHist.slice(0,5); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
     save(); b.disabled=false; b.textContent=label; renderModes(); renderYap(); renderToday(); renderGalaxy();
     return true;
   }
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; save(); renderYap(); renderToday(); });
   $('#yapgo').onclick=async()=>{ S.sortedFrom='yap'; if(await sortYap($('#yapgo'))) $('#yapout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
   $('#yapqgo').onclick=async()=>{ S.sortedFrom='today'; if(await sortYap($('#yapqgo'))) $('#yapqout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
   // answering her questions refines the sort
@@ -1448,7 +1429,8 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
     const text=$('#mailin').value.trim(); if(!text){ toast('Paste an email first.'); return; }
     if(!isMember()){ openSheet(); return; }
     const b=$('#mailgo'); b.disabled=true; b.textContent='Sorting…';
-    const r=await askAI('inbox',mailPrompt(text),{text});
+    const r=await askAI('inbox',{text:text.slice(0,20000)});
+    if(r.mode==='limit'){ b.disabled=false; renderModes(); return; }
     const v=(r.v&&Array.isArray(r.v.emails))?r.v:localMail(text);
     const ok=['today','week','read','notyours','unsub'];
     const fresh=v.emails.map(m=>({from:String(m.from||'Unknown'),email:String(m.email||''),subject:String(m.subject||''),verdict:ok.includes(m.verdict)?m.verdict:'week',why:String(m.why||''),reply:String(m.reply||'')}));
@@ -1469,11 +1451,12 @@ Return JSON only: {"options":[{"name":"short option name","gives":"what it gives
   $('#close').oninput=e=>{ S.close=e.target.value; save(); };
   $('#brave').oninput=e=>{ S.brave=e.target.value; save(); };
   $$('.kpi input').forEach(inp=>inp.oninput=()=>{ S.biz[inp.dataset.k]=Math.max(0,+inp.value||0); save(); renderMe(); });
-  $('#nocycle').onchange=e=>{ S.noCycle=e.target.checked; save(); renderAll(); };
+  $('#trackdates').onchange=e=>{ S.noCycle=!e.target.checked; save(); renderAll(); };
   $('#start').onchange=e=>{ if(e.target.value){ S.start=e.target.value; save(); renderAll(); toast('Rhythm updated.'); } };
   $('#len').onchange=e=>{ S.len=Math.min(40,Math.max(21,+e.target.value||28)); save(); renderAll(); };
   $('#name').oninput=e=>{ S.name=e.target.value.trim(); save(); renderToday(); };
   $('#calm').onchange=e=>{ S.calm=e.target.checked; save(); renderMe(); };
+  $('#sharehealth').onchange=e=>{ S.shareHealth=e.target.checked; save(); renderMe(); toast(S.shareHealth?'She\u2019ll include your context.':'Your context stays on this device.'); };
   $('#export').onclick=async()=>{ try{ await navigator.clipboard.writeText(JSON.stringify({dashboard:S,galaxy:G},null,2)); toast('Copied. Paste it somewhere safe.'); }catch(err){ toast('Copy is not available here.'); } };
   $('#reset').onclick=()=>{ const b=$('#reset'); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to clear'; setTimeout(()=>{ delete b.dataset.sure; b.textContent='Start fresh'; },3000); return; }
     try{ localStorage.removeItem(KEY); localStorage.removeItem(GKEY); }catch(err){}

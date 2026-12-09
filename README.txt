@@ -4,12 +4,21 @@ DEPLOY ON VERCEL
 1. Put this folder in a GitHub repo (or drag it into a new Vercel project).
 2. In Vercel > Settings > Environment Variables add:
    OPENAI_API_KEY = your OpenAI key
-   MEMBER_CODES   = the member codes you send in welcome emails, comma separated
-3. Deploy. Members enter their code under You > Membership to unlock sorting.
-   Without a code the app still works, using simpler on-device sorting.
+   RESEND_API_KEY = sends the sign-in links (without it, sign-in says it can't send)
+   SESSION_SECRET = a long random string
+   DATABASE_URL   = the Neon database (members, and the daily AI count)
+   Optional: AI_DAILY_LIMIT (AI calls per member per UTC day, default 80),
+   MEMBER_CODES with ALLOW_MEMBER_CODES=1 (backup codes; off by default).
+3. Deploy. Members sign in under You > Membership with the email they joined with.
+   Feralina's instructions to the AI live in api/ai.js; the app sends only her words.
 
-IN TRIAL_URL / PRICE_LINE (top of the script in index.html)
+JOIN_URL / PRICE_LINE (top of the script in index.html and design/index.html)
 Set these to your live Stan Store product and price.
+
+TESTS
+   node tests/api.test.mjs          (API, no network)
+   python3 tests/e2e.py [base_url]  (Playwright, against a local server that
+                                     mocks OpenAI and Resend)
 
 GMAIL REPLIES THROUGH ZAPIER (each member sets up her own)
 1. In Zapier, make a new Zap.
@@ -29,7 +38,7 @@ WHAT'S NEW IN v3
   maps, trip ideas. Food and fitness links are tailored to her age group
   (You > Your age group).
 - "How are you, really?" check-in on Today (Overwhelmed, Frustrated, Sad,
-  Anxious, Flat, Fine, actually), aware of her cycle phase. It also appears
+  Anxious, Flat, Fine, actually), with small practical things to try. It also appears
   automatically when a yap sounds overwhelmed, frustrated, sad, anxious or flat.
 - Galaxy: her name at the center, nine parts of life around it (Work, Money,
   Love, Friends, Family, Body, Travel, Joy, Future). Tap one to see and edit it.
