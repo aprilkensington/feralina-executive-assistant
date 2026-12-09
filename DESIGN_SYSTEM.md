@@ -63,6 +63,7 @@ These change only with the owner's explicit approval.
 - **Material direction:** embossed heavyweight cotton paper. Embossing belongs on to-do tiles and copy frames, not on scattered decorative ornaments.
 - **Navigation:** Today, Yap, Inbox, Galaxy, You.
 - **Galaxy:** the Galaxy in the Executive Assistant matches the one made in the Life Designer.
+- **Body check-in:** "How does your body feel?" stays on Today. Feralina uses the answer to size the day, without commentary on her body or feelings.
 - **Health and wellbeing:** no therapeutic, psychological or medical advice anywhere, in copy or in AI instructions. Where support fits, point to a licensed therapist (BetterHelp). Rhythm and cycle views carry: "Based on the dates you enter. General information, not medical advice." Cycle features are off unless she opts in.
 - **Commercial:** no free trial. The 30-day mental load guarantee reads the same everywhere as in `legal/refund.html`.
 - **Voice:** calm, plain, warm and occasionally witty, like a highly competent executive assistant. No exclamation marks, no em dashes, no productivity guilt, no forced intimacy.
@@ -90,3 +91,4 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | --- | --- | --- |
 | 2026-12-08 | Ultimate test, brand definition, design rules, five questions, protected assets and owner decisions | Approved |
 | 2026-12-08 | Quality benchmarks and three levels of luxury | Proposed, under evaluation |
+| 2026-12-08 | Keep the body check-in | Approved |
