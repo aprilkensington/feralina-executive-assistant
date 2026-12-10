@@ -120,7 +120,7 @@ with sync_playwright() as p:
     pg.click('#mccancel'); pg.click('[data-mcadd="icloud"]'); pg.wait_for_timeout(200)
     check(pg.locator('a[href="https://account.apple.com/account/manage"]').count() == 1, 'iCloud links straight to Apple to make the app password')
     pg.fill('#mcaddr', 'april@icloud.com'); pg.fill('#mcpass', 'nope-nope-nope-nope'); pg.click('#mcgo'); pg.wait_for_timeout(600)
-    check('app password' in pg.inner_text('#toast') and pg.locator('#mcaddr').is_visible(), 'a wrong password says what to check and keeps the form')
+    check('app password' in pg.inner_text('#mcerr') and pg.get_attribute('#mcerr', 'role') == 'alert' and pg.input_value('#mcaddr') == 'april@icloud.com', 'a wrong password says what to check, right under the field, and keeps what she typed')
     pg.fill('#mcpass', 'abcd-efgh-ijkl-mnop'); pg.click('#mcgo'); pg.wait_for_selector('#mails .mail', timeout=6000); pg.wait_for_timeout(400)
     t = pg.inner_text('#mails')
     check('Duke Energy' in t and 'Bill' in t and 'Mum' in t and 'Family' in t and 'pay by friday' in t.lower(), 'new iCloud mail arrives sorted: bill and family first, with what she needs to do')
@@ -129,7 +129,7 @@ with sync_playwright() as p:
     pg.click('[data-mf="rest"]'); check('Anthropologie' in pg.inner_text('#mails'), 'newsletters wait under Can wait')
     pg.reload(); pg.wait_for_timeout(800); view(pg, 'inbox'); pg.wait_for_timeout(800)
     check(pg.locator('#mails .mail').count() >= 1 and pg.locator('#mailconnect .on').count() == 1, 'stays connected after a reload, with no duplicates')
-    pg.click('#mcmanage'); pg.click('[data-mdis="icloud"]'); pg.wait_for_timeout(600)
+    pg.click('#mcmanage'); pg.click('[data-mdis="icloud"]'); check('Tap again' in pg.inner_text('#mailconnect') and pg.locator('#mailconnect .on').count() == 1, 'Remove asks once more first'); pg.click('[data-mdis="icloud"]'); pg.wait_for_timeout(600)
     check(pg.locator('#mailconnect [data-mcadd="icloud"]').count() == 1, 'Remove disconnects iCloud')
     pg.close()
     # Pre-launch review B1: a member at her daily limit, or whose sign-in ended, still gets the support card.

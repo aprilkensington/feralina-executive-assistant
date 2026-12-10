@@ -30,7 +30,7 @@ let ready = false;
 async function db() {
   const url = dbUrl(); if (!url) return null;
   const sql = neon(url);
-  if (!ready) { await sql.query('CREATE TABLE IF NOT EXISTS mail_links (member text NOT NULL, provider text NOT NULL, addr text, secret text NOT NULL, cursor text, PRIMARY KEY (member, provider))'); ready = true; }
+  if (!ready) { await sql.query('CREATE TABLE IF NOT EXISTS mail_links (member text NOT NULL, provider text NOT NULL, addr text, secret text NOT NULL, cursor text, PRIMARY KEY (member, provider))'); await sql.query('ALTER TABLE mail_links ADD COLUMN IF NOT EXISTS synced timestamptz'); ready = true; }
   return sql;
 }
 async function links(member) {
@@ -48,6 +48,27 @@ async function setCursor(member, provider, cursor) {
   if (sql) await sql.query('UPDATE mail_links SET cursor = $3 WHERE member = $1 AND provider = $2', [member, provider, cursor]);
   else { const l = (MEM.get(member) || new Map()).get(provider); if (l) l.cursor = cursor; }
 }
+async function lastSynced(member) {
+  const sql = await db();
+  if (sql) { const r = await sql.query('SELECT max(synced) AS t FROM mail_links WHERE member = $1', [member]); return r[0] && r[0].t ? +new Date(r[0].t) : 0; }
+  return Math.max(0, ...[...(MEM.get(member) || new Map()).values()].map(l => l.synced || 0));
+}
+async function markSynced(member) {
+  const sql = await db();
+  if (sql) await sql.query('UPDATE mail_links SET synced = now() WHERE member = $1', [member]);
+  else for (const l of (MEM.get(member) || new Map()).values()) l.synced = Date.now();
+}
+async function linkedMembers() {
+  const sql = await db();
+  if (sql) return (await sql.query('SELECT DISTINCT member FROM mail_links')).map(r => r.member);
+  return [...MEM.keys()].filter(m => (MEM.get(m) || new Map()).size);
+}
+async function revokeGoogle(l) {
+  const s = l && l.provider === 'gmail' && open(l.secret);
+  if (s && s.refresh) { try { await fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(s.refresh), { method: 'POST', signal: AbortSignal.timeout(5000) }); } catch (e) { console.error('mail: revoke', e.message); } }
+}
+// When her membership ends, her connection goes too: the Google access is given back and the password deleted.
+async function dropAll(member) { for (const l of await links(member)) { await revokeGoogle(l); await dropLink(member, l.provider); } }
 async function dropLink(member, provider) {
   const sql = await db();
   if (sql) await sql.query('DELETE FROM mail_links WHERE member = $1 AND provider = $2', [member, provider]);
@@ -60,16 +81,24 @@ const seal = obj => { const iv = crypto.randomBytes(12); const c = crypto.create
 const open = s => { try { const [iv, tag, e] = String(s).split('.').map(x => Buffer.from(x, 'base64url')); const d = crypto.createDecipheriv('aes-256-gcm', key(), iv); d.setAuthTag(tag); return JSON.parse(Buffer.concat([d.update(e), d.final()]).toString('utf8')); } catch (e) { return null; } };
 
 /* ---------- Gmail through Google sign-in (read-only) ---------- */
-const stateFor = member => { const p = b64(`gmail|${member}|${Date.now() + 15 * 60e3}`); return `${p}.${sign(p)}`; };
-function memberFromState(s) {
+// The sign-in is tied to the phone that started it: a nonce in an HttpOnly cookie, also inside the signed state,
+// and a PKCE verifier derived from it. A Google link someone else started can't connect her mail to their account.
+const COOKIE = 'fer_gmail';
+const verifierOf = nonce => crypto.createHmac('sha256', String(process.env.SESSION_SECRET)).update('pkce|' + nonce).digest('base64url');
+const stateFor = (member, nonce) => { const p = b64(`gmail|${member}|${Date.now() + 10 * 60e3}|${nonce}`); return `${p}.${sign(p)}`; };
+function fromState(s, cookieNonce) {
+  if (!process.env.SESSION_SECRET) return null;
   const [p, sg] = String(s || '').split('.');
-  if (!p || !sg || !safeEq(sign(p), sg)) return '';
-  const [kind, member, exp] = unb64(p).split('|');
-  return kind === 'gmail' && member && Date.now() < +exp ? member : '';
+  if (!p || !sg || !safeEq(sign(p), sg)) return null;
+  const [kind, member, exp, nonce] = unb64(p).split('|');
+  if (kind !== 'gmail' || !member || !(Date.now() < +exp) || !nonce || !cookieNonce || !safeEq(nonce, cookieNonce)) return null;
+  return { member, nonce };
 }
-const googleUrl = member => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+const cookieOf = req => { const m = String((req.headers || {}).cookie || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([A-Za-z0-9_-]+)')); return m ? m[1] : ''; };
+const googleUrl = (member, nonce) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
   client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: REDIRECT(), response_type: 'code', access_type: 'offline', prompt: 'consent',
-  scope: 'openid email https://www.googleapis.com/auth/gmail.readonly', include_granted_scopes: 'true', state: stateFor(member)
+  scope: 'openid email https://www.googleapis.com/auth/gmail.readonly', include_granted_scopes: 'true', state: stateFor(member, nonce),
+  code_challenge: crypto.createHash('sha256').update(verifierOf(nonce)).digest('base64url'), code_challenge_method: 'S256'
 });
 async function googleToken(body) {
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -87,7 +116,7 @@ function gText(p) {
   if (p.mimeType === 'text/html' && p.body && p.body.data) return Buffer.from(p.body.data, 'base64url').toString('utf8').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
   return '';
 }
-async function readGmail(link) {
+async function readGmail(link, deadline) {
   const sec = open(link.secret); if (!sec || !sec.refresh) throw Object.assign(new Error('reconnect'), { reconnect: true });
   let access;
   try { access = (await googleToken({ grant_type: 'refresh_token', refresh_token: sec.refresh })).access_token; }
@@ -95,26 +124,27 @@ async function readGmail(link) {
   const since = +link.cursor || (Date.now() - FIRST_DAYS * 864e5);
   const q = `in:inbox -category:promotions -category:social after:${Math.floor(since / 1000)}`;
   const H = { Authorization: `Bearer ${access}` };
-  const l = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=${PER_SYNC}&q=${encodeURIComponent(q)}`, { headers: H });
-  if (l.status === 401 || l.status === 403) throw Object.assign(new Error('reconnect'), { reconnect: true });
-  const ids = ((await l.json().catch(() => ({}))).messages || []).map(m => m.id);
-  const out = []; let newest = since;
-  for (const id of ids) {
-    const r = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=full`, { headers: H });
-    if (!r.ok) continue;
-    const m = await r.json();
-    const when = +m.internalDate || 0; if (when <= since) continue;
-    newest = Math.max(newest, when);
-    out.push({ id: 'g' + id, from: hdr(m.payload || {}, 'from'), subject: hdr(m.payload || {}, 'subject'), body: gText(m.payload) || m.snippet || '', when });
+  // Gmail lists newest first: gather every new id (up to 200), then read the oldest 15, so nothing is skipped.
+  let ids = [], page = '';
+  for (let i = 0; i < 4; i++) {
+    const l = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=50&q=${encodeURIComponent(q)}${page ? '&pageToken=' + page : ''}`, { headers: H, signal: AbortSignal.timeout(Math.max(2000, deadline - Date.now() - 30000)) });
+    if (l.status === 401 || l.status === 403) throw Object.assign(new Error('reconnect'), { reconnect: true });
+    const j = await l.json().catch(() => ({}));
+    ids.push(...(j.messages || []).map(m => m.id));
+    if (!j.nextPageToken) break; page = j.nextPageToken;
   }
-  return { mails: out, cursor: String(newest) };
+  const got = await Promise.all(ids.reverse().slice(0, PER_SYNC * 2).map(id => fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=full`, { headers: H, signal: AbortSignal.timeout(10000) }).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const fresh = got.filter(m => m && +m.internalDate > since).sort((a, b) => +a.internalDate - +b.internalDate).slice(0, PER_SYNC);
+  const out = fresh.map(m => ({ id: 'g' + m.id, from: hdr(m.payload || {}, 'from'), subject: hdr(m.payload || {}, 'subject'), body: gText(m.payload) || m.snippet || '', when: +m.internalDate }));
+  const newest = out.length ? out[out.length - 1].when : since;
+  return { mails: out, cursor: String(newest), more: ids.length > out.length };
 }
 
 /* ---------- iCloud Mail (or Gmail) over IMAP, with an app password ---------- */
 let imapFactory = async (o) => { const { ImapFlow } = await import('imapflow'); return new ImapFlow(o); };
 export const _setImap = f => { imapFactory = f; }; // tests only
 async function imapClient(provider, addr, pass) {
-  const c = await imapFactory({ host: IMAP_HOSTS[provider], port: 993, secure: true, auth: { user: addr, pass }, logger: false, socketTimeout: 20000 });
+  const c = await imapFactory({ host: IMAP_HOSTS[provider], port: 993, secure: true, auth: { user: addr, pass }, logger: false, socketTimeout: 15000, connectionTimeout: 10000, greetingTimeout: 8000 });
   await c.connect();
   return c;
 }
@@ -123,15 +153,17 @@ async function readImap(link) {
   let c;
   try { c = await imapClient(link.provider, link.addr, sec.pass); }
   catch (e) { if (e.authenticationFailed || /auth/i.test(String(e.responseText || e.message))) throw Object.assign(new Error('reconnect'), { reconnect: true }); throw e; }
-  const out = [];
+  const out = []; let more = false;
   let cur = {}; try { cur = JSON.parse(link.cursor || '{}'); } catch (e) { cur = {}; }
   try {
     const lock = await c.getMailboxLock('INBOX');
     try {
       const validity = String(c.mailbox && c.mailbox.uidValidity || '');
       const last = cur.v === validity ? +cur.u || 0 : 0;
-      let uids = await c.search({ since: new Date(Date.now() - FIRST_DAYS * 864e5) }, { uid: true }) || [];
-      uids = uids.filter(u => u > last).sort((a, b) => a - b).slice(-PER_SYNC);
+      // after the first look, everything since the last email she got, however long she's been away
+      let uids = await c.search(last ? { uid: `${last + 1}:*` } : { since: new Date(Date.now() - FIRST_DAYS * 864e5) }, { uid: true }) || [];
+      uids = uids.filter(u => u > last).sort((a, b) => a - b);
+      more = uids.length > PER_SYNC; uids = uids.slice(0, PER_SYNC);
       const { simpleParser } = await import('mailparser');
       let top = last;
       for (const uid of uids) {
@@ -139,13 +171,13 @@ async function readImap(link) {
         if (!m || !m.source) continue;
         const p = await simpleParser(m.source, { skipImageLinks: true, skipHtmlToText: false });
         const from = p.from && p.from.value && p.from.value[0] ? (p.from.value[0].name ? `${p.from.value[0].name} <${p.from.value[0].address}>` : p.from.value[0].address) : '';
-        out.push({ id: 'i' + uid, from, subject: p.subject || '', body: p.text || '', when: p.date ? +p.date : Date.now() });
+        out.push({ id: `i${validity}:${uid}`, from, subject: p.subject || '', body: p.text || '', when: p.date ? +p.date : Date.now() });
         top = Math.max(top, uid);
       }
       cur = { v: validity, u: Math.max(top, last) };
     } finally { lock.release(); }
   } finally { try { await c.logout(); } catch (e) { /* closing */ } }
-  return { mails: out, cursor: JSON.stringify(cur) };
+  return { mails: out, cursor: JSON.stringify(cur), more };
 }
 
 /* ---------- Feralina reads them once and keeps only a note ---------- */
@@ -164,7 +196,7 @@ function cleanNotes(v, mails) {
       category: MAIL_CATS.includes(x.category) ? x.category : 'other', verdict: VERDICTS.includes(x.verdict) ? x.verdict : 'read', when: m.when });
   }
   // anything the AI skipped still shows, by subject only (never the body)
-  for (const m of mails) if (!seen.has(m.id)) out.push({ id: m.id, from: clip(m.from.replace(/<[^>]*>/g, ''), 120), subject: clip(m.subject, 200), gist: '', needs: '', category: 'other', verdict: 'read', when: m.when });
+  for (const m of mails) if (!seen.has(m.id)) out.push({ id: m.id, from: clip(m.from.replace(/<[^>]*>/g, ''), 120), subject: clip(m.subject, 200), gist: '', needs: '', category: 'other', verdict: 'week', unsorted: true, when: m.when });
   return out;
 }
 
@@ -173,17 +205,29 @@ const qs = req => { try { return new URL(req.url || '', 'https://x').searchParam
 const back = (res, what) => { res.statusCode = 302; res.setHeader('Location', `${APP}/?mail=${what}`); res.end(); return res; };
 const view = l => ({ provider: l.provider, addr: l.addr || '' });
 
+const SYNC_GAP = () => +(process.env.MAIL_SYNC_GAP_MS ?? 60e3), IMAP_TRIES = 5;
 export default async function handler(req, res) {
-  // Google sends her back here after she signs in.
+  const deadline = Date.now() + 55e3;
   if (req.method === 'GET') {
     const q = qs(req);
+    // Daily sweep (Vercel Cron): connections of anyone whose membership has ended are removed.
+    if (q.get('sweep') === '1') {
+      const auth = String((req.headers || {}).authorization || '');
+      if (!process.env.CRON_SECRET || !safeEq(auth, `Bearer ${process.env.CRON_SECRET}`)) return res.status(401).json({ error: 'no' });
+      if (!storageOk()) return res.status(503).json({ error: 'storage_unavailable' });
+      let n = 0; for (const m of await linkedMembers()) if (!(await stillMember(m))) { await dropAll(m); n++; }
+      return res.status(200).json({ ok: true, removed: n });
+    }
+    // Google sends her back here after she signs in.
+    res.setHeader('Set-Cookie', `${COOKIE}=; Path=/api/mail; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
     if (q.get('error')) return back(res, 'cancelled');
-    const member = memberFromState(q.get('state'));
-    if (!member || !q.get('code') || !googleOn() || !storageOk()) return back(res, 'failed');
+    const st = fromState(q.get('state'), cookieOf(req));
+    if (!st || !q.get('code') || !googleOn() || !storageOk()) return back(res, 'failed');
+    if (!(await stillMember(st.member))) return back(res, 'failed');
     try {
-      const t = await googleToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT() });
+      const t = await googleToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT(), code_verifier: verifierOf(st.nonce) });
       if (!t.refresh_token || !String(t.scope || '').includes('gmail.readonly')) return back(res, 'noaccess');
-      await saveLink(member, { provider: 'gmail', addr: clip(emailOfIdToken(t.id_token), 200), secret: seal({ refresh: t.refresh_token }), cursor: '' });
+      await saveLink(st.member, { provider: 'gmail', addr: clip(emailOfIdToken(t.id_token), 200), secret: seal({ refresh: t.refresh_token }), cursor: '' });
       return back(res, 'gmail');
     } catch (e) { console.error('mail: google callback', e.message); return back(res, 'failed'); }
   }
@@ -192,18 +236,24 @@ export default async function handler(req, res) {
   const member = await memberFrom(req);
   if (!member) return res.status(401).json({ error: 'not a member' });
   if (!storageOk() || !process.env.SESSION_SECRET) return res.status(503).json({ error: 'storage_unavailable' });
+  // A backup code can be shared between people, so it can never hold someone's mailbox.
+  if (member.startsWith('code:') && process.env.MAIL_ALLOW_CODES !== '1') return res.status(403).json({ error: 'sign_in_with_email' });
 
   if (body.task === 'status') return res.status(200).json({ google: googleOn(), connected: (await links(member)).map(view) });
 
   if (body.task === 'google') {
     if (!googleOn()) return res.status(503).json({ error: 'google_off' });
-    return res.status(200).json({ url: googleUrl(member) });
+    const nonce = crypto.randomBytes(18).toString('base64url');
+    res.setHeader('Set-Cookie', `${COOKIE}=${nonce}; Path=/api/mail; Max-Age=600; HttpOnly; Secure; SameSite=Lax`);
+    return res.status(200).json({ url: googleUrl(member, nonce) });
   }
 
   if (body.task === 'imap') {
     const provider = body.provider === 'gmail' ? 'gmail' : 'icloud';
     const addr = clip(body.address, 200).toLowerCase(), pass = String(body.password || '').replace(/\s+/g, '').slice(0, 64);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr) || pass.length < 8) return res.status(400).json({ error: 'missing' });
+    // a few tries per quarter hour, so Apple or Google never lock her account for too many sign-ins
+    if (await countUse(`imaplogin:${member}:${Math.floor(Date.now() / 900e3)}`) > IMAP_TRIES) return res.status(429).json({ error: 'too_many_tries' });
     try { const c = await imapClient(provider, addr, pass); try { await c.logout(); } catch (e) { /* closing */ } }
     catch (e) { console.error('mail: imap login', provider, e.message); return res.status(400).json({ error: 'login_failed' }); }
     await saveLink(member, { provider, addr, secret: seal({ pass }), cursor: '' });
@@ -213,30 +263,39 @@ export default async function handler(req, res) {
   if (body.task === 'disconnect') {
     const provider = String(body.provider || '');
     const l = (await links(member)).find(x => x.provider === provider);
-    if (l && provider === 'gmail') { const s = open(l.secret); if (s && s.refresh) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(s.refresh), { method: 'POST' }).catch(() => {}); }
+    if (l) await revokeGoogle(l);
     await dropLink(member, provider);
     return res.status(200).json({ ok: true, connected: (await links(member)).map(view) });
   }
 
   if (body.task === 'sync') {
-    if (!(await stillMember(member))) return res.status(401).json({ error: 'not a member' });
+    if (!(await stillMember(member))) { await dropAll(member); return res.status(401).json({ error: 'not a member' }); }
     const all = await links(member);
-    const items = [], problems = [];
+    if (all.length && Date.now() - (await lastSynced(member)) < SYNC_GAP()) return res.status(200).json({ items: [], problems: [], connected: all.map(view), wait: true });
+    if (all.length) await markSynced(member);
+    const items = [], problems = []; let more = false;
     for (const l of all) {
+      if (deadline - Date.now() < 25e3) { more = true; break; } // the rest next time, rather than running out of time
       let got;
-      try { got = l.provider === 'gmail' && open(l.secret)?.refresh ? await readGmail(l) : await readImap(l); }
+      try { got = l.provider === 'gmail' && open(l.secret)?.refresh ? await readGmail(l, deadline) : await readImap(l); }
       catch (e) { console.error('mail: read', l.provider, e.message); problems.push({ provider: l.provider, reconnect: !!e.reconnect }); continue; }
+      more = more || !!got.more;
       if (got.mails.length) {
-        let notes;
-        let allowed = true;
+        let notes, allowed = true;
         for (let i = 0; i < got.mails.length; i++) if (await countUse('inbox:' + member) > inboxLimit()) { allowed = false; break; }
-        try { notes = allowed ? cleanNotes(await ask(sortPrompt(got.mails), { maxTokens: 3000, temperature: 0.3, timeoutMs: 40000 }), got.mails) : cleanNotes(null, got.mails); }
-        catch (e) { console.error('mail: ai', e.message); problems.push({ provider: l.provider, ai: true }); continue; } // cursor stays put, so she gets them next time
+        if (!allowed) problems.push({ provider: l.provider, limit: true });
+        try { notes = allowed ? cleanNotes(await ask(sortPrompt(got.mails), { maxTokens: 3000, temperature: 0.3, timeoutMs: Math.max(5e3, Math.min(40e3, deadline - Date.now() - 8e3)) }), got.mails) : cleanNotes(null, got.mails); }
+        catch (e) {
+          console.error('mail: ai', e.message);
+          // the same emails failing again and again (one odd email, say) are shown by subject so the rest aren't held up
+          if (await countUse(`mailfail:${member}:${l.provider}:${l.cursor || ''}`) < 3) { problems.push({ provider: l.provider, ai: true }); continue; }
+          notes = cleanNotes(null, got.mails);
+        }
         items.push(...notes.map(n => ({ ...n, src: l.provider })));
       }
       await setCursor(member, l.provider, got.cursor);
     }
-    return res.status(200).json({ items, problems, connected: all.map(view) });
+    return res.status(200).json({ items, problems, more, connected: all.map(view) });
   }
   return res.status(400).json({ error: 'unknown task' });
 }
