@@ -460,8 +460,9 @@ body.locked{overflow:hidden}
 
 /* add a document or photo: paperclip for files, camera for photos */
 .docadd{display:flex;align-items:center;gap:8px;margin:10px 2px 0;color:var(--ink-soft)}
-.docadd .docgo{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#FCFAF5;font-size:20px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.7)}
+.docadd .docgo{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#FCFAF5;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.7)}
 .docadd .docgo:active{transform:scale(.96)}
+.docadd .docgo svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--ink)}
 .docadd .docgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .docadd .dochint{font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding-left:2px}
 .docadd.busy .docgo{opacity:.55;pointer-events:none}
@@ -498,7 +499,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files">📎</button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one">📷</button><span class="dochint">Add a document or photo: a return, a booking, an appointment letter</span></div>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo: a return, a booking, an appointment letter</span></div>
       <div id="yapqout"></div>
 
       <h2 class="sec">How does your body feel?</h2>
@@ -565,7 +566,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files">📎</button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one">📷</button><span class="dochint">Add a document or photo: a return, a booking, an appointment letter</span></div>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo: a return, a booking, an appointment letter</span></div>
       <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>

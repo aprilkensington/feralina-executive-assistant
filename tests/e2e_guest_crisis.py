@@ -191,7 +191,7 @@ with sync_playwright() as p:
     # Paperclip and camera (2026-12-10): 📎 opens files (PDF), 📷 opens photos or the camera.
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True})
     view(pg, 'yap'); sec = 'section[data-view=yap] '
-    check(pg.locator(sec + '.docgo[data-pick=file]').inner_text().strip() == '📎' and pg.locator(sec + '.docgo[data-pick=photo]').inner_text().strip() == '📷', 'the paperclip and camera buttons are there')
+    check(pg.locator(sec + '.docgo[data-pick=file] svg').count() == 1 and pg.locator(sec + '.docgo[data-pick=photo] svg').count() == 1, 'the paperclip and photo icons are there')
     check(pg.get_attribute('#docfile', 'accept') == 'application/pdf,.pdf' and pg.get_attribute('#docphoto', 'accept') == 'image/*', 'the paperclip opens files, the camera opens photos')
     for pick, want in (('file', 'docfile'), ('photo', 'docphoto')):
         with pg.expect_file_chooser() as fc: pg.click(sec + f'.docgo[data-pick={pick}]')
