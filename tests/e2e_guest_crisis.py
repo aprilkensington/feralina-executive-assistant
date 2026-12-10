@@ -152,7 +152,7 @@ with sync_playwright() as p:
     from PIL import Image
     Image.new('RGB', (900, 1200), 'white').save('/tmp/feralina_doc_test.jpg')
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
-    view(pg, 'yap'); pg.click('#view-yap .docgo, section[data-view=yap] .docgo'); pg.wait_for_timeout(300)
+    view(pg, 'yap'); pg.click('section[data-view=yap] .docgo[data-pick=photo]'); pg.wait_for_timeout(300)
     check(pg.locator('.sheet-bg').count() == 1, 'a guest who taps add a document sees membership')
     pg.close()
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'appts': []})
@@ -187,6 +187,19 @@ with sync_playwright() as p:
     view(pg, 'yap'); pg.fill('#yap', "I want to die"); pg.click('#yapgo'); pg.wait_for_timeout(800)
     pg.set_input_files('#docfile', ['/tmp/feralina_doc_test.jpg']); pg.wait_for_timeout(2500)
     check('988' in main_text(pg) and pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2')).yapOut.crisis") is True, 'adding a document never removes the support card')
+    pg.close()
+    # Paperclip and camera (2026-12-10): 📎 opens files (PDF), 📷 opens photos or the camera.
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True})
+    view(pg, 'yap'); sec = 'section[data-view=yap] '
+    check(pg.locator(sec + '.docgo[data-pick=file]').inner_text().strip() == '📎' and pg.locator(sec + '.docgo[data-pick=photo]').inner_text().strip() == '📷', 'the paperclip and camera buttons are there')
+    check(pg.get_attribute('#docfile', 'accept') == 'application/pdf,.pdf' and pg.get_attribute('#docphoto', 'accept') == 'image/*', 'the paperclip opens files, the camera opens photos')
+    for pick, want in (('file', 'docfile'), ('photo', 'docphoto')):
+        with pg.expect_file_chooser() as fc: pg.click(sec + f'.docgo[data-pick={pick}]')
+        got = pg.evaluate("e=>e.id", fc.value.element.element_handle()) if hasattr(fc.value.element, 'element_handle') else pg.evaluate("e=>e.id", fc.value.element)
+        check(got == want, f'tapping {pick} opens the right picker ({got})')
+    with pg.expect_file_chooser() as fc: pg.click(sec + '.docgo[data-pick=photo]')
+    fc.value.set_files(['/tmp/feralina_doc_test_d.jpg']); pg.wait_for_timeout(2500)
+    check('From Zara returns slip' in pg.inner_text('#yapout'), 'a photo chosen with the camera button is read and sorted')
     pg.close()
     b.close()
 print(f"{passed} passed, {failed} failed")

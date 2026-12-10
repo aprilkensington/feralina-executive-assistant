@@ -458,10 +458,12 @@ body.locked{overflow:hidden}
 #calcard summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #appts .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
 
-/* add a document or photo */
-.docadd{margin:8px 2px 0;font-size:15px;color:var(--ink-soft)}
-.docadd .docgo{font-size:15px;min-height:44px;padding:0 2px;font-weight:600}
-.docadd .dochint{display:block;font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;margin-top:-6px;padding-left:2px}
+/* add a document or photo: paperclip for files, camera for photos */
+.docadd{display:flex;align-items:center;gap:8px;margin:10px 2px 0;color:var(--ink-soft)}
+.docadd .docgo{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#FCFAF5;font-size:20px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.7)}
+.docadd .docgo:active{transform:scale(.96)}
+.docadd .docgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.docadd .dochint{font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding-left:2px}
 .docadd.busy .docgo{opacity:.55;pointer-events:none}
 .bucket .due{display:block;font-size:13.5px;font-weight:600;margin-top:3px;color:var(--acc,#561611)}
 .bucket .yx{display:block;font-size:13.5px;min-height:36px;padding:0;margin-top:2px;color:var(--ink-soft)}
@@ -496,7 +498,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, an appointment letter</span></p>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files">📎</button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one">📷</button><span class="dochint">Add a document or photo: a return, a booking, an appointment letter</span></div>
       <div id="yapqout"></div>
 
       <h2 class="sec">How does your body feel?</h2>
@@ -563,8 +565,9 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <p class="docadd"><button class="link docgo" type="button">or add a document or photo</button><span class="dochint">a return, a booking, an appointment letter</span></p>
-      <input type="file" id="docfile" accept="image/*,application/pdf" multiple hidden aria-hidden="true" tabindex="-1">
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files">📎</button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one">📷</button><span class="dochint">Add a document or photo: a return, a booking, an appointment letter</span></div>
+      <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
+      <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
       <div id="yapout"></div>
       <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
@@ -1164,7 +1167,7 @@ body.locked{overflow:hidden}
     const all=[...(list||[])], files=all.slice(0,6); if(!files.length) return; if(all.length>6) toast('I’ll read the first six. Add the rest after.');
     if(files.some(f=>!/^image\//.test(f.type)&&f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name||''))){ toast('Add a photo or a PDF.'); return; }
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
-    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); const g=e.querySelector('.docgo'); g.disabled=true; g.textContent=files.length>1?`Reading your ${files.length} pages…`:'Reading your document…'; const h=e.querySelector('.dochint'); if(h) h.textContent='Read once, never stored. This takes a few seconds.'; });
+    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=true); const h=e.querySelector('.dochint'); if(h) h.textContent=(files.length>1?`Reading your ${files.length} pages…`:'Reading your document…')+' Read once, never stored.'; });
     try{
       const out=[]; let total=0;
       for(const f of files){
@@ -1182,7 +1185,7 @@ body.locked{overflow:hidden}
       if(!r.ok){ toast('Feralina couldn’t read that just now. Try again in a moment.'); return; }
       fileDocument(v);
     }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
-    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); const g=e.querySelector('.docgo'); g.disabled=false; g.textContent='or add a document or photo'; const h=e.querySelector('.dochint'); if(h) h.textContent='a return, a booking, an appointment letter'; }); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent='Add a document or photo: a return, a booking, an appointment letter'; }); }
   }
   function fileDocument(v){
     if(v&&v.nothing_yet){ toast('Nothing to do in that one yet. Add it again when the date arrives.'); return; }
@@ -1209,8 +1212,11 @@ body.locked{overflow:hidden}
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-yx]'); if(!t||!S.yapOut) return; const [k,i]=t.dataset.yx.split(':'); const arr=S.yapOut[k]; if(!arr||!arr[+i]) return;
     const prev=JSON.stringify(S.yapOut); arr.splice(+i,1); save(); renderYap(); renderToday(); undoToast('Removed from your sort.',()=>{ S.yapOut=JSON.parse(prev); save(); renderYap(); renderToday(); }); });
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.docgo'); if(!b||docBusy) return;
-    if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; } const f=$('#docfile'); f.value=''; f.click(); });
+    if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
+    // 📎 opens her Files (PDFs, straight to the file browser); 📷 opens Photo Library, Take Photo or Choose File
+    const f=b.dataset.pick==='photo'?$('#docphoto'):$('#docfile'); f.value=''; f.click(); });
   $('#docfile').addEventListener('change',e=>addDocument(e.target.files));
+  $('#docphoto').addEventListener('change',e=>addDocument(e.target.files));
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
   S.gmailSeen=Array.isArray(S.gmailSeen)?S.gmailSeen:[];
   async function intakeCall(task,extra){ try{ const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
