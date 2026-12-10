@@ -9,13 +9,14 @@
 
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { memberFrom, safeEq, dbUrl, isMember, codeOk, APP } from './ai.js';
+import { memberFrom, safeEq, dbUrl, memberStatus, countUse, APP } from './ai.js';
 
 export const config = { maxDuration: 30 };
 
-const stillMember = m => m.startsWith('code:') ? codeOk(m.slice(5)) : isMember(m);
 const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u001F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const MAX_REMINDERS = 100, MAX_SUBS = 6, MAX_AHEAD = 400 * 864e5;
+const MAX_REMINDERS = 100, MAX_SUBS = 6, MAX_AHEAD = 400 * 864e5, QSTASH_AHEAD = 6.9 * 864e5, ADDS_A_DAY = 60, TESTS_AN_HOUR = 5;
+// only real push services: Apple, Google (Chrome, Android), Mozilla, Microsoft
+const PUSH_HOSTS = /^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)\//;
 const pushOn = () => !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
 const qstashOn = () => !!process.env.QSTASH_TOKEN;
 
@@ -42,9 +43,9 @@ async function subsOf(member) {
 async function addSub(member, sub) {
   const sql = await db();
   if (sql) {
-    await sql.query('INSERT INTO push_subs (endpoint, member, keys) VALUES ($1,$2,$3) ON CONFLICT (endpoint) DO UPDATE SET member = $2, keys = $3, added = now()', [sub.endpoint, member, JSON.stringify(sub.keys)]);
+    await sql.query('INSERT INTO push_subs (endpoint, member, keys) VALUES ($1,$2,$3) ON CONFLICT (endpoint) DO UPDATE SET keys = $3, added = now() WHERE push_subs.member = $2', [sub.endpoint, member, JSON.stringify(sub.keys)]);
     await sql.query('DELETE FROM push_subs WHERE member = $1 AND endpoint NOT IN (SELECT endpoint FROM push_subs WHERE member = $1 ORDER BY added DESC LIMIT $2)', [member, MAX_SUBS]);
-  } else MEM.subs.set(sub.endpoint, { ...sub, member });
+  } else { const o = MEM.subs.get(sub.endpoint); if (!o || o.member === member) MEM.subs.set(sub.endpoint, { ...sub, member }); }
 }
 async function dropSub(endpoint, member) {
   const sql = await db();
@@ -70,6 +71,16 @@ async function delRem(id, member) {
   const sql = await db();
   if (sql) await sql.query('DELETE FROM reminders WHERE id = $1 AND member = $2', [id, member]);
   else { const r = MEM.rem.get(id); if (r && r.member === member) MEM.rem.delete(id); }
+}
+async function claim(id) {
+  const sql = await db();
+  if (sql) return (await sql.query('UPDATE reminders SET sent = true WHERE id = $1 AND sent = false RETURNING id', [id])).length > 0;
+  const r = MEM.rem.get(id); if (!r || r.sent) return false; r.sent = true; return true;
+}
+async function unscheduled() {
+  const sql = await db();
+  if (sql) return (await sql.query("SELECT id, member, t, at FROM reminders WHERE sent = false AND coalesce(msg, '') = '' AND at > now() + interval '1 minute' AND at < now() + interval '6 days 20 hours' LIMIT 500"));
+  return [...MEM.rem.values()].filter(r => !r.sent && !r.msg && Date.parse(r.at) > Date.now() + 60e3 && Date.parse(r.at) < Date.now() + QSTASH_AHEAD);
 }
 async function dueRem() {
   const sql = await db();
@@ -109,15 +120,16 @@ async function notify(member, payload) {
 }
 async function deliver(r) {
   if (!r || r.sent) return 0;
-  if (!(await stillMember(r.member))) { await dropMember(r.member); return 0; }
-  const n = await notify(r.member, { title: 'Feralina', body: r.t, tag: 'r-' + r.id, url: '/?remind=' + r.id });
-  await putRem({ ...r, sent: true });
-  return n;
+  const st = await memberStatus(r.member);
+  if (st === false) { await dropMember(r.member); return 0; }
+  if (st === null) return 0; // can't tell right now: the next check sends it
+  if (!(await claim(r.id))) return 0;
+  return notify(r.member, { title: 'Feralina', body: r.t, tag: 'r-' + r.id, url: '/?remind=' + r.id });
 }
 
 /* ---------- QStash: calls us back at the reminder's time ---------- */
 async function schedule(r) {
-  if (!qstashOn()) return '';
+  if (!qstashOn() || Date.parse(r.at) > Date.now() + QSTASH_AHEAD) return '';
   try {
     const dest = `${APP}/api/remind?deliver=${encodeURIComponent(r.id)}`;
     const q = await fetch(`${process.env.QSTASH_URL || 'https://qstash.upstash.io'}/v2/publish/${dest}`, {
@@ -141,15 +153,14 @@ export function qstashOk(sig, rawBody, url) {
   let c; try { c = JSON.parse(Buffer.from(p, 'base64url').toString()); } catch (e) { return false; }
   const now = Date.now() / 1000;
   if (c.iss !== 'Upstash' || !(c.exp > now) || (c.nbf && c.nbf > now + 60)) return false;
-  if (url && c.sub && c.sub !== url) return false;
+  if (!url || c.sub !== url) return false;
   const bh = crypto.createHash('sha256').update(rawBody || '').digest('base64url');
   return String(c.body || '').replace(/=+$/, '') === bh;
 }
 
-const rawOf = req => typeof req.body === 'string' ? req.body : req.body ? JSON.stringify(req.body) : '';
 const parse = req => { try { return typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) { return {}; } };
 const qs = req => { try { return new URL(req.url || '', 'https://x').searchParams; } catch (e) { return new URLSearchParams(); } };
-const okSub = s => s && typeof s === 'object' && /^https:\/\/[^\s]{10,900}$/.test(String(s.endpoint || '')) && s.keys && /^[A-Za-z0-9_-]{40,200}$/.test(String(s.keys.p256dh || '')) && /^[A-Za-z0-9_-]{10,100}$/.test(String(s.keys.auth || ''));
+const okSub = s => s && typeof s === 'object' && /^https:\/\/[^\s]{10,900}$/.test(String(s.endpoint || '')) && PUSH_HOSTS.test(String(s.endpoint)) && s.keys && /^[A-Za-z0-9_-]{40,200}$/.test(String(s.keys.p256dh || '')) && /^[A-Za-z0-9_-]{10,100}$/.test(String(s.keys.auth || ''));
 
 export default async function handler(req, res) {
   const q = qs(req);
@@ -160,17 +171,20 @@ export default async function handler(req, res) {
     if (!process.env.CRON_SECRET || !safeEq(String((req.headers || {}).authorization || ''), `Bearer ${process.env.CRON_SECRET}`)) return res.status(401).json({ error: 'no' });
     let sent = 0, removed = 0;
     if (pushOn()) for (const r of await dueRem()) sent += await deliver(r);
-    for (const m of await membersWithData()) if (!(await stillMember(m))) { await dropMember(m); removed++; }
+    let booked = 0; for (const r of await unscheduled()) { const msg = await schedule(r); if (msg) { await putRem({ ...r, sent: false, msg }); booked++; } }
+    for (const m of await membersWithData()) if ((await memberStatus(m)) === false) { await dropMember(m); removed++; }
     await tidy();
-    return res.status(200).json({ ok: true, sent, removed });
+    return res.status(200).json({ ok: true, sent, removed, booked });
   }
 
   // QStash, at the reminder's time.
   if (req.method === 'POST' && q.get('deliver')) {
     const sig = (req.headers || {})['upstash-signature'];
-    if (!qstashOk(sig, rawOf(req), `${APP}/api/remind?deliver=${encodeURIComponent(q.get('deliver'))}`)) return res.status(401).json({ error: 'bad signature' });
+    const did = String(q.get('deliver')).slice(0, 40);
+    // the body we sent is exactly {"id":"…"}; hashing that (not the re-parsed body) keeps the check exact
+    if (!qstashOk(sig, JSON.stringify({ id: did }), `${APP}/api/remind?deliver=${encodeURIComponent(did)}`)) return res.status(401).json({ error: 'bad signature' });
     if (!pushOn()) return res.status(200).json({ ok: false });
-    const r = await getRem(String(q.get('deliver')).slice(0, 40));
+    const r = await getRem(did);
     if (r && Date.parse(r.at) > Date.now() + 120e3) return res.status(200).json({ ok: true, early: true }); // a moved reminder has its own callback
     return res.status(200).json({ ok: true, sent: await deliver(r) });
   }
@@ -190,6 +204,7 @@ export default async function handler(req, res) {
   if (body.task === 'unsubscribe') { if (body.endpoint) await dropSub(String(body.endpoint).slice(0, 1000), member); return res.status(200).json({ ok: true }); }
   if (body.task === 'test') {
     if (!pushOn()) return res.status(503).json({ error: 'push_off' });
+    if (await countUse(`pushtest:${member}:${Math.floor(Date.now() / 3600e3)}`) > TESTS_AN_HOUR) return res.status(429).json({ error: 'slow down' });
     const n = await notify(member, { title: 'Feralina', body: 'This is how your reminders will look.', tag: 'test', url: '/' });
     return res.status(200).json({ ok: true, sent: n });
   }
@@ -198,6 +213,7 @@ export default async function handler(req, res) {
     const t = clip(body.t, 140), at = Date.parse(String(body.at || ''));
     if (!t || !Number.isFinite(at)) return res.status(400).json({ error: 'missing' });
     if (at < Date.now() - 60e3 || at > Date.now() + MAX_AHEAD) return res.status(400).json({ error: 'bad_time' });
+    if (await countUse('remadd:' + member) > ADDS_A_DAY) return res.status(429).json({ error: 'slow down' });
     const mine = await listRem(member);
     const id = /^[A-Za-z0-9_-]{6,40}$/.test(String(body.id || '')) ? String(body.id) : crypto.randomBytes(9).toString('base64url');
     const old = await getRem(id);

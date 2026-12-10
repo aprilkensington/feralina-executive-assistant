@@ -30,8 +30,13 @@ ok(r.status === 503, 'a phone cannot register until push is switched on');
 process.env.VAPID_PUBLIC_KEY = 'BPUB'; process.env.VAPID_PRIVATE_KEY = 'priv';
 r = await call({ task: 'subscribe', sub: { endpoint: 'http://evil', keys: {} } }, A);
 ok(r.status === 400, 'a malformed subscription is refused');
+r = await call({ task: 'subscribe', sub: { ...SUB, endpoint: 'https://evil.example.com/push/abc123' } }, A);
+ok(r.status === 400, 'only real push services (Apple, Google, Mozilla, Microsoft) are accepted');
 r = await call({ task: 'subscribe', sub: SUB }, A);
 ok(r.status === 200, 'her phone registers for reminders');
+await call({ task: 'subscribe', sub: SUB }, B);
+r = await call({ task: 'test' }, B);
+ok(r.json.sent === 0, 'another member cannot take over her phone');
 r = await call({ task: 'test' }, A);
 ok(r.json.sent === 1 && pushes[0].payload.body.includes('reminders will look'), 'a test notification reaches her phone');
 
@@ -49,6 +54,8 @@ ok(r.json.items.length === 1, 'another member cannot remove her reminder');
 process.env.QSTASH_TOKEN = 'qt'; process.env.QSTASH_CURRENT_SIGNING_KEY = 'sigkey'; process.env.QSTASH_NEXT_SIGNING_KEY = 'next';
 r = await call({ task: 'add', t: 'Take the cake out', at: soon }, A);
 const id2 = r.json.id, qc = qcalls[0];
+const far = await call({ task: 'add', t: 'Renew passport', at: new Date(Date.now() + 30 * 864e5).toISOString() }, A);
+ok(far.json.scheduled === false, 'more than a week ahead waits for the daily check to book it (QStash free plan: 7 days)');
 ok(r.json.scheduled && qc.url.includes('/v2/publish/https://assistant.aprilkensington.com/api/remind?deliver=' + id2) && +qc.opts.headers['Upstash-Not-Before'] === Math.floor(Date.parse(soon) / 1000), 'with QStash, it is booked for the exact minute');
 
 const jwt = (claims, key = 'sigkey') => { const h = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'), p = Buffer.from(JSON.stringify(claims)).toString('base64url'); return `${h}.${p}.${crypto.createHmac('sha256', key).update(`${h}.${p}`).digest('base64url')}`; };
@@ -79,4 +86,7 @@ await call({ task: 'subscribe', sub: { ...SUB, endpoint: SUB.endpoint + 'x' } },
 process.env.MEMBER_CODES = 'CODEB';
 r = await call(null, { authorization: 'Bearer cs' }, 'GET', '/api/remind?sweep=1');
 ok(r.json.removed >= 1, 'when membership ends, her reminders and phones are deleted');
+process.env.MEMBER_CODES = 'CODEA,CODEB'; await call({ task: 'subscribe', sub: { ...SUB, endpoint: SUB.endpoint + 'y' } }, A);
+let lim = 0; for (let i = 0; i < 6; i++) { const t = await call({ task: 'test' }, A); if (t.status === 429) lim++; }
+ok(lim >= 1, 'test notifications are limited, so nobody can spam a phone');
 console.log(`\n${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

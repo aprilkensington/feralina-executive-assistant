@@ -9,7 +9,7 @@
 
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, SAFETY, APP, isMember, codeOk, MAIL_RULES, MAIL_CATS } from './ai.js';
+import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, SAFETY, APP, isMember, codeOk, memberStatus, MAIL_RULES, MAIL_CATS } from './ai.js';
 
 export const config = { maxDuration: 60 };
 
@@ -215,7 +215,7 @@ export default async function handler(req, res) {
       const auth = String((req.headers || {}).authorization || '');
       if (!process.env.CRON_SECRET || !safeEq(auth, `Bearer ${process.env.CRON_SECRET}`)) return res.status(401).json({ error: 'no' });
       if (!storageOk()) return res.status(503).json({ error: 'storage_unavailable' });
-      let n = 0; for (const m of await linkedMembers()) if (!(await stillMember(m))) { await dropAll(m); n++; }
+      let n = 0; for (const m of await linkedMembers()) if ((await memberStatus(m)) === false) { await dropAll(m); n++; } // unknown (database hiccup): leave it
       return res.status(200).json({ ok: true, removed: n });
     }
     // Google sends her back here after she signs in.
@@ -269,7 +269,7 @@ export default async function handler(req, res) {
   }
 
   if (body.task === 'sync') {
-    if (!(await stillMember(member))) { await dropAll(member); return res.status(401).json({ error: 'not a member' }); }
+    { const st = await memberStatus(member); if (st !== true) { if (st === false) await dropAll(member); return res.status(st === false ? 401 : 503).json({ error: st === false ? 'not a member' : 'try_again' }); } }
     const all = await links(member);
     if (all.length && Date.now() - (await lastSynced(member)) < SYNC_GAP()) return res.status(200).json({ items: [], problems: [], connected: all.map(view), wait: true });
     if (all.length) await markSynced(member);

@@ -48,6 +48,17 @@ async function isMember(email) {
   } catch (e) { console.error('member check', e.message); return false; }
 }
 
+// true / false, or null when the member list can't be read right now. Clean-ups only act on a clear false,
+// so a short database outage never deletes anyone's reminders or email connection.
+async function memberStatus(m) {
+  if (!m) return false;
+  if (m.startsWith('code:')) return codeOk(m.slice(5));
+  if (admins().includes(m)) return true;
+  const url = dbUrl(); if (!url) return false;
+  try { const rows = await neon(url).query("SELECT status FROM lda_members WHERE email = $1 LIMIT 1", [m]); return !!rows[0] && String(rows[0].status || '').toLowerCase() === 'active'; }
+  catch (e) { console.error('member check', e.message); return null; }
+}
+
 // Everything that goes into an HTML email body passes through h().
 const h = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -170,7 +181,7 @@ const unmark = s => String(s ?? '').replace(/<<<|>>>/g, '');
 const wrap = (tag, s) => `<<<BEGIN ${tag}>>>\n${unmark(s)}\n<<<END ${tag}>>>`;
 
 // The only context keys the Assistant's ctx() produces, and how far each may run.
-const CTX_STR = ['date', 'ageGroup', 'wantsHelpWith', 'moreOf', 'lessOf', 'body', 'feeling', 'phase', 'phaseGoodFor', 'phaseGoEasy', 'northStar', 'diet', 'allergies'];
+const CTX_STR = ['date', 'now', 'ageGroup', 'wantsHelpWith', 'moreOf', 'lessOf', 'body', 'feeling', 'phase', 'phaseGoodFor', 'phaseGoEasy', 'northStar', 'diet', 'allergies'];
 const CTX_ARR = ['stays', 'waits', 'goes'];
 const SUB = {
   movement: { str: ['encouragement', 'focus'] },
@@ -218,7 +229,7 @@ Return JSON only, with this shape:
 Set "risk" to true if anything in her brain dump suggests she may be unsafe or may harm herself, directly or indirectly (for example hopelessness, feeling others would be better off without her, saying goodbye, giving things away, wanting to disappear). Otherwise false. When risk is true, keep the note short and kind, with no jokes.
 Time buckets: "today" is only what must or truly should happen today; "tomorrow" is what belongs tomorrow; "week" is the rest of this week; "month" is next month or later. Use the date in her context to place things she ties to a day or date. If an item has no clear timing, ask about it in "questions" rather than guessing, and place your best guess meanwhile.
 AREA is one of: work, money, love, friends, family, body, travel, joy, future (ideas for someday go in future).
-"remember" holds things she may want to look up later: birthdays, appointments with a day or time, names, phone numbers, addresses, dates, a code she'll need (never passwords, card or account numbers). Only what she said; empty array if nothing. "remind" only when she asks to be reminded ("remind me", "don't let me forget at 3"); use the date in her context to work out the day, 9:00 if she gives no time; otherwise an empty array.
+"remember" holds things she may want to look up later: birthdays, appointments with a day or time, names, phone numbers, addresses, dates, a code she'll need (never passwords, card or account numbers). Only what she said; empty array if nothing. "remind" only when she asks to be reminded ("remind me", "don't let me forget at 3"); work out the day and time from "now" in her context (her local date and time): "in an hour" is an hour after now, and a time that has already passed today means tomorrow; 9:00 if she gives no time; otherwise an empty array.
 TYPE is one of: recipe, shop, amazon, video, place, inspo, read, call. Use "call" when she needs to phone a business or office (a doctor, dentist, school, vet, pharmacy, airline, council): q is the name and town if she gave them plus "phone number". Add "find" only where a link would truly help her act (meals, lunches, dinners, groceries, things to buy, workouts, trips, booking appointments), at most 2 per item, otherwise an empty array. Changing, rebooking or cancelling an existing flight, hotel or booking is "travel" and its only link is the company's manage-booking page (type "read", q like "Icelandair manage booking"); never trip ideas or Pinterest for those. Supplies for guests, toiletries and household restocks are "family" (home), not "body". Labels are 2 to 4 whole words. Tailor food and fitness searches to a woman in her ${c.ageGroup && c.ageGroup !== 'not given' ? c.ageGroup : 'stated life stage'}. "q" is plain search words, never a URL.
 If she says she has nothing on her mind, or writes filler like "I don't have anything in my head", ignore that line and sort only the real items. If there are no real items, return every list empty.
 Set "feeling" only from a feeling she names herself; use "none" if she doesn't name one. Don't read feelings into her words. Exhaustion she names ("so tired I can't think", "I don't feel like myself") is \"flat\"; feeling she is failing is \"overwhelmed\". A feeling is never a task: put it in no list, only in \"feeling\". Baby, feeding, vaccinations, postnatal appointments and her partner's absence are home and family or body, never work.
@@ -388,4 +399,4 @@ export default async function handler(req, res) {
 }
 
 // Shared with /api/inbox (Gmail intake through Zapier).
-export { ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk, MAIL_CATS, MAIL_RULES };
+export { ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk, memberStatus, MAIL_CATS, MAIL_RULES };

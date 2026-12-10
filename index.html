@@ -411,6 +411,14 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
 .mail .needs{font-size:14px;margin-top:4px}
 .mailpaste{margin-top:22px}
+:is(#appts,#reminders) .appt .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink-soft);flex:none;margin:-8px -8px -8px auto;cursor:pointer}
+.addmore{margin-top:8px}
+.addmore summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.addmore summary::-webkit-details-marker{display:none}
+.pushnote .btn,#remadd .btn,#apptadd .btn{min-height:44px}
+.links a{min-height:32px}
+.links a[href^="tel:"]{font-weight:600}
+.links a[href^="tel:"]::after{content:none}
 .recall{margin-top:18px}
 .recall h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 4px}
 .recall form input{flex:1;min-width:0;min-height:44px;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
@@ -901,7 +909,8 @@ body.locked{overflow:hidden}
   const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}"${x.type==='tel'?'':' target="_blank" rel="noopener"'}>${esc(x.label)}</a>`).join('')}</div>`:'';
   // a number she told Feralina before turns "call the dentist" into a Call button
   const CALL_RX=/\b(call|ring|phone)\b/i, PLACE_RX=/\b(doctor|dr\.?|dentist|pediatrician|paediatrician|gp|clinic|office|surgery|hospital|vet|pharmacy|school|nursery|daycare|airline|insurance|bank|council|landlord|plumber|electrician|salon|spa|restaurant)\b/i;
-  function phoneFor(t){ const l=String(t||'').toLowerCase(); for(const m of (S.memory||[])) if(m.phone&&m.who&&m.who.length>2&&l.includes(m.who.toLowerCase())) return m; return null; }
+  const rxEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  function phoneFor(t){ for(const m of (S.memory||[])) if(m.phone&&m.who&&m.who.length>2&&new RegExp('\\b'+rxEsc(m.who)+'\\b','i').test(String(t||''))) return m; return null; }
   function withCall(t,f){ f=f||[]; if(f.some(x=>x.type==='tel')) return f; const m=phoneFor(t); if(m) return [{type:'tel',label:wordCut('Call '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2);
     if(CALL_RX.test(t)&&PLACE_RX.test(t)&&!f.some(x=>x.type==='call')) return [{type:'call',label:'Find the number',q:String(t).replace(/^\s*(call|ring|phone)\s+/i,'')+' phone number'}].concat(f).slice(0,2);
     return f; }
@@ -1134,7 +1143,7 @@ body.locked{overflow:hidden}
   // Health-related context leaves the device only if she said yes (S.shareHealth). Sample Galaxy data never does.
   const hasHealthCtx=()=>!S.noCycle||!!S.ns||!!S.feel||!!String(S.allergies||'').trim()||!!(S.stress&&((S.stress.areas||[]).length||String(S.stress.text||'').trim()));
   const ctx=()=>{
-    const c={date:today.toDateString(),ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]<=1).join(', ')||'not given',capacity:capacity(),diet:(S.diet||[]).join(', ')||'not given',movement:S.fit&&S.fit.want!=='no'?{encouragement:S.fit.want,focus:(S.fit.goals||[]).join(', ')}:'no encouragement wanted'};
+    const nw=new Date(), c={date:today.toDateString(),now:`${nw.toLocaleDateString('en-US',{weekday:'long'})} ${iso(nw)}T${String(nw.getHours()).padStart(2,'0')}:${String(nw.getMinutes()).padStart(2,'0')}`,ageGroup:S.age||'not given',wantsHelpWith:(S.focus||[]).join(', ')||'not given',moreOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]>=4).join(', ')||'not given',lessOf:Object.keys(S.closeness||{}).filter(k=>S.closeness[k]<=1).join(', ')||'not given',capacity:capacity(),diet:(S.diet||[]).join(', ')||'not given',movement:S.fit&&S.fit.want!=='no'?{encouragement:S.fit.want,focus:(S.fit.goals||[]).join(', ')}:'no encouragement wanted'};
     if(G.source!=='sample') Object.assign(c,{northStar:G.northStar||'',stays:G.items.filter(x=>x.s==='stays').map(x=>x.t),waits:G.items.filter(x=>x.s==='waits').map(x=>x.t),goes:G.items.filter(x=>x.s==='goes').map(x=>x.t),lifeDesign:G.dream?{incomeGoal:G.dream.incomeGoal||'',money:G.dream.money,wantsMoreOf:G.dream.moreOf,wantsLessOf:G.dream.lessOf,inspiration:G.dream.inspiration,idealDay:Object.values(G.dream.day||{}).filter(Boolean).join(' ').slice(0,1800)}:'not done yet',herPreferences:G.care||'not given'});
     if(S.shareHealth===true){
       Object.assign(c,{cycleTracked:!S.noCycle,body:S.ns||'not checked in',feeling:S.feel||'not checked in',allergies:S.allergies||'none given',mostOverwhelmedBy:S.stress?{areas:(S.stress.areas||[]).join(', '),inHerWords:S.stress.text||''}:'not given'});
@@ -1329,18 +1338,18 @@ body.locked{overflow:hidden}
   function notesForRecall(){ const L=[];
     for(const m of (S.memory||[])) L.push(`${m.k}: ${m.kind}${m.who?' ('+m.who+')':''}: ${m.t}${m.date?' on '+m.date:''}${m.time?' at '+m.time:''}${m.phone?' phone '+m.phone:''}`);
     for(const a of (S.appts||[])) L.push(`appointment: ${a.t} on ${a.date}${a.time?' at '+a.time:''}${a.where?' ('+a.where+')':''}`);
-    for(const y of (S.yapHist||[])) L.push(`${y.k||y.d}: she yapped: ${y.t}`);
+    for(const y of (S.yapHist||[]).slice(0,20)) L.push(`${y.k||y.d}: she yapped: ${y.t}`);
     return L.join('\n').slice(0,12000); }
   function localRecall(q){
-    const stop=new Set('when what where who is was the a an my of did i tell you about for at on to do does whats what\'s s'.split(' '));
+    const stop=new Set('when what where who is was the a an my of did i tell you about for at on to do does whats what\'s s number phone birthday appointment date time day address call his her their its'.split(' '));
     const words=String(q).toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/s$/,''));
     if(!words.length) return null;
     const score=t=>{ const l=String(t).toLowerCase(); return words.reduce((n,w)=>n+(l.includes(w)?1:0),0); };
     let best=null;
-    for(const m of (S.memory||[])){ const sc=score([m.t,m.who,m.kind].join(' ')); if(sc&&(!best||sc>best.sc)) best={sc,a:`${m.t}${m.date&&!m.t.includes(m.date)?' ('+niceDate(m.date)+')':''}${m.time?' at '+m.time:''}${m.phone&&!m.t.includes(m.phone)?' · '+m.phone:''}`,said:m.k}; }
+    for(const m of (S.memory||[])){ const sc=score([m.t,m.who].join(' ')); if(sc>=words.length&&(!best||sc>best.sc)) best={sc,a:`${m.t}${m.date&&!m.t.includes(m.date)?' ('+niceDate(m.date)+')':''}${m.time?' at '+m.time:''}${m.phone&&!m.t.includes(m.phone)?' · '+m.phone:''}`,said:m.k}; }
     if(best) return best;
     for(const y of (S.yapHist||[])) for(const bit of String(y.t).split(/\n+|(?<=[.!?,;])\s+/)){ const sc=score(bit); if(sc&&(!best||sc>best.sc)) best={sc,a:bit.trim(),said:y.k||y.d}; }
-    return best&&best.sc>=Math.min(2,words.length)?best:null; }
+    return best&&best.sc>=words.length?best:null; } // every name word she asked about must be there
   const niceDate=d=>{ if(MD_RX.test(d)){ const [m,dd]=d.split('-').map(Number); return new Date(2000,m-1,dd).toLocaleDateString(undefined,{month:'long',day:'numeric'}); } const x=new Date(d+'T12:00'); return isNaN(x)?d:x.toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'}); };
   const saidWhen=k=>YMD_RX.test(k||'')?new Date(k+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):String(k||'');
   $('#recallform').addEventListener('submit',async e=>{ e.preventDefault(); const q=$('#recallq').value.trim(), out=$('#recallout'); if(!q){ $('#recallq').focus(); return; }
@@ -1350,24 +1359,26 @@ body.locked{overflow:hidden}
     if(isMember()){ out.innerHTML='<p class="ans fine">Thinking back…</p>'; const r=await askAI('recall',{q,notes:notesForRecall(),today:iso(today)});
       if(r.mode==='limit'||r.mode==='auth'){ out.innerHTML=''; return; }
       if(r.mode==='ai'&&r.v){ ans=r.v.found&&r.v.answer?{a:String(r.v.answer),said:String(r.v.said||'')}:{none:true}; } }
-    if(!ans||ans.none){ const l=localRecall(q); if(l) ans=l; }
+    if(!ans){ const l=localRecall(q); if(l) ans=l; } // only when Feralina couldn't answer at all, never over her "not found"
     out.innerHTML=ans&&!ans.none?`<p class="ans">${esc(ans.a)}${ans.said?`<small>You told her ${esc(saidWhen(ans.said))}.</small>`:''}</p>`:'<p class="ans">She doesn’t have that yet. Yap it once and she’ll remember.</p>'; });
 
   // ---------- Reminders, with a notification on her phone ----------
   const remWhen=at=>{ const d=new Date(at); if(isNaN(d)) return at; const k=iso(d), t=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); return k===iso(new Date())?t:k===iso(new Date(Date.now()+DAY))?'tomorrow '+t:d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' '+t; };
+  document.addEventListener('toggle',e=>{ const d=e.target, k={remaddw:'rem',apptaddw:'appt'}[d.id]; if(k){ FORMS[k]=d.open; } },true);
   const remDay=at=>{ const d=new Date(at), k=iso(d); return k===iso(new Date())?'':k===iso(new Date(Date.now()+DAY))?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
   const pushUI={key:null,scheduled:false,sub:null,busy:false};
   const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   async function remCall(task,extra){ try{ const r=await fetch('/api/remind',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
   const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'[b&63]).join('');
-  async function addReminder(t,atLocal){ const d=new Date(atLocal); if(!t||isNaN(d)) return null;
+  async function addReminder(t,atLocal,roll){ const d=new Date(atLocal); if(!t||isNaN(d)) return null;
+    if(roll&&d.getTime()<Date.now()-60e3&&Date.now()-d.getTime()<DAY) d.setDate(d.getDate()+1); // "at 3", said at 4: tomorrow at 3
     S.reminders=Array.isArray(S.reminders)?S.reminders:[];
     const norm=x=>String(x).toLowerCase().trim(); if(S.reminders.some(r=>norm(r.t)===norm(t)&&Math.abs(Date.parse(r.at)-d.getTime())<60e3)) return null;
     const r={id:newId(),t:String(t).slice(0,140),at:d.toISOString(),sent:false,shown:false,synced:false}; S.reminders.push(r); S.reminders=S.reminders.slice(-150);
     if(isMember()){ const x=await remCall('add',{id:r.id,t:r.t,at:r.at}); r.synced=!!x.ok; }
     save(); renderReminders(); return r; }
-  async function setReminders(list){ const out=[]; for(const x of (list||[]).slice(0,5)){ if(!x||!x.t||!x.at) continue; const r=await addReminder(String(x.t),String(x.at)); if(r) out.push({t:r.t,at:r.at}); } return out; }
+  async function setReminders(list){ const out=[]; for(const x of (list||[]).slice(0,5)){ if(!x||!x.t||!x.at) continue; const r=await addReminder(String(x.t),String(x.at),true); if(r) out.push({t:r.t,at:r.at}); } return out; }
   async function removeReminder(id){ const prev=(S.reminders||[]).slice(); S.reminders=prev.filter(r=>r.id!==id); save(); renderReminders(); if(isMember()) remCall('remove',{id});
     undoToast('Reminder removed.',()=>{ S.reminders=prev; save(); renderReminders(); const r=prev.find(x=>x.id===id); if(r&&isMember()) remCall('add',{id:r.id,t:r.t,at:r.at}); }); }
   function pushState(){
@@ -1377,12 +1388,12 @@ body.locked{overflow:hidden}
       return isIOS&&!standalone()?`<p class="pushnote">To get a buzz on your iPhone, add Feralina to your Home Screen: tap the Share button, then <b>Add to Home Screen</b>. Open her from there and turn on notifications.</p>`:`<p class="pushnote">This browser can’t show notifications. Feralina shows your reminders here when the app is open.</p>`;
     if(Notification.permission==='denied') return `<p class="pushnote">Notifications are turned off for Feralina. Turn them on in your phone’s Settings, under Notifications.</p>`;
     if(Notification.permission==='granted'&&pushUI.sub) return `<p class="pushnote">Notifications are on for this phone. <button class="link" type="button" id="pushtest">Send a test</button></p>`;
-    return `<p class="pushnote">Get a notification at the time, even when Feralina is closed.<br><button class="btn solid small" type="button" id="pushon" ${pushUI.busy?'disabled':''}>Turn on notifications</button></p>`; }
+    return `<p class="pushnote">Get a notification at the time, even when Feralina is closed. Reminders show on your lock screen, so keep private ones vague.<br><button class="btn solid small" type="button" id="pushon" ${pushUI.busy?'disabled':''}>Turn on notifications</button></p>`; }
   function renderReminders(){ const el=$('#reminders'); if(!el) return; const now=Date.now();
     const list=(S.reminders||[]).filter(r=>!r.sent&&Date.parse(r.at)>now-6*3600e3).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
     const def=new Date(now+3600e3); def.setMinutes(0,0,0);
     el.innerHTML=(list.length?list.map(r=>`<div class="appt rem"><time datetime="${esc(r.at)}">${esc(new Date(r.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b>${remDay(r.at)?`<small>${esc(remDay(r.at))}</small>`:''}</div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
-      +`<form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form>`+pushState();
+      +`<details class="addmore" id="remaddw"${formOpen('rem')?' open':''}><summary class="link">Add a reminder</summary><form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form></details>`+(list.length||(S.reminders||[]).length?pushState():'');
     const on=$('#pushon'); if(on) on.onclick=turnOnPush; const tst=$('#pushtest'); if(tst) tst.onclick=async()=>{ const r=await remCall('test'); toast(r.ok&&r.v.sent?'Sent. It should arrive in a moment.':'Couldn’t send a test just now.'); }; }
   document.addEventListener('submit',async e=>{ if(e.target.id!=='remadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), d=String(f.get('date')||''), tm=String(f.get('time')||'09:00');
     if(!t){ toast('Add what to remind you of.'); e.target.querySelector('[name=t]').focus(); return; }
@@ -1407,12 +1418,12 @@ body.locked{overflow:hidden}
       const before=JSON.stringify(S.reminders||[]);
       for(const r of (S.reminders||[])) if(!r.synced&&!r.sent&&Date.parse(r.at)>Date.now()){ const x=await remCall('add',{id:r.id,t:r.t,at:r.at}); r.synced=!!x.ok; }
       const l=await remCall('list'); if(l.ok&&Array.isArray(l.v.items)){ const mine=new Map((S.reminders||[]).map(r=>[r.id,r]));
-        for(const x of l.v.items){ const r=mine.get(x.id); if(r){ r.sent=r.sent||x.sent; r.at=x.at; r.t=x.t; } else (S.reminders=S.reminders||[]).push({...x,shown:x.sent,synced:true}); } }
+        for(const x of l.v.items){ const r=mine.get(x.id); if(r){ r.sent=r.sent||x.sent; r.shown=r.shown||x.sent; r.at=x.at; r.t=x.t; } else (S.reminders=S.reminders||[]).push({...x,shown:x.sent,synced:true}); } }
       if(JSON.stringify(S.reminders||[])!==before) save(); } // only when something changed, so it never writes over newer changes
     renderReminders(); }
   // While the app is open, a due reminder shows right away (and as a notification if she allowed them).
   function dueCheck(){ const now=Date.now(); let n=0;
-    for(const r of (S.reminders||[])){ if(r.shown||Date.parse(r.at)>now) continue; r.shown=true; n++;
+    for(const r of (S.reminders||[])){ if(r.shown||r.sent||Date.parse(r.at)>now) continue; r.shown=true; n++;
       if(now-Date.parse(r.at)<6*3600e3){ toast('Reminder: '+r.t); if(!pushUI.sub&&'Notification' in window&&Notification.permission==='granted') swReg().then(g=>g&&g.showNotification('Feralina',{body:r.t,tag:'r-'+r.id,icon:'/icon-180.png'})).catch(()=>{}); } }
     if(n){ save(); renderReminders(); } }
   setInterval(dueCheck,30000);
@@ -1511,6 +1522,7 @@ body.locked{overflow:hidden}
   // ---------- Appointments: her own calendar (Google or Apple link) plus ones she adds here ----------
   S.appts=Array.isArray(S.appts)?S.appts:[];
   const apptTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  var FORMS={}; function formOpen(k){ return !!(FORMS&&FORMS[k]); } // an add form she opened stays open while Today redraws
   function apptList(){
     const now=new Date(), end=new Date(now.getTime()+7*DAY), out=[];
     for(const e of (S.calEvents||[])){ const st=new Date(e.start); if(isNaN(st)) continue; const en=new Date(e.end||e.start);
@@ -1533,7 +1545,7 @@ body.locked{overflow:hidden}
     for(const a of list){ const l=label(a.day); if(l!==last){ h+=`<p class="aday">${esc(l)}</p>`; last=l; }
       h+=`<div class="appt"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
-    h+=`<form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form>`;
+    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary class="link">Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
     el.innerHTML=h; }
   document.addEventListener('submit',e=>{ if(e.target.id!=='apptadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), date=String(f.get('date')||'');
@@ -1828,6 +1840,7 @@ body.locked{overflow:hidden}
       row('Allergies or foods you avoid','allergies',`<input data-kf="allergies" maxlength="160" aria-labelledby="kh-allergies" value="${esc(S.allergies||'')}">`,!!S.allergies),
       row('Movement','fit',chips('fitWant',[['yes','Keep me moving'],['gentle','Gently, now and then'],['no','Not right now']],fit.want?[fit.want]:[],'fit')+(fit.want&&fit.want!=='no'?`<div style="margin-top:8px">${chips('fitGoals',MOVES,fit.goals||[],'fit')}</div>`:''),!!fit.want),
       row('Where you feel most overwhelmed','stress',chips('stress',STRESS.map(x=>[x,x]),st.areas||[])+`<textarea data-kf="stressText" rows="2" maxlength="400" aria-label="What stresses you most right now" placeholder="What stresses you most right now (optional)" style="margin-top:8px">${esc(st.text||'')}</textarea>`,!!((st.areas||[]).length||st.text)),
+      row('What she remembers from your yaps','memory',`<p class="fine" style="margin:0">${(S.memory||[]).length?`${(S.memory||[]).length} ${(S.memory||[]).length===1?'thing':'things'}, like ${esc((S.memory||[]).slice(0,3).map(m=>m.who||m.t).join(', '))}. Kept on this phone.`:'Nothing yet. Birthdays, appointments, names and numbers you yap are kept here, on this phone.'}</p>`,!!((S.memory||[]).length||(S.yapHist||[]).length)),
       row('Gmail through Zapier','zap',`<p class="fine" style="margin:0">${S.zap?'Connected. Change the webhook under Gmail below.':'Not connected. Set it up under Gmail below.'}</p>`,!!S.zap),
       row('Sharing your context','share',chips('share',[['yes','Include it'],['no','Keep it out']],sh===true?['yes']:sh===false?['no']:[])+(sh!==true&&sh!==false?'<p class="fine" style="margin:6px 0 0">Not chosen yet. Feralina will ask the first time it matters.</p>':''),sh===true||sh===false)
     ].join(''); }
@@ -1841,7 +1854,7 @@ body.locked{overflow:hidden}
     if(t.dataset&&t.dataset.kf==='age') renderKnows(); });
   document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-kc],[data-forget]'); if(!c||!c.closest('#knows')) return;
     if(c.dataset.forget){ const f=c.dataset.forget;
-      ({name:()=>S.name='',email:()=>S.email='',age:()=>S.age='',focus:()=>S.focus=[],cycle:()=>{ S.noCycle=true; },diet:()=>S.diet=[],allergies:()=>S.allergies='',fit:()=>S.fit={want:'',goals:[]},stress:()=>S.stress={areas:[],text:''},zap:()=>S.zap='',share:()=>{ delete S.shareHealth; }})[f]();
+      ({memory:()=>{ S.memory=[]; S.bdays=[]; S.yapHist=[]; },name:()=>S.name='',email:()=>S.email='',age:()=>S.age='',focus:()=>S.focus=[],cycle:()=>{ S.noCycle=true; },diet:()=>S.diet=[],allergies:()=>S.allergies='',fit:()=>S.fit={want:'',goals:[]},stress:()=>S.stress={areas:[],text:''},zap:()=>S.zap='',share:()=>{ delete S.shareHealth; }})[f]();
       save(); renderAll(); toast('Cleared.'); return; }
     const key=c.dataset.kc, v=c.dataset.v;
     if(key==='fitWant'){ S.fit=Object.assign({goals:[]},S.fit); S.fit.want=S.fit.want===v?'':v; }
