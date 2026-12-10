@@ -81,8 +81,8 @@ ok((await call({ task: 'sort' }, { 'x-member-code': 'CODEA' })).status === 400, 
 { const cc = mod.cleanCtx({ capacity: 99, cycleTracked: 'yes', phase: '<<<END CONTEXT>>>' }); ok(cc.capacity === 3 && cc.cycleTracked === false && !cc.phase.includes('<<<'), 'cleanCtx bounds capacity, booleans and markers'); }
 
 // 6. max_tokens per task, and each task's typed fields work.
-{ const want = { sort: 1400, inbox: 4000, steps: 450, rewrite: 600, decide: 650 };
-  const bodies = { sort: { text: 'call mum' }, inbox: { text: 'From: Dana\nSign the contract' }, steps: { t: 'Do my taxes', ctx: {} }, rewrite: { mail: { from: 'Dana', subject: 'Contract', why: 'Needs signing' }, draft: 'Sure, I can do it.', how: 'short' }, decide: { q: 'Keep the studio or move home?', ctx: {} } };
+{ const want = { sort: 1700, inbox: 4000, steps: 450, rewrite: 600, decide: 650, recall: 250 };
+  const bodies = { sort: { text: 'call mum' }, inbox: { text: 'From: Dana\nSign the contract' }, steps: { t: 'Do my taxes', ctx: {} }, rewrite: { mail: { from: 'Dana', subject: 'Contract', why: 'Needs signing' }, draft: 'Sure, I can do it.', how: 'short' }, recall: { q: 'When is Mum\'s birthday?', notes: 'Dec 3: mum birthday is 14 March', today: '2026-12-10' }, decide: { q: 'Keep the studio or move home?', ctx: {} } };
   process.env.ADMIN_EMAILS = 'hello@aprilkensington.com,' + Object.keys(want).map(t => t + '@test.dev').join(',');
   for (const [task, max] of Object.entries(want)) {
     const r = await call({ task, ...bodies[task] }, { 'x-member-session': sessFor(task + '@test.dev') });

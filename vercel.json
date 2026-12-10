@@ -1,3 +1,9 @@
 {
-  "crons": [{ "path": "/api/mail?sweep=1", "schedule": "17 6 * * *" }]
+  "crons": [
+    { "path": "/api/mail?sweep=1", "schedule": "17 6 * * *" },
+    { "path": "/api/remind?sweep=1", "schedule": "3 13 * * *" }
+  ],
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] }
+  ]
 }

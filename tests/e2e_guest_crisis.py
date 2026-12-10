@@ -54,6 +54,9 @@ def capture(pg, task):
     pg.on('request', on_req)
     return bodies
 
+def stored(pg, k='feralina.dash.v2'):
+    return json.loads(pg.evaluate(f"localStorage.getItem('{k}')") or 'null')
+
 def view(pg, v):
     pg.evaluate("v=>{ const b=document.querySelector(`.tab[data-go='${v}']`)||document.querySelector(`[data-go='${v}']`); b.click(); }", v)
     pg.wait_for_timeout(150)
@@ -110,6 +113,31 @@ with sync_playwright() as p:
     pg.fill('#calurl', 'https://calendar.google.com/calendar/ical/a/private-b/basic.ics'); pg.click('#calsave'); pg.wait_for_timeout(1200)
     view(pg, 'today'); at = pg.inner_text('#appts')
     check('Pelvic floor physio' in at and 'Mum visiting' in at, 'a member\'s calendar fills Appointments')
+    pg.close()
+    # Running memory, reminders and call links (owner, 2026-12-10).
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'shareHealth': False, 'reminders': [], 'memory': [], 'appts': []})
+    view(pg, 'yap'); pg.fill('#yap', "Mum's birthday is 14 March. Dr Lee's office number is 919 555 0142, need to call about the rash. Dentist tomorrow at 3:30 with Dr Park. Remind me to call the pediatrician at 4pm")
+    pg.click('#yapgo'); pg.wait_for_selector('#yapout .remset', timeout=8000)
+    t = pg.inner_text('#yapout')
+    check('Reminder set for' in t and 'Call the pediatrician' in t, 'saying "remind me to" sets a reminder, shown in the sort')
+    check('Feralina will remember' in t and 'Mum' in t, 'the sort says what Feralina will remember')
+    check(pg.locator('#yapout a[href="tel:9195550142"]').count() >= 1, 'a number she gave turns "call Dr Lee" into a Call button')
+    pg.fill('#recallq', "When is Mum's birthday?"); pg.click('#recallform button'); pg.wait_for_timeout(800)
+    check('14 March' in pg.inner_text('#recallout') and 'You told her' in pg.inner_text('#recallout'), 'she can ask what she told Feralina, and when')
+    st = stored(pg)
+    check(any(b.get('md') == '03-14' for b in st.get('bdays', [])) and len(st.get('yapHist', [])) >= 1, 'birthdays are kept as yearly dates; her yaps are kept on this phone')
+    view(pg, 'today'); at = pg.inner_text('#appts'); rt = pg.inner_text('#reminders')
+    check('Dentist with Dr Park' in at and 'From your yap' in at, 'an appointment she yapped lands in Appointments')
+    check('Call the pediatrician' in rt and 'coming soon' in rt, 'the reminder shows on Today, honest that phone notifications are coming')
+    pg.fill('#remadd [name=t]', 'Take the bread out'); pg.fill('#remadd [name=time]', '23:59'); pg.click('#remadd button'); pg.wait_for_timeout(500)
+    check('Take the bread out' in pg.inner_text('#reminders'), 'she can add a reminder by hand')
+    pg.evaluate("()=>{ const s=JSON.parse(localStorage.getItem('feralina.dash.v2')); s.reminders.push({id:'due1',t:'Move the car',at:new Date(Date.now()-60000).toISOString(),sent:false,shown:false,synced:true}); localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); }")
+    pg.reload(); pg.wait_for_timeout(1200)
+    check('Move the car' in pg.inner_text('#toast'), 'a reminder that comes due while the app is open shows right away')
+    pg.close()
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    view(pg, 'yap'); pg.fill('#recallq', 'When is the dentist?', force=True); pg.evaluate("()=>document.getElementById('recallform').requestSubmit()"); pg.wait_for_timeout(300)
+    check(any(x in pg.inner_text('#recallout') for x in ['Nothing yapped yet', 'Yap it once']), 'when she has not told Feralina, Ask says so and what to do: ' + pg.inner_text('#recallout'))
     pg.close()
     # Direct email connection (owner, 2026-12-10): one card on Inbox, iCloud with an app password, sorted by priority with labels.
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False, 'mailLinks': []})

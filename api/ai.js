@@ -212,11 +212,14 @@ Return JSON only, with this shape:
 "letgo":[{"t":"...","why":"under 12 words","area":"AREA"}],
 "meals":[{"name":"a specific recipe name","why":"under 10 words, e.g. 25 minutes, 35g protein","q":"recipe search words"}],
 "shopping":[{"item":"one thing to buy, short","q":"Amazon search words"}],
+"remember":[{"kind":"birthday|appointment|contact|date|fact","t":"what to remember, short, in her words","who":"person or place it is about, or empty","date":"YYYY-MM-DD, or MM-DD for a birthday with no year, or empty","time":"HH:MM 24h or empty","phone":"a phone number she gave, or empty"}],
+"remind":[{"t":"what to remind her of, starting with a verb","at":"YYYY-MM-DDTHH:MM in her local time"}],
 "questions":[{"q":"a short clarifying question about something genuinely unclear in her dump, such as a missing day, who it is for, or which of two things she means","options":[{"label":"2 to 5 words","reply":"one or two warm, plain sentences"}]}]}
 Set "risk" to true if anything in her brain dump suggests she may be unsafe or may harm herself, directly or indirectly (for example hopelessness, feeling others would be better off without her, saying goodbye, giving things away, wanting to disappear). Otherwise false. When risk is true, keep the note short and kind, with no jokes.
 Time buckets: "today" is only what must or truly should happen today; "tomorrow" is what belongs tomorrow; "week" is the rest of this week; "month" is next month or later. Use the date in her context to place things she ties to a day or date. If an item has no clear timing, ask about it in "questions" rather than guessing, and place your best guess meanwhile.
 AREA is one of: work, money, love, friends, family, body, travel, joy, future (ideas for someday go in future).
-TYPE is one of: recipe, shop, amazon, video, place, inspo, read. Add "find" only where a link would truly help her act (meals, lunches, dinners, groceries, things to buy, workouts, trips, booking appointments), at most 2 per item, otherwise an empty array. Changing, rebooking or cancelling an existing flight, hotel or booking is "travel" and its only link is the company's manage-booking page (type "read", q like "Icelandair manage booking"); never trip ideas or Pinterest for those. Supplies for guests, toiletries and household restocks are "family" (home), not "body". Labels are 2 to 4 whole words. Tailor food and fitness searches to a woman in her ${c.ageGroup && c.ageGroup !== 'not given' ? c.ageGroup : 'stated life stage'}. "q" is plain search words, never a URL.
+"remember" holds things she may want to look up later: birthdays, appointments with a day or time, names, phone numbers, addresses, dates, a code she'll need (never passwords, card or account numbers). Only what she said; empty array if nothing. "remind" only when she asks to be reminded ("remind me", "don't let me forget at 3"); use the date in her context to work out the day, 9:00 if she gives no time; otherwise an empty array.
+TYPE is one of: recipe, shop, amazon, video, place, inspo, read, call. Use "call" when she needs to phone a business or office (a doctor, dentist, school, vet, pharmacy, airline, council): q is the name and town if she gave them plus "phone number". Add "find" only where a link would truly help her act (meals, lunches, dinners, groceries, things to buy, workouts, trips, booking appointments), at most 2 per item, otherwise an empty array. Changing, rebooking or cancelling an existing flight, hotel or booking is "travel" and its only link is the company's manage-booking page (type "read", q like "Icelandair manage booking"); never trip ideas or Pinterest for those. Supplies for guests, toiletries and household restocks are "family" (home), not "body". Labels are 2 to 4 whole words. Tailor food and fitness searches to a woman in her ${c.ageGroup && c.ageGroup !== 'not given' ? c.ageGroup : 'stated life stage'}. "q" is plain search words, never a URL.
 If she says she has nothing on her mind, or writes filler like "I don't have anything in my head", ignore that line and sort only the real items. If there are no real items, return every list empty.
 Set "feeling" only from a feeling she names herself; use "none" if she doesn't name one. Don't read feelings into her words. Exhaustion she names ("so tired I can't think", "I don't feel like myself") is \"flat\"; feeling she is failing is \"overwhelmed\". A feeling is never a task: put it in no list, only in \"feeling\". Baby, feeding, vaccinations, postnatal appointments and her partner's absence are home and family or body, never work.
 Every meal and grocery idea must fit her diet (${clipS(c.diet || 'not given', 200)}) and avoid her allergies (${clipS(c.allergies || 'none given', 200)}). Where she says she is most overwhelmed (see mostOverwhelmedBy, if given), lift that first and keep it light. If she mentions food, meals, lunch, dinner or having no time to cook, give exactly 3 "meals" that fit her day (quick when she is short on time), otherwise an empty array. Put the key ingredients for those meals, plus anything else she says she needs to buy, in "shopping" (at most 12, pantry basics left out), otherwise an empty array.
@@ -261,7 +264,16 @@ ${wrap('CONTEXT', JSON.stringify(c))}
 Return JSON only: {"options":[{"name":"short option name","gives":"what it gives her, under 14 words","costs":"what it costs her, under 14 words"}],"blindspot":"one thing she might be missing, one sentence","lean":"a gentle lean based on what she values in the context, one or two sentences, or empty if it truly depends on her","ask":"one question that would settle it","next":"one small next step starting with a verb"}
 2 or 3 options. If it is a worry, not a choice, the options are practical ways to respond to it. If it is about her health, money or a legal matter, keep to practical planning and suggest the right professional for the advice itself. ${VOICE} ${SAFETY}`;
 
-export const MAX_TOKENS = { sort: 1400, inbox: 4000, steps: 450, rewrite: 600, decide: 650 };
+const recallPrompt = (q, notes, today) => `You are Feralina, her calm assistant with a good memory. She is asking about something she told you before. Answer only from her notes below, which are things she yapped to you, each with the day she said it. Today is ${today}.
+${DATA_RULE}
+Her question:
+${wrap('QUESTION', q)}
+Her notes, newest first:
+${wrap('NOTES', notes)}
+Return JSON only: {"answer":"a short, direct answer in one or two sentences, giving the date, time, number or name she needs","said":"the day she told you, as written in the notes, or empty","found":true}
+If the notes don't hold the answer, return {"answer":"","said":"","found":false}. Never guess or invent dates, numbers or names. ${VOICE}`;
+
+export const MAX_TOKENS = { sort: 1700, inbox: 4000, steps: 450, rewrite: 600, decide: 650, recall: 250 };
 const MEMBER_TASKS = Object.keys(MAX_TOKENS);
 
 // Builds the prompt for a member task from typed fields only. Returns '' when the fields are not usable.
@@ -270,6 +282,7 @@ export function buildPrompt(task, body) {
   if (task === 'sort') { const t = s(body.text, 8000); return t ? sortPrompt(t, cleanCtx(body.ctx)) : ''; }
   if (task === 'inbox') { const t = s(body.text, 20000); return t ? mailPrompt(t) : ''; }
   if (task === 'steps') { const t = s(body.t, 2000); return t ? stepsPrompt(t, cleanCtx(body.ctx)) : ''; }
+  if (task === 'recall') { const q = s(body.q, 300), n = s(body.notes, 12000), d = s(body.today, 40); return q && n ? recallPrompt(q, n, d || 'not given') : ''; }
   if (task === 'decide') { const q = s(body.q, 2000); return q ? decidePrompt(q, cleanCtx(body.ctx)) : ''; }
   if (task === 'rewrite') {
     const m = body.mail && typeof body.mail === 'object' ? body.mail : {}, how = typeof body.how === 'string' && Object.hasOwn(RW, body.how) ? body.how : '';

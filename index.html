@@ -411,6 +411,14 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
 .mail .needs{font-size:14px;margin-top:4px}
 .mailpaste{margin-top:22px}
+.recall{margin-top:18px}
+.recall h2{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 4px}
+.recall form input{flex:1;min-width:0;min-height:44px;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+.recall .ans{margin:12px 0 0;font-size:16px;line-height:1.45}
+.recall .ans small{display:block;color:var(--ink-soft);font-size:13px;margin-top:4px}
+.pushnote{font-size:14px;margin:10px 2px 0;color:var(--ink-soft)}
+.pushnote .btn{margin-top:8px}
+.remset{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F2E7D1;color:#7A5A24}
 .mcerr{margin:6px 2px 0;font-size:14px;color:#7A2E2A;min-height:0}
 .mcerr:empty{display:none}
 .connect .btn,.mail .tools2 .btn,.seg button{min-height:44px}
@@ -472,19 +480,19 @@ body.locked{overflow:hidden}
 .decidebox textarea,.decq{background:#FCFAF5!important}
 
 /* appointments */
-#appts .aday{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink-soft);margin:12px 2px 6px}
-#appts .appt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-#appts .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:#3E5676;line-height:1.25}
-#appts .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
-#appts .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
-#appts .appt .x{margin-left:auto}
-#appts .aempty{background:var(--card);border:1px dashed var(--line-strong,#9C7F76);border-radius:14px;padding:12px 14px;font-size:15px}
-#appts .aadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#appts .aadd input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px;background:#FCFAF5;width:100%;box-sizing:border-box}
-#appts .aadd input[name=t]{grid-column:1/-1}
-#appts .aadd button{grid-column:1/-1}
+:is(#appts,#reminders) .aday{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink-soft);margin:12px 2px 6px}
+:is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+:is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:#3E5676;line-height:1.25}
+:is(#appts,#reminders) .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
+:is(#appts,#reminders) .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
+:is(#appts,#reminders) .appt .x{margin-left:auto}
+:is(#appts,#reminders) .aempty{background:var(--card);border:1px dashed var(--line-strong,#9C7F76);border-radius:14px;padding:12px 14px;font-size:15px}
+:is(#appts,#reminders) .aadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+:is(#appts,#reminders) .aadd input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px;background:#FCFAF5;width:100%;box-sizing:border-box}
+:is(#appts,#reminders) .aadd input[name=t]{grid-column:1/-1}
+:is(#appts,#reminders) .aadd button{grid-column:1/-1}
 #calcard summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-#appts .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
+:is(#appts,#reminders) .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
 
 /* photos with no note */
 .docask{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 2px 0;padding:12px;background:#FCFAF5;border:1px solid var(--line);border-radius:14px}
@@ -551,6 +559,9 @@ body.locked{overflow:hidden}
       <h2 class="sec">Appointments</h2>
       <div id="appts"></div>
 
+      <h2 class="sec">Reminders</h2>
+      <div id="reminders"></div>
+
       <h2 class="sec">Your moves today</h2>
       <p class="capnote" id="capnote"></p>
       <ol class="moves" id="moves"></ol>
@@ -604,6 +615,12 @@ body.locked{overflow:hidden}
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
       <div id="yapout"></div>
+      <div class="card recall" id="recallcard">
+        <h2>Ask what you told her</h2>
+        <p class="fine" style="margin:0 0 10px">Birthdays, appointments, names and numbers you yapped. Feralina remembers them on this phone.</p>
+        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mum’s birthday?" aria-label="Ask Feralina what you told her"><button class="btn solid small" type="submit">Ask</button></form>
+        <div id="recallout" role="status" aria-live="polite"></div>
+      </div>
       <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
     </section>
 
@@ -817,7 +834,7 @@ body.locked{overflow:hidden}
     moves:[{t:'Reply to Jen about the shoot date',d:false},{t:'Fix the Stripe payout details',d:false},{t:'Draft one post from today’s idea',d:false}],
     movesDate: iso(today), close:'', closeDate: iso(today),
     biz:{rev:1840,goal:5000,sales:19,aud:2310,leads:46}, brave:'',
-    yap:'', yapOut:null, yapHist:[], answers:{}, qtext:{}, lastYap:'', sortedFrom:'yap',
+    yap:'', yapOut:null, yapHist:[], memory:[], bdays:[], reminders:[], answers:{}, qtext:{}, lastYap:'', sortedFrom:'yap',
     mails:SAMPLE_MAIL, mailSample:true, mf:'today', gf:'stays'
   });
   const gDefault=()=>({northStar:'A soft, free life that I pay for myself, with my art at the center.',items:[
@@ -858,7 +875,9 @@ body.locked{overflow:hidden}
     video:[q=>'https://www.youtube.com/results?search_query='+enc(q),'Watch'],
     place:[q=>'https://www.google.com/maps/search/'+enc(q),'Map'],
     inspo:[q=>'https://www.pinterest.com/search/pins/?q='+enc(q),'Pinterest'],
-    read:[q=>'https://www.google.com/search?q='+enc(q),'Look up']
+    read:[q=>'https://www.google.com/search?q='+enc(q),'Look up'],
+    call:[q=>'https://www.google.com/search?q='+enc(/phone|number/i.test(q)?q:q+' phone number'),'Find the number'],
+    tel:[q=>'tel:'+String(q).replace(/[^\d+]/g,''),'Call']
   };
   const ageWords=()=>S.age?(S.age==='60s+'?'for women over 60':`for women in their ${S.age}`):'for women';
   const wordCut=(x,n)=>{ x=String(x||'').trim(); if(x.length<=n) return x; const c=x.slice(0,n+1); const i=c.lastIndexOf(' '); return (i>8?c.slice(0,i):x.slice(0,n)).replace(/[\s,.;:-]+$/,''); };
@@ -879,7 +898,13 @@ body.locked{overflow:hidden}
     return f.slice(0,2);
   }
   function cleanFind(arr){ return (Array.isArray(arr)?arr:[]).filter(x=>x&&LINK[x.type]&&x.q).slice(0,2).map(x=>({type:x.type,label:wordCut(x.label||LINK[x.type][1],32),q:String(x.q).slice(0,120)})); }
-  const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('')}</div>`:'';
+  const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}"${x.type==='tel'?'':' target="_blank" rel="noopener"'}>${esc(x.label)}</a>`).join('')}</div>`:'';
+  // a number she told Feralina before turns "call the dentist" into a Call button
+  const CALL_RX=/\b(call|ring|phone)\b/i, PLACE_RX=/\b(doctor|dr\.?|dentist|pediatrician|paediatrician|gp|clinic|office|surgery|hospital|vet|pharmacy|school|nursery|daycare|airline|insurance|bank|council|landlord|plumber|electrician|salon|spa|restaurant)\b/i;
+  function phoneFor(t){ const l=String(t||'').toLowerCase(); for(const m of (S.memory||[])) if(m.phone&&m.who&&m.who.length>2&&l.includes(m.who.toLowerCase())) return m; return null; }
+  function withCall(t,f){ f=f||[]; if(f.some(x=>x.type==='tel')) return f; const m=phoneFor(t); if(m) return [{type:'tel',label:wordCut('Call '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2);
+    if(CALL_RX.test(t)&&PLACE_RX.test(t)&&!f.some(x=>x.type==='call')) return [{type:'call',label:'Find the number',q:String(t).replace(/^\s*(call|ring|phone)\s+/i,'')+' phone number'}].concat(f).slice(0,2);
+    return f; }
 
   /* ---------- Meals and shopping (local fallback) ---------- */
   function localMeals(t){
@@ -1277,6 +1302,123 @@ body.locked{overflow:hidden}
     $('#intakenew').onclick=()=>showIntakeKey('newkey').then(()=>toast('New link made. Update it in Zapier; the old one has stopped working.')); }
   if($('#intakekey')) $('#intakekey').onclick=()=>showIntakeKey('key');
 
+
+  // ---------- Her running memory: what she yapped, kept on this phone ----------
+  // Birthdays and appointments she mentions are remembered; she can ask "when is Mum's birthday?" later.
+  const MD_RX=/^\d{2}-\d{2}$/, YMD_RX=/^\d{4}-\d{2}-\d{2}$/, HM_RX=/^\d{2}:\d{2}$/;
+  function learn(list){
+    S.memory=Array.isArray(S.memory)?S.memory:[]; S.bdays=Array.isArray(S.bdays)?S.bdays:[]; S.appts=Array.isArray(S.appts)?S.appts:[];
+    const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(), names=[];
+    for(const x of list.slice(0,12)){ if(!x||!x.t) continue;
+      const m={kind:['birthday','appointment','contact','date','fact'].includes(x.kind)?x.kind:'fact',t:String(x.t).slice(0,160),who:String(x.who||'').slice(0,60),date:String(x.date||''),time:HM_RX.test(x.time||'')?x.time:'',phone:/^[+\d][\d\s().-]{5,20}$/.test(x.phone||'')?String(x.phone).trim():'',k:iso(today)};
+      if(!YMD_RX.test(m.date)&&!MD_RX.test(m.date)) m.date='';
+      if(S.memory.some(y=>norm(y.t)===norm(m.t)&&y.date===m.date)) continue;
+      S.memory.unshift(m); names.push(m.who||m.t.split(/\s+/).slice(0,4).join(' '));
+      if(m.kind==='birthday'&&m.date){ const md=m.date.slice(-5); if(!S.bdays.some(b=>b.md===md&&norm(b.who)===norm(m.who))) S.bdays.push({who:m.who||'Someone',md}); }
+      if(m.kind==='appointment'&&YMD_RX.test(m.date)&&m.date>=iso(today)&&!S.appts.some(a=>a.date===m.date&&(norm(a.t)===norm(m.t)||(m.time&&a.time===m.time))))
+        S.appts.push({t:m.t.slice(0,80),date:m.date,time:m.time,where:m.phone?'Phone '+m.phone:'',doc:'your yap'}); }
+    S.memory=S.memory.slice(0,400); S.bdays=S.bdays.slice(0,200);
+    return names; }
+  // Guests and quick sorts: "remind me to X at 3pm (tomorrow)"
+  function localRemind(text){ const out=[];
+    for(const m of String(text).matchAll(/remind me (?:to )?(.{3,80}?)\s+(?:at|by)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(\s+tomorrow)?\b/gi)){
+      let h=+m[2]; const mi=+(m[3]||0); if(m[4]){ const pm=m[4].toLowerCase()==='pm'; if(pm&&h<12) h+=12; if(!pm&&h===12) h=0; } else if(h<8) h+=12;
+      const d=new Date(); d.setHours(h,mi,0,0); if(m[5]||d.getTime()<Date.now()) d.setDate(d.getDate()+1);
+      out.push({t:m[1].replace(/^./,c=>c.toUpperCase()),at:`${iso(d)}T${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`}); }
+    return out; }
+  function notesForRecall(){ const L=[];
+    for(const m of (S.memory||[])) L.push(`${m.k}: ${m.kind}${m.who?' ('+m.who+')':''}: ${m.t}${m.date?' on '+m.date:''}${m.time?' at '+m.time:''}${m.phone?' phone '+m.phone:''}`);
+    for(const a of (S.appts||[])) L.push(`appointment: ${a.t} on ${a.date}${a.time?' at '+a.time:''}${a.where?' ('+a.where+')':''}`);
+    for(const y of (S.yapHist||[])) L.push(`${y.k||y.d}: she yapped: ${y.t}`);
+    return L.join('\n').slice(0,12000); }
+  function localRecall(q){
+    const stop=new Set('when what where who is was the a an my of did i tell you about for at on to do does whats what\'s s'.split(' '));
+    const words=String(q).toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!stop.has(w)).map(w=>w.replace(/s$/,''));
+    if(!words.length) return null;
+    const score=t=>{ const l=String(t).toLowerCase(); return words.reduce((n,w)=>n+(l.includes(w)?1:0),0); };
+    let best=null;
+    for(const m of (S.memory||[])){ const sc=score([m.t,m.who,m.kind].join(' ')); if(sc&&(!best||sc>best.sc)) best={sc,a:`${m.t}${m.date&&!m.t.includes(m.date)?' ('+niceDate(m.date)+')':''}${m.time?' at '+m.time:''}${m.phone&&!m.t.includes(m.phone)?' · '+m.phone:''}`,said:m.k}; }
+    if(best) return best;
+    for(const y of (S.yapHist||[])) for(const bit of String(y.t).split(/\n+|(?<=[.!?,;])\s+/)){ const sc=score(bit); if(sc&&(!best||sc>best.sc)) best={sc,a:bit.trim(),said:y.k||y.d}; }
+    return best&&best.sc>=Math.min(2,words.length)?best:null; }
+  const niceDate=d=>{ if(MD_RX.test(d)){ const [m,dd]=d.split('-').map(Number); return new Date(2000,m-1,dd).toLocaleDateString(undefined,{month:'long',day:'numeric'}); } const x=new Date(d+'T12:00'); return isNaN(x)?d:x.toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'}); };
+  const saidWhen=k=>YMD_RX.test(k||'')?new Date(k+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):String(k||'');
+  $('#recallform').addEventListener('submit',async e=>{ e.preventDefault(); const q=$('#recallq').value.trim(), out=$('#recallout'); if(!q){ $('#recallq').focus(); return; }
+    const have=(S.memory||[]).length||(S.yapHist||[]).length||(S.appts||[]).length;
+    if(!have){ out.innerHTML='<p class="ans">Nothing yapped yet. Tell her birthdays, appointments and numbers, and she’ll remember them for you.</p>'; return; }
+    let ans=null;
+    if(isMember()){ out.innerHTML='<p class="ans fine">Thinking back…</p>'; const r=await askAI('recall',{q,notes:notesForRecall(),today:iso(today)});
+      if(r.mode==='limit'||r.mode==='auth'){ out.innerHTML=''; return; }
+      if(r.mode==='ai'&&r.v){ ans=r.v.found&&r.v.answer?{a:String(r.v.answer),said:String(r.v.said||'')}:{none:true}; } }
+    if(!ans||ans.none){ const l=localRecall(q); if(l) ans=l; }
+    out.innerHTML=ans&&!ans.none?`<p class="ans">${esc(ans.a)}${ans.said?`<small>You told her ${esc(saidWhen(ans.said))}.</small>`:''}</p>`:'<p class="ans">She doesn’t have that yet. Yap it once and she’ll remember.</p>'; });
+
+  // ---------- Reminders, with a notification on her phone ----------
+  const remWhen=at=>{ const d=new Date(at); if(isNaN(d)) return at; const k=iso(d), t=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); return k===iso(new Date())?t:k===iso(new Date(Date.now()+DAY))?'tomorrow '+t:d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' '+t; };
+  const remDay=at=>{ const d=new Date(at), k=iso(d); return k===iso(new Date())?'':k===iso(new Date(Date.now()+DAY))?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
+  const pushUI={key:null,scheduled:false,sub:null,busy:false};
+  const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const standalone=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  async function remCall(task,extra){ try{ const r=await fetch('/api/remind',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
+  const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'[b&63]).join('');
+  async function addReminder(t,atLocal){ const d=new Date(atLocal); if(!t||isNaN(d)) return null;
+    S.reminders=Array.isArray(S.reminders)?S.reminders:[];
+    const norm=x=>String(x).toLowerCase().trim(); if(S.reminders.some(r=>norm(r.t)===norm(t)&&Math.abs(Date.parse(r.at)-d.getTime())<60e3)) return null;
+    const r={id:newId(),t:String(t).slice(0,140),at:d.toISOString(),sent:false,shown:false,synced:false}; S.reminders.push(r); S.reminders=S.reminders.slice(-150);
+    if(isMember()){ const x=await remCall('add',{id:r.id,t:r.t,at:r.at}); r.synced=!!x.ok; }
+    save(); renderReminders(); return r; }
+  async function setReminders(list){ const out=[]; for(const x of (list||[]).slice(0,5)){ if(!x||!x.t||!x.at) continue; const r=await addReminder(String(x.t),String(x.at)); if(r) out.push({t:r.t,at:r.at}); } return out; }
+  async function removeReminder(id){ const prev=(S.reminders||[]).slice(); S.reminders=prev.filter(r=>r.id!==id); save(); renderReminders(); if(isMember()) remCall('remove',{id});
+    undoToast('Reminder removed.',()=>{ S.reminders=prev; save(); renderReminders(); const r=prev.find(x=>x.id===id); if(r&&isMember()) remCall('add',{id:r.id,t:r.t,at:r.at}); }); }
+  function pushState(){
+    if(!isMember()) return `<p class="pushnote">Reminders on your phone come with membership.</p>`;
+    if(pushUI.key==='') return `<p class="pushnote">Phone notifications are coming soon. Until then Feralina shows your reminders here when the app is open.</p>`;
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))
+      return isIOS&&!standalone()?`<p class="pushnote">To get a buzz on your iPhone, add Feralina to your Home Screen: tap the Share button, then <b>Add to Home Screen</b>. Open her from there and turn on notifications.</p>`:`<p class="pushnote">This browser can’t show notifications. Feralina shows your reminders here when the app is open.</p>`;
+    if(Notification.permission==='denied') return `<p class="pushnote">Notifications are turned off for Feralina. Turn them on in your phone’s Settings, under Notifications.</p>`;
+    if(Notification.permission==='granted'&&pushUI.sub) return `<p class="pushnote">Notifications are on for this phone. <button class="link" type="button" id="pushtest">Send a test</button></p>`;
+    return `<p class="pushnote">Get a notification at the time, even when Feralina is closed.<br><button class="btn solid small" type="button" id="pushon" ${pushUI.busy?'disabled':''}>Turn on notifications</button></p>`; }
+  function renderReminders(){ const el=$('#reminders'); if(!el) return; const now=Date.now();
+    const list=(S.reminders||[]).filter(r=>!r.sent&&Date.parse(r.at)>now-6*3600e3).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+    const def=new Date(now+3600e3); def.setMinutes(0,0,0);
+    el.innerHTML=(list.length?list.map(r=>`<div class="appt rem"><time datetime="${esc(r.at)}">${esc(new Date(r.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b>${remDay(r.at)?`<small>${esc(remDay(r.at))}</small>`:''}</div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
+      +`<form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form>`+pushState();
+    const on=$('#pushon'); if(on) on.onclick=turnOnPush; const tst=$('#pushtest'); if(tst) tst.onclick=async()=>{ const r=await remCall('test'); toast(r.ok&&r.v.sent?'Sent. It should arrive in a moment.':'Couldn’t send a test just now.'); }; }
+  document.addEventListener('submit',async e=>{ if(e.target.id!=='remadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), d=String(f.get('date')||''), tm=String(f.get('time')||'09:00');
+    if(!t){ toast('Add what to remind you of.'); e.target.querySelector('[name=t]').focus(); return; }
+    const at=new Date(`${d}T${tm}`); if(isNaN(at)||at.getTime()<Date.now()-60e3){ toast('Pick a time that’s still to come.'); return; }
+    const r=await addReminder(t,`${d}T${tm}`); toast(r?`Reminder set for ${remWhen(r.at)}.`:'That reminder is already set.'); });
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-remx]'); if(t) removeReminder(t.dataset.remx); });
+  const b64u=s=>{ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); };
+  async function swReg(){ if(!('serviceWorker' in navigator)) return null; try{ return await navigator.serviceWorker.register('/sw.js',{scope:'/'}); }catch(e){ return null; } }
+  async function turnOnPush(){ if(!isMember()){ openSheet(); return; } pushUI.busy=true; renderReminders();
+    try{ const perm=await Notification.requestPermission(); if(perm!=='granted'){ return; }
+      const reg=await swReg(); if(!reg||!pushUI.key) throw new Error('no sw');
+      await navigator.serviceWorker.ready;
+      const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pushUI.key)});
+      const r=await remCall('subscribe',{sub:sub.toJSON()}); if(!r.ok) throw new Error('subscribe');
+      pushUI.sub=sub; toast('Notifications are on. Feralina will tap you at the time.');
+    }catch(e){ toast('Couldn’t turn on notifications just now. Try again in a moment.'); }
+    finally{ pushUI.busy=false; renderReminders(); } }
+  async function initReminders(){
+    if(isMember()){ const k=await remCall('key'); if(k.ok){ pushUI.key=k.v.key||''; pushUI.scheduled=!!k.v.scheduled; }
+      if(pushUI.key&&'serviceWorker' in navigator&&'PushManager' in window){ const reg=await swReg(); if(reg){ try{ pushUI.sub=await reg.pushManager.getSubscription(); if(pushUI.sub&&Notification.permission==='granted') remCall('subscribe',{sub:pushUI.sub.toJSON()}); }catch(e){} } }
+      // reminders set while offline, or on this phone before she joined
+      const before=JSON.stringify(S.reminders||[]);
+      for(const r of (S.reminders||[])) if(!r.synced&&!r.sent&&Date.parse(r.at)>Date.now()){ const x=await remCall('add',{id:r.id,t:r.t,at:r.at}); r.synced=!!x.ok; }
+      const l=await remCall('list'); if(l.ok&&Array.isArray(l.v.items)){ const mine=new Map((S.reminders||[]).map(r=>[r.id,r]));
+        for(const x of l.v.items){ const r=mine.get(x.id); if(r){ r.sent=r.sent||x.sent; r.at=x.at; r.t=x.t; } else (S.reminders=S.reminders||[]).push({...x,shown:x.sent,synced:true}); } }
+      if(JSON.stringify(S.reminders||[])!==before) save(); } // only when something changed, so it never writes over newer changes
+    renderReminders(); }
+  // While the app is open, a due reminder shows right away (and as a notification if she allowed them).
+  function dueCheck(){ const now=Date.now(); let n=0;
+    for(const r of (S.reminders||[])){ if(r.shown||Date.parse(r.at)>now) continue; r.shown=true; n++;
+      if(now-Date.parse(r.at)<6*3600e3){ toast('Reminder: '+r.t); if(!pushUI.sub&&'Notification' in window&&Notification.permission==='granted') swReg().then(g=>g&&g.showNotification('Feralina',{body:r.t,tag:'r-'+r.id,icon:'/icon-180.png'})).catch(()=>{}); } }
+    if(n){ save(); renderReminders(); } }
+  setInterval(dueCheck,30000);
+  (()=>{ const q=new URLSearchParams(location.search), id=q.get('remind'); if(!id) return; q.delete('remind'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    const r=(S.reminders||[]).find(x=>x.id===id); if(r){ r.shown=true; r.sent=true; save(); } setTimeout(()=>{ go('today'); if(r) toast('Reminder: '+r.t); const el=$('#reminders'); if(el) el.scrollIntoView({block:'center'}); },0); })();
+
   // ---------- Connect email directly: Gmail with Google sign-in, iCloud Mail with an app password ----------
   // Feralina reads new mail when Inbox opens and sends back only a short note per email. The email stays where it is.
   const MAILPROV={gmail:'Gmail',icloud:'iCloud Mail'};
@@ -1380,6 +1522,8 @@ body.locked{overflow:hidden}
     const later=new Date(now.getTime()+366*DAY); // ones she added, or that came from a document, show further ahead
     (S.appts||[]).forEach((a,i)=>{ const d=new Date(a.date+'T'+(a.time||'00:00')); if(isNaN(d)) return; const keep=new Date(d); keep.setHours(23,59,59);
       if(keep<now||d>later) return; out.push({t:a.t,where:a.where||'',doc:a.doc||'',day:d,time:a.time?apptTime(d):'',i}); });
+    for(const b of (S.bdays||[])){ const [mm,dd]=String(b.md||'').split('-').map(Number); if(!mm||!dd) continue; let d=new Date(now.getFullYear(),mm-1,dd); if(d.getTime()+DAY<now.getTime()) d=new Date(now.getFullYear()+1,mm-1,dd);
+      if(d<=end) out.push({t:`${b.who||'Someone'}\u2019s birthday`,where:'',day:d,time:'',bday:true}); }
     return out.sort((a,b)=>a.day-b.day); }
   function apptsToday(){ const k=iso(today); return apptList().filter(a=>iso(a.day)===k); }
   function renderAppts(){
@@ -1469,7 +1613,11 @@ body.locked{overflow:hidden}
     const n=o.addedN||0, m=laterCount(o);
     const a=n?`Added ${n} to today.`:(o.today||[]).length?'Today’s were already on your list.':'Nothing new for today.';
     const b=m?` ${m} more ${m===1?'is':'are'} sorted for later.`:'';
-    return `<div class="sortsum"><p>${a}${b}</p></div>`; }
+    return `<div class="sortsum"><p>${a}${b}</p>${memoHTML(o)}</div>`; }
+  function memoHTML(o){
+    const r=(o.reminded||[]).map(x=>`<p class="remset">Reminder set for ${esc(remWhen(x.at))}: ${esc(x.t)}</p>`).join('');
+    const l=(o.learned||[]).length?`<p class="fine" style="margin:8px 0 0">Feralina will remember ${esc(o.learned.slice(0,3).join(', '))}${o.learned.length>3?' and more':''}. Ask her anytime on Yap.</p>`:'';
+    return r+l; }
   // The examples are for looking around. Her first own sort replaces them.
   function dropExampleMoves(){ const ex=new Set(defaults().moves.map(m=>m.t)); if(S.moves.some(m=>ex.has(m.t))){ S.moves=S.moves.filter(m=>!ex.has(m.t)); ex.forEach(t=>gone.add(t)); } }
   // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
@@ -1533,7 +1681,7 @@ body.locked{overflow:hidden}
       if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
       // the full sort shows right where she yapped: under the paperclip and photo on Today, or on Yap
-      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:h;
+      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:(memoHTML(o)?`<div class="sortsum">${memoHTML(o)}</div>`:'')+h;
       q.innerHTML=fromToday?`<div class="todaysort fullsort">${sumHTML(o)}${h}</div>`:'';
       return renderYapHist();
     }
@@ -1542,7 +1690,7 @@ body.locked{overflow:hidden}
   function renderYapHist(){
     document.body.classList.toggle('crisis-on',crisisOn());
     $('#yaphist').hidden=!S.yapHist.length;
-    $('#yaphistlist').innerHTML=S.yapHist.map(x=>`<p>${esc(x.d)}: ${esc(x.t)}</p>`).join('');
+    $('#yaphistlist').innerHTML=S.yapHist.slice(0,10).map(x=>`<p>${esc(x.d)}: ${esc(x.t.length>400?x.t.slice(0,400)+'\u2026':x.t)}</p>`).join('');
   }
 
   /* ---------- Render: Inbox ---------- */
@@ -1705,7 +1853,7 @@ body.locked{overflow:hidden}
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
-  const passThrough=t=>t.closest('#appts,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -1734,7 +1882,7 @@ body.locked{overflow:hidden}
     }catch(e){}
     toast('That link has expired. Ask for a fresh one from You.');
   })();
-  function renderAll(){ renderAppts(); renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
+  function renderAll(){ if(typeof renderReminders==='function') renderReminders(); renderAppts(); renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
 
   /* ---------- Breath ---------- */
   let bt=null;
@@ -1874,7 +2022,10 @@ body.locked{overflow:hidden}
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
     ['today','tomorrow','week','month','waiting','ideas','worries','letgo','questions'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
-    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return f.length||k==='worries'||k==='letgo'?f:localFind(x.t); })()}));
+    // what to remember comes first, so a number she just gave turns "call Dr Lee" into a Call button
+    const memIn=Array.isArray(o.remember)?o.remember:[], remIn=Array.isArray(o.remind)?o.remind:localRemind(text); delete o.remember; delete o.remind;
+    const learned=!crisis&&!resort&&!retry?learn(memIn):[];
+    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return k==='worries'||k==='letgo'?f:withCall(x.t,f.length?f:localFind(x.t)); })()}));
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
     if(!crisis&&!BUCKETS.some(k=>o[k].length)){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
@@ -1887,10 +2038,11 @@ body.locked{overflow:hidden}
     o.local=r.mode==='ai'||r.reason==='crisis'?'':member?'fallback':'guest'; o.reason=r.reason||'';
     if(o.feeling&&!S.feel&&!crisis){ S.feel=o.feeling; S.feelDate=iso(today); }
     if(!crisis) addToday(o); // with the support card up, nothing is added until she asks for her sort
-    S.yapOut=o; S.answers={}; S.qtext={};
-    if(!resort&&!retry){ S.lastYap=text; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),t:text.slice(0,400)}); S.yapHist=S.yapHist.slice(0,5); }
+    if(!crisis&&!resort&&!retry) o.reminded=await setReminders(remIn);
+    o.learned=learned; S.yapOut=o; S.answers={}; S.qtext={};
+    if(!resort&&!retry){ S.lastYap=text; S.yapHist=Array.isArray(S.yapHist)?S.yapHist:[]; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),k:iso(today),t:text.slice(0,2000)}); S.yapHist=S.yapHist.slice(0,150); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
-    save(); restore(); renderModes(); renderYap(); renderToday(); renderGalaxy();
+    save(); restore(); renderModes(); renderYap(); renderToday(); renderAppts(); renderGalaxy();
     return true;
   }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; addToday(S.yapOut); save(); renderYap(); renderToday(); });
@@ -2176,7 +2328,7 @@ body.locked{overflow:hidden}
   if(startHash==='#signin'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){} if(!isMember()) endedNote=' '; }
   go(startHash==='#yap'?'yap':startHash==='#signin'?'me':'today');
   renderAll();
-  syncCal(false); syncGmail(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); if(!$('section[data-view=inbox]').hidden) syncMail(false); } });
+  syncCal(false); syncGmail(); initReminders(); dueCheck(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); dueCheck(); if(!$('section[data-view=inbox]').hidden) syncMail(false); } });
   if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
   if(G.source!=='life-design'&&!S.galaxyAsked) setTimeout(welcomeGalaxy,400);
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);
