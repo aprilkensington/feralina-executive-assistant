@@ -130,8 +130,8 @@ with sync_playwright() as p:
         if i == 0:
             pg.locator(f'{out} .crisis').screenshot(path=f'{SHOTS}/crisis-card.png')
         pg.click(f'{out} [data-showsort]'); pg.wait_for_timeout(300)
-        # the full sort lives in Yap; on Today she sees the short summary
-        check(pg.locator(f'{out} .bucket, {out} .sortsum').count() > 0 and pg.locator('#yapout .bucket').count() > 0, f'crisis {i+1}: Show my sort anyway reveals the sort')
+        # the full sort shows where she yapped (Today or Yap)
+        check(pg.locator(f'{out} .bucket').count() > 0, f'crisis {i+1}: Show my sort anyway reveals the sort')
         check(pg.locator('.sheet').count() == 0, f'crisis {i+1}: no sheet in front of the card')
         check(not pg.errors, f'crisis {i+1}: no page errors')
         pg.close()
@@ -207,7 +207,7 @@ with sync_playwright() as p:
     pg.locator('#moves [data-break^="m:"]').first.click(); pg.wait_for_selector('#moves .brk li', timeout=5000)
     check(pg.locator('#moves .brk li').count() == 3, 'Break it down shows steps')
     check(bool(steps) and set(steps[-1]) <= {'task', 't', 'ctx'} and steps[-1].get('t'), 'steps sends {t, ctx}')
-    view(pg, 'yap')
+    view(pg, 'today')  # the full sort, with Stuck on a choice, now shows on Today
     pg.locator('.decq:visible').first.fill('keep the studio or move it home')
     pg.locator('[data-decide="box"]:visible').first.click(); pg.wait_for_selector('.decidebox .opt', timeout=5000)
     check(pg.locator('.decidebox:visible .opt').count() == 2, 'Help me decide shows options')
@@ -465,7 +465,7 @@ with sync_playwright() as p:
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_selector('#yapqout .sortsum', timeout=5000)
     check('Pay the electric bill' in pg.inner_text('#moves'), 'after a sort, today items join Your moves today')
     check(re.search(r'Added 1 to today\. \d+ more (is|are) sorted for later\.', pg.inner_text('#yapqout .sortsum')) is not None, 'Today shows the short summary')
-    check(pg.locator('#yapqout .bucket').count() == 0 and pg.locator('#yapqout [data-go="yap"]').count() == 1, 'the full sort lives in Yap, linked from Today')
+    check(pg.locator('#yapqout .bucket').count() > 0 and pg.locator('#yapout [data-go="today"]').count() == 1, 'the full sort shows on Today under the icons, and Yap points to it (owner, 2026-12-10)')
     check(pg.locator('[data-add^="today:"]').count() == 0, 'no Add to today inside the Today group')
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
     check([m['t'] for m in stored(pg)['moves']].count('Pay the electric bill') == 1, 'a second sort does not add it twice')

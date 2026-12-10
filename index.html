@@ -1236,6 +1236,7 @@ body.locked{overflow:hidden}
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
     // 📎 opens her Files (PDFs, straight to the file browser); 📷 opens Photo Library, Take Photo or Choose File
     docNoteFrom=b.closest('section')?.querySelector('#yap,#yapq')||null;
+    S.sortedFrom=b.closest('section[data-view=today]')?'today':'yap';
     const f=b.dataset.pick==='photo'?$('#docphoto'):$('#docfile'); f.value=''; f.click(); });
   $('#docfile').addEventListener('change',e=>addDocument(e.target.files));
   $('#docphoto').addEventListener('change',e=>addDocument(e.target.files));
@@ -1360,7 +1361,7 @@ body.locked{overflow:hidden}
     const n=o.addedN||0, m=laterCount(o);
     const a=n?`Added ${n} to today.`:(o.today||[]).length?'Today’s were already on your list.':'Nothing new for today.';
     const b=m?` ${m} more ${m===1?'is':'are'} sorted for later.`:'';
-    return `<div class="sortsum"><p>${a}${b}</p><button class="link" data-go="yap" type="button">See the full sort</button> <button class="link" type="button" data-clearsort="1">Clear this sort</button></div>`; }
+    return `<div class="sortsum"><p>${a}${b}</p></div>`; }
   // The examples are for looking around. Her first own sort replaces them.
   function dropExampleMoves(){ const ex=new Set(defaults().moves.map(m=>m.t)); if(S.moves.some(m=>ex.has(m.t))){ S.moves=S.moves.filter(m=>!ex.has(m.t)); ex.forEach(t=>gone.add(t)); } }
   // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
@@ -1423,8 +1424,9 @@ body.locked{overflow:hidden}
       if(o.feeling&&FEEL[o.feeling]) fu+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
       if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
-      out.innerHTML=h;
-      q.innerHTML=fromToday?`<div class="todaysort">${o.crisis?CRISIS_MINI:''}${banner}${sumHTML(o)}</div>`:'';
+      // the full sort shows right where she yapped: under the paperclip and photo on Today, or on Yap
+      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:h;
+      q.innerHTML=fromToday?`<div class="todaysort fullsort">${sumHTML(o)}${h}</div>`:'';
       return renderYapHist();
     }
     renderYapHist();
