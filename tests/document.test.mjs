@@ -45,5 +45,10 @@ ok(c.appts.length === 1 && c.appts[0].time === '' && c.kind === 'other', 'appoin
 ok(cleanResult({}, '2026-12-09').nothing_yet === true && cleanResult({ unreadable: true }, '2026-12-09').unreadable === true, 'nothing to do yet is told apart from unreadable');
 ok(cleanResult({ tasks: [{ t: 'Reply to the invite', due: '2026-12-10' }] }, '2026-12-09').tasks[0].when === 'tomorrow', 'due tomorrow lands on Tomorrow');
 
+
+await call({ files: [{ data: PNG }], date: '2026-12-09', note: 'remind me to turn these into a photo album' });
+{ const t = sent.messages[0].content[0].text;
+  ok(t.includes('<<<BEGIN HER NOTE>>>') && t.includes('photo album'), 'her note goes with the photos');
+  ok(/never describe the people in them/.test(t), 'personal photos are never described or judged'); }
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

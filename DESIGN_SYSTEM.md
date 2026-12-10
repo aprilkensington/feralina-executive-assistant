@@ -97,3 +97,4 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-09 | Italic text heavier (Cormorant 600 italic) and darker so it reads at a glance | Approved |
 | 2026-12-09 | Coastal Heritage applied to the Executive Assistant (blue ground, buttercream surfaces, blood red as ink and fine lines only, no velvet, original hare) | Proposed, renders shown, awaiting go-ahead to build |
 | 2026-12-09 | Yap writing space is ivory (#FCFAF5) with a fine gold edge, not buttercream | Approved |
+| 2026-12-10 | The Yap section "Next month" is renamed "Later" (same garden green tone); each task shows its real due date | Approved |
