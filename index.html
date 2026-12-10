@@ -389,6 +389,30 @@ body:not(.v-today) .cbar{display:flex}
 .rwrow .rw{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:2px;scrollbar-width:none}
 .rwrow .rw .chip{flex:none;font-size:14px;box-shadow:inset 0 0 0 1px rgba(120,90,70,.35)!important;background:transparent!important}
 .mail .done{margin-left:auto}
+.connect{margin-top:16px}
+a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.connect .on b{font-weight:600}
+.connect h2{font-family:var(--serif,inherit);font-size:21px;margin:0 0 6px;font-weight:600}
+.connect p{margin:0 0 12px;font-size:15px}
+.connect .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.connect .two .btn{width:100%;justify-content:center;display:inline-flex;align-items:center;gap:8px;min-height:48px}
+.connect .field{margin:0 0 10px}
+.connect .field input{width:100%}
+.connect ol{margin:0 0 12px;padding-left:20px;font-size:14px}
+.connect ol li{margin:3px 0}
+.connect .on{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px}
+.connect .on .dot{width:8px;height:8px;border-radius:50%;background:#4F5A35;flex:none}
+.connect .on .grow{flex:1;min-width:120px}
+.mail .cat{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:2px 9px;margin-right:6px;background:#F2E7D1;color:#7A5A24}
+.mail .cat.c-bill,.mail .cat.c-money{background:#F1E1DE;color:#7A2E2A}
+.mail .cat.c-legal{background:#E9E2EE;color:#4E3A63}
+.mail .cat.c-family{background:#E7EADB;color:#4F5A35}
+.mail .cat.c-work{background:#E6EDF6;color:#3E5676}
+.mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
+.mail .needs{font-size:14px;margin-top:4px}
+.mailpaste{margin-top:22px}
+.mailpaste summary{list-style:none;display:inline-block;cursor:pointer}
+.mailpaste summary::-webkit-details-marker{display:none}
 /* galaxy items open a small sheet */
 .gitem{display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer;min-height:48px}
 .gitem small{display:block;font-size:13px;color:var(--ink-soft)}
@@ -582,19 +606,20 @@ body.locked{overflow:hidden}
     <!-- INBOX -->
     <section data-view="inbox" hidden>
       <div class="frame"><h1 class="title">Inbox</h1>
-      <p class="lede">Paste the emails weighing on you. She tells you which need you and drafts the replies.</p></div>
-      <div style="margin-top:16px">
-        <textarea class="yapbox" id="mailin" style="min-height:120px" placeholder="Include who each one is from"></textarea>
-      </div>
-      <div class="yapbar"><span class="grow"></span><button class="btn solid" id="mailgo" type="button">Sort my inbox</button></div>
-      <p class="mode" id="mailmode"></p>
-      <div class="seg" role="group" aria-label="Show emails" style="margin-top:18px">
+      <p class="lede">Feralina reads your new email and tells you what needs you first.</p></div>
+      <div class="card connect" id="mailconnect"></div>
+      <p class="mode" id="mailmode" role="status" aria-live="polite"></p>
+      <div class="seg" role="group" aria-label="Show emails" style="margin-top:14px">
         <button data-mf="today" aria-pressed="true">Today</button>
         <button data-mf="week" aria-pressed="false">This week</button>
         <button data-mf="rest" aria-pressed="false">Can wait</button>
       </div>
       <div id="mails"></div>
       <p class="sample" id="mailsample"></p>
+      <details class="mailpaste" id="mailpaste"><summary class="link">Paste an email instead</summary>
+        <textarea class="yapbox" id="mailin" style="min-height:110px;margin-top:10px" placeholder="Paste one email or several, including who each one is from" aria-label="Paste emails"></textarea>
+        <div class="yapbar"><span class="grow"></span><button class="btn solid" id="mailgo" type="button">Sort my inbox</button></div>
+      </details>
     </section>
 
     <!-- GALAXY -->
@@ -670,7 +695,11 @@ body.locked{overflow:hidden}
         </details>
       </div>
 
-      <h2 class="sec">Gmail</h2>
+      <h2 class="sec">Email</h2>
+      <div class="card" id="youmail"><p style="margin:0 0 12px;font-size:15px" id="youmailtext">Connect Gmail or iCloud Mail and Feralina sorts new email for you by what needs you.</p><button class="btn solid small" type="button" data-go="inbox">Go to Inbox</button></div>
+
+      <div id="zapwrap" hidden>
+      <h2 class="sec">Send replies from Gmail</h2>
       <div class="card">
         <p style="margin:0 0 12px;font-size:15px">Send Feralina's drafted replies from your own Gmail, through Zapier. Your emails stay in Gmail; only the reply you choose to send goes through.</p>
         <div class="field"><label for="zap">Your Zapier webhook URL</label><input id="zap" placeholder="https://hooks.zapier.com/hooks/catch/..." inputmode="url" autocomplete="off" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px"></div>
@@ -685,21 +714,6 @@ body.locked{overflow:hidden}
         </details>
         <div style="margin-top:12px"><button class="btn small" id="zaptest" type="button">Send a test</button></div>
       </div>
-
-      <h2 class="sec">New emails from Gmail</h2>
-      <div class="card" id="intakecard">
-        <p style="margin:0 0 12px;font-size:15px">Let new emails come to Feralina on their own, through Zapier. She reads each one once and keeps only a short note: who it’s from, what’s going on and what you need to do. The email itself stays in Gmail, and you reply there. Notes are deleted after 14 days.</p>
-        <div id="intakebox"><button class="btn small" id="intakekey" type="button">Show my private Feralina link</button></div>
-        <details style="margin-top:12px"><summary class="link" style="list-style:none;display:inline-block">How to connect it (about 5 minutes)</summary>
-          <ol class="steps">
-            <li>In Zapier, make a new Zap.</li>
-            <li>Trigger: <b>Gmail</b>, event <b>New Email</b>. To keep it to what matters, choose the label <b>Important</b> or <b>Inbox</b>.</li>
-            <li>Action: <b>Webhooks by Zapier</b>, event <b>POST</b>. URL: paste your private Feralina link from above. Payload type: <b>JSON</b>.</li>
-            <li>Data: <i>from</i> = From Name, <i>subject</i> = Subject, <i>body</i> = Body Plain.</li>
-            <li>Test the step, then publish. New emails appear in Inbox, with a note on what each one needs.</li>
-          </ol>
-          <p class="fine">Keep the link private: anyone with it could send notes into your Inbox. If it ever gets out, make a new one and the old one stops working.</p>
-        </details>
       </div>
 
       <h2 class="sec">Membership</h2>
@@ -994,7 +1008,7 @@ body.locked{overflow:hidden}
   // Returns {mode, reason, v}. mode: ai | limit | auth | local. reason: offline, 401, 429, 5xx, timeout, network, http, bad.
   async function askAI(task,fields){
     if(navigator.onLine===false) return {mode:'local',reason:'offline',v:null};
-    const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),25000);
+    const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),task==='inbox'?58000:25000);
     try{
       const r=await fetch('/api/ai',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},fields))});
       if(r.status===429){ const e=await r.json().catch(()=>({})); if(e&&e.error==='daily_limit'){ toast(LIMIT_MSG); return {mode:'limit',reason:'429',v:null}; } return {mode:'local',reason:'429',v:null}; }
@@ -1145,9 +1159,9 @@ body.locked{overflow:hidden}
     return o;
   }
   function localMail(text){
-    const blocks=text.split(/\n\s*\n(?=\s*(from:|\S+@\S+|on .+ wrote:))|\n-{3,}\n/i).filter(b=>b&&b.trim().length>15);
+    const blocks=text.split(/\n\s*\n(?=\s*(?:from:|[^\n<]{1,60}<\S+@\S+>))|\n-{3,}\n/i).filter(b=>b&&b.trim().length>15);
     return {emails:blocks.map(b=>{
-      const l=b.toLowerCase(), from=(b.match(/from:\s*(.+)/i)||[])[1]||b.trim().split('\n')[0].slice(0,40), sub=(b.match(/subject:\s*(.+)/i)||[])[1]||b.replace(/from:.+/i,'').trim().slice(0,70);
+      const l=b.toLowerCase(), from=((b.match(/from:\s*(.+)/i)||[])[1]||b.trim().split('\n')[0]).replace(/<[^>]*>/g,'').replace(/["']/g,'').trim().slice(0,60)||'Unknown', sub=(b.match(/subject:\s*(.+)/i)||[])[1]||b.replace(/from:.+/i,'').trim().slice(0,70);
       let v='week',why='Someone may be waiting on you.';
       if(/unsubscribe|% off|sale|newsletter|webinar|promo/.test(l)){v='unsub';why='Promotional, nothing needed.';}
       else if(/urgent|today|asap|deadline|overdue|failed|payment|invoice|tomorrow/.test(l)){v='today';why='Money or a deadline is involved.';}
@@ -1257,7 +1271,88 @@ body.locked{overflow:hidden}
     box.innerHTML=`<div class="field" style="margin:0"><label for="intakeurl">Your private Feralina link</label><input id="intakeurl" readonly value="${esc(r.v.url)}"></div><div class="addrow" style="margin-top:8px"><button class="btn solid small" id="intakecopy" type="button">Copy link</button><button class="btn small" id="intakenew" type="button">Make a new link</button></div>`;
     $('#intakecopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(r.v.url); toast('Copied. Paste it into Zapier.'); }catch(e){ $('#intakeurl').select(); toast('Copy is not available here. Select the link and copy it.'); } };
     $('#intakenew').onclick=()=>showIntakeKey('newkey').then(()=>toast('New link made. Update it in Zapier; the old one has stopped working.')); }
-  $('#intakekey').onclick=()=>showIntakeKey('key');
+  if($('#intakekey')) $('#intakekey').onclick=()=>showIntakeKey('key');
+
+  // ---------- Connect email directly: Gmail with Google sign-in, iCloud Mail with an app password ----------
+  // Feralina reads new mail when Inbox opens and sends back only a short note per email. The email stays where it is.
+  const MAILPROV={gmail:'Gmail',icloud:'iCloud Mail'};
+  const MAILHELP={icloud:{form:'icloud',name:'iCloud Mail',where:'https://account.apple.com/account/manage',label:'Make my Apple app password',ph:'you@icloud.com',steps:['Tap the button below and sign in to Apple.','Choose <b>Sign-In and Security</b>, then <b>App-Specific Passwords</b>. Name it Feralina and copy the password.','Come back here and paste it with your iCloud email.']},
+    gmail:{form:'gmail',name:'Gmail',where:'https://myaccount.google.com/apppasswords',label:'Make my Google app password',ph:'you@gmail.com',steps:['Tap the button below and sign in to Google.','Name it Feralina, tap Create, and copy the password. If Google asks, turn on 2-Step Verification first.','Come back here and paste it with your Gmail address.']}};
+  S.mailLinks=Array.isArray(S.mailLinks)?S.mailLinks:[];
+  const mailUI={google:null,form:'',manage:false,busy:false,checked:0,note:''};
+  async function mailCall(task,extra){ try{ const r=await fetch('/api/mail',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); if(r.status===401&&isMember()) signinEnded(); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
+  const ago=t=>{ const m=Math.round((Date.now()-t)/60000); return m<1?'just now':m<60?`${m} min ago`:`${Math.round(m/60)} h ago`; };
+  function renderConnect(){
+    const box=$('#mailconnect'); if(!box) return;
+    const L=S.mailLinks=Array.isArray(S.mailLinks)?S.mailLinks:[];
+    if(mailUI.form){ const h=MAILHELP[mailUI.form];
+      box.innerHTML=`<h2>Connect ${h.name}</h2><ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+        <p><a class="btn small" href="${h.where}" target="_blank" rel="noopener">${h.label}</a></p>
+        <div class="field"><label for="mcaddr">Your ${h.form==="icloud"?"iCloud email":"Gmail address"}</label><input id="mcaddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="${h.ph}"></div>
+        <div class="field"><label for="mcpass">App password</label><input id="mcpass" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx"></div>
+        <div class="addrow"><button class="btn solid" id="mcgo" type="button">Connect</button><button class="link" id="mccancel" type="button">Cancel</button></div>
+        <p class="fine" style="margin-top:10px">Feralina only reads new mail. She never sends, moves or deletes anything. You can remove her here anytime.</p>`;
+      $('#mcgo').onclick=connectImap; $('#mccancel').onclick=()=>{ mailUI.form=''; renderConnect(); }; return; }
+    if(L.length){
+      const lines=L.map(l=>`<div class="on"><span class="dot" aria-hidden="true"></span><span class="grow"><b>${MAILPROV[l.provider]||esc(l.provider)}</b> ${esc(l.addr||'')}<br><span class="fine">${mailUI.busy?'Reading your new mail…':mailUI.checked?'Checked '+ago(mailUI.checked):'Connected'}</span></span>${mailUI.manage?`<button class="link" type="button" data-mdis="${esc(l.provider)}">Remove</button>`:''}</div>`).join('');
+      const more=Object.keys(MAILPROV).filter(k=>!L.some(l=>l.provider===k));
+      box.innerHTML=`${lines}<div class="addrow" style="margin-top:12px"><button class="btn small" id="mccheck" type="button" ${mailUI.busy?'disabled':''}>Check now</button><button class="link" id="mcmanage" type="button" aria-expanded="${mailUI.manage}">${mailUI.manage?'Done':'Manage'}</button></div>${mailUI.manage&&more.length?`<p style="margin:12px 0 0">${more.map(k=>`<button class="btn small" type="button" data-mcadd="${k}">Add ${MAILPROV[k]}</button>`).join(' ')}</p>`:''}`;
+      $('#mccheck').onclick=()=>syncMail(true); $('#mcmanage').onclick=()=>{ mailUI.manage=!mailUI.manage; renderConnect(); }; return; }
+    box.innerHTML=`<h2>Let Feralina read your inbox</h2><p>Connect once. She reads new email as it comes in and puts bills, family, work, legal and money first. Only a short note is kept; your email stays where it is.</p>
+      <div class="two"><button class="btn solid" type="button" data-mcadd="gmail">Connect Gmail</button><button class="btn solid" type="button" data-mcadd="icloud">Connect iCloud</button></div>`;
+  }
+  async function startConnect(k){
+    if(!isMember()){ toast('Connecting your email comes with membership.'); openSheet(); return; }
+    if(k==='gmail'){
+      if(mailUI.google===null){ const st=await mailCall('status'); mailUI.google=!!(st.ok&&st.v.google); }
+      if(mailUI.google){ const r=await mailCall('google'); if(r.ok&&r.v.url){ location.href=r.v.url; return; } }
+    }
+    mailUI.form=k; mailUI.manage=false; renderConnect(); const a=$('#mcaddr'); if(a) a.focus();
+  }
+  async function connectImap(){
+    const addr=$('#mcaddr').value.trim(), pw=$('#mcpass').value.trim(), b=$('#mcgo');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){ toast('Add your email address.'); $('#mcaddr').focus(); return; }
+    if(pw.replace(/[\s-]/g,'').length<8){ toast('Paste the app password.'); $('#mcpass').focus(); return; }
+    b.disabled=true; b.textContent='Connecting…';
+    const r=await mailCall('imap',{provider:mailUI.form,address:addr,password:pw});
+    b.disabled=false; b.textContent='Connect';
+    if(r.ok){ S.mailLinks=r.v.connected||[]; mailUI.form=''; save(); renderConnect(); toast('Connected. Reading your new mail.'); syncMail(true); return; }
+    if(r.v.error==='login_failed') toast('That didn\u2019t sign in. Check the address, and that you pasted an app password, not your usual one.');
+    else if(r.status===503) toast('Email connection isn\u2019t switched on yet. It\u2019s coming soon.');
+    else toast('Couldn\u2019t connect just now. Try again in a moment.');
+  }
+  const CATW=['legal','bill','money','family','health','school','work','home','travel','shopping','other','newsletter'];
+  function addMailNotes(items){
+    S.mailSeen=Array.isArray(S.mailSeen)?S.mailSeen:[]; let n=0;
+    for(const x of items.slice().sort((a,b)=>(a.when||0)-(b.when||0))){ const id=x.src+':'+x.id; if(S.mailSeen.includes(id)) continue; S.mailSeen.push(id); n++;
+      if(S.mailSample){ S.mails=[]; S.mailSample=false; }
+      S.mails.unshift({from:x.from||'',email:'',subject:x.subject||'',verdict:x.verdict||'read',category:x.category||'other',why:x.gist||'',needs:x.needs||'',reply:'',src:x.src,when:x.when||Date.now()}); }
+    S.mailSeen=S.mailSeen.slice(-500); S.mails=S.mails.slice(0,120); return n;
+  }
+  async function syncMail(force){
+    if(!isMember()||mailUI.busy) return;
+    if(!force&&Date.now()-mailUI.checked<5*60e3) return;
+    if(!(S.mailLinks||[]).length&&!force){ const st=await mailCall('status'); if(st.ok){ mailUI.google=!!st.v.google; S.mailLinks=st.v.connected||[]; save(); renderConnect(); } if(!(S.mailLinks||[]).length) return; }
+    mailUI.busy=true; renderConnect();
+    const r=await mailCall('sync'); mailUI.busy=false;
+    if(!r.ok){ renderConnect(); if(force) toast(r.status===503?'Email connection isn\u2019t switched on yet. It\u2019s coming soon.':'Couldn\u2019t check your mail just now. Try again in a moment.'); return; }
+    mailUI.checked=Date.now(); S.mailLinks=r.v.connected||S.mailLinks;
+    const n=addMailNotes(r.v.items||[]);
+    const re=(r.v.problems||[]).filter(p=>p.reconnect).map(p=>MAILPROV[p.provider]||p.provider);
+    $('#mailmode').textContent=re.length?`${re.join(' and ')} needs connecting again. Tap Manage, remove it, then add it back.`:(r.v.problems||[]).some(p=>p.ai)?'Feralina couldn\u2019t read everything just now. She\u2019ll try again next time you open Inbox.':'';
+    if(n){ const v=S.mails.slice(0,n); S.mf=pickFilter(v); }
+    save(); renderConnect(); renderInbox(); renderToday();
+    if(force) toast(n?`${n} new ${n===1?'email':'emails'} sorted.`:'Nothing new.');
+  }
+  // the first tab that actually has something in it, so she never lands on an empty one
+  function pickFilter(v){ return v.some(m=>m.verdict==='today')?'today':v.some(m=>m.verdict==='week')?'week':v.length?'rest':S.mf; }
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-mcadd]'); if(a){ startConnect(a.dataset.mcadd); return; }
+    const d=e.target.closest&&e.target.closest('[data-mdis]'); if(!d) return; const k=d.dataset.mdis;
+    mailCall('disconnect',{provider:k}).then(r=>{ if(r.ok){ S.mailLinks=r.v.connected||[]; if(!(S.mailLinks||[]).length) mailUI.manage=false; save(); renderConnect(); toast(`${MAILPROV[k]||'Email'} removed.`); } else toast('Couldn\u2019t remove it just now. Try again in a moment.'); }); });
+  // back from Google sign-in
+  (()=>{ const q=new URLSearchParams(location.search); const m=q.get('mail'); if(!m) return; q.delete('mail'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    const msg={gmail:'Gmail connected. Reading your new mail.',cancelled:'Gmail wasn\u2019t connected. You can try again anytime.',noaccess:'Feralina needs permission to read your mail. Try again and tick the Gmail box.',failed:'Gmail didn\u2019t connect. Try again in a moment.'}[m];
+    setTimeout(()=>{ go('inbox'); if(msg) toast(msg); if(m==='gmail'){ S.mailLinks=[]; syncMail(true); } },0); })();
   // ---------- Appointments: her own calendar (Google or Apple link) plus ones she adds here ----------
   S.appts=Array.isArray(S.appts)?S.appts:[];
   const apptTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
@@ -1442,13 +1537,18 @@ body.locked{overflow:hidden}
     $$('[data-mf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mf===S.mf)));
     const want=S.mf==='rest'?['read','notyours','unsub']:[S.mf];
     const lbl={today:'Today',week:'This week',read:'Just read',notyours:'Not yours',unsub:'Unsubscribe'};
-    const list=S.mails.map((m,i)=>({...m,i})).filter(m=>want.includes(m.verdict));
+    const CW=m=>{ const k=CATW.indexOf(m.category); return k<0?CATW.length:k; };
+    const list=S.mails.map((m,i)=>({...m,i})).filter(m=>want.includes(m.verdict)).sort((a,b)=>CW(a)-CW(b)||a.i-b.i);
+    const CATL={bill:'Bill',family:'Family',work:'Work',legal:'Legal',money:'Money',health:'Health',school:'School',travel:'Travel',home:'Home',shopping:'Shopping',newsletter:'Newsletter'};
+    const cat=m=>CATL[m.category]?`<span class="cat c-${esc(m.category)}">${CATL[m.category]}</span>`:'';
+    const openURL=m=>m.src==='icloud'?'https://www.icloud.com/mail/':gmailURL(m);
     const RWS=[['no','Say no kindly'],['short','Shorter'],['warm','Warmer'],['sure','Firmer'],['nudge','Follow-up nudge']];
     const tag=m=>S.mf===m.verdict?'':`<span class="tag t-${esc(m.verdict)}">${lbl[m.verdict]||esc(m.verdict)}</span>`; // the filter already says it
     const done=m=>`<button class="link done" type="button" data-mdone="${m.i}">Done</button>`;
     const gmailURL=m=>'https://mail.google.com/mail/u/0/#search/'+enc(`subject:"${String(m.subject||'').slice(0,80)}"`);
-    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${esc(m.subject)}</div><div class="why">${esc(m.why)}</div>${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2"><button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${m.src==='gmail'?`<a class="btn small" href="${esc(gmailURL(m))}" target="_blank" rel="noopener">Reply in Gmail</a>`:''}${done(m)}</div>`}</div>`).join(''):'<p class="empty">Nothing here. Breathe.</p>';
-    $('#mailsample').textContent=S.mailSample?'These are sample emails. Paste your own above to replace them.':'';
+    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${cat(m)}${esc(m.subject)}</div>${m.why?`<div class="why">${esc(m.why)}</div>`:''}${m.needs?`<div class="needs"><b>You need to:</b> ${esc(m.needs.replace(/^./,c=>c.toLowerCase()))}</div>`:''}${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2"><button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${m.src==='gmail'||m.src==='icloud'?`<a class="btn small" href="${esc(openURL(m))}" target="_blank" rel="noopener">Open in ${m.src==='icloud'?'iCloud Mail':'Gmail'}</a>`:''}${done(m)}</div>`}</div>`).join(''):`<p class="empty">${S.mails.length?'Nothing here. Breathe.':(S.mailLinks||[]).length?'No new email needs you yet.':'Connect your email above and your sorted mail appears here.'}</p>`;
+    $('#mailsample').textContent=S.mailSample?'These are sample emails. Connect your email above to replace them.':'';
+    renderConnect();
   }
 
   /* ---------- Render: Galaxy ---------- */
@@ -1542,6 +1642,7 @@ body.locked{overflow:hidden}
     $('#startlbl').textContent=S.noCycle?'Start of your rhythm':'First day of your last period';
   }
   function renderMe(){
+    $('#zapwrap').hidden=!S.zap; { const L=S.mailLinks||[]; $('#youmailtext').textContent=L.length?`${L.map(l=>({gmail:'Gmail',icloud:'iCloud Mail'})[l.provider]||l.provider).join(' and ')} connected. New email is sorted for you in Inbox.`:'Connect Gmail or iCloud Mail and Feralina sorts new email for you by what needs you.'; }
     renderKnows(); if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; if(document.activeElement!==$('#calurl')) $('#calurl').value=S.calUrl||''; $('#caloff').hidden=!S.calUrl; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
     ['rev','goal','sales','aud','leads'].forEach(k=>{ if(document.activeElement!==$('#'+k)) $('#'+k).value=S.biz[k]; });
     const pct=S.biz.goal>0?Math.min(100,Math.round(S.biz.rev/S.biz.goal*100)):0;
@@ -1659,6 +1760,7 @@ body.locked{overflow:hidden}
     const tabv=v==='rhythm'?'today':v;
     $$('.tab').forEach(x=>{ if(x.dataset.go===tabv) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
     window.scrollTo(0,0);
+    if(v==='inbox') syncMail(false);
   }
 
   /* ---------- Events ---------- */
@@ -1825,15 +1927,20 @@ body.locked{overflow:hidden}
     const text=$('#mailin').value.trim(); if(!text){ toast('Paste an email first.'); return; }
     if(!isMember()){ openSheet(); return; }
     const b=$('#mailgo'); b.disabled=true; b.textContent='Sorting…';
+    const slow=setTimeout(()=>{ $('#mailmode').textContent='A big inbox takes her a moment. Still reading…'; },8000);
     const r=await askAI('inbox',{text:text.slice(0,20000)});
-    if(r.mode==='limit'||r.mode==='auth'){ b.disabled=false; renderModes(); return; }
-    const v=(r.mode==='ai'&&r.v&&Array.isArray(r.v.emails))?r.v:localMail(text);
+    if(r.mode==='limit'||r.mode==='auth'){ clearTimeout(slow); b.disabled=false; b.textContent='Sort my inbox'; renderModes(); return; }
+    clearTimeout(slow);
+    const ai=r.mode==='ai'&&r.v&&Array.isArray(r.v.emails)&&r.v.emails.length;
+    const v=ai?r.v:localMail(text);
     const ok=['today','week','read','notyours','unsub'];
     const froms=fromLines(text);
-    const fresh=v.emails.map(m=>({from:String(m.from||'Unknown'),email:replyTo(m,froms),subject:String(m.subject||''),verdict:ok.includes(m.verdict)?m.verdict:'week',why:String(m.why||''),reply:String(m.reply||'')}));
+    const fresh=v.emails.map(m=>({from:String(m.from||'Unknown'),email:replyTo(m,froms),subject:String(m.subject||''),verdict:ok.includes(m.verdict)?m.verdict:'week',category:String(m.category||'other'),why:String(m.why||''),reply:String(m.reply||'')}));
+    b.disabled=false; b.textContent='Sort my inbox';
+    if(!fresh.length){ renderModes(); $('#mailmode').textContent='Feralina couldn\u2019t find an email in that. Your paste is still there; check it includes who it\u2019s from and what they said.'; return; }
     if(S.mailSample){ S.mails=[]; S.mailSample=false; }
-    S.mails=fresh.concat(S.mails); S.mf=fresh.some(m=>m.verdict==='today')?'today':'week';
-    $('#mailin').value=''; save(); b.disabled=false; renderModes(); renderInbox(); renderToday();
+    S.mails=fresh.concat(S.mails); S.mf=pickFilter(fresh);
+    $('#mailin').value=''; save(); renderModes(); renderInbox(); renderToday();
     if(r.mode!=='ai') $('#mailmode').textContent='Feralina couldn\'t reach her full mind just now, so this is a quick sort on your phone. Paste them again in a minute for her full read.';
     toast(`${fresh.length} sorted.`);
   };
@@ -2056,7 +2163,7 @@ body.locked{overflow:hidden}
   if(startHash==='#signin'){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(err){} if(!isMember()) endedNote=' '; }
   go(startHash==='#yap'?'yap':startHash==='#signin'?'me':'today');
   renderAll();
-  syncCal(false); syncGmail(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); } });
+  syncCal(false); syncGmail(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); if(!$('section[data-view=inbox]').hidden) syncMail(false); } });
   if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
   if(G.source!=='life-design'&&!S.galaxyAsked) setTimeout(welcomeGalaxy,400);
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);

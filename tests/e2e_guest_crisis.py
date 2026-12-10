@@ -111,17 +111,26 @@ with sync_playwright() as p:
     view(pg, 'today'); at = pg.inner_text('#appts')
     check('Pelvic floor physio' in at and 'Mum visiting' in at, 'a member\'s calendar fills Appointments')
     pg.close()
-    # Gmail intake (2026-12-09): a member gets her private link; a new email arrives as a short note with Reply in Gmail.
-    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False})
-    view(pg, 'me'); pg.click('#intakekey'); pg.wait_for_selector('#intakeurl', timeout=4000)
-    link = pg.input_value('#intakeurl')
-    check('/api/inbox?k=' in link, 'a member sees her private Feralina link')
-    import urllib.request
-    req = urllib.request.Request(BASE + link[link.index('/api/inbox'):], data=json.dumps({'from': 'Nina', 'subject': 'Waitlist', 'body': 'A place opens in March. Please confirm by Friday.'}).encode(), headers={'Content-Type': 'application/json'}, method='POST')
-    urllib.request.urlopen(req).read()
-    pg.reload(); pg.wait_for_timeout(1200); view(pg, 'inbox'); t = pg.inner_text('#mails')
-    check('Confirm the place by Friday'.lower() in t.lower() and pg.locator('#mails a:has-text("Reply in Gmail")').count() >= 1, 'a new Gmail email arrives as a short note with Reply in Gmail')
-    pg.evaluate("async()=>{ const h={'Content-Type':'application/json','X-Member-Code':'TEST'}; const r=await (await fetch('/api/inbox',{method:'POST',headers:h,body:JSON.stringify({task:'list'})})).json(); for(const x of r.items||[]) await fetch('/api/inbox',{method:'POST',headers:h,body:JSON.stringify({task:'done',id:x.id})}); }")  # leave the shared test server clean
+    # Direct email connection (owner, 2026-12-10): one card on Inbox, iCloud with an app password, sorted by priority with labels.
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False, 'mailLinks': []})
+    view(pg, 'inbox')
+    check(pg.locator('#mailconnect [data-mcadd="gmail"]').is_visible() and pg.locator('#mailconnect [data-mcadd="icloud"]').is_visible(), 'Inbox shows Connect Gmail and Connect iCloud right at the top')
+    pg.click('[data-mcadd="gmail"]'); pg.wait_for_timeout(500)
+    check(pg.locator('#mcaddr').is_visible() and pg.locator('a[href="https://myaccount.google.com/apppasswords"]').count() == 1, 'without Google sign-in keys, Gmail falls back to an app password with a one-tap link')
+    pg.click('#mccancel'); pg.click('[data-mcadd="icloud"]'); pg.wait_for_timeout(200)
+    check(pg.locator('a[href="https://account.apple.com/account/manage"]').count() == 1, 'iCloud links straight to Apple to make the app password')
+    pg.fill('#mcaddr', 'april@icloud.com'); pg.fill('#mcpass', 'nope-nope-nope-nope'); pg.click('#mcgo'); pg.wait_for_timeout(600)
+    check('app password' in pg.inner_text('#toast') and pg.locator('#mcaddr').is_visible(), 'a wrong password says what to check and keeps the form')
+    pg.fill('#mcpass', 'abcd-efgh-ijkl-mnop'); pg.click('#mcgo'); pg.wait_for_selector('#mails .mail', timeout=6000); pg.wait_for_timeout(400)
+    t = pg.inner_text('#mails')
+    check('Duke Energy' in t and 'Bill' in t and 'Mum' in t and 'Family' in t and 'pay by friday' in t.lower(), 'new iCloud mail arrives sorted: bill and family first, with what she needs to do')
+    check(t.index('Duke Energy') < t.index('Mum'), 'within Today, bills come before family')
+    check(pg.locator('#mails a:has-text("Open in iCloud Mail")').count() >= 1 and 'Body 1' not in pg.content(), 'each opens in iCloud Mail; the email body never reaches the app')
+    pg.click('[data-mf="rest"]'); check('Anthropologie' in pg.inner_text('#mails'), 'newsletters wait under Can wait')
+    pg.reload(); pg.wait_for_timeout(800); view(pg, 'inbox'); pg.wait_for_timeout(800)
+    check(pg.locator('#mails .mail').count() >= 1 and pg.locator('#mailconnect .on').count() == 1, 'stays connected after a reload, with no duplicates')
+    pg.click('#mcmanage'); pg.click('[data-mdis="icloud"]'); pg.wait_for_timeout(600)
+    check(pg.locator('#mailconnect [data-mcadd="icloud"]').count() == 1, 'Remove disconnects iCloud')
     pg.close()
     # Pre-launch review B1: a member at her daily limit, or whose sign-in ended, still gets the support card.
     for status, body in [(429, '{"error":"daily_limit"}'), (401, '{"error":"not a member"}')]:

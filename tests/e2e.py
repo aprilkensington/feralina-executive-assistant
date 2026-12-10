@@ -300,6 +300,7 @@ with sync_playwright() as p:
     zap_calls = []
     pg.route('https://hooks.zapier.com/**', lambda r: (zap_calls.append(r.request.post_data), r.fulfill(status=200, body='{}')))
     view(pg, 'inbox')
+    pg.click('#mailpaste summary')
     pg.fill('#mailin', 'From: Dana Reyes <dana.reyes@realmail.com>\nSubject: Contract\nCan you sign today?')
     pg.click('#mailgo'); pg.wait_for_selector('[data-zsend]', timeout=5000)
     try: pg.wait_for_function("()=>{const e=document.querySelector('[data-to=\"0\"]'); return e&&e.value.includes('@realmail.com')}", timeout=4000)
@@ -326,7 +327,8 @@ with sync_playwright() as p:
     check(pg.locator('.mail .link[data-mdone]').count() == 1, 'Done is a quiet text button')
     check(pg.locator('.mail .tag').count() == 0, 'verdict badge hidden when its filter is selected')
     check(pg.locator('.rwrow .rwl').inner_text().strip().lower() == 'rewrite' and pg.evaluate("getComputedStyle(document.querySelector('.rwrow .rw')).flexWrap") == 'nowrap', 'rewrite chips in one labelled row')
-    check('Paste the emails weighing on you. She tells you which need you and drafts the replies.' in t and pg.get_attribute('#mailin', 'placeholder') == 'Include who each one is from', 'Inbox subtitle and placeholder')
+    check('Feralina reads your new email and tells you what needs you first.' in t and 'Let Feralina read your inbox' in t and pg.locator('#mailconnect [data-mcadd]').count() == 2, 'Inbox leads with one connect card: Gmail or iCloud (owner, 2026-12-10)')
+    check(not pg.is_visible('#mailin') and pg.is_visible('#mailpaste summary'), 'pasting is a quiet fallback, not the first thing she sees')
     pg.click('[data-mdone="0"]'); check(pg.locator('.mail').count() == 0, 'Done removes the email')
     pg.click('#toast button'); check(pg.locator('.mail').count() == 1, 'Undo brings the email back')
     pg.close()
