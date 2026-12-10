@@ -458,6 +458,11 @@ body.locked{overflow:hidden}
 #calcard summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #appts .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
 
+/* photos with no note */
+.docask{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 2px 0;padding:12px;background:#FCFAF5;border:1px solid var(--line);border-radius:14px}
+.docask label{grid-column:1/-1;font-family:var(--serif);font-weight:600;font-size:17px}
+.docask input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px}
+.docask .link{grid-column:1/-1;justify-self:start;min-height:44px}
 /* add a document or photo: paperclip for files, camera for photos */
 .docadd{display:flex;align-items:center;gap:8px;margin:10px 2px 0;color:var(--ink-soft)}
 .docadd .docgo{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#FCFAF5;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.7)}
@@ -467,7 +472,7 @@ body.locked{overflow:hidden}
 .docadd .dochint{font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding-left:2px}
 .docadd.busy .docgo{opacity:.55;pointer-events:none}
 .bucket .due{display:block;font-size:13.5px;font-weight:600;margin-top:3px;color:var(--acc,#561611)}
-.bucket .yx{display:block;font-size:13.5px;min-height:36px;padding:0;margin-top:2px;color:var(--ink-soft)}
+.bucket .yx{display:block;font-size:13.5px;min-height:44px;padding:0;margin-top:2px;color:var(--ink-soft)}
 .bucket .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
 </style>
 </head>
@@ -499,7 +504,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. Type a note above to tell me what to do with it.</span></div>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqout"></div>
 
       <h2 class="sec">How does your body feel?</h2>
@@ -566,7 +571,7 @@ body.locked{overflow:hidden}
           <button class="btn solid small" id="yapgo" type="button">Sort it for me</button>
         </div>
       </div>
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. Type a note above to tell me what to do with it.</span></div>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
@@ -1165,11 +1170,14 @@ body.locked{overflow:hidden}
   const readData=file=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result)); r.onerror=()=>no(new Error('read')); r.readAsDataURL(file); });
   let docBusy=false;
   let docNoteFrom=null; // the Yap box she was looking at when she tapped, so her words go with the files
-  async function addDocument(list){
+  const noteOf=el=>{ const t=el?el.value.trim():''; return t&&t.length<=160&&!/\n/.test(t)&&(t.match(/[,;]/g)||[]).length<=1?t:''; }; // a short note, not a brain dump
+  let docPending=null, docNote='';
+  async function addDocument(list,noteText){
+    docNote=noteText!=null?noteText:noteOf(docNoteFrom);
     const all=[...(list||[])], files=all.slice(0,6); if(!files.length) return; if(all.length>6) toast('I’ll read the first six. Add the rest after.');
     if(files.some(f=>!/^image\//.test(f.type)&&f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name||''))){ toast('Add a photo or a PDF.'); return; }
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
-    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=true); const h=e.querySelector('.dochint'); if(h) h.textContent=(files.length>1?`Reading your ${files.length} pages…`:'Reading your document…')+' Read once, never stored.'; });
+    if(docBusy) return; docBusy=true; $$('.docadd').forEach(e=>{ e.classList.add('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=true); const h=e.querySelector('.dochint'); if(h) h.textContent=(files.length>1?`Reading your ${files.length} files…`:'Reading it now…')+' Read once, never stored.'; });
     try{
       const out=[]; let total=0;
       for(const f of files){
@@ -1179,21 +1187,24 @@ body.locked{overflow:hidden}
         out.push({data:pdf?data.replace(/^data:[^;]*;/,'data:application/pdf;'):data});
       }
       const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),80000);
-      const r=await fetch('/api/document',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({files:out,date:iso(today),note:docNoteFrom?docNoteFrom.value.trim().slice(0,600):''})}); clearTimeout(tm);
+      const r=await fetch('/api/document',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({files:out,date:iso(today),note:docNote})}); clearTimeout(tm);
       const v=await r.json().catch(()=>({}));
       if(r.status===401){ toast('Sign in again to add documents.'); return; }
       if(r.status===429){ toast('You’ve used today’s Feralina. Try again tomorrow.'); return; }
       if(r.status===413){ toast('That file is too large. Try a screenshot of the pages that matter.'); return; }
       if(!r.ok){ toast('Feralina couldn’t read that just now. Try again in a moment.'); return; }
-      if(r.ok&&docNoteFrom&&docNoteFrom.value.trim()&&!(v&&(v.nothing_yet||v.unreadable))){ docNoteFrom.value=''; if(docNoteFrom.id==='yap'){ S.yap=''; save(); } } // her words went with the photos
-      fileDocument(v);
+      const used=docNote&&!(v&&(v.nothing_yet||v.unreadable)); const usedText=used?docNote:'';
+      if(used){ $$('#yap,#yapq').forEach(t=>{ if(t.value.trim()===docNote) t.value=''; }); if((S.yap||'').trim()===docNote) S.yap=''; save(); } // her note went with the files
+      if(v&&v.nothing_yet&&!docNote&&files.some(f=>/^image\//.test(f.type))) docPending=files; else docPending=null;
+      fileDocument(v,usedText);
     }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
-    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent='Add a document or photo. Type a note above to tell me what to do with it.'; }); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent='Add a document or photo. For photos, type what you’d like done first.'; }); }
   }
-  function fileDocument(v){
+  function fileDocument(v,usedNote){
+    if(v&&v.nothing_yet&&docPending){ askPhotoNote(); return; }
     if(v&&v.nothing_yet){ toast(v.kind==='other'?'Nothing to do in that yet. If it\u2019s a photo, type what you\u2019d like done with it, like \u201cremind me to make an album\u201d, then add it again.':'Nothing to do in that one yet. Add it again when the date arrives.'); return; }
     if(!v||v.unreadable){ toast('I couldn’t read that one. Try a clearer photo or the PDF.'); return; }
-    const src=v.title||'your document', before=JSON.stringify(S.yapOut||null), beforeA=JSON.stringify(S.appts||[]), beforeM=JSON.stringify(S.moves||[]);
+    const src=(/^your\b/i.test(v.title||'')?v.title.replace(/^Your/,'your'):v.title)||'your document', before=JSON.stringify(S.yapOut||null), beforeA=JSON.stringify(S.appts||[]), beforeM=JSON.stringify(S.moves||[]);
     // a showing support card stays: the document's tasks wait underneath until she asks for her sort
     if(!S.yapOut||S.yapOut.blank||S.yapOut.feelOnly) S.yapOut={note:'',today:[],tomorrow:[],week:[],month:[]};
     const o=S.yapOut; let nt=0, dup=0, onToday=0;
@@ -1204,14 +1215,21 @@ body.locked{overflow:hidden}
       // due today or overdue: straight onto her moves, as a sort does
       if(k==='today'&&!(o.crisis&&!o.showAnyway)){ S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.t===it.t)) S.moves.push({t:it.t,d:false,f:it.find,steps:it.steps,first:''}); it.added=true; onToday++; }
       o[k].push(it); have.add(key); nt++; }
+    for(const k of ['today','tomorrow','week','month']) if(Array.isArray(o[k])) o[k].sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
     S.appts=Array.isArray(S.appts)?S.appts:[]; let na=0; const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     for(const a of (v.appts||[])){ if(S.appts.some(b=>b.date===a.date&&(norm(b.t)===norm(a.t)||(a.time&&b.time===a.time)))){ dup++; continue; }
       S.appts.push({t:a.t,date:a.date,time:a.time||'',where:[a.where,a.details].filter(Boolean).join(' · '),doc:src}); na++; }
     { const k0=iso(today); S.appts=S.appts.filter(a=>a.date>=k0).concat(S.appts.filter(a=>a.date<k0)).slice(0,60); } // keep what's coming; drop the past first
     const what=[nt?`${nt} task${nt>1?'s':''} in your sort${onToday?` (${onToday} on today)`:''}`:'',na?`${na} appointment${na>1?'s':''} on Today`:''].filter(Boolean).join(' and ');
     o.docNotes=(Array.isArray(o.docNotes)?o.docNotes:[]).concat(`From ${src}: ${what||'nothing new'}${dup?', the rest was already here':''}.${v.summary?' '+v.summary:''}`).slice(-4);
-    save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&['yap','today'].includes(here.view)) go(nt?'yap':'today');
-    undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); save(); renderAll(); }); }
+    save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&here.view==='yap'&&!nt) go('today');
+    undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
+  // photos with nothing to act on: ask what she'd like, right there, and keep the photos so she needn't pick them again
+  function askPhotoNote(){ const box=(docNoteFrom&&docNoteFrom.closest('section')||document).querySelector('.docadd'); if(!box) return; box.querySelector('.docask')?.remove();
+    const d=document.createElement('div'); d.className='docask'; d.innerHTML='<label for="docasknote">What would you like done with these photos?</label><input id="docasknote" maxlength="200" placeholder="Like: make an album"><button class="btn solid small" type="button">Send</button><button class="link" type="button">Not now</button>';
+    box.after(d); const inp=d.querySelector('input'); inp.focus();
+    d.querySelector('.btn').onclick=()=>{ const t=inp.value.trim(); if(!t){ inp.focus(); return; } const f=docPending; d.remove(); if(f) addDocument(f,t); };
+    d.querySelector('.link').onclick=()=>{ docPending=null; d.remove(); }; }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-yx]'); if(!t||!S.yapOut) return; const [k,i]=t.dataset.yx.split(':'); const arr=S.yapOut[k]; if(!arr||!arr[+i]) return;
     const prev=JSON.stringify(S.yapOut); arr.splice(+i,1); save(); renderYap(); renderToday(); undoToast('Removed from your sort.',()=>{ S.yapOut=JSON.parse(prev); save(); renderYap(); renderToday(); }); });
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.docgo'); if(!b||docBusy) return;

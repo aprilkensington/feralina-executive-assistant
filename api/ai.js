@@ -228,7 +228,7 @@ ${wrap('EMAILS', text)}
 Return JSON only: {"emails":[{"from":"sender name","email":"sender email address if shown, else empty","subject":"subject or a short summary","verdict":"today|week|read|notyours|unsub","why":"under 12 words","reply":"a short warm, direct reply in her voice if one is needed, else empty"}]}
 "today" only for real deadlines, money, or someone waiting on her. No em dashes. Never invent facts, dates or prices that are not in the email; leave a blank like [date] instead. ${SAFETY}`;
 
-const stepsPrompt = (t, c) => `You are Feralina, a calm assistant for a woman whose mind runs fast and who freezes when a task feels too big. Break this task into steps small enough to start.
+const stepsPrompt = (t, c) => `You are Feralina, a calm assistant for a woman whose mind runs fast and who freezes when a task feels too big. Break this task into steps small enough to start. Never write steps about medicine, doses, symptoms or aftercare; for anything like that, the only step is to follow the letter or ask the doctor, pharmacist or health visitor.
 ${DATA_RULE}
 ${wrap('TASK', t)}
 Her context:

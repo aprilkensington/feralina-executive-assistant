@@ -50,5 +50,6 @@ await call({ files: [{ data: PNG }], date: '2026-12-09', note: 'remind me to tur
 { const t = sent.messages[0].content[0].text;
   ok(t.includes('<<<BEGIN HER NOTE>>>') && t.includes('photo album'), 'her note goes with the photos');
   ok(/never describe the people in them/.test(t), 'personal photos are never described or judged'); }
+ok(cleanResult({ tasks: [{ t: 'Pay the nursery', due: '2026-12-15' }] }, '2026-12-10').tasks[0].when === 'week', 'money due in 5 days is This week, never Later');
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
