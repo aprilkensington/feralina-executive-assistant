@@ -399,9 +399,12 @@ with sync_playwright() as p:
     seen = []
     for _ in range(6):
         seen.append(pg.inner_text('.sheet h2'))
-        if pg.locator('.sheet #knext').inner_text().strip() != 'Next': break
+        if pg.locator('.sheet #knext').inner_text().strip() not in ('Next', 'Skip'): break
         pg.click('.sheet #knext'); pg.wait_for_timeout(100)
     check(len(seen) == 3 and not any(re.search(r'age|rhythm|eat|workout|overwhelmed|Gmail', h, re.I) for h in seen), f'guest onboarding asks only name and focus ({seen})')
+    check(pg.locator('.sheet #knext').inner_text().strip() == 'Skip and finish', 'last step with nothing picked offers Skip and finish')
+    pg.locator('.sheet [data-k="most"]').first.click(); pg.wait_for_timeout(100)
+    check(pg.locator('.sheet #knext').inner_text().strip() == 'Finish', 'once she picks, the button says Finish (owner, 2026-12-10)')
     pg.click('.sheet #knext'); pg.wait_for_timeout(200)
     check(stored(pg).get('guestOnboard') is True, 'guest onboarding remembered')
     pg.close()

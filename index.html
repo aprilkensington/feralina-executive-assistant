@@ -2459,11 +2459,15 @@ body.locked{overflow:hidden}
         ['less',()=>H('And where do you want <em>less?</em>','Pick up to two, or none. They’ll sit on the outer ring.')+`<div class="chips">${A.filter(([k])=>!ans.most.includes(k)).map(([k,f])=>chip('less',k,f,ans.less.includes(k))).join('')}</div>`]]),
       ['zap',()=>H('Connect <em>your Gmail.</em>','So you can send the replies she drafts from your own Gmail. It takes about five minutes in Zapier, and you can skip it for now.')+`<ol class="fine" style="line-height:1.6;padding-left:18px;margin:0 0 12px"><li>In Zapier, make a Zap with the trigger <b>Webhooks by Zapier → Catch Hook</b>.</li><li>Add the action <b>Gmail → Send Email</b> (or Outlook), using the fields <b>to</b>, <b>subject</b> and <b>body</b>.</li><li>Copy the webhook URL Zapier gives you and paste it here.</li></ol><div class="field"><label for="kzap">Zapier webhook URL</label><input id="kzap" inputmode="url" autocomplete="off" placeholder="https://hooks.zapier.com/hooks/catch/..." value="${esc(ans.zap)}"></div>`]
     ];
-    const want={guest:['name','focus','most'],member:['age','rhythm','diet','fit','stress','zap']}[mode];
+    const want={guest:['name','focus','most'],member:['age','rhythm','diet','fit','stress']}[mode];
+    if(!want) all.splice(all.findIndex(([id])=>id==='zap'),1);
     const picked=all.filter(([id])=>!want||want.includes(id)), steps=picked.map(x=>x[1]), shown=new Set(picked.map(x=>x[0]));
     let i=0; const body=bg.querySelector('#wbody');
-    const draw=()=>{ body.innerHTML=steps[i]()+`<p class="fine" style="text-align:center;margin:14px 0 0">${i+1} of ${steps.length}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" type="button" id="kback" ${i?'':'hidden'}>Back</button><span style="flex:1"></span><button class="btn solid" type="button" id="knext">${i===steps.length-1?(ans.zap?'Finish':'Skip and finish'):'Next'}</button></div>`;
-      const bind=(id,k)=>{ const el=body.querySelector(id); if(el){ el.oninput=e=>{ ans[k]=e.target.value.trim(); if(k==='zap'){ body.querySelector('#knext').textContent=ans.zap?'Finish':'Skip and finish'; } }; el.onchange=el.oninput; } };
+    // "Next" or "Finish"; "Skip" only when she has left this step empty
+    const filled=id=>({name:!!ans.name,age:!!ans.age,rhythm:!!ans.cycle,diet:ans.diet.length>0||!!ans.allergies,fit:!!ans.fitWant,stress:ans.stress.length>0||!!ans.stressText,focus:ans.focus.length>0,most:ans.most.length>0,less:ans.less.length>0,zap:!!ans.zap})[id];
+    const nextLabel=()=>{ const last=i===steps.length-1, id=picked[i][0]; return filled(id)?(last?'Finish':'Next'):(last?'Skip and finish':'Skip'); };
+    const draw=()=>{ body.innerHTML=steps[i]()+`<p class="fine" style="text-align:center;margin:14px 0 0">${i+1} of ${steps.length}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" type="button" id="kback" ${i?'':'hidden'}>Back</button><span style="flex:1"></span><button class="btn solid" type="button" id="knext">${nextLabel()}</button></div>`;
+      const bind=(id,k)=>{ const el=body.querySelector(id); if(el){ el.oninput=e=>{ ans[k]=e.target.value.trim(); body.querySelector('#knext').textContent=nextLabel(); }; el.onchange=el.oninput; } };
       bind('#kname','name'); bind('#kemail','email'); bind('#kend','ended'); bind('#kall','allergies'); bind('#kstress','stressText'); bind('#kzap','zap');
       body.querySelector('#kback').onclick=()=>{ i--; draw(); };
       body.querySelector('#knext').onclick=()=>{ if(i<steps.length-1){ i++; draw(); body.scrollTop=0; } else finish(); };
