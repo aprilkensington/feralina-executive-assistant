@@ -114,6 +114,16 @@ with sync_playwright() as p:
     view(pg, 'today'); at = pg.inner_text('#appts')
     check('Pelvic floor physio' in at and 'Mum visiting' in at, 'a member\'s calendar fills Appointments')
     pg.close()
+    # Cycle tracking is easy to find (owner, 2026-12-11)
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    check(pg.locator('#cycleinvite').is_visible() and not pg.locator('#rhythmsec').is_visible(), 'with no rhythm set, Today offers to set one up')
+    pg.click('#cygo'); pg.wait_for_timeout(300)
+    check(pg.locator('section[data-view="rhythm"]').is_visible() and pg.locator('#trackdates').count() == 1, 'Set up my rhythm opens the rhythm page with the cycle switch')
+    pg.close()
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'postpartum': True})
+    check(pg.locator('#cycleinvite').is_hidden(), 'after a baby, no cycle invitation')
+    pg.close()
+
     # Your wins (owner, 2026-12-10): a button, Enter saves, a running list, a cheer that changes.
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
     pg.locator('#wins').scroll_into_view_if_needed()
