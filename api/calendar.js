@@ -160,19 +160,22 @@ export default async function handler(req, res) {
   const member = await memberFrom(req);
   if (!member) return res.status(401).json({ error: 'not a member' });
   const url = cleanCalUrl(body.url);
-  if (!url) return res.status(400).json({ error: 'bad_link' });
+  // Diagnostics name only the host and the HTTP status, never the private link itself.
+  const host = (() => { try { return new URL(String(body.url || '').replace(/^webcals?:\/\//i, 'https://')).hostname; } catch (e) { return 'unparseable'; } })();
+  if (!url) { console.warn('calendar: refused link host', host); return res.status(400).json({ error: 'bad_link' }); }
   try {
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000);
     const get = u => fetch(u, { signal: ac.signal, redirect: 'manual', headers: { 'User-Agent': 'FeralinaAI/1.0 (+https://assistant.aprilkensington.com)' } });
     let r = await get(url);
     // follow at most one redirect, and only to another calendar host
-    if (r.status >= 300 && r.status < 400) { const next = cleanCalUrl(new URL(r.headers.get('location') || '', url).toString()); if (!next) { clearTimeout(tm); return res.status(502).json({ error: 'calendar_unavailable' }); } r = await get(next); }
+    if (r.status >= 300 && r.status < 400) { const next = cleanCalUrl(new URL(r.headers.get('location') || '', url).toString()); if (!next) { console.warn('calendar: redirect refused', host, (() => { try { return new URL(r.headers.get('location') || '', url).hostname; } catch (e) { return '?'; } })()); clearTimeout(tm); return res.status(502).json({ error: 'calendar_unavailable' }); } r = await get(next); }
     clearTimeout(tm);
-    if (!r.ok) return res.status(502).json({ error: r.status === 404 || r.status === 403 ? 'link_not_found' : 'calendar_unavailable' });
+    if (!r.ok) { console.warn('calendar: fetch failed', host, r.status); return res.status(502).json({ error: r.status === 404 || r.status === 403 ? 'link_not_found' : 'calendar_unavailable' }); }
     const text = (await r.text()).slice(0, 3000000);
-    if (!/BEGIN:VCALENDAR/.test(text)) return res.status(502).json({ error: 'not_a_calendar' });
+    if (!/BEGIN:VCALENDAR/.test(text)) { console.warn('calendar: not a calendar', host, r.status, text.length); return res.status(502).json({ error: 'not_a_calendar' }); }
     return res.status(200).json({ events: upcoming(text) });
   } catch (e) {
+    console.warn('calendar: fetch error', host, e && e.name);
     return res.status(502).json({ error: 'calendar_unavailable' });
   }
 }
