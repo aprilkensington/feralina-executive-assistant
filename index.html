@@ -411,9 +411,10 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
 .mail .needs{font-size:14px;margin-top:4px}
 .mailpaste{margin-top:22px}
-.duebar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#FBF8F2;border-radius:18px;padding:14px 16px;box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57,0 10px 30px rgba(43,39,34,.22)}
+.duebar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#E8EDE0;border-radius:18px;padding:14px 16px;box-shadow:inset 0 0 0 1px #46523C,inset 4px 0 0 #46523C,0 10px 30px rgba(43,39,34,.22)}
 .duebar p{margin:0 0 10px;font-size:17px;line-height:1.35;font-weight:500}
-.duebar .dl{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#561611;margin-bottom:2px}
+.duebar .dl{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#46523C;margin-bottom:2px}
+.duebar .btn.solid{background:#46523C;border-color:#46523C}
 .duebar .dbtn{display:flex;gap:8px}
 .duebar .btn{min-height:44px}
 .homecard{display:flex;gap:14px;align-items:flex-start;margin:18px 0 4px}
@@ -440,7 +441,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .recall .ans small{display:block;color:var(--ink-soft);font-size:13px;margin-top:4px}
 .pushnote{font-size:14px;margin:10px 2px 0;color:var(--ink-soft)}
 .pushnote .btn{margin-top:8px}
-.remset{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F2E7D1;color:#7A5A24}
+.remset{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#E8EDE0;color:#3B4632}
 .pwrow{display:flex;gap:8px;align-items:center}.pwrow input{flex:1;min-width:0}.pwrow .link{min-height:44px;min-width:52px}
 .mcerr{margin:6px 2px 0;font-size:14px;color:#7A2E2A;min-height:0}
 .mcerr:empty{display:none}
@@ -494,7 +495,7 @@ body.locked{overflow:hidden}
 .bucket .item+.item{border-top:1px solid rgba(86,22,17,.10)}
 .bucket .item>.act:not(.ghost){box-shadow:inset 0 0 0 1px var(--acc)!important;color:var(--acc)!important;background:rgba(255,255,255,.5)!important}
 .bk-today{--acc:#561611;--tint:#FBF8F2;box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57}
-.bk-tomorrow{--acc:#7A2E2A;--tint:#F1E1DE}
+.bk-tomorrow{--acc:#8C4F0E;--tint:#F8E6C8}
 .bk-week{--acc:#3E5676;--tint:#E6EDF6}
 .bk-month{--acc:#4F5A35;--tint:#E7EADB}
 .bk-buy{--acc:#7A5A24;--tint:#F2E7D1}
@@ -505,9 +506,10 @@ body.locked{overflow:hidden}
 /* appointments and reminders wear the same day tones as the Yap sort */
 :is(#appts,#reminders) .appt{--acc:#3E5676;--tint:var(--card)}
 :is(#appts,#reminders) .tone-today{--acc:#561611;--tint:#FBF8F2}
-:is(#appts,#reminders) .tone-tomorrow{--acc:#7A2E2A;--tint:#F1E1DE}
+:is(#appts,#reminders) .tone-tomorrow{--acc:#8C4F0E;--tint:#F8E6C8}
 :is(#appts,#reminders) .tone-week{--acc:#3E5676;--tint:#E6EDF6}
 :is(#appts,#reminders) .tone-later{--acc:#4F5A35;--tint:#E7EADB}
+#reminders .tone-rem{--acc:#46523C;--tint:#E8EDE0}
 /* appointments */
 :is(#appts,#reminders) .aday{display:inline-block;position:relative;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc);margin:14px 2px 8px;padding-bottom:6px}
 :is(#appts,#reminders) .aday::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% + 6px);height:1.5px;border-radius:2px;background:var(--acc)}
@@ -1434,7 +1436,7 @@ body.locked{overflow:hidden}
     const list=(S.reminders||[]).filter(r=>!r.done&&(Date.parse(r.at)>now||now-Date.parse(r.at)<12*3600e3)).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
     const def=new Date(now+3600e3); def.setMinutes(0,0,0);
     let last='';
-    el.innerHTML=(list.length?list.map(r=>{ const d=new Date(r.at), tn=toneOf(d), l=remDay(r.at)||'Today', head=l!==last?`<p class="aday ${tn}">${esc(l)}</p>`:''; last=l;
+    el.innerHTML=(list.length?list.map(r=>{ const d=new Date(r.at), tn='tone-rem', l=remDay(r.at)||'Today', head=l!==last?`<p class="aday ${tn}">${esc(l)}</p>`:''; last=l;
       return head+`<div class="appt rem ${tn}"><time datetime="${esc(r.at)}">${esc(d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b>${Date.parse(r.at)<=now?`<small>Due now \u00b7 <button class="link" type="button" data-rdone="${esc(r.id)}">Done</button></small>`:''}</div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`; }).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
       +`<details class="addmore" id="remaddw"${formOpen('rem')?' open':''}><summary>Add a reminder</summary><form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form></details>`+(list.length||(S.reminders||[]).length?pushState():'');
     const on=$('#pushon'); if(on) on.onclick=turnOnPush; const tst=$('#pushtest'); if(tst) tst.onclick=async()=>{ const r=await remCall('test'); toast(r.ok&&r.v.sent?'Sent. It should arrive in a moment.':'Couldn’t send a test just now.'); }; }

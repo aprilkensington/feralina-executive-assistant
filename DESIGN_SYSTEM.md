@@ -102,3 +102,5 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-10 | In-app hare (header and compact bar): the owner's red line-art hare on cream, replacing the cream embossed hare ("the other icons should just be like this") | Approved (owner, in chat) |
 | 2026-12-10 | Appointments and Reminders wear the Yap day tones (Today buttercream with blood red outline, Tomorrow blush, This week pale blue, Later garden green), with the same coloured day labels | Approved (owner, in chat) |
 | 2026-12-10 | "Add an appointment" and "Add a reminder" are outlined pill buttons with a plus, not text links | Approved (owner, in chat) |
+| 2026-12-10 | Tomorrow changes from dusty blush to warm amber (#F8E6C8, ink #8C4F0E) in the Yap sort and Appointments, so it is easy to tell from Today | Approved (owner, in chat) |
+| 2026-12-10 | Reminders are the brand green (#E8EDE0, ink #46523C), meaning go and trust: reminder cards, their day labels, "Reminder set" lines and the due-reminder bar | Approved (owner, in chat) |
