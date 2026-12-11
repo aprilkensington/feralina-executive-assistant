@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
 const APP = process.env.APP_URL || 'https://assistant.aprilkensington.com';
-const LINK_MIN = 30, SESSION_DAYS = 90;
+const LINK_MIN = 30, SESSION_DAYS = 365, CODE_TRIES = 8;
 
 const normEmail = e => { const s = String(e || '').trim().toLowerCase(); return /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(s) ? s : ''; };
 const admins = () => (process.env.ADMIN_EMAILS || 'hello@aprilkensington.com').split(',').map(normEmail).filter(Boolean);
@@ -72,17 +72,24 @@ async function sendMail(m) {
   } catch (e) { console.error('resend', e.message); return false; }
 }
 
-function sendLink(email, link) {
+const codeFor = (email, slot) => String(parseInt(crypto.createHmac('sha256', String(process.env.SESSION_SECRET)).update(`code|${email}|${slot}`).digest('hex').slice(0, 10), 16) % 1e6).padStart(6, '0');
+const slotNow = () => Math.floor(Date.now() / 600e3);
+function codeMatches(email, code) { const c = String(code || '').replace(/\D/g, ''); if (c.length !== 6) return false; const n = slotNow(); return [n, n - 1].some(sl => safeEq(codeFor(email, sl), c)); }
+
+function sendLink(email, link, code) {
   const html = `<div style="background:#F1ECE3;padding:32px 20px;font-family:Georgia,serif;color:#2B2722">
   <div style="max-width:460px;margin:0 auto;background:#FBF8F2;border-radius:18px;padding:30px 26px;border:1px solid #E4DACA">
     <p style="font-style:italic;font-size:22px;letter-spacing:2px;color:#6B1420;margin:0 0 4px">FERALINA AI</p>
     <p style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#7A6E60;margin:0 0 22px">EXECUTIVE ASSISTANT</p>
-    <p style="font-size:17px;line-height:1.5;margin:0 0 22px">Here is your private way in. Tap below and she's yours. No password, ever.</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 14px">Here is your private way in. No password, ever.</p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;letter-spacing:1px;color:#7A6E60;margin:0 0 6px">TYPE THIS CODE IN THE APP</p>
+    <p style="font-family:Georgia,serif;font-size:34px;letter-spacing:8px;font-weight:bold;color:#2B2722;margin:0 0 22px">${h(code)}</p>
+    <p style="font-size:15px;line-height:1.5;margin:0 0 14px">Or, on this device, tap below.</p>
     <p style="margin:0 0 22px"><a href="${h(link)}" style="display:inline-block;background:#6B1420;color:#FBF8F2;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;padding:14px 26px;border-radius:999px">Step inside</a></p>
-    <p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#7A6E60;margin:0">This link works for ${LINK_MIN} minutes. If you didn't ask for it, you can ignore this email.</p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#7A6E60;margin:0">The code works for about 15 minutes and the link for ${LINK_MIN}. If you didn't ask for this, you can ignore it.</p>
   </div></div>`;
-  return sendMail({ to: [email], subject: 'Your way into Feralina', html,
-    text: `Your private sign-in link for FERALINA AI Executive Assistant (works for ${LINK_MIN} minutes):\n${link}` });
+  return sendMail({ to: [email], subject: `Your Feralina code: ${code}`, html,
+    text: `Your FERALINA AI sign-in code: ${code}\nType it in the app. Or tap this link on the same device (works for ${LINK_MIN} minutes):\n${link}` });
 }
 
 // A gentle limit for the free Life Design: 30 calls an hour per visitor (per server instance).
@@ -325,7 +332,7 @@ export default async function handler(req, res) {
     if (!email) return res.status(400).json({ error: 'email' });
     if (!process.env.RESEND_API_KEY || !process.env.SESSION_SECRET) return res.status(503).json({ error: 'email_unavailable' });
     if (await isMember(email)) {
-      const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`);
+      const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
       if (!sent) return res.status(503).json({ error: 'email_unavailable' });
     }
     return res.status(200).json({ ok: true }); // same answer for members and non-members once a send has worked
@@ -335,6 +342,21 @@ export default async function handler(req, res) {
     const email = readToken('link', body.token);
     if (!email || !(await isMember(email))) return res.status(401).json({ error: 'expired' });
     return res.status(200).json({ ok: true, email, session: makeToken('sess', email, SESSION_DAYS * 864e5) });
+  }
+
+  // 2b. She types the code from the email, without leaving the app (so the Home Screen app signs in too).
+  if (body.task === 'code') {
+    const email = normEmail(body.email);
+    if (!email || !process.env.SESSION_SECRET) return res.status(400).json({ error: 'email' });
+    if (await countUse('signincode:' + email) > CODE_TRIES) return res.status(429).json({ error: 'too_many' });
+    if (!codeMatches(email, body.code) || !(await isMember(email))) return res.status(401).json({ error: 'wrong_code' });
+    return res.status(200).json({ ok: true, email, session: makeToken('sess', email, SESSION_DAYS * 864e5) });
+  }
+  // 2c. While she keeps using it, her session renews, so she stays signed in.
+  if (body.task === 'renew') {
+    const email = readToken('sess', (req.headers || {})['x-member-session']);
+    if (!email || !(await isMember(email))) return res.status(401).json({ error: 'signed_out' });
+    return res.status(200).json({ ok: true, session: makeToken('sess', email, SESSION_DAYS * 864e5) });
   }
 
   // 3. The free Life Design: read her inspiration and write her letter. Open to everyone, gently limited.

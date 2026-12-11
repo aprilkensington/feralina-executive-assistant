@@ -1160,6 +1160,10 @@ body.locked{overflow:hidden}
         <input class="memail" type="email" inputmode="email" placeholder="Your email" aria-label="Your email" autocomplete="email">
         <button class="btn solid msend" type="button">Send my link</button>
         <p class="fine mnote" aria-live="polite"></p>
+        <div class="mcodebox" hidden>
+          <label class="fine" for="mcode" style="display:block;margin:4px 0 6px">Type the 6-digit code from the email. You stay right here, and your yap is kept.</label>
+          <div class="addrow"><input class="mcode" id="mcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="Sign-in code"><button class="btn solid mcodego" type="button">Sign in</button></div>
+        </div>
       </div>
     </div>`;
   function wireOffer(root){
@@ -1171,11 +1175,22 @@ body.locked{overflow:hidden}
       if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ note.textContent='Enter the email you used at checkout.'; return; }
       note.textContent='Sending…'; let ok=false;
       let st=0; try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'signin',email})}); ok=r.ok; st=r.status; }catch(e){}
-      note.textContent=ok?'If that email has a membership, your link is on its way. Check your inbox, and your spam folder too. New members, it can take up to 15 minutes after joining.':st===503?"We couldn't send your link just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.';
+      note.textContent=ok?'If that email has a membership, your code is on its way. Check your inbox, and your spam folder too. New members, it can take up to 15 minutes after joining.':st===503?"We couldn't send your code just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.';
+      if(ok){ const cb=root.querySelector('.mcodebox'); cb.hidden=false; root.querySelector('.msend').textContent='Send again'; setTimeout(()=>cb.querySelector('.mcode').focus(),50); }
     };
+    const go=async()=>{ const email=root.querySelector('.memail').value.trim(), code=root.querySelector('.mcode').value.replace(/\D/g,''), note=root.querySelector('.mnote');
+      if(code.length!==6){ note.textContent='The code has 6 numbers.'; root.querySelector('.mcode').focus(); return; }
+      note.textContent='Checking…'; let r=null, v=null;
+      try{ r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'code',email,code})}); v=r.ok?await r.json():null; }catch(e){}
+      if(v&&v.session){ signedIn(v); return; }
+      note.textContent=r&&r.status===429?'Too many tries. Ask for a new code in a few minutes.':'That code didn\u2019t work. Check it, or tap Send again for a fresh one.'; };
+    root.querySelector('.mcodego').onclick=go;
+    root.querySelector('.mcode').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
+    root.querySelector('.mcode').oninput=e=>{ if(e.target.value.replace(/\D/g,'').length===6) go(); };
   }
   function openSheet(){
     if($('.sheet-bg')) return;
+    { const q=$('#yapq'), y=$('#yap'), here=($('section[data-view]:not([hidden])')||{dataset:{}}).dataset.view; if(here==='yap'&&y&&y.value.trim()){ S.yap=y.value; S.pendingSort='yap'; save(); } else if(q&&q.value.trim()){ S.pendingSort='today'; S.yap=q.value; save(); } }
     const bg=document.createElement('div'); bg.className='sheet-bg';
     bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Membership"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0">${TAGLINE}</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px;color:var(--ink);flex:none">×</button></div></header><div class="sheet-in">${OFFER}</div></div>`;
     document.body.appendChild(bg); wireOffer(bg);
@@ -2009,6 +2024,14 @@ body.locked{overflow:hidden}
     else { c.innerHTML=OFFER+(forcePreview?'<button class="link" id="exitprev" type="button">Exit preview mode</button>':''); wireOffer(c); const ex=$('#exitprev'); if(ex) ex.onclick=()=>{ forcePreview=false; renderAll(); toast('Back to your own view.'); };
       if(endedNote){ const mo=c.querySelector('.mopen'), mt=c.querySelector('.mtile'); mt.hidden=false; mo.hidden=true; c.querySelector('.mnote').textContent=endedNote; } }
   }
+  // Signed in (by code or link): keep her session, and finish the yap she started before signing in.
+  function signedIn(v){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; S.renewedAt=Date.now(); endedNote=''; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.');
+    const pend=S.pendingSort; S.pendingSort=''; save();
+    if(pend){ const box=pend==='yap'?$('#yap'):$('#yapq'); if(box&&box.value.trim()){ go(pend==='yap'?'yap':'today'); setTimeout(()=>{ const b=pend==='yap'?$('#yapgo'):$('#yapqgo'); if(b) b.click(); },300); return; } }
+    setTimeout(memberSetup,900); }
+  // Stay signed in: while she keeps using Feralina, her session quietly renews (weekly).
+  (async()=>{ if(!S.session||Date.now()-(+S.renewedAt||0)<7*DAY) return;
+    try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Session':S.session},body:JSON.stringify({task:'renew'})}); const v=r.ok?await r.json():null; if(v&&v.session){ S.session=v.session; S.renewedAt=Date.now(); save(); } }catch(e){} })();
   // She tapped the link in her email: trade it for a session on this phone.
   (async()=>{
     const tok=new URLSearchParams(location.search).get('signin'); if(!tok) return;
@@ -2016,7 +2039,7 @@ body.locked{overflow:hidden}
     try{
       const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'verify',token:tok})});
       const v=r.ok?await r.json():null;
-      if(v&&v.session){ S.session=v.session; S.memberEmail=v.email; S.memberOk=true; endedNote=''; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.'); setTimeout(memberSetup,900); return; }
+      if(v&&v.session){ signedIn(v); return; }
     }catch(e){}
     toast('That link has expired. Ask for a fresh one from You.');
   })();
