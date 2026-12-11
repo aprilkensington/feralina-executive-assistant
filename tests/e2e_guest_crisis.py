@@ -114,6 +114,26 @@ with sync_playwright() as p:
     view(pg, 'today'); at = pg.inner_text('#appts')
     check('Pelvic floor physio' in at and 'Mum visiting' in at, 'a member\'s calendar fills Appointments')
     pg.close()
+    # Your wins (owner, 2026-12-10): a button, Enter saves, a running list, a cheer that changes.
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    pg.locator('#wins').scroll_into_view_if_needed()
+    check(pg.locator('#wingo').is_visible() and 'Document your wins' in pg.inner_text('#wins'), 'Your wins has a Save my win button')
+    pg.click('#wingo'); check(pg.locator('#cheer').is_hidden(), 'an empty win is not saved')
+    pg.fill('#close', 'Booked the 8 week jabs'); pg.click('#wingo'); pg.wait_for_timeout(300)
+    c1 = pg.inner_text('#cheer')
+    check('first win' in c1 and 'Booked the 8 week jabs' in pg.inner_text('#winlist') and pg.input_value('#close') == '', 'saving shows a cheer, keeps the win and clears the box')
+    pg.fill('#close', 'Napped when the baby napped'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    check(pg.locator('#winlist li').count() == 2 and '2 wins and counting' in pg.inner_text('#wincount'), 'Enter saves too, and the count goes up')
+    cheers = set()
+    for i in range(6):
+        pg.fill('#close', f'Small win {i}'); pg.keyboard.press('Enter'); pg.wait_for_timeout(120); cheers.add(pg.inner_text('#cheer').split('\n')[0])
+    check(len(cheers) >= 3, f'the cheer changes from win to win ({len(cheers)} different)')
+    pg.reload(); pg.wait_for_timeout(800)
+    check(len(stored(pg).get('wins', [])) == 8 and pg.locator('.winmore summary').count() == 1, 'wins are kept after a reload, older ones under See all')
+    pg.locator('#winlist [data-winx]').first.click(); pg.wait_for_timeout(200)
+    check(len(stored(pg)['wins']) == 7 and 'Undo' in pg.inner_text('#toast'), 'a win can be removed, with Undo')
+    pg.close()
+
     # Running memory, reminders and call links (owner, 2026-12-10).
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'shareHealth': False, 'reminders': [], 'memory': [], 'appts': []})
     view(pg, 'yap'); pg.fill('#yap', "Mum's birthday is 14 March. Dr Lee's office number is 919 555 0142, need to call about the rash. Dentist tomorrow at 3:30 with Dr Park. Remind me to call the pediatrician at 4pm")
