@@ -304,7 +304,7 @@ with sync_playwright() as p:
     check('calendar' in pg.inner_text('#sbody').lower() and pg.locator('[data-sucal="apple"]').count(), 'setup: picks up exactly where she stopped')
     pg.click('[data-sucal="apple"]'); pg.fill('#sucalurl', 'https://example.com/cal.ics'); pg.click('#sucalgo'); pg.wait_for_timeout(200)
     check('webcal' in pg.inner_text('#sucalerr'), 'setup: a wrong calendar link gets a plain fix')
-    pg.click('#suskip'); pg.wait_for_timeout(200); pg.click('#suskip'); pg.wait_for_timeout(200)
+    pg.click('#suskip'); pg.wait_for_timeout(200); pg.click('#suskip, #sunext'); pg.wait_for_timeout(200)  # the phone step counts as done where it can't be done
     pg.click('[data-sustress="Work and email"]'); pg.wait_for_timeout(100); pg.click('#sunext'); pg.wait_for_timeout(200)
     check(stored(pg)['stress']['areas'] == ['Work and email'], 'setup: her overwhelm answer is kept')
     pg.click('#sufinish'); pg.wait_for_timeout(500)
@@ -316,6 +316,19 @@ with sync_playwright() as p:
     pg.fill('#mcaddr', 'maya@icloud.com'); pg.fill('#mcpass', 'abcd-efgh-ijkl-mnop'); pg.click('#mcgo'); pg.wait_for_timeout(2600)
     check(pg.locator('#sbody').count() == 1 and 'calendar' in pg.inner_text('#sbody').lower(), 'setup: once email is in, she is back on the next step')
     pg.evaluate("fetch('/api/mail',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':'TEST'},body:JSON.stringify({task:'disconnect',provider:'icloud'})})"); pg.wait_for_timeout(300)  # leave the test server as it was
+    pg.close()
+
+    # B1e. New-mum review (2026-12-11): a comma list that ends "I'm so tired" is still a list, and her words are never wiped.
+    pg = open_ea(ctx, M2)
+    view(pg, 'yap'); pg.fill('#yap', "baby has 8 week jabs tuesday 10am, pick up formula, call mum back, laundry, pay nursery invoice, I'm so tired"); pg.click('#yapgo'); pg.wait_for_timeout(1500)
+    o = stored(pg).get('yapOut') or {}
+    check(not o.get('feelOnly'), 'mum review: a task list with "so tired" in it is sorted, not swapped for a feelings card')
+    check(not any(x.get('item') in ('call mum back', 'laundry', 'pay nursery invoice') for x in o.get('shopping', [])), 'mum review: "call mum back" never becomes something to buy')
+    pg.close()
+    pg = open_ea(ctx, {**M2, 'postpartum': True})
+    view(pg, 'yap'); pg.fill('#yap', "I'm so tired"); pg.click('#yapgo'); pg.wait_for_timeout(800)
+    t = pg.inner_text('#yapout') if pg.locator('#yapout').count() else pg.inner_text('body')
+    check('BetterHelp' not in t and 'houseplant' not in t.lower() and 'health visitor' in t, 'mum review: after a baby, the feelings card points to her GP, midwife or health visitor, with no joke or paid link')
     pg.close()
 
     # B2. localSort on a messy dump (server unreachable).

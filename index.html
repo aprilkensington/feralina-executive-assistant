@@ -472,6 +472,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .orbitnote p{margin:0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;line-height:1.3;color:var(--ink)}
 .orbitnote small{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-soft);font-style:normal;font-family:var(--sans,inherit)}
 .sudots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}.sudots i{width:7px;height:7px;border-radius:50%;background:rgba(86,22,17,.18)}.sudots i.on{background:#561611}
+.sheetwhy{margin:0;padding:12px var(--pad);background:#E7EDF4;color:#3D5573;font-weight:600;font-size:15px}
 .sustep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sustep .done{display:flex;gap:10px;align-items:center;background:#E5E8DF;color:#485131;border-radius:12px;padding:12px 14px;font-size:15.5px;margin:0 0 12px}
 .sustep ol{padding-left:20px;margin:8px 0 12px;line-height:1.55;font-size:15.5px}
@@ -598,7 +599,7 @@ body.locked{overflow:hidden}
 :is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:0;box-shadow:inset 3px 0 0 var(--acc),inset 0 0 0 1px rgba(86,22,17,.10);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 :is(#appts,#reminders) .appt.tone-today{box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57}
 :is(#appts,#reminders) .appt .calto{display:block;margin-top:6px;font-size:14px;color:var(--ink-soft)}
-  :is(#appts,#reminders) .appt .calto a{color:var(--acc);font-weight:600;text-underline-offset:3px;display:inline-block;padding:6px 0}
+  :is(#appts,#reminders) .appt .calto a{color:var(--acc);font-weight:600;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
   :is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--acc);line-height:1.25}
 :is(#appts,#reminders) .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
 :is(#appts,#reminders) .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
@@ -640,7 +641,7 @@ body.locked{overflow:hidden}
   </header>
   <header class="cbar" id="cbar"><img src="hare-red.png" alt=""><b>FERALINA AI</b><span class="ctitle" id="ctitle"></span></header>
   <div class="duebar" id="duebar" role="alert" hidden></div>
-  <div class="joinbar" id="joinbar" hidden><p>30 days to a lighter mind, or your money back.</p><button class="btn small" id="joingo" type="button">Join for $29</button></div>
+  <div class="joinbar" id="joinbar" hidden><p>14 days free. Nothing charged today.</p><button class="btn small" id="joingo" type="button">Start free</button></div>
 
   <main class="main" id="main">
     <!-- TODAY -->
@@ -927,7 +928,7 @@ body.locked{overflow:hidden}
   // Membership: set these to your live Stan Store product and price.
   const JOIN_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
   const TRIAL_ON=true; // Stripe checkout with a 14-day free trial (false: the Stan page)
-  const PRICE_LINE=TRIAL_ON?'14 days free, then $29 a month. Founding price, kept for as long as you stay; for the first 100 members, then $39. Nothing is charged today, and if you cancel before day 15 you pay nothing.':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
+  const PRICE_LINE=TRIAL_ON?'14 days free, then $29 a month for our first 100 members, kept as long as you stay (then $39). Nothing is charged today, and if you cancel before day 15 you pay nothing.':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
   const LD_URL='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; // free Life Designer: Stan emails her private link
   // Workout ideas by focus: free video searches, gentler on low days
   const MOVE_VIDEOS={
@@ -1052,7 +1053,7 @@ body.locked{overflow:hidden}
   function localMeals(t){
     const l=String(t||'').toLowerCase(), aw=ageWords();
     const m=(l.match(/\b(breakfast|lunch|dinner|snack)/)||[])[1]||(/\b(meal|cook|food|eat|protein|recipe)/.test(l)?'dinner':'');
-    const buys=[...l.matchAll(/\b(?:buy|order|pick up|grab|shop for|restock|out of)\s+([^.;!?\n]{3,80})/g)].flatMap(x=>x[1].split(/,|\band\b/)).map(x=>x.replace(/^\s*(?:a|an|some|new|more|the|of)\s+/g,'').replace(/^\s*(?:a|an|some|new|more|the)\s+/,'').trim()).filter(x=>x.length>2&&x.split(/\s+/).length<=4&&!/^(to|it|this|that|time|done|help|out|me|her|him)\b/.test(x)).slice(0,8);
+    const buys=[...l.matchAll(/\b(?:buy|order|pick up|grab|shop for|restock|out of)\s+([^.,;!?\n]{3,80})/g)].flatMap(x=>x[1].split(/,|\band\b/)).map(x=>x.replace(/^\s*(?:a|an|some|new|more|the|of)\s+/g,'').replace(/^\s*(?:a|an|some|new|more|the)\s+/,'').trim()).filter(x=>x.length>2&&x.split(/\s+/).length<=4&&!/^(to|it|this|that|time|done|help|out|me|her|him)\b/.test(x)).slice(0,8);
     const shopping=buys.filter(x=>x&&x.split(/\s+/).length<=4&&!/ing\b|\b(away|every|night|tonight|tomorrow|today|partner|husband|need|feel)\b/.test(x)).map(x=>({item:x,q:x}));
     if(!m) return {meals:[],shopping};
     const quick=/no time|zero bandwidth|tired|exhausted|quick|easy|busy/.test(l);
@@ -1095,10 +1096,11 @@ body.locked{overflow:hidden}
   const THERAPY_LINE=`<p class="fine therapy">If this keeps coming back, talking it through with a licensed therapist can help. <a href="${THERAPY_URL}" target="_blank" rel="noopener">BetterHelp</a></p>`;
   const FEEL_RX=[['flat',/\b(so tired|too tired|exhausted|can'?t think|running on empty|no sleep|not sleeping|don'?t feel like myself|not myself|numb)\b/],['overwhelmed',/\b(failing at (everything|it all)|i'?m failing|can'?t cope)\b/],['sad',/\b(sad|crying|cry|cried|lonely|heartbroken|grief|grieving|depressed|down in the dumps|hopeless)\b/],['overwhelmed',/\b(overwhelm\w*|too much|drowning|can'?t keep up|so much to do|swamped)\b/],['anxious',/\b(anxious|anxiety|panic\w*|nervous|scared|dread\w*|freaking out)\b/],['frustrated',/\b(frustrat\w*|annoy\w*|irritat\w*|pissed|angry|furious|fed up|so mad)\b/],['flat',/\b(exhausted|burnt out|burned out|unmotivated|meh|numb|drained|no energy)\b/]];
   const feelOf=t=>{ const l=String(t||'').toLowerCase(); for(const [k,rx] of FEEL_RX) if(rx.test(l)) return k; return null; };
+  const POSTNATAL_LINE=`<p class="fine therapy">If you\u2019ve felt low, flat or not yourself most days for two weeks or more, tell your GP, midwife, health visitor or OB. It\u2019s common after a baby, and it\u2019s treatable.</p>`;
   function feelHTML(k){
     const F=FEEL[k]; if(!F) return ''; const n=S.feelN||0;
     const pick=a=>a.length?a[n%a.length]:'';
-    return `<div class="feelcard"><p class="what">${esc(F.what)}</p><p class="lab">Try one</p><ul>${F.tries.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="laugh">${esc(pick(F.laugh))}</p>${k!=='fine'?THERAPY_LINE:''}${k==='sad'?'<p class="fine">If sad has turned into not wanting to be here, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, any time.</p>':''}<button class="link" data-feelmore type="button">Another one</button></div>`;
+    return `<div class="feelcard"><p class="what">${esc(F.what)}</p><p class="lab">Try one</p><ul>${F.tries.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.postpartum?'':`<p class="laugh">${esc(pick(F.laugh))}</p>`}${k==='fine'?'':S.postpartum?POSTNATAL_LINE:THERAPY_LINE}${k==='sad'?'<p class="fine">If sad has turned into not wanting to be here, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, any time.</p>':''}<button class="link" data-feelmore type="button">Another one</button></div>`;
   }
 
   /* ---------- Blank yaps ---------- */
@@ -1184,7 +1186,7 @@ body.locked{overflow:hidden}
     const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),task==='inbox'?58000:25000);
     try{
       const r=await fetch('/api/ai',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},fields))});
-      if(r.status===429){ const e=await r.json().catch(()=>({})); if(e&&e.error==='daily_limit'){ toast(LIMIT_MSG); return {mode:'limit',reason:'429',v:null}; } return {mode:'local',reason:'429',v:null}; }
+      if(r.status===429){ const e=await r.json().catch(()=>({})); if(e&&e.error==='daily_limit'){ toast(LIMIT_MSG); return {mode:'limit',reason:'429',v:null}; } return {mode:'local',reason:e&&/^guest_/.test(e.error||'')?e.error:'429',v:null}; }
       if(r.status===401){ signinEnded(); return {mode:'auth',reason:'401',v:null}; }
       if(r.ok){ const v=await r.json().catch(()=>null); if(v&&!v.error) return {mode:'ai',reason:'',v}; return {mode:'local',reason:'bad',v:null}; }
       return {mode:'local',reason:r.status>=500?'5xx':'http',v:null};
@@ -1248,12 +1250,13 @@ body.locked{overflow:hidden}
     root.querySelector('.mpin').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
     root.querySelector('.mpin').oninput=e=>{ if(e.target.value.replace(/\D/g,'').length===6) go(); };
   }
-  function openSheet(){
+  function openSheet(why){
     if($('.sheet-bg')) return;
     { const q=$('#yapq'), y=$('#yap'), here=($('section[data-view]:not([hidden])')||{dataset:{}}).dataset.view; if(here==='yap'&&y&&y.value.trim()){ S.yap=y.value; S.pendingSort='yap'; save(); } else if(q&&q.value.trim()){ S.pendingSort='today'; S.yap=q.value; save(); } }
     const bg=document.createElement('div'); bg.className='sheet-bg';
     bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Membership"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0">${TAGLINE}</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px;color:var(--ink);flex:none">×</button></div></header><div class="sheet-in">${OFFER}</div></div>`;
     document.body.appendChild(bg); wireOffer(bg);
+    if(typeof why==='string'&&why){ const w=document.createElement('p'); w.className='sheetwhy'; w.textContent=why; const hd=bg.querySelector('header'); if(hd) hd.insertAdjacentElement('afterend',w); }
     bg.querySelector('#sheetX').onclick=()=>closeSheet(); bg.onclick=e=>{ if(e.target===bg) closeSheet(); };
     modalOpen(bg,bg.querySelector('#joinBtn'));
   }
@@ -1273,7 +1276,7 @@ body.locked{overflow:hidden}
       else if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); }
       else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } }
   function escClose(){}
-  function closeSheet(keepOpener){ const bg=$('.sheet-bg'); if(bg) bg.remove(); $('.app').inert=false; document.body.classList.remove('locked'); document.removeEventListener('keydown',sheetKeys);
+  function closeSheet(keepOpener){ const bg=$('.sheet-bg'); if(bg) bg.remove(); setTimeout(()=>{ try{ renderSetupCard(); }catch(e){} },0); $('.app').inert=false; document.body.classList.remove('locked'); document.removeEventListener('keydown',sheetKeys);
     const o=opener; if(!keepOpener){ opener=null; if(o&&document.body.contains(o)&&o.focus&&!o.closest('.sheet-bg')) try{ o.focus({preventScroll:true}); }catch(e){} } }
   // A small sheet that asks before something happens. Resolves with the id of the button she chose, or '' if she closed it.
   function confirmSheet(label,inner,buttons){ return new Promise(done=>{ closeSheet(true);
@@ -1822,6 +1825,9 @@ body.locked{overflow:hidden}
     $('#close').value=S.close; renderWins();
   }
 
+  // Tapping the words of a task ticks it too: a thumb shouldn't have to find a 26px box.
+  document.addEventListener('click',e=>{ const sp=e.target.closest&&e.target.closest('#moves .move>span'); if(!sp||e.target.closest('a,button,input,label,.brk')) return;
+    const cb=sp.parentElement.querySelector('input[data-i]'); if(cb){ cb.checked=!cb.checked; cb.dispatchEvent(new Event('change',{bubbles:true})); } });
   /* ---------- Support card ---------- */
   const crisisOn=()=>!!(S.yapOut&&S.yapOut.crisis&&!S.yapOut.showAnyway);
   const CRISIS_CARD=withButton=>`<div class="crisis" role="alert"><p class="crisis-h"><b>You matter, and you don't have to carry this alone.</b></p><ul><li>US: <a href="tel:988">call</a> or <a href="sms:988">text</a> 988</li><li>UK and Ireland: Samaritans <a href="tel:116123">116 123</a></li><li>Elsewhere: your local emergency number, and <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></li></ul><p>If you'd like to talk with a licensed therapist, <a href="${THERAPY_URL}" target="_blank" rel="noopener">BetterHelp</a> offers online therapy.</p>${withButton?'<button class="btn small" data-showsort="1" type="button">Show my sort anyway</button>':''}</div>`;
@@ -2123,14 +2129,15 @@ body.locked{overflow:hidden}
   }
   async function claimTrial(id,quiet){
     const x=await billCall('claim',{session:id});
-    if(x.ok&&x.v.session){ S.pendingCheckout=''; save(); signedIn(x.v); return true; }
+    if(x.ok&&x.v.session){ S.pendingCheckout=''; S.trialEnd=x.v.trial_end?x.v.trial_end*1000:0; S.galaxyAsked=true; S.setup={at:0,done:false,offered:true,away:''}; save(); signedIn(x.v);
+      setTimeout(()=>{ closeSheet(); setupFlow(); },700); return true; }
     if(x.status===400&&x.v.error!=='not_complete'){ S.pendingCheckout=''; save(); }
     if(!quiet) toast("We couldn't confirm your checkout yet. If you finished it, sign in with your email from You.");
     return false;
   }
   // From the website or a social link: assistant.aprilkensington.com/?start=trial goes straight to the free-trial checkout.
   (()=>{ const q=new URLSearchParams(location.search); if(q.get('start')!=='trial') return; q.delete('start'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
-    if(!TRIAL_ON) return; if(isMember()){ setTimeout(()=>toast('You\u2019re already a member on this phone, so there\u2019s no trial to start. To test it, open the link in a private window.'),600); return; }
+    if(!TRIAL_ON) return; if(isMember()){ setTimeout(()=>toast('You\u2019re already a member, so there\u2019s nothing to start. You\u2019re all set.'),600); return; }
     setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Start 14 days free'; startTrial(b); },300); })();
   (()=>{ const q=new URLSearchParams(location.search), id=q.get('joined'), later=q.get('join');
     if(id||later){ q.delete('joined'); q.delete('join'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }
@@ -2279,10 +2286,10 @@ body.locked{overflow:hidden}
   async function sortYap(b,resort,retry){
     const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Yap first. Anything at all.'); return false; }
     const member=isMember();
-    if(!member&&!freeLeft()&&!CRISIS.test(raw)){ openSheet(); return false; } // the support card is never behind the paywall
+    if(!member&&!freeLeft()&&!CRISIS.test(raw)){ openSheet('Today\u2019s free sort is used. Your yap is saved.'); return false; } // the support card is never behind the paywall
     const text=stripFiller(raw);
     if(text.replace(/[^a-z]/gi,'').length<3){ S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
-    { const bits=text.split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.replace(/[^a-z]/gi,'').length>2), k=feelOf(text);
+    { const bits=text.split(/\n+|(?<=[.!?])\s+|[,;]\s*|\s+(?:and|then|also)\s+/i).map(x=>x.trim()).filter(x=>x.replace(/[^a-z]/gi,'').length>2), k=feelOf(text);
       if(k&&!CRISIS.test(text)&&text.length<=220&&bits.length&&bits.every(x=>FEELING_RX.test(x.toLowerCase())||feelOf(x))){
         S.feel=k; S.feelDate=iso(today); S.yapOut={feelOnly:k}; S.yap=''; $('#yap').value=''; $('#yapq').value=''; save(); renderYap(); renderToday(); return true; } }
     const label=b.textContent; let r={mode:'local',reason:'guest',v:null};
@@ -2296,7 +2303,8 @@ body.locked{overflow:hidden}
       // her free sort is the real one: Feralina's full sort, links and all
       await askShare(); b.disabled=true; b.textContent='Sorting…';
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx(),guest:true});
-      S.freeSortDate=iso(today); S.guestSorted=(+S.guestSorted||0)+1;
+      if(r.reason==='guest_used'){ S.freeSortDate=iso(today); save(); b.disabled=false; b.textContent=label; openSheet('Today\u2019s free sort is used. Your yap is saved.'); return false; }
+      if(r.mode==='ai'){ S.freeSortDate=iso(today); S.guestSorted=(+S.guestSorted||0)+1; }
     }
     else r={mode:'local',reason:member?'crisis':'guest',v:null}; // the AI was skipped on purpose for the support card
     let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
@@ -2313,7 +2321,7 @@ body.locked{overflow:hidden}
     if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
-    if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
+    if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands
     o.today=o.today.slice(0,TODAY_MAX);
     o.feeling=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text);
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));
@@ -2596,7 +2604,7 @@ body.locked{overflow:hidden}
     const all=[
       ['name',()=>H(fromLD?`Welcome${ans.name?', '+esc(ans.name):''}. <em>Let’s set her up.</em>`:'First, <em>your name.</em>',fromLD?'Your Galaxy is already here. A few quick questions so Feralina can run your days, about two minutes.':'')+`<div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div>${mode==='guest'?'':`<div class="field"><label for="kemail">Your email</label><input id="kemail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(ans.email)}"></div>`}`],
       ['age',()=>H('Your <em>age group.</em>','So meals, workouts and shopping fit you.')+`<div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>chip('age',x,x,!!ans.age&&ans.age===x)).join('')}</div>`],
-      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}${chip('cycle','baby','Just had a baby or breastfeeding',ans.cycle==='baby')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='baby'?`<p class="fine">Congratulations. She\u2019ll plan by the week, keep your days light and never mention cycles. You can change this under You whenever you like.</p>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
+      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}${chip('cycle','baby','Just had a baby or breastfeeding',ans.cycle==='baby')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='baby'?`<p class="fine">Thank you for telling me. She\u2019ll plan by the week, keep your days light and never mention cycles. You can change this under You whenever you like.</p>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
       ['diet',()=>H('How do you <em>like to eat?</em>','Pick any. Her meal ideas and shopping lists will follow it.')+`<div class="chips">${DIETS.map(x=>chip('diet',x,x,ans.diet.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kall">Any allergies or foods you avoid?</label><input id="kall" maxlength="160" placeholder="Shellfish, peanuts, cilantro..." value="${esc(ans.allergies)}"></div>`],
       ['fit',()=>H('Would you like <em>workout encouragement?</em>')+`<div class="chips">${chip('fitWant','yes','Yes, keep me moving',ans.fitWant==='yes')}${chip('fitWant','gentle','Gently, now and then',ans.fitWant==='gentle')}${chip('fitWant','no','Not right now',ans.fitWant==='no')}</div>`+(ans.fitWant&&ans.fitWant!=='no'?`<p class="lede" style="margin-top:14px">What are you focusing on?</p><div class="chips">${MOVES.map(([k,l])=>chip('fitGoals',k,l,ans.fitGoals.includes(k))).join('')}</div>`:'')],
       ['stress',()=>H('Where do you feel <em>most overwhelmed?</em>','Pick any. This is where she’ll lift first.')+`<div class="chips">${STRESS.map(x=>chip('stress',x,x,ans.stress.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kstress">What stresses you most right now? (optional)</label><textarea id="kstress" rows="3" maxlength="400">${esc(ans.stressText)}</textarea></div>`],
@@ -2652,16 +2660,16 @@ body.locked{overflow:hidden}
     cal:['Nearly 9 in 10 mothers in one study felt solely responsible for the family’s schedule.','Ciciolla and Luthar, Sex Roles, 2019. 393 US mothers.'],
     push:['Anticipating, deciding and keeping track is real work. Women do more of the anticipating and keeping track.','Daminger, American Sociological Review, 2019. From here, she keeps track.'],
     stress:['The mental load sticks to mothers even when they work full time or earn more.','Ruppanner, Weeks and Kowalewska, 2025.'],
-    done:['You’re set. Fewer things to hold in your head, starting now.','']
+    done:['Fewer things to hold in your head, starting now.','']
   };
   function initial(small){ const n=(S.name||'').trim(); return n?esc(small||n.length>8?n[0].toUpperCase():n):'You'; }
   function orbitHTML(k,small){ return `<div class="orbit" aria-hidden="true"><span class="ring"></span><span class="spin"><span class="moon"></span></span><span class="her">${initial(small)}</span></div>${small?'':`<div class="orbitnote"><p>${esc(ORBIT_NOTES[k][0])}</p>${ORBIT_NOTES[k][1]?`<small>${esc(ORBIT_NOTES[k][1])}</small>`:''}</div>`}`; }
   function setupState(){ S.setup=S.setup&&typeof S.setup==='object'?S.setup:{at:0,done:false,away:''}; return S.setup; }
-  function stepDone(k){ return ({mail:(S.mailLinks||[]).length>0,cal:!!S.calUrl,push:!!(pushUI.sub&&window.Notification&&Notification.permission==='granted'),stress:!!(S.stress&&((S.stress.areas||[]).length||S.stress.text))})[k]; }
+  function stepDone(k){ return ({mail:(S.mailLinks||[]).length>0,cal:!!S.calUrl,push:!!(pushUI.sub&&window.Notification&&Notification.permission==='granted')||!pushUI.key||!('Notification' in window)||(isIOS&&!standalone()),stress:!!(S.stress&&((S.stress.areas||[]).length||S.stress.text))})[k]; }
   function renderSetupCard(){ const c=$('#setupcard'); if(!c||!SETUP) return; const st=S.setup;
     const left=st&&!st.done&&isMember()?SETUP.slice(1,-1).filter(k=>!stepDone(k)).length:0;
     c.hidden=!left||!!$('.sheet-bg'); if(c.hidden) return;
-    c.innerHTML=`${orbitHTML('intro',true)}<div><p><b>Finish setting up.</b> ${left===1?'One step':left+' short steps'} left, right where you stopped.</p><button class="btn solid small" type="button" id="setupgo">Pick up where I left off</button></div>`;
+    c.innerHTML=`${orbitHTML('intro',true)}<div><p><b>${st.at>0?'Finish setting up.':'Set up Feralina.'}</b> ${left===1?'One short step':left+' short steps'}, about ${Math.max(1,left)} minute${left>1?'s':''}.${st.at>0?' She kept your place.':''}</p><button class="btn solid small" type="button" id="setupgo">Pick up where I left off</button></div>`;
     $('#setupgo').onclick=()=>setupFlow(); }
   // Back from connecting email in Inbox: carry on with the next step.
   function setupBack(k){ const st=S.setup; if(!st||st.done||st.away!==k) return; st.away=''; st.at=Math.max(st.at,SETUP.indexOf(k)+1); save(); setTimeout(()=>{ if(!$('.sheet-bg')) setupFlow(); },1400); }
@@ -2676,6 +2684,7 @@ body.locked{overflow:hidden}
     const dots=k=>{ const i=SETUP.indexOf(k); return i>0&&i<SETUP.length-1?`<div class="sudots" role="img" aria-label="Step ${i} of ${SETUP.length-2}">${SETUP.slice(1,-1).map((_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')}</div>`:''; };
     const steps={
       intro:()=>`<h2 class="greet" style="margin:14px 0 10px;text-align:center">Welcome in${S.name?', '+esc(S.name):''}.</h2>${orbitHTML('intro')}
+        ${S.trialEnd&&S.trialEnd>Date.now()?`<div class="done" style="justify-content:center;text-align:center">\u2713 Your 14 free days have started. Nothing charged today. First $29 on ${esc(new Date(S.trialEnd).toLocaleDateString(undefined,{month:'long',day:'numeric'}))}; cancel before then and you pay nothing.</div>`:''}
         <p class="lede" style="text-align:center">Connect your email, your calendar and your reminders, once. Then she handles the noticing for you.</p>
         <button class="btn solid big" type="button" id="sustart" style="width:100%">Let’s begin</button><button class="link" type="button" id="sulater" style="display:block;margin:14px auto 0">Later, from Today</button>`,
       mail:()=>dots('mail')+orbitHTML('mail')+`<h2 class="greet" style="margin:0 0 6px">Let her read <em>your inbox.</em></h2>
@@ -2685,7 +2694,7 @@ body.locked{overflow:hidden}
         ${stepDone('cal')?`<div class="done">✓ Calendar connected. Your week shows on Today.</div>`:
         `<p class="lede">She reads it so your day plan fits around what’s booked. She never changes it.</p>
         <div class="two"><button class="btn${calProv==='apple'?' solid':''}" type="button" data-sucal="apple" aria-pressed="${calProv==='apple'}">iPhone calendar</button><button class="btn${calProv==='google'?' solid':''}" type="button" data-sucal="google" aria-pressed="${calProv==='google'}">Google Calendar</button></div>
-        ${calProv==='apple'?`<ol><li>Open the <b>Calendar</b> app, tap <b>Calendars</b>.</li><li>Tap ⓘ next to your calendar, turn on <b>Public Calendar</b>.</li><li>Tap <b>Share Link</b>, then <b>Copy</b>, and paste it here.</li></ol><p class="fine">Anyone with that link can see the calendar, so keep it to yourself.</p>`:''}
+        ${calProv==='apple'?`<ol><li>Open the <b>Calendar</b> app, tap <b>Calendars</b>.</li><li>Tap ⓘ next to your calendar, turn on <b>Public Calendar</b>.</li><li>Tap <b>Share Link</b>, then <b>Copy</b>, and paste it here.</li></ol><p class="sheetwhy" style="border-radius:10px;margin:0 0 10px">Anyone with that link can see this calendar. Keep the link private, and only share a calendar you\u2019re happy for it to show.</p>`:''}
         ${calProv==='google'?`<ol><li>On a computer, open Google Calendar <b>Settings</b>.</li><li>Choose your calendar on the left.</li><li>Copy <b>Secret address in iCal format</b> and paste it here.</li></ol><p class="fine">Not near a computer? Skip this one; it’ll wait for you on Today.</p>`:''}
         ${calProv?`<div class="field"><label for="sucalurl">Your calendar link</label><input id="sucalurl" inputmode="url" autocomplete="off" placeholder="${calProv==='apple'?'webcal://…icloud.com/…':'https://calendar.google.com/…'}"></div><button class="btn solid" type="button" id="sucalgo" style="width:100%">Connect calendar</button><p class="fine" id="sucalerr" role="alert" style="color:#8C1D18"></p>`:''}
         <p class="fine">Prefer not to? Yap your plans instead. Each appointment gets a one-tap “Add to my calendar”.</p>`}`+nav('cal'),
@@ -2698,7 +2707,7 @@ body.locked{overflow:hidden}
         `<p class="lede">So “remind me at 3” actually taps you at 3, even when the app is closed. Reminders show on your lock screen, so keep private ones vague.</p><button class="btn solid" type="button" id="supush" style="width:100%" ${pushUI.busy?'disabled':''}>Turn on notifications</button>`}`+nav('push'),
       stress:()=>dots('stress')+orbitHTML('stress')+`<h2 class="greet" style="margin:0 0 6px">Where do you feel <em>most overwhelmed?</em></h2><p class="lede">Tap any. This is where she lifts first.</p>
         <div class="chips">${STRESS.map(x=>`<button class="chip" type="button" data-sustress="${esc(x)}" aria-pressed="${ans.stress.includes(x)}">${esc(x)}</button>`).join('')}</div>`+nav('stress',{next:'Next',skip:'Skip'}),
-      done:()=>`<h2 class="greet" style="margin:14px 0 10px;text-align:center">All set${S.name?', '+esc(S.name):''}.</h2>${orbitHTML('done')}
+      done:()=>`<h2 class="greet" style="margin:14px 0 10px;text-align:center">${SETUP.slice(1,-1).some(k=>stepDone(k))?'All set':'Ready when you are'}${S.name?', '+esc(S.name):''}.</h2>${orbitHTML('done')}
         <button class="btn solid big" type="button" id="sufinish" style="width:100%">Hand her the first thing on your mind</button>
         <button class="link" type="button" id="sumore" style="display:block;margin:14px auto 0">Tell her about meals, movement and your rhythm (optional)</button>`
     };
@@ -2738,7 +2747,7 @@ body.locked{overflow:hidden}
   renderAll();
   syncCal(false); syncGmail(); initReminders(); dueCheck(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); dueCheck(); if(!$('section[data-view=inbox]').hidden) syncMail(false); } });
   if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
-  if(G.source!=='life-design'&&!S.galaxyAsked) setTimeout(welcomeGalaxy,400);
+  if(G.source!=='life-design'&&!S.galaxyAsked&&!/[?&]joined=/.test(location.search)&&!S.pendingCheckout) setTimeout(welcomeGalaxy,400); // straight back from checkout: setup comes first
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);
   else setTimeout(memberSetup,400);
 }
