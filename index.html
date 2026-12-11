@@ -2130,7 +2130,8 @@ body.locked{overflow:hidden}
   }
   // From the website or a social link: assistant.aprilkensington.com/?start=trial goes straight to the free-trial checkout.
   (()=>{ const q=new URLSearchParams(location.search); if(q.get('start')!=='trial') return; q.delete('start'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
-    if(isMember()||!TRIAL_ON) return; setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Start 14 days free'; startTrial(b); },300); })();
+    if(!TRIAL_ON) return; if(isMember()){ setTimeout(()=>toast('You\u2019re already a member on this phone, so there\u2019s no trial to start. To test it, open the link in a private window.'),600); return; }
+    setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Start 14 days free'; startTrial(b); },300); })();
   (()=>{ const q=new URLSearchParams(location.search), id=q.get('joined'), later=q.get('join');
     if(id||later){ q.delete('joined'); q.delete('join'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }
     if(later) toast('No problem. Your 14 free days are here whenever you want them.');
