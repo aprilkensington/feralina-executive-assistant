@@ -423,6 +423,14 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .homecard p{margin:0 0 4px;font-size:15px;line-height:1.45}
 .homecard .shareic{vertical-align:-3px;color:#3E5676}
 .homecard .link{min-height:44px}
+.homesteps{margin:6px 0 10px;padding-left:20px;font-size:15px;line-height:1.45}
+.homesteps li{margin:6px 0}
+.homebtns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.homebtns .btn{min-height:44px}
+.homepoint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;background:#2B2722;color:#FBF8F2;font-size:14px;font-weight:600;border-radius:999px;padding:10px 16px;box-shadow:0 8px 24px rgba(43,39,34,.25);white-space:nowrap}
+.homepoint span{display:inline-block;margin-left:8px;animation:hp 1.2s ease-in-out infinite}
+@keyframes hp{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.homepoint span{animation:none}}
 :is(#appts,#reminders) .appt .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink-soft);flex:none;margin:-8px -8px -8px auto;cursor:pointer}
 .addmore{margin-top:8px}
 .addmore summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);background:#FCFAF5;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
@@ -579,9 +587,15 @@ body.locked{overflow:hidden}
       <div class="card homecard" id="homecard" hidden>
         <img src="icon-app-180.png" alt="" width="56" height="56">
         <div><h2>Keep Feralina on your Home Screen</h2>
-        <p>Tap <svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-label="the Share button" role="img"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Share, then <b>Add to Home Screen</b>. She opens like an app and can tap you when a reminder is due.</p>
-        <button class="link" type="button" id="homelater">Not now</button></div>
+        <p>She opens like an app and can tap you when a reminder is due. Apple only lets you add her from Safari’s own buttons, so here’s how.</p>
+        <ol class="homesteps" id="homesteps" hidden>
+          <li>In Safari’s toolbar, tap the Share button <svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>. On newer iPhones, tap <b>•••</b> at the bottom right first, then <b>Share</b>.</li>
+          <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+          <li>Tap <b>Add</b>, then open Feralina from her new icon.</li>
+        </ol>
+        <div class="homebtns"><button class="btn solid small" type="button" id="homehow" aria-expanded="false" aria-controls="homesteps">Show me how</button><button class="link" type="button" id="homelater">Not now</button></div></div>
       </div>
+      <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
 
 
       <h2 class="sec">How does your body feel?</h2>
@@ -1484,7 +1498,9 @@ body.locked{overflow:hidden}
   // iPhone in Safari: once, a gentle card to put Feralina on the Home Screen (where notifications work). Never in the app itself.
   (()=>{ const c=$('#homecard'); if(!c) return; const until=+S.homeLater||0;
     c.hidden=!(isIOS&&!standalone()&&Date.now()>until);
-    $('#homelater').onclick=()=>{ S.homeLaterN=(+S.homeLaterN||0)+1; S.homeLater=S.homeLaterN>=2?8.64e15:Date.now()+14*DAY; save(); c.hidden=true; }; })();
+    $('#homehow').onclick=()=>{ const st=$('#homesteps'), open=st.hidden; st.hidden=!open; $('#homehow').textContent=open?'Got it':'Show me how'; $('#homehow').setAttribute('aria-expanded',String(open)); $('#homepoint').hidden=!open;
+      if(open) setTimeout(()=>{ $('#homepoint').hidden=true; },8000); };
+    $('#homelater').onclick=()=>{ $('#homepoint').hidden=true; S.homeLaterN=(+S.homeLaterN||0)+1; S.homeLater=S.homeLaterN>=2?8.64e15:Date.now()+14*DAY; save(); c.hidden=true; }; })();
   (()=>{ const q=new URLSearchParams(location.search), id=q.get('remind'); if(!id) return; q.delete('remind'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const r=(S.reminders||[]).find(x=>x.id===id); if(r){ r.shown=true; r.sent=true; save(); } setTimeout(()=>{ go('today'); if(r) toast('Reminder: '+r.t); const el=$('#reminders'); if(el) el.scrollIntoView({block:'center'}); },0); })();
 
