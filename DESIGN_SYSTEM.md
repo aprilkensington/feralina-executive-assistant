@@ -100,5 +100,5 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-10 | The Yap section "Next month" is renamed "Later" (same garden green tone); each task shows its real due date | Approved |
 | 2026-12-10 | Home Screen icon: oxblood (#6B0F1F) ground with the hare in cream line art, red showing through its openings: the reverse of the red line hare used in the app | Approved (owner, in chat) |
 | 2026-12-10 | In-app hare (header and compact bar): the owner's red line-art hare on cream, replacing the cream embossed hare ("the other icons should just be like this") | Approved (owner, in chat) |
-| 2026-12-10 | Appointments and Reminders wear the Yap day tones (Today buttercream with blood red outline, Tomorrow blush, This week pale blue, Later garden green), with the same coloured day labels | Proposed, renders shown, awaiting owner approval |
-| 2026-12-10 | "Add an appointment" and "Add a reminder" are outlined pill buttons with a plus, not text links | Proposed, renders shown, awaiting owner approval |
+| 2026-12-10 | Appointments and Reminders wear the Yap day tones (Today buttercream with blood red outline, Tomorrow blush, This week pale blue, Later garden green), with the same coloured day labels | Approved (owner, in chat) |
+| 2026-12-10 | "Add an appointment" and "Add a reminder" are outlined pill buttons with a plus, not text links | Approved (owner, in chat) |
