@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-red-180.png">
 <meta name="apple-mobile-web-app-title" content="FERALINA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -411,9 +411,18 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
 .mail .needs{font-size:14px;margin-top:4px}
 .mailpaste{margin-top:22px}
+.homecard{display:flex;gap:14px;align-items:flex-start;margin:18px 0 4px}
+.homecard img{border-radius:13px;flex:none;box-shadow:0 1px 3px rgba(43,39,34,.18)}
+.homecard h2{font-family:var(--serif);font-size:20px;font-weight:600;margin:0 0 4px;line-height:1.2}
+.homecard p{margin:0 0 4px;font-size:15px;line-height:1.45}
+.homecard .shareic{vertical-align:-3px;color:#3E5676}
+.homecard .link{min-height:44px}
 :is(#appts,#reminders) .appt .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink-soft);flex:none;margin:-8px -8px -8px auto;cursor:pointer}
 .addmore{margin-top:8px}
-.addmore summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.addmore summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);background:#FCFAF5;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.addmore summary::before{content:"+";font-size:20px;line-height:1;font-weight:500}
+.addmore[open] summary{background:transparent;border-color:var(--line)}
+.addmore[open] summary::before{content:"\2212"}
 .addmore summary::-webkit-details-marker{display:none}
 .pushnote .btn,#remadd .btn,#apptadd .btn{min-height:44px}
 .links a{min-height:32px}
@@ -487,10 +496,18 @@ body.locked{overflow:hidden}
 .bucket h3{font-weight:600!important;font-family:var(--sans)}
 .decidebox textarea,.decq{background:#FCFAF5!important}
 
+/* appointments and reminders wear the same day tones as the Yap sort */
+:is(#appts,#reminders) .appt{--acc:#3E5676;--tint:var(--card)}
+:is(#appts,#reminders) .tone-today{--acc:#561611;--tint:#FBF8F2}
+:is(#appts,#reminders) .tone-tomorrow{--acc:#7A2E2A;--tint:#F1E1DE}
+:is(#appts,#reminders) .tone-week{--acc:#3E5676;--tint:#E6EDF6}
+:is(#appts,#reminders) .tone-later{--acc:#4F5A35;--tint:#E7EADB}
 /* appointments */
-:is(#appts,#reminders) .aday{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink-soft);margin:12px 2px 6px}
-:is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-:is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:#3E5676;line-height:1.25}
+:is(#appts,#reminders) .aday{display:inline-block;position:relative;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc);margin:14px 2px 8px;padding-bottom:6px}
+:is(#appts,#reminders) .aday::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% + 6px);height:1.5px;border-radius:2px;background:var(--acc)}
+:is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:0;box-shadow:inset 3px 0 0 var(--acc),inset 0 0 0 1px rgba(86,22,17,.10);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+:is(#appts,#reminders) .appt.tone-today{box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57}
+:is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--acc);line-height:1.25}
 :is(#appts,#reminders) .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
 :is(#appts,#reminders) .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
 :is(#appts,#reminders) .appt .x{margin-left:auto}
@@ -563,6 +580,13 @@ body.locked{overflow:hidden}
       <h2 class="sec">How are you, really?</h2>
       <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
       <div id="feelcard"></div>
+
+      <div class="card homecard" id="homecard" hidden>
+        <img src="icon-red-180.png" alt="" width="56" height="56">
+        <div><h2>Keep Feralina on your Home Screen</h2>
+        <p>Tap <svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-label="the Share button" role="img"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Share, then <b>Add to Home Screen</b>. She opens like an app and can tap you when a reminder is due.</p>
+        <button class="link" type="button" id="homelater">Not now</button></div>
+      </div>
 
       <h2 class="sec">Appointments</h2>
       <div id="appts"></div>
@@ -1392,8 +1416,10 @@ body.locked{overflow:hidden}
   function renderReminders(){ const el=$('#reminders'); if(!el) return; const now=Date.now();
     const list=(S.reminders||[]).filter(r=>!r.sent&&Date.parse(r.at)>now-6*3600e3).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
     const def=new Date(now+3600e3); def.setMinutes(0,0,0);
-    el.innerHTML=(list.length?list.map(r=>`<div class="appt rem"><time datetime="${esc(r.at)}">${esc(new Date(r.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b>${remDay(r.at)?`<small>${esc(remDay(r.at))}</small>`:''}</div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
-      +`<details class="addmore" id="remaddw"${formOpen('rem')?' open':''}><summary class="link">Add a reminder</summary><form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form></details>`+(list.length||(S.reminders||[]).length?pushState():'');
+    let last='';
+    el.innerHTML=(list.length?list.map(r=>{ const d=new Date(r.at), tn=toneOf(d), l=remDay(r.at)||'Today', head=l!==last?`<p class="aday ${tn}">${esc(l)}</p>`:''; last=l;
+      return head+`<div class="appt rem ${tn}"><time datetime="${esc(r.at)}">${esc(d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b></div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`; }).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
+      +`<details class="addmore" id="remaddw"${formOpen('rem')?' open':''}><summary>Add a reminder</summary><form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form></details>`+(list.length||(S.reminders||[]).length?pushState():'');
     const on=$('#pushon'); if(on) on.onclick=turnOnPush; const tst=$('#pushtest'); if(tst) tst.onclick=async()=>{ const r=await remCall('test'); toast(r.ok&&r.v.sent?'Sent. It should arrive in a moment.':'Couldn’t send a test just now.'); }; }
   document.addEventListener('submit',async e=>{ if(e.target.id!=='remadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), d=String(f.get('date')||''), tm=String(f.get('time')||'09:00');
     if(!t){ toast('Add what to remind you of.'); e.target.querySelector('[name=t]').focus(); return; }
@@ -1424,9 +1450,13 @@ body.locked{overflow:hidden}
   // While the app is open, a due reminder shows right away (and as a notification if she allowed them).
   function dueCheck(){ const now=Date.now(); let n=0;
     for(const r of (S.reminders||[])){ if(r.shown||r.sent||Date.parse(r.at)>now) continue; r.shown=true; n++;
-      if(now-Date.parse(r.at)<6*3600e3){ toast('Reminder: '+r.t); if(!pushUI.sub&&'Notification' in window&&Notification.permission==='granted') swReg().then(g=>g&&g.showNotification('Feralina',{body:r.t,tag:'r-'+r.id,icon:'/icon-180.png'})).catch(()=>{}); } }
+      if(now-Date.parse(r.at)<6*3600e3){ toast('Reminder: '+r.t); if(!pushUI.sub&&'Notification' in window&&Notification.permission==='granted') swReg().then(g=>g&&g.showNotification('Feralina',{body:r.t,tag:'r-'+r.id,icon:'/icon-red-180.png'})).catch(()=>{}); } }
     if(n){ save(); renderReminders(); } }
   setInterval(dueCheck,30000);
+  // iPhone in Safari: once, a gentle card to put Feralina on the Home Screen (where notifications work). Never in the app itself.
+  (()=>{ const c=$('#homecard'); if(!c) return; const until=+S.homeLater||0;
+    c.hidden=!(isIOS&&!standalone()&&Date.now()>until);
+    $('#homelater').onclick=()=>{ S.homeLater=Date.now()+14*DAY; save(); c.hidden=true; }; })();
   (()=>{ const q=new URLSearchParams(location.search), id=q.get('remind'); if(!id) return; q.delete('remind'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const r=(S.reminders||[]).find(x=>x.id===id); if(r){ r.shown=true; r.sent=true; save(); } setTimeout(()=>{ go('today'); if(r) toast('Reminder: '+r.t); const el=$('#reminders'); if(el) el.scrollIntoView({block:'center'}); },0); })();
 
@@ -1522,6 +1552,8 @@ body.locked{overflow:hidden}
   // ---------- Appointments: her own calendar (Google or Apple link) plus ones she adds here ----------
   S.appts=Array.isArray(S.appts)?S.appts:[];
   const apptTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  // the same day tones as the Yap sort: today, tomorrow, this week, later
+  function toneOf(d){ const k=iso(d), t0=new Date(); t0.setHours(0,0,0,0); const days=Math.round((new Date(k+'T00:00')-t0)/DAY); return days<=0?'tone-today':days===1?'tone-tomorrow':days<=7?'tone-week':'tone-later'; }
   var FORMS={}; function formOpen(k){ return !!(FORMS&&FORMS[k]); } // an add form she opened stays open while Today redraws
   function apptList(){
     const now=new Date(), end=new Date(now.getTime()+7*DAY), out=[];
@@ -1542,10 +1574,10 @@ body.locked{overflow:hidden}
     const el=$('#appts'); if(!el) return; const list=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
     const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
     let h='', last='';
-    for(const a of list){ const l=label(a.day); if(l!==last){ h+=`<p class="aday">${esc(l)}</p>`; last=l; }
-      h+=`<div class="appt"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+    for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`<p class="aday ${tn}">${esc(l)}</p>`; last=l; }
+      h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
-    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary class="link">Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
+    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
     el.innerHTML=h; }
   document.addEventListener('submit',e=>{ if(e.target.id!=='apptadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), date=String(f.get('date')||'');

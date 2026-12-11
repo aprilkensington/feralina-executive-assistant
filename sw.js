@@ -5,7 +5,7 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Feralina', {
     body: String(d.body || 'You asked Feralina to remind you.').slice(0, 200),
-    tag: d.tag || 'feralina', icon: '/icon-180.png', badge: '/icon-180.png', data: { url: d.url || '/' }
+    tag: d.tag || 'feralina', icon: '/icon-red-180.png', badge: '/icon-red-180.png', data: { url: d.url || '/' }
   }));
 });
 self.addEventListener('notificationclick', e => {

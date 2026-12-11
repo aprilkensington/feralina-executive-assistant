@@ -98,3 +98,6 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-09 | Coastal Heritage applied to the Executive Assistant (blue ground, buttercream surfaces, blood red as ink and fine lines only, no velvet, original hare) | Proposed, renders shown, awaiting go-ahead to build |
 | 2026-12-09 | Yap writing space is ivory (#FCFAF5) with a fine gold edge, not buttercream | Approved |
 | 2026-12-10 | The Yap section "Next month" is renamed "Later" (same garden green tone); each task shows its real due date | Approved |
+| 2026-12-10 | Home Screen icon: the embossed hare in oxblood (#6B0F1F) on cream, larger in the frame, so she can find it at a glance (owner asked for a red hare) | Proposed, renders shown, awaiting owner approval |
+| 2026-12-10 | Appointments and Reminders wear the Yap day tones (Today buttercream with blood red outline, Tomorrow blush, This week pale blue, Later garden green), with the same coloured day labels | Proposed, renders shown, awaiting owner approval |
+| 2026-12-10 | "Add an appointment" and "Add a reminder" are outlined pill buttons with a plus, not text links | Proposed, renders shown, awaiting owner approval |
