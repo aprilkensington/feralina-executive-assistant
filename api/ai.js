@@ -37,16 +37,22 @@ function readToken(kind, tok) {
   return k === kind && Number(exp) > Date.now() ? normEmail(email) : '';
 }
 
-// Same member list as the Life Designer (Stan turns members on and off there).
+// Members come from two places: the Life Designer list (Stan turns members on and off there)
+// and Stripe (a free trial or a paid membership started in the app, kept up to date by Stripe's webhook).
+let billingReady = false;
+export async function billingTable(sql) {
+  if (!billingReady) { await sql.query('CREATE TABLE IF NOT EXISTS billing_members (email text PRIMARY KEY, status text NOT NULL, customer text, subscription text, trial_end timestamptz, updated timestamptz DEFAULT now())'); billingReady = true; }
+}
+async function activeMember(email) {
+  const sql = neon(dbUrl()); await billingTable(sql);
+  const rows = await sql.query("SELECT 1 FROM lda_members WHERE email = $1 AND lower(status) = 'active' UNION ALL SELECT 1 FROM billing_members WHERE email = $1 AND status IN ('trialing','active','past_due') LIMIT 1", [email]);
+  return rows.length > 0;
+}
 async function isMember(email) {
   if (!email) return false;
   if (admins().includes(email)) return true;
-  const url = dbUrl();
-  if (!url) return false;
-  try {
-    const rows = await neon(url).query("SELECT status FROM lda_members WHERE email = $1 LIMIT 1", [email]);
-    return !!rows[0] && String(rows[0].status || '').toLowerCase() === 'active';
-  } catch (e) { console.error('member check', e.message); return false; }
+  if (!dbUrl()) return false;
+  try { return await activeMember(email); } catch (e) { console.error('member check', e.message); return false; }
 }
 
 // true / false, or null when the member list can't be read right now. Clean-ups only act on a clear false,
@@ -56,7 +62,7 @@ async function memberStatus(m) {
   if (m.startsWith('code:')) return codeOk(m.slice(5));
   if (admins().includes(m)) return true;
   const url = dbUrl(); if (!url) return false;
-  try { const rows = await neon(url).query("SELECT status FROM lda_members WHERE email = $1 LIMIT 1", [m]); return !!rows[0] && String(rows[0].status || '').toLowerCase() === 'active'; }
+  try { return await activeMember(m); }
   catch (e) { console.error('member check', e.message); return null; }
 }
 
@@ -434,4 +440,4 @@ export default async function handler(req, res) {
 }
 
 // Shared with /api/inbox (Gmail intake through Zapier).
-export { ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk, memberStatus, MAIL_CATS, MAIL_RULES };
+export { makeToken, normEmail, ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk, memberStatus, MAIL_CATS, MAIL_RULES };

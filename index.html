@@ -879,7 +879,8 @@ body.locked{overflow:hidden}
   const KEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
   // Membership: set these to your live Stan Store product and price.
   const JOIN_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
-  const PRICE_LINE='Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
+  const TRIAL_ON=true; // Stripe checkout with a 14-day free trial (false: the Stan page)
+  const PRICE_LINE=TRIAL_ON?'14 days free, then $29 a month. Founding price, kept for as long as you stay; for the first 100 members, then $39. Nothing is charged today, and if you cancel before day 15 you pay nothing.':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
   const LD_URL='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; // free Life Designer: Stan emails her private link
   // Workout ideas by focus: free video searches, gentler on low days
   const MOVE_VIDEOS={
@@ -1163,7 +1164,7 @@ body.locked{overflow:hidden}
       </ul>
       <p class="price">${PRICE_LINE}</p>
       ${GUARANTEE_HTML()}
-      <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">Join Feralina</a>
+      <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">${TRIAL_ON?'Start 14 days free':'Join Feralina'}</a>
       <button class="btn mopen" type="button" aria-expanded="false">Already a member? Sign in</button>
       <div class="mtile" hidden>
         <p class="mtile-h">Welcome back.</p>
@@ -1178,7 +1179,7 @@ body.locked{overflow:hidden}
       </div>
     </div>`;
   function wireOffer(root){
-    root.querySelector('#joinBtn').href=JOIN_URL;
+    const jb=root.querySelector('#joinBtn'); jb.href=JOIN_URL; if(TRIAL_ON) jb.onclick=e=>{ e.preventDefault(); startTrial(jb); };
     const mo=root.querySelector('.mopen'), mt=root.querySelector('.mtile');
     mo.onclick=()=>{ mt.hidden=false; mo.hidden=true; mo.setAttribute('aria-expanded','true'); const i=mt.querySelector('.memail'); if(i) setTimeout(()=>i.focus(),30); };
     root.querySelector('.msend').onclick=async()=>{
@@ -2033,8 +2034,9 @@ body.locked{overflow:hidden}
   function renderMember(){
     $('#joinbar').hidden=isMember(); $('#joingo').onclick=openSheet;
     const c=$('#memberCard');
-    if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
+    if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button> <button class="link" id="managemem" type="button">Manage my membership</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
+      const mm=$('#managemem'); if(mm) mm.onclick=()=>manageMembership(mm);
       const so=$('#signout'); if(so) so.onclick=()=>{ S.member=''; S.session=''; S.memberEmail=''; S.memberOk=false; save(); renderAll(); }; }
     else { c.innerHTML=OFFER+(forcePreview?'<button class="link" id="exitprev" type="button">Exit preview mode</button>':''); wireOffer(c); const ex=$('#exitprev'); if(ex) ex.onclick=()=>{ forcePreview=false; renderAll(); toast('Back to your own view.'); };
       if(endedNote){ const mo=c.querySelector('.mopen'), mt=c.querySelector('.mtile'); mt.hidden=false; mo.hidden=true; c.querySelector('.mnote').textContent=endedNote; } }
@@ -2047,6 +2049,40 @@ body.locked{overflow:hidden}
   // Stay signed in: while she keeps using Feralina, her session quietly renews (weekly).
   (async()=>{ if(!S.session||Date.now()-(+S.renewedAt||0)<7*DAY) return;
     try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Session':S.session},body:JSON.stringify({task:'renew'})}); const v=r.ok?await r.json():null; if(v&&v.session){ S.session=v.session; S.renewedAt=Date.now(); save(); } }catch(e){} })();
+  // Join: Stripe's own checkout page takes her card ($0 today). We keep the checkout id, so whichever window
+  // Stripe sends her back to (the Home Screen app or Safari), this app signs her in as soon as she returns.
+  async function billCall(task,extra){ try{ const r=await fetch('/api/billing',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); return {ok:r.ok,status:r.status,v:await r.json().catch(()=>({}))}; }catch(e){ return {ok:false,status:0,v:{}}; } }
+  async function startTrial(btn){
+    if(btn.dataset.busy) return; btn.dataset.busy='1'; const was=btn.textContent; btn.textContent='Opening secure checkout…';
+    const em=(document.querySelector('.memail')||{}).value||S.memberEmail||'';
+    const x=await billCall('checkout',{email:em.trim()});
+    delete btn.dataset.busy; btn.textContent=was;
+    if(x.ok&&x.v.url){ S.pendingCheckout=x.v.id||''; S.pendingCheckoutAt=Date.now(); save(); location.href=x.v.url; return; }
+    if(x.status===503){ window.open(JOIN_URL,'_blank','noopener'); return; }
+    toast("Checkout didn't open. Check your connection and try again.");
+  }
+  async function claimTrial(id,quiet){
+    const x=await billCall('claim',{session:id});
+    if(x.ok&&x.v.session){ S.pendingCheckout=''; save(); signedIn(x.v); return true; }
+    if(x.status===400&&x.v.error!=='not_complete'){ S.pendingCheckout=''; save(); }
+    if(!quiet) toast("We couldn't confirm your checkout yet. If you finished it, sign in with your email from You.");
+    return false;
+  }
+  (()=>{ const q=new URLSearchParams(location.search), id=q.get('joined'), later=q.get('join');
+    if(id||later){ q.delete('joined'); q.delete('join'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }
+    if(later) toast('No problem. Your 14 free days are here whenever you want them.');
+    if(id&&!isMember()) claimTrial(id);
+  })();
+  function checkPending(){ if(!S.pendingCheckout||isMember()) return; if(Date.now()-(+S.pendingCheckoutAt||0)>DAY){ S.pendingCheckout=''; save(); return; } claimTrial(S.pendingCheckout,true); }
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkPending(); });
+  setTimeout(checkPending,600);
+  async function manageMembership(btn){
+    const was=btn.textContent; btn.textContent='Opening…'; const x=await billCall('portal'); btn.textContent=was;
+    if(x.ok&&x.v.url){ location.href=x.v.url; return; }
+    if(x.status===404){ toast('Your membership is managed in Stan. Email hello@aprilkensington.com and we will help.'); return; }
+    toast("That didn't open. Try again in a moment.");
+  }
+
   // She tapped the link in her email: trade it for a session on this phone.
   (async()=>{
     const tok=new URLSearchParams(location.search).get('signin'); if(!tok) return;
