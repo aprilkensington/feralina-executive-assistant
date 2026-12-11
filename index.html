@@ -1161,8 +1161,8 @@ body.locked{overflow:hidden}
         <button class="btn solid msend" type="button">Send my link</button>
         <p class="fine mnote" aria-live="polite"></p>
         <div class="mcodebox" hidden>
-          <label class="fine" for="mcode" style="display:block;margin:4px 0 6px">Type the 6-digit code from the email. You stay right here, and your yap is kept.</label>
-          <div class="addrow"><input class="mcode" id="mcode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="Sign-in code"><button class="btn solid mcodego" type="button">Sign in</button></div>
+          <label class="fine" for="mpin" style="display:block;margin:4px 0 6px">Type the 6-digit code from the email. You stay right here, and your yap is kept.</label>
+          <div class="addrow"><input class="mpin" id="mpin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="Sign-in code"><button class="btn solid mcodego" type="button">Sign in</button></div>
         </div>
       </div>
     </div>`;
@@ -1176,17 +1176,17 @@ body.locked{overflow:hidden}
       note.textContent='Sending…'; let ok=false;
       let st=0; try{ const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'signin',email})}); ok=r.ok; st=r.status; }catch(e){}
       note.textContent=ok?'If that email has a membership, your code is on its way. Check your inbox, and your spam folder too. New members, it can take up to 15 minutes after joining.':st===503?"We couldn't send your code just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.';
-      if(ok){ const cb=root.querySelector('.mcodebox'); cb.hidden=false; root.querySelector('.msend').textContent='Send again'; setTimeout(()=>cb.querySelector('.mcode').focus(),50); }
+      if(ok){ const cb=root.querySelector('.mcodebox'); cb.hidden=false; root.querySelector('.msend').textContent='Send again'; setTimeout(()=>cb.querySelector('.mpin').focus(),50); }
     };
-    const go=async()=>{ const email=root.querySelector('.memail').value.trim(), code=root.querySelector('.mcode').value.replace(/\D/g,''), note=root.querySelector('.mnote');
-      if(code.length!==6){ note.textContent='The code has 6 numbers.'; root.querySelector('.mcode').focus(); return; }
+    const go=async()=>{ const email=root.querySelector('.memail').value.trim(), code=root.querySelector('.mpin').value.replace(/\D/g,''), note=root.querySelector('.mnote');
+      if(code.length!==6){ note.textContent='The code has 6 numbers.'; root.querySelector('.mpin').focus(); return; }
       note.textContent='Checking…'; let r=null, v=null;
       try{ r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'code',email,code})}); v=r.ok?await r.json():null; }catch(e){}
       if(v&&v.session){ signedIn(v); return; }
       note.textContent=r&&r.status===429?'Too many tries. Ask for a new code in a few minutes.':'That code didn\u2019t work. Check it, or tap Send again for a fresh one.'; };
     root.querySelector('.mcodego').onclick=go;
-    root.querySelector('.mcode').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
-    root.querySelector('.mcode').oninput=e=>{ if(e.target.value.replace(/\D/g,'').length===6) go(); };
+    root.querySelector('.mpin').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
+    root.querySelector('.mpin').oninput=e=>{ if(e.target.value.replace(/\D/g,'').length===6) go(); };
   }
   function openSheet(){
     if($('.sheet-bg')) return;
