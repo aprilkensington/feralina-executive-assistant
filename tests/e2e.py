@@ -523,7 +523,7 @@ with sync_playwright() as p:
     pg.reload(); fonts(pg)
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
     o = stored(pg)['yapOut']
-    check(not any(m['t'] == 'Pay the electric bill' for m in stored(pg)['moves']) and any(x['t'] == 'Pay the electric bill' and 'No room left today' in x.get('why', '') for x in o['tomorrow']), 'over her room, extras go to Tomorrow with a note')
+    check(not any(m['t'] == 'Pay the electric bill' for m in stored(pg)['moves']) and any(x['t'] == 'Pay the electric bill' and x.get('bumped') for x in o['tomorrow']) and 'went to tomorrow' in pg.inner_text('#yapqout .sortsum') and 'No room left' not in pg.inner_text('#yapqout'), 'over her room, extras go to Tomorrow with one note at the top, not on every item')
     pg.screenshot(path=f'{SHOTS2}/today-after-sort.png', full_page=True)
     # undo: move, clear sort, clear yap
     n0 = len(stored(pg)['moves']); pg.click('#moves [data-del="0"]')
