@@ -231,7 +231,7 @@ details.wait[open] summary::before{content:"− ";}
 .q p{margin:0 0 10px;font-family:var(--serif);font-size:20px;line-height:1.3}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--umber);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip{color:var(--ink)}.chip[aria-pressed="true"]{background:var(--ink);color:var(--card)!important;border-color:var(--ink)}
 .qreply{margin:10px 0 0;font-size:15px}
 .mode{font-size:12.5px;color:var(--ink-soft);margin:8px 2px 0}
 .crisis{background:#F6E6E1;border:1px solid rgba(138,58,48,.35);border-radius:var(--r);padding:16px 18px;margin-top:14px;font-size:15.5px;line-height:1.5}
@@ -1836,8 +1836,8 @@ body.locked{overflow:hidden}
       if((o.questions||[]).length&&o.local!=='guest'){
         fu+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((qq,qi)=>{
           const a=S.answers[qi];
-          return `<div class="q"><p>${esc(qq.q)}</p><div class="chips">${(qq.options||[]).map((op,oi)=>`<button class="chip" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`).join('')}</div>${a!=null&&qq.options[a]?`<p class="qreply">${esc(qq.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="Or tell her in your own words" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
-        }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Update my sort</button></div>`;
+          return `<div class="q"><p>${esc(qq.q)}</p>${(qq.options||[]).some(op=>op&&String(op.label||'').trim())?`<div class="chips">${(qq.options||[]).map((op,oi)=>op&&String(op.label||'').trim()?`<button class="chip" type="button" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`:'').join('')}</div>`:''}${a!=null&&qq.options&&qq.options[a]&&qq.options[a].reply?`<p class="qreply">${esc(qq.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="${(qq.options||[]).length?'Or tell her in your own words':'Tell her here'}" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
+        }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Re-sort my day</button></div>`;
       }
       fu+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
       if(o.feeling&&FEEL[o.feeling]) fu+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
@@ -2200,6 +2200,8 @@ body.locked{overflow:hidden}
     for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return k==='worries'||k==='letgo'?f:withCall(x.t,f.length?f:localFind(x.t)); })()}));
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
     if(!crisis&&!BUCKETS.some(k=>o[k].length)){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
+    // questions: every option needs a visible label; a question with no real options keeps only its text box
+    o.questions=o.questions.filter(x=>x&&String(x.q||'').trim()).slice(0,2).map(x=>{ const seen=new Set(); const options=(Array.isArray(x.options)?x.options:[]).map(op=>typeof op==='string'?{label:op,reply:''}:op&&typeof op==='object'?{label:op.label||op.text||op.option||'',reply:op.reply||''}:null).filter(op=>op&&String(op.label).trim()).map(op=>({label:String(op.label).trim().slice(0,40),reply:String(op.reply||'').slice(0,240)})).filter(op=>{ const k=op.label.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,3); return {q:String(x.q).trim().slice(0,200),options}; });
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
@@ -2228,7 +2230,7 @@ body.locked{overflow:hidden}
     const t=e.target.closest('#resort,[data-clearsort]'); if(!t) return;
     if(t.dataset.clearsort){ const prev={o:S.yapOut,a:S.answers,q:S.qtext}; S.yapOut=null; save(); renderYap(); renderGalaxy();
       undoToast('Sort cleared.',()=>{ S.yapOut=prev.o; S.answers=prev.a; S.qtext=prev.q; save(); renderYap(); renderGalaxy(); }); return; }
-    const o=S.yapOut||{}; const qa=(o.questions||[]).map((q,qi)=>{ const ch=S.answers[qi]!=null&&q.options[S.answers[qi]]?q.options[S.answers[qi]].label:''; const tx=(S.qtext||{})[qi]||''; const ans=[ch,tx].filter(Boolean).join('. '); return ans?`Q: ${q.q}\nA: ${ans}`:''; }).filter(Boolean);
+    const o=S.yapOut||{}; const qa=(o.questions||[]).map((q,qi)=>{ const ch=S.answers[qi]!=null&&(q.options||[])[S.answers[qi]]?q.options[S.answers[qi]].label:''; const tx=(S.qtext||{})[qi]||''; const ans=[ch,tx].filter(Boolean).join('. '); return ans?`Q: ${q.q}\nA: ${ans}`:''; }).filter(Boolean);
     if(!qa.length){ toast('Answer one first, by tapping or typing.'); return; }
     await sortYap(t,`\n\nHer answers to your questions:\n${qa.join('\n')}`);
     (S.sortedFrom==='today'?$('#yapqout'):$('#yapout')).scrollIntoView({behavior:'auto',block:'start'});
