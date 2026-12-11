@@ -1731,7 +1731,7 @@ body.locked{overflow:hidden}
     if(a.time){ const [H,M]=a.time.split(':').map(Number), e=Math.min(H*60+M+60,1439), p=n=>String(n).padStart(2,'0'); dates=`${ymd}T${p(H)}${p(M)}00/${ymd}T${p(Math.floor(e/60))}${p(e%60)}00`; }
     else { const n=new Date(a.date+'T12:00:00'); n.setDate(n.getDate()+1); dates=`${ymd}/${iso(n).replace(/-/g,'')}`; }
     const g='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.t||'',dates,location:a.where||'',details:'Added from FERALINA AI'});
-    return `<span class="calto">Add to <a href="/api/calendar?${esc(q.toString())}" data-calto="apple">iPhone calendar</a> · <a href="${esc(g)}" target="_blank" rel="noopener" data-calto="google">Google</a></span>`; }
+    return `<span class="calto">Add to calendar: <a href="/api/calendar?${esc(q.toString())}" data-calto="apple" aria-label="Add to iPhone calendar">iPhone</a> · <a href="${esc(g)}" target="_blank" rel="noopener" data-calto="google" aria-label="Add to Google Calendar">Google</a></span>`; }
   function renderAppts(){
     const el=$('#appts'); if(!el) return; const list=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
     const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
