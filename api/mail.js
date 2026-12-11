@@ -255,7 +255,13 @@ export default async function handler(req, res) {
     // a few tries per quarter hour, so Apple or Google never lock her account for too many sign-ins
     if (await countUse(`imaplogin:${member}:${Math.floor(Date.now() / 900e3)}`) > IMAP_TRIES) return res.status(429).json({ error: 'too_many_tries' });
     try { const c = await imapClient(provider, addr, pass); try { await c.logout(); } catch (e) { /* closing */ } }
-    catch (e) { console.error('mail: imap login', provider, e.message); return res.status(400).json({ error: 'login_failed' }); }
+    catch (e) {
+      const why = String(e.responseText || e.serverResponseCode || e.message || '');
+      console.error('mail: imap login', provider, e.message, why.slice(0, 160));
+      // Google refuses a usual password: it needs an app password (with 2-Step Verification on)
+      const appPw = /application-specific|app password|webloginrequired|2-step|InvalidSecondFactor/i.test(why) || (provider === 'gmail' && pass.length !== 16);
+      return res.status(400).json({ error: 'login_failed', reason: appPw ? 'app_password_needed' : /AUTHENTICATIONFAILED|Invalid credentials/i.test(why) ? 'wrong_password' : 'other' });
+    }
     await saveLink(member, { provider, addr, secret: seal({ pass }), cursor: '' });
     return res.status(200).json({ ok: true, connected: (await links(member)).map(view) });
   }

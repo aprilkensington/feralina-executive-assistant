@@ -1582,7 +1582,7 @@ body.locked{overflow:hidden}
     if(mailUI.form){ const h=MAILHELP[mailUI.form];
       if(box.dataset.form===mailUI.form&&$('#mcaddr')) return; // never wipe what she's typing
       box.dataset.form=mailUI.form;
-      box.innerHTML=`<h2>Connect ${h.name}</h2>${mailUI.form==='gmail'&&!mailUI.google?'<p>Sign in with Google is coming soon. For now, Gmail connects with an app password.</p>':''}<ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+      box.innerHTML=`<h2>Connect ${h.name}</h2>${mailUI.form==='gmail'&&!mailUI.google?'<p><b>Your usual Google password won\u2019t work here.</b> Until one-tap Google sign-in is switched on, Gmail connects with an <b>app password</b>: 16 letters Google makes just for Feralina.</p>':''}<ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
         <p><a class="btn small" href="${h.where}" target="_blank" rel="noopener">${h.label}</a></p>
         <div class="field"><label for="mcaddr">Your ${h.form==="icloud"?"iCloud email":"Gmail address"}</label><input id="mcaddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="${h.ph}"></div>
         <div class="field"><label for="mcpass">App password</label><span class="pwrow"><input id="mcpass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="mcerr"><button class="link" type="button" id="mcshow" aria-pressed="false">Show</button></span><p class="mcerr" id="mcerr" role="alert"></p></div>
@@ -1616,7 +1616,9 @@ body.locked{overflow:hidden}
     const r=await mailCall('imap',{provider:mailUI.form,address:addr,password:pw});
     b.disabled=false; b.textContent='Connect';
     if(r.ok){ S.mailLinks=r.v.connected||[]; mailUI.form=''; save(); renderConnect(); toast('Connected. Reading your new mail.'); syncMail(true); return; }
-    err(r.v.error==='login_failed'?'That didn\u2019t sign in. Check the address, and that you pasted the app password, not your usual one.'
+    err(r.v.error==='login_failed'&&mailUI.form==='gmail'?'Gmail won\u2019t accept your usual Google password here. It needs an app password: 16 letters you make on Google\u2019s App passwords page (tap the button above). If Google says the page isn\u2019t available, turn on 2-Step Verification first. Work or school accounts may have it switched off by the admin.'
+      :r.v.error==='login_failed'&&r.v.reason==='app_password_needed'?'Apple needs an app password here, not your usual one. Tap the button above to make one.'
+      :r.v.error==='login_failed'?'That didn\u2019t sign in. Check the address, and that you pasted the app password, not your usual one.'
       :r.v.error==='too_many_tries'?'A few tries didn\u2019t work, so Feralina is pausing for 15 minutes to keep your account safe.'
       :r.v.error==='sign_in_with_email'?'Sign in with your email link first, then connect your mail.'
       :r.status===503?'Email connection isn\u2019t switched on yet. It\u2019s coming soon.':'Couldn\u2019t connect just now. Try again in a moment.');
