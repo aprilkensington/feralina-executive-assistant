@@ -45,7 +45,7 @@ button{cursor:pointer}
 .greet{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;margin:18px 0 6px;letter-spacing:-.01em}
 .greet em{font-style:italic;font-weight:500;color:var(--oxblood)}
 .lede{color:var(--ink-soft);margin:0}
-.sec{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--ink-soft);margin:30px 0 10px}
+.sec{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--oxblood);margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(176,141,87,.55)}
 .title{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.1;margin:18px 0 4px}
 .fine{font-size:13px;color:var(--ink-soft);margin:10px 2px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -80,9 +80,16 @@ button{cursor:pointer}
 /* Moves */
 .moves{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .move{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px;min-height:56px}
-.move input{appearance:none;flex:none;width:24px;height:24px;border:1.5px solid var(--umber);border-radius:50%;margin:0;display:grid;place-items:center;cursor:pointer}
-.move input:checked{background:var(--moss);border-color:var(--moss)}
-.move input:checked::after{content:"";width:9px;height:5px;border:2px solid var(--card);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.move input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;border:2px solid rgba(86,22,17,.55);border-radius:7px;margin:0;display:grid;place-items:center;cursor:pointer;background:var(--card);transition:background .18s,border-color .18s;position:relative}
+.move input::before{content:"";position:absolute;inset:-9px}
+.move input:checked{background:var(--moss-ink);border-color:var(--moss-ink);animation:tick .28s ease-out}
+.move input:checked::after{content:"";width:11px;height:6px;border:2.5px solid #FBF6EC;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+@keyframes tick{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.move input:checked{animation:none}}
+.move.done{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.todaybar{display:flex;align-items:center;gap:12px;margin:0 0 12px}.todaybar .meter{flex:1;height:6px;border-radius:99px;background:rgba(70,52,34,.12);overflow:hidden}.todaybar .meter i{display:block;height:100%;background:var(--moss-ink);border-radius:99px;transition:width .3s}
+.todaybar b{font-size:14.5px;font-weight:600;white-space:nowrap}
+.move.first span>b.st{flex-basis:100%;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ochre);font-weight:700;margin-right:2px}
 .move span{flex:1;font-size:15.5px}
 .move.done span{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(70,52,34,.4)}
 .move .x{border:0;background:none;color:var(--ink-soft);width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1}
@@ -361,6 +368,9 @@ body:not(.v-today) .cbar{display:flex}
 /* sort groups: calm linen with readable headings */
 /* hit areas */
 .move .x{width:44px;height:44px;flex:none}
+.move .brkbtn{width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink-soft);display:grid;place-items:center;border-radius:50%;cursor:pointer;margin-right:-8px}
+.move .brkbtn svg{width:22px;height:22px}.move .brkbtn:focus-visible{outline:2px solid #4A0F1C;outline-offset:2px}
+.move{padding-top:8px;padding-bottom:8px}
 .item .act,.bucket .act{min-height:44px;min-width:44px}
 .chip,.rw .chip{min-height:44px}
 .act.ghost.tiny{min-height:44px;padding:6px 12px}
@@ -625,8 +635,8 @@ body.locked{overflow:hidden}
       <p class="lede" id="lede"></p>
 
       <div class="bubble" id="todaybubble">
-        <label for="yapq" class="sr">Yap</label>
-        <textarea id="yapq" rows="3" placeholder="Head full? Yap it all out. Feralina will sort it."></textarea>
+        <label for="yapq" class="sr">Drop any thought, note or task. Feralina will handle it.</label>
+        <textarea id="yapq" rows="3" placeholder="Drop any thought, note or task. Feralina will handle it."></textarea>
         <div class="bbar">
           <button class="mic" id="micq" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
@@ -646,6 +656,31 @@ body.locked{overflow:hidden}
       <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
 
 
+
+      <h2 class="sec">Today’s list</h2>
+      <p class="capnote" id="capnote"></p>
+      <ol class="moves" id="moves"></ol>
+      <details class="wait" id="waitwrap" hidden>
+        <summary id="waitsum"></summary>
+        <ol class="moves" id="waiting" style="margin-top:8px"></ol>
+      </details>
+      <form class="addrow" id="addmove">
+        <input id="newmove" placeholder="Add to today’s list" aria-label="Add to today’s list" maxlength="120" autocomplete="off">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
+
+      <h2 class="sec">Appointments</h2>
+      <div id="appts"></div>
+
+      <h2 class="sec">Reminders</h2>
+      <div id="reminders"></div>
+
+
+      <h2 class="sec">Needs your reply</h2>
+      <p class="fine exnote" id="mailex" hidden>These are examples, so you can look around. Connect your email in Inbox.</p>
+      <div id="todaymail"></div>
+
       <h2 class="sec">How does your body feel?</h2>
       <div class="states" role="group" aria-label="How does your body feel">
         <button class="state" data-ns="settled" aria-pressed="false"><i style="background:var(--moss)"></i>Settled</button>
@@ -658,29 +693,6 @@ body.locked{overflow:hidden}
       <h2 class="sec">How are you, really?</h2>
       <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
       <div id="feelcard"></div>
-
-      <h2 class="sec">Appointments</h2>
-      <div id="appts"></div>
-
-      <h2 class="sec">Reminders</h2>
-      <div id="reminders"></div>
-
-      <h2 class="sec">Your moves today</h2>
-      <p class="capnote" id="capnote"></p>
-      <ol class="moves" id="moves"></ol>
-      <details class="wait" id="waitwrap" hidden>
-        <summary id="waitsum"></summary>
-        <ol class="moves" id="waiting" style="margin-top:8px"></ol>
-      </details>
-      <form class="addrow" id="addmove">
-        <input id="newmove" placeholder="Add a move" aria-label="Add a move" maxlength="120" autocomplete="off">
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
-
-      <h2 class="sec">Needs your reply</h2>
-      <p class="fine exnote" id="mailex" hidden>These are examples, so you can look around. Connect your email in Inbox.</p>
-      <div id="todaymail"></div>
 
       <div id="rhythmsec"><h2 class="sec">Your rhythm</h2>
       <div class="card" id="energy"></div>
@@ -715,7 +727,7 @@ body.locked{overflow:hidden}
       <h1 class="sr">Yap</h1>
       <div class="bubble big">
         <label for="yap" class="sr">Yap</label>
-        <textarea id="yap" placeholder="Head full? Yap it all out. Any order, half sentences welcome. Feralina will sort it."></textarea>
+        <textarea id="yap" placeholder="Drop any thought, note or task. Feralina will handle it. Any order, half sentences welcome."></textarea>
         <div class="bbar">
           <button class="mic" id="mic" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
@@ -1142,7 +1154,8 @@ body.locked{overflow:hidden}
     heavy:{cap:2,p:'Move before you think. Two minutes of walking or stretching, then the smallest move on the list.'},
     frayed:{cap:1,p:'Lower the stakes. One move today is a full day. Feet on the floor, water, dim the screen.',breath:true}
   };
-  const capacity=()=>S.ns&&NS[S.ns]?NS[S.ns].cap:3; // only her own check-in sets her room for the day
+  const capacity=()=>S.ns&&NS[S.ns]?NS[S.ns].cap:3; // her check-in says where to start; it never hides anything
+  var TODAY_MAX=30;
 
   /* ---------- AI: /api/ai (deployed) -> on-device ---------- */
   let dictation=null;
@@ -1306,7 +1319,7 @@ body.locked{overflow:hidden}
       else if(/\btomorrow\b/.test(l)) o.tomorrow.push({t:cap});
       else if(/\b(next week|this week|by friday|by monday|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/.test(l)) o.week.push({t:cap});
       else if(/\b(end of (the )?(month|january|february|march|april|may|june|july|august|september|october|november|december)|by (january|february|march|april|may|june|july|august|september|october|november|december)|(due|before|by|in) (the )?(end of )?(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\w*|next month|in a few weeks|later this month|this summer|this spring|this fall|this autumn|this winter|in (january|february|march|april|may|june|july|august|september|october|november|december))\b/.test(l)) o.month.push({t:cap});
-      else if(/\b(today|tonight|asap|urgent|overdue|deadline|due|pay|bill|invoice|reply|answer|call|email|text|send)\b/.test(l)&&o.today.length<capacity()){
+      else if(/\b(today|tonight|asap|urgent|overdue|deadline|due|pay|bill|invoice|reply|answer|call|email|text|send)\b/.test(l)&&o.today.length<TODAY_MAX){
         const why=/\b(today|tonight|asap|urgent)\b/.test(l)?'You said it is for today.':/\b(overdue|deadline|due)\b/.test(l)?'It has a deadline.':/\b(pay|bill|invoice)\b/.test(l)?'Money is involved.':'Someone is waiting on you.';
         o.today.push({t:cap,why}); }
       else o.week.push({t:cap});
@@ -1749,7 +1762,8 @@ body.locked{overflow:hidden}
     const ap=apptsToday().filter(a=>a.time&&a.day>new Date())[0], lead=ap?`First up: ${ap.t} at ${ap.time}. `:'';
     const open=(S.moves||[]).filter(m=>!m.d).length, mails=S.mailSample?[]:(S.mails||[]).filter(m=>m.verdict==='today'&&!m.done&&!m.sent), drafted=mails.filter(m=>m.reply).length;
     if(mails.length) return `Your day is ready. ${lead}${W(mails.length)} email${mails.length>1?'s':''} need${mails.length>1?'':'s'} you${drafted?`, and I\u2019ve drafted ${drafted===mails.length?(mails.length===2?'both replies':mails.length>1?'every reply':'the reply'):W(drafted).toLowerCase()+(drafted>1?' replies':' reply')}`:''}.`;
-    if(open) return `Your day is ready. ${lead}I\u2019ve kept it to ${W(open).toLowerCase()} move${open>1?'s':''}.`;
+    const done=(S.moves||[]).filter(m=>m.d).length;
+    if(open) return `Your day is ready. ${lead}${done?`${done} of ${open+done} done, ${open} to go.`:`${open} thing${open>1?'s':''} on today\u2019s list.`}`;
     return (S.moves||[]).length?'Everything on today\u2019s list is done. The rest can wait.':'Everything is in hand. Tell me what\u2019s on your mind and I\u2019ll sort it.'; }
   function renderToday(){ renderSetupCard();
     { const me=$('#mailex'), ne=$('#northex'); if(me) me.hidden=!S.mailSample; if(ne) ne.hidden=G.source!=='sample'; }
@@ -1771,10 +1785,11 @@ body.locked{overflow:hidden}
     $('#listwrap').hidden=!(S.list||[]).length; $('#shoplist').innerHTML=listHTML();
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl>${RDISC}`;
-    const cap=capacity(), open=S.moves.map((m,i)=>({...m,i})), shown=open.slice(0,cap), rest=open.slice(cap);
-    const exm=new Set(defaults().moves.map(m=>m.t));
-    $('#capnote').textContent=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':`Room for ${cap} ${cap===1?'move':'moves'} today.${S.ns?'':' Check in above and this adjusts to you.'}`;
-    const li=m=>`<li class="move ${m.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${esc(m.t)}${linksHTML(m.f)}${m.d?'':`<button class="act ghost tiny" data-break="m:${m.i}" type="button">${m.steps?'Break it down again':'Break it down'}</button>`}${stepsHTML(m,`m:${m.i}`)}</span><button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
+    const cap=capacity(), shown=S.moves.map((m,i)=>({...m,i})), rest=[];
+    const exm=new Set(defaults().moves.map(m=>m.t)), nDone=shown.filter(m=>m.d).length, firstOpen=new Set(shown.filter(m=>!m.d).slice(0,cap).map(m=>m.i));
+    const startNote=S.ns&&shown.length-nDone>cap?` Your check-in says start with the first ${cap===1?'one':cap===2?'two':'three'}.`:'';
+    $('#capnote').innerHTML=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':shown.length?`<span class="todaybar"><span class="meter" aria-hidden="true"><i style="width:${Math.round(100*nDone/shown.length)}%"></i></span><b>${nDone} of ${shown.length} done</b></span>${startNote?`<span>${startNote.trim()}</span>`:''}`:'';
+    const li=m=>`<li class="move ${m.d?'done':''}${startNote&&firstOpen.has(m.i)?' first':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${startNote&&firstOpen.has(m.i)?'<b class="st">Start</b>':''}${esc(m.t)}${linksHTML(m.f)}${stepsHTML(m,`m:${m.i}`)}</span>${m.d?'':`<button class="brkbtn" data-break="m:${m.i}" type="button" aria-label="${m.steps?'Break it down again':'Break it down'}: ${esc(m.t)}" title="Break it down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h9M8 12h9M11 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/></svg></button>`}<button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
     $('#moves').innerHTML=shown.length?shown.map(li).join(''):`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`;
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
     const tm=S.mails.filter(m=>m.verdict==='today');
@@ -1807,7 +1822,7 @@ body.locked{overflow:hidden}
     const n=o.addedN||0, m=laterCount(o);
     const a=n?`Added ${n} to today.`:(o.today||[]).length?'Today’s were already on your list.':'Nothing new for today.';
     const b=m?` ${m} more ${m===1?'is':'are'} sorted for later.`:'';
-    const full=o.bumpedN?`<p class="fine" style="margin:6px 0 0">Today already has your ${capacity()} moves, so ${o.bumpedN===1?'one went':o.bumpedN+' went'} to tomorrow. Tap <b>Add to today</b> on anything that can’t wait.</p>`:'';
+    const full=o.bumpedN?`<p class="fine" style="margin:6px 0 0">Today’s list is very full, so ${o.bumpedN===1?'one went':o.bumpedN+' went'} to tomorrow. Tap <b>Add to today</b> on anything that can’t wait.</p>`:'';
     return `<div class="sortsum"><p>${a}${b}</p>${full}${memoHTML(o)}</div>`; }
   function memoHTML(o){
     const r=(o.reminded||[]).map(x=>`<p class="remset">Reminder set for ${esc(remWhen(x.at))}: ${esc(x.t)}</p>`).join('');
@@ -1819,7 +1834,7 @@ body.locked{overflow:hidden}
   // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
   function addToday(o){
     if(!o||o.autoAdded) return; dropExampleMoves();
-    let room=Math.max(0,capacity()-S.moves.filter(m=>!m.d).length), added=0;
+    let room=Math.max(0,TODAY_MAX-S.moves.filter(m=>!m.d).length), added=0; // no daily cap: everything she's doing today goes on the list
     const have=new Set(S.moves.map(m=>m.t.toLowerCase().trim())), keep=[], extra=[];
     (o.today||[]).forEach(x=>{ const k=x.t.toLowerCase().trim();
       if(have.has(k)){ x.added=true; keep.push(x); return; }
@@ -2213,7 +2228,7 @@ body.locked{overflow:hidden}
   document.addEventListener('change',e=>{ const t=e.target;
     if(t.dataset&&t.dataset.li!=null){ S.list[+t.dataset.li].d=t.checked; save(); renderToday(); return; }
     if(t.dataset&&t.dataset.ga2!=null){ G.items[+t.dataset.ga2].a=t.value; gsave(); renderGalaxy(); toast('Moved to '+AREA[t.value].f+'.'); return; }
-    if(t.matches('.move input[data-i]')){ S.moves[+t.dataset.i].d=t.checked; save(); renderToday(); if(t.checked) toast('Done. Breathe that in.'); } });
+    if(t.matches('.move input[data-i]')){ S.moves[+t.dataset.i].d=t.checked; save(); renderToday(); if(t.checked){ const n=S.moves.filter(m=>m.d).length, all=S.moves.length; toast(n===all?'Every one done today.':`${n} of ${all} done.`); } } });
 
   function itemByKey(key){ const a=key.split(':'); if(a[0]==='m') return S.moves[+a[1]]; if(a[0]==='y') return ((S.yapOut||{})[a[1]]||[])[+a[2]]; if(a[0]==='w') return ((S.yapOut||{}).worries||[])[+a[1]]; return null; }
   const rerender=()=>{ renderYap(); renderToday(); renderInbox&&renderInbox(); };
@@ -2278,7 +2293,7 @@ body.locked{overflow:hidden}
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
-    o.today=o.today.slice(0,Math.max(capacity(),1)+1);
+    o.today=o.today.slice(0,TODAY_MAX);
     o.feeling=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text);
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));
     o.crisis=crisis; o.showAnyway=false; delete o.risk;

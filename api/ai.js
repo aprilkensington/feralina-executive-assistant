@@ -250,7 +250,7 @@ Set "feeling" only from a feeling she names herself; use "none" if she doesn't n
 Every meal and grocery idea must fit her diet (${clipS(c.diet || 'not given', 200)}) and avoid her allergies (${clipS(c.allergies || 'none given', 200)}). Where she says she is most overwhelmed (see mostOverwhelmedBy, if given), lift that first and keep it light. If she mentions food, meals, lunch, dinner or having no time to cook, give exactly 3 "meals" that fit her day (quick when she is short on time), otherwise an empty array. Put the key ingredients for those meals, plus anything else she says she needs to buy, in "shopping" (at most 12, pantry basics left out), otherwise an empty array.
 Never mention periods, cycles, hormones or cycle phases. If her context includes a phase, it is only a planning theme she chose for the week; it never changes how much she can do.
 If herPreferences is given, honor it: use the tone in speakToHer, follow whenOverwhelmed when she sounds overloaded, never put tasks in protectedTime, suggest demanding work for atHerBest, and keep looksAfter and onHerMind in mind. Do not recite it back to her.
-Rules: "today" holds at most ${c.capacity || 3} items: real deadlines first, then what serves her north star and the things that stay. Anything matching what she is letting go of, or not hers to carry, goes in "letgo". Ideas never go in "today". Ask 2 or 3 questions, each with 2 or 3 options. Keep her words where you can. No em dashes. ${SAFETY}`;
+Rules: "today" holds everything she means to do today, however many (up to 20), in the order to do them: real deadlines and time-fixed things first, then what serves her north star and the things that stay. Never move something she said is for today to a later bucket. Anything matching what she is letting go of, or not hers to carry, goes in "letgo". Ideas never go in "today". Ask 2 or 3 questions, each with 2 or 3 options. Keep her words where you can. No em dashes. ${SAFETY}`;
 
 // Shared with /api/mail: how an email is labelled and how soon it needs her.
 const MAIL_CATS = ['bill', 'family', 'work', 'legal', 'money', 'health', 'school', 'travel', 'home', 'shopping', 'newsletter', 'other'];
@@ -298,7 +298,7 @@ ${wrap('NOTES', notes)}
 Return JSON only: {"answer":"a short, direct answer in one or two sentences, giving the date, time, number or name she needs","said":"the day she told you, as written in the notes, or empty","found":true}
 If the notes don't hold the answer, return {"answer":"","said":"","found":false}. Never guess or invent dates, numbers or names. ${VOICE}`;
 
-export const MAX_TOKENS = { sort: 1700, inbox: 4000, steps: 450, rewrite: 600, decide: 650, recall: 250 };
+export const MAX_TOKENS = { sort: 3000, inbox: 4000, steps: 450, rewrite: 600, decide: 650, recall: 250 };
 const MEMBER_TASKS = Object.keys(MAX_TOKENS);
 
 // Builds the prompt for a member task from typed fields only. Returns '' when the fields are not usable.

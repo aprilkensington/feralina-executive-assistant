@@ -197,7 +197,7 @@ with sync_playwright() as p:
     pg = open_ea(ctx, dict(MEMBER, noCycle=False, start=datetime.date.today().isoformat(), len=28))
     disc = 'Based on the dates you enter. General information, not medical advice.'
     check(disc in pg.inner_text('#energy'), 'Today rhythm card shows the disclaimer')
-    check('Room for 3 moves' in pg.inner_text('#capnote'), 'period days do not lower her room for the day')
+    check('start with' not in pg.inner_text('#capnote').lower(), 'period days never shrink or reorder her day')
     view(pg, 'rhythm')
     check(disc in main_text(pg), 'Rhythm view shows the disclaimer')
     check(not re.search(r'hormone|inner (winter|spring|summer|autumn)|energy often|body has asked', pg.evaluate("()=>document.body.innerText"), re.I), 'no hormone or body interpretation on Today or Rhythm')
@@ -523,7 +523,11 @@ with sync_playwright() as p:
     pg.reload(); fonts(pg)
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
     o = stored(pg)['yapOut']
-    check(not any(m['t'] == 'Pay the electric bill' for m in stored(pg)['moves']) and any(x['t'] == 'Pay the electric bill' and x.get('bumped') for x in o['tomorrow']) and 'went to tomorrow' in pg.inner_text('#yapqout .sortsum') and 'No room left' not in pg.inner_text('#yapqout'), 'over her room, extras go to Tomorrow with one note at the top, not on every item')
+    check(any(m['t'] == 'Pay the electric bill' for m in stored(pg)['moves']) and not o.get('bumpedN'), 'no daily cap: a frayed day still keeps everything she means to do today (owner, 2026-12-11)')
+    check('start with the first one' in pg.inner_text('#capnote').lower() and pg.locator('#moves .move.first').count() == 1, 'her check-in only marks where to start')
+    check('0 of 2 done' in pg.inner_text('#capnote'), 'today shows a done count')
+    pg.locator('#moves input[type=checkbox]').first.check(); pg.wait_for_timeout(200)
+    check('1 of 2 done' in pg.inner_text('#capnote') and pg.locator('#moves .move.done').count() == 1, 'ticking a box crosses it off and counts it')
     pg.screenshot(path=f'{SHOTS2}/today-after-sort.png', full_page=True)
     # undo: move, clear sort, clear yap
     n0 = len(stored(pg)['moves']); pg.click('#moves [data-del="0"]')
@@ -563,6 +567,7 @@ with sync_playwright() as p:
     # B10. Copy.
     pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
     check('Yap, sort, flow. She handles the mental overload.' in t and 'Hand it over' in pg.inner_text('#yapqgo'), 'tagline and Hand it over')
+    check(pg.get_attribute('#yapq', 'placeholder') == 'Drop any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
     pg.click('#joingo'); t = pg.inner_text('.sheet')
     check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
