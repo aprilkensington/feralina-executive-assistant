@@ -418,7 +418,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .winbar .wincount{flex:1;font-size:14px;color:var(--ink-soft)}
 .winbar .btn{min-height:44px}
 .cheer{margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#FBF8F2;box-shadow:inset 0 0 0 1px #C9A15A,inset 4px 0 0 #C9A15A;text-align:left}
-.cheer b{display:block;font-family:var(--serif);font-size:22px;line-height:1.2;color:#561611;margin-bottom:2px}
+.cheer b{display:block;font-family:var(--serif);font-style:italic;font-weight:600;font-size:20px;line-height:1.3;color:#2B2722;margin-bottom:4px}
 .cheer span{font-size:15px}
 .cheer.pop{animation:cheerin .5s ease-out}
 @keyframes cheerin{0%{opacity:0;transform:translateY(6px) scale(.98)}100%{opacity:1;transform:none}}
@@ -431,6 +431,11 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .winlist li .x{width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;font-size:20px;color:var(--ink-soft);flex:none;cursor:pointer}
 .winmore summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .winmore summary::-webkit-details-marker{display:none}
+.lookback{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#F2E7D1}
+.lookback p{flex:1;margin:0;font-size:15px;line-height:1.45}
+.lookback .dl{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#7A5A24;margin-bottom:2px}
+.lookback i{font-family:var(--serif);font-size:17px;font-weight:600}
+.lookback .link{min-height:44px;flex:none}
 .winmonth{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#7A5A24;margin:14px 0 0}
 .duebar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#E8EDE0;border-radius:18px;padding:14px 16px;box-shadow:inset 0 0 0 1px #46523C,inset 4px 0 0 #46523C,0 10px 30px rgba(43,39,34,.22)}
 .duebar p{margin:0 0 10px;font-size:17px;line-height:1.35;font-weight:500}
@@ -2237,24 +2242,40 @@ body.locked{overflow:hidden}
   };
   $('#close').oninput=e=>{ S.close=e.target.value; save(); };
   // ---------- Her wins: a running list, kept on this phone, with a cheer each time ----------
-  const CHEERS=[['You did it!','That was a lot of work. You should be so proud.'],['You\u2019re amazing!','Look at you go.'],['Another one on the stack!','Keep stacking. You\u2019re building something.'],['That took real effort.','And you did it anyway. Bravo.'],['So proud of you!','Big or small, it counts.'],['Look how far you\u2019ve come!','This is what showing up looks like.'],['Yes, you!','Write it down, let it land. You earned this.'],['That\u2019s how it\u2019s done!','Take a breath and let yourself feel it.']];
-  const MILESTONES={1:['Your first win is saved!','This is the start of your stack. Come back tomorrow and add another.'],5:['Five wins!','They\u2019re starting to stack up.'],10:['Ten wins!','Look at them stack up. You did all of this.'],25:['Twenty-five wins!','A whole stack of proof of what you can do.'],50:['Fifty wins!','Fifty times you showed up. Remarkable.'],100:['One hundred wins!','A hundred. Read back through them. That\u2019s you.']};
-  function cheerFor(n){ if(MILESTONES[n]) return MILESTONES[n]; let i; do{ i=Math.floor(Math.random()*CHEERS.length); }while(i===S.lastCheer&&CHEERS.length>1); S.lastCheer=i; return CHEERS[i]; }
+  // Calm and specific: her own words said back, a nod to the follow-through, and a fact from her stack. No gushing.
+  const NODS=['On the record.','Noted. That one took real effort.','On the record. You followed through.','That counts. Let it land for a second.','Saved. Future you will be glad you wrote this down.','Done is done. Well handled.','Written down, so it can’t be forgotten.','That’s real progress.'];
+  const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+  const MILESTONES={1:'Your first win, on the record. Come back and add the next.',10:'Ten wins on the record. Read back through them sometime.',25:'Twenty-five wins on the record. That’s a real body of evidence.',50:'Fifty wins on the record. Fifty times you followed through.',100:'One hundred wins on the record. Read back through them. That’s you.'};
+  function cheerFor(W){ const n=W.length, now=W[0];
+    if(MILESTONES[n]) return MILESTONES[n];
+    let i; do{ i=Math.floor(Math.random()*NODS.length); }while(i===S.lastCheer&&NODS.length>1); S.lastCheer=i; let line=NODS[i];
+    const prev=W[1], gap=prev?Math.round((new Date(now.d+'T12:00')-new Date(prev.d+'T12:00'))/DAY):0;
+    const wk=iso(new Date(Date.now()-6*DAY)), week=W.filter(w=>w.d>=wk).length;
+    if(gap>=7) line+=' First win in a while. Good to see you back.';
+    else if(week>=2&&week<=10) line+=` Your ${ORD[week]} win this week.`;
+    else if(week>10) line+=` ${week} wins this week.`;
+    return line; }
+  // Once a week, an older win comes back to her, so she can see how far she has come.
+  function lookBack(W){ const old=W.filter(w=>w.d<=iso(new Date(Date.now()-14*DAY))); if(!old.length) return null;
+    const t0=new Date(); t0.setHours(0,0,0,0); const wkn=Math.floor((t0.getTime()/DAY+3)/7); if(S.lookHidden===wkn) return null;
+    return {w:old[wkn%old.length],wkn}; }
   function winDay(d){ const x=new Date(d+'T12:00'); return d===iso(new Date())?'Today':d===iso(new Date(Date.now()-DAY))?'Yesterday':x.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); }
   function renderWins(){ const W=S.wins=Array.isArray(S.wins)?S.wins:[], n=W.length;
     const wk=iso(new Date(Date.now()-6*DAY)), week=W.filter(w=>w.d>=wk).length;
     $('#wincount').textContent=n?`${n} ${n===1?'win':'wins'} and counting${week&&week<n?` \u00b7 ${week} this week`:''}`:'';
     const li=w=>`<li><div>${esc(w.t)}<small>${esc(winDay(w.d))}</small></div><button class="x" type="button" data-winx="${esc(w.id)}" aria-label="Remove this win">\u00d7</button></li>`;
     if(!n){ $('#winlist').innerHTML=''; return; }
+    const lb=lookBack(W), look=lb?`<div class="lookback"><p><span class="dl">Look back</span>On ${esc(new Date(lb.w.d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))} you wrote: <i>${esc(lb.w.t)}</i></p><button class="link" type="button" data-lookx="${lb.wkn}">Close</button></div>`:'';
     let rest='', m='';
     for(const w of W.slice(3)){ const mm=new Date(w.d+'T12:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}); if(mm!==m){ rest+=`${m?'</ul>':''}<p class="winmonth">${esc(mm)}</p><ul class="winlist">`; m=mm; } rest+=li(w); }
     if(rest) rest+='</ul>';
-    $('#winlist').innerHTML=`<ul class="winlist">${W.slice(0,3).map(li).join('')}</ul>${rest?`<details class="winmore"><summary>See all ${n} wins</summary>${rest}</details>`:''}`; }
+    $('#winlist').innerHTML=look+`<ul class="winlist">${W.slice(0,3).map(li).join('')}</ul>${rest?`<details class="winmore"><summary>See all ${n} wins</summary>${rest}</details>`:''}`; }
   async function saveWin(){ const t=$('#close').value.trim(); if(!t){ $('#close').focus(); toast('Write your win first. Small ones count.'); return; }
     S.wins=Array.isArray(S.wins)?S.wins:[]; S.wins.unshift({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:t.slice(0,280),d:iso(new Date())}); S.wins=S.wins.slice(0,2000);
-    S.close=''; $('#close').value=''; const [h,b]=cheerFor(S.wins.length); save();
-    const c=$('#cheer'); c.innerHTML=`<b>${esc(h)}</b><span>${esc(b)}</span>`; c.hidden=false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+    S.close=''; $('#close').value=''; const line=cheerFor(S.wins); save();
+    const c=$('#cheer'); c.innerHTML=`<b>${esc(S.wins[0].t.replace(/[.!\s]+$/,''))}.</b><span>${esc(line)}</span>`; c.hidden=false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     clearTimeout(saveWin.t); saveWin.t=setTimeout(()=>{ c.hidden=true; },9000); renderWins(); $('#close').blur(); }
+  document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-lookx]'); if(!x) return; S.lookHidden=+x.dataset.lookx; save(); renderWins(); });
   $('#winform').addEventListener('submit',e=>{ e.preventDefault(); saveWin(); });
   $('#close').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); saveWin(); } });
   document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-winx]'); if(!x) return; const prev=(S.wins||[]).slice(); S.wins=prev.filter(w=>w.id!==x.dataset.winx); save(); renderWins();
