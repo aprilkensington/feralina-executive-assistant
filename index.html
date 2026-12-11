@@ -580,6 +580,15 @@ body.locked{overflow:hidden}
 /* appointments */
 :is(#appts,#reminders) .aday{display:inline-block;position:relative;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc);margin:14px 2px 8px;padding-bottom:6px}
 :is(#appts,#reminders) .aday::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% + 6px);height:1.5px;border-radius:2px;background:var(--acc)}
+/* Appointments: white invitation cards with a fine gold border; the date is a harbour-blue tab joined to its cards */
+#appts .dayblock{margin:18px 0 6px}
+#appts .dayblock .aday{display:inline-block;margin:0;padding:7px 14px 6px;background:#3D5573;color:#FBF6EC;border-radius:10px 10px 0 0;font-size:12px;letter-spacing:.14em}
+#appts .dayblock .aday::after{display:none}
+#appts .dayblock .appt{background:#FFFFFF!important;border:1.5px solid #B08D57!important;box-shadow:0 1px 3px rgba(61,85,115,.14)!important;margin:0}
+#appts .dayblock .appt time{color:#561611!important}
+#appts .dayblock .appt .calto a{color:#3D5573!important}
+#appts .dayblock .aday+.appt{border-top-left-radius:0}
+#appts .dayblock .appt+.appt{margin-top:8px}
 :is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:0;box-shadow:inset 3px 0 0 var(--acc),inset 0 0 0 1px rgba(86,22,17,.10);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 :is(#appts,#reminders) .appt.tone-today{box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57}
 :is(#appts,#reminders) .appt .calto{display:block;margin-top:6px;font-size:14px;color:var(--ink-soft)}
@@ -1731,13 +1740,15 @@ body.locked{overflow:hidden}
     if(a.time){ const [H,M]=a.time.split(':').map(Number), e=Math.min(H*60+M+60,1439), p=n=>String(n).padStart(2,'0'); dates=`${ymd}T${p(H)}${p(M)}00/${ymd}T${p(Math.floor(e/60))}${p(e%60)}00`; }
     else { const n=new Date(a.date+'T12:00:00'); n.setDate(n.getDate()+1); dates=`${ymd}/${iso(n).replace(/-/g,'')}`; }
     const g='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.t||'',dates,location:a.where||'',details:'Added from FERALINA AI'});
-    return `<span class="calto">Add to calendar: <a href="/api/calendar?${esc(q.toString())}" data-calto="apple" aria-label="Add to iPhone calendar">iPhone</a> · <a href="${esc(g)}" target="_blank" rel="noopener" data-calto="google" aria-label="Add to Google Calendar">Google</a></span>`; }
+    return `<span class="calto">Add to <a href="/api/calendar?${esc(q.toString())}" data-calto="apple" aria-label="Add to iPhone calendar">iPhone</a> · <a href="${esc(g)}" target="_blank" rel="noopener" data-calto="google" aria-label="Add to Google Calendar">Google</a></span>`; }
   function renderAppts(){
     const el=$('#appts'); if(!el) return; const list=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
     const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
     let h='', last='';
-    for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`<p class="aday ${tn}">${esc(l)}</p>`; last=l; }
+    // Each day is one block: a date tab joined to its cards, so she never wonders which day a card belongs to.
+    for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`${last?'</div>':''}<div class="dayblock ${tn}"><p class="aday ${tn}">${esc(l)}</p>`; last=l; }
       h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+    if(last) h+='</div>';
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
     h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
