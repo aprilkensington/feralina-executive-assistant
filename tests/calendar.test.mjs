@@ -1,5 +1,5 @@
 // Calendar link checks and iCal parsing for the Appointments section.
-import { cleanCalUrl, upcoming } from '../api/calendar.js';
+import { cleanCalUrl, upcoming, icsFor } from '../api/calendar.js';
 const ok=(c,n)=>{console.log((c?'ok   ':'FAIL ')+n); if(!c) process.exitCode=1;};
 ok(cleanCalUrl('webcal://p52-caldav.icloud.com/published/2/abc')==='https://p52-caldav.icloud.com/published/2/abc','webcal iCloud link accepted');
 ok(cleanCalUrl('https://calendar.google.com/calendar/ical/x%40gmail.com/private-abc/basic.ics').startsWith('https://calendar.google.com/'),'Google secret link accepted');
@@ -55,4 +55,14 @@ ok(!e.some(x=>x.title==='Old thing'),'past events dropped');
 {
   const e = upcoming(`BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:w\nSUMMARY:Coach\nDTSTART;TZID=America/New_York:20270304T100000\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH\nEND:VEVENT\nEND:VCALENDAR`, new Date('2027-03-04T12:00:00Z'));
   ok(e.some(x => x.start.startsWith('2027-03-16')) && !e.some(x => x.start.startsWith('2027-03-09')), 'every-other-week events count weeks Monday to Sunday');
+}
+{ // "Add to my calendar": one event as a calendar file, in her own time, with alerts
+  const f = icsFor({ t: "Ava's party, bring gift", d: '2026-12-13', h: '14:00', w: 'Park; gate 2' });
+  ok(f.includes('DTSTART:20261213T140000') && f.includes('DTEND:20261213T150000') && !/DTSTART:[^\r]*Z/.test(f), 'event file: 2pm her local time, an hour long');
+  ok(f.includes('TRIGGER:-P1D') && f.includes('TRIGGER:-PT1H'), 'event file: alerts the day before and an hour before');
+  ok(f.includes('SUMMARY:Ava\'s party\\, bring gift') && f.includes('LOCATION:Park\\; gate 2'), 'event file: text is escaped');
+  const a = icsFor({ t: 'Birthday', d: '2026-12-31' });
+  ok(a.includes('DTSTART;VALUE=DATE:20261231') && a.includes('DTEND;VALUE=DATE:20270101') && !a.includes('-PT1H'), 'event file: no time means all day');
+  ok(icsFor({ t: 'x', d: 'soon' }) === '' && icsFor({ t: '', d: '2026-12-31' }) === '' && icsFor({ t: 'x', d: '2026-12-31', h: '25:00' }) === '', 'event file: bad input makes nothing');
+  ok(!icsFor({ t: 'a\r\nATTENDEE:evil', d: '2026-12-31' }).includes('\r\nATTENDEE'), 'event file: no line can be slipped in');
 }

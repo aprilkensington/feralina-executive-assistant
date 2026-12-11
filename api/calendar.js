@@ -124,7 +124,36 @@ export function upcoming(text, now = new Date(), days = 14) {
   return list.slice(0, 60);
 }
 
+// One event as a calendar file, so "Add to my calendar" opens Apple Calendar (or Outlook) with the event
+// filled in and two alerts set: the day before and an hour before. Times are her own local time.
+// GET /api/calendar?ics=1&t=What&d=YYYY-MM-DD&h=HH:MM&w=Where
+export function icsFor(q) {
+  const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+  const esc = v => v.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,');
+  const t = clean(q.t, 120), d = String(q.d || ''), h = String(q.h || ''), w = clean(q.w, 160);
+  if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(d) || (h && !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) return '';
+  const ymd = d.replace(/-/g, ''), pad = n => String(n).padStart(2, '0');
+  let start, end;
+  if (h) { const [H, M] = h.split(':').map(Number), e = H * 60 + M + 60; start = `DTSTART:${ymd}T${pad(H)}${pad(M)}00`;
+    end = e < 1440 ? `DTEND:${ymd}T${pad(Math.floor(e / 60))}${pad(e % 60)}00` : `DTEND:${ymd}T235900`; }
+  else { const n = new Date(d + 'T00:00:00Z'); n.setUTCDate(n.getUTCDate() + 1); start = `DTSTART;VALUE=DATE:${ymd}`; end = `DTEND;VALUE=DATE:${n.toISOString().slice(0, 10).replace(/-/g, '')}`; }
+  const uid = `${ymd}-${Buffer.from(t).toString('hex').slice(0, 24)}@feralina`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const alarm = (trig, what) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(what)}`, `TRIGGER:${trig}`, 'END:VALARM'];
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FERALINA AI//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`, start, end, `SUMMARY:${esc(t)}`,
+    ...(w ? [`LOCATION:${esc(w)}`] : []), ...alarm('-P1D', 'Tomorrow: ' + t), ...(h ? alarm('-PT1H', 'In an hour: ' + t) : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    let q = {}; try { q = Object.fromEntries(new URL(req.url || '', 'https://x').searchParams); } catch (e) { q = {}; }
+    const ics = q.ics === '1' ? icsFor(q) : '';
+    if (!ics) return res.status(400).json({ error: 'bad event' });
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', 'inline; filename="feralina-event.ics"');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).send ? res.status(200).send(ics) : res.end(ics);
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
   const { memberFrom } = await import('./ai.js');

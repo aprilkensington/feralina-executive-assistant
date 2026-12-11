@@ -65,7 +65,7 @@ These change only with the owner's explicit approval.
 - **Galaxy:** the Galaxy in the Executive Assistant matches the one made in the Life Designer.
 - **Body check-in:** "How does your body feel?" stays on Today. Feralina uses the answer to size the day, without commentary on her body or feelings.
 - **Health and wellbeing:** no therapeutic, psychological or medical advice anywhere, in copy or in AI instructions. Where support fits, point to a licensed therapist (BetterHelp). Rhythm and cycle views carry: "Based on the dates you enter. General information, not medical advice." Cycle features are off unless she opts in.
-- **Commercial:** no free trial. The 30-day mental load guarantee reads the same everywhere as in `legal/refund.html`.
+- **Commercial:** a 14-day free trial, card taken at checkout and nothing charged until day 15 (owner, 2026-12-11; replaces "no free trial"). The 30-day mental load guarantee reads the same everywhere as in `legal/refund.html`.
 - **Voice:** calm, plain, warm and occasionally witty, like a highly competent executive assistant. No exclamation marks, no em dashes, no productivity guilt, no forced intimacy.
 
 ## 6. Proposed creative framework (Proposed, under evaluation)
@@ -104,3 +104,6 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-10 | "Add an appointment" and "Add a reminder" are outlined pill buttons with a plus, not text links | Approved (owner, in chat) |
 | 2026-12-10 | Tomorrow changes from dusty blush to warm amber (#F8E6C8, ink #8C4F0E) in the Yap sort and Appointments, so it is easy to tell from Today | Approved (owner, in chat) |
 | 2026-12-10 | Reminders are the brand green (#E8EDE0, ink #46523C), meaning go and trust: reminder cards, their day labels, "Reminder set" lines and the due-reminder bar | Approved (owner, in chat) |
+| 2026-12-11 | Free trial: 14 days, card up front through Stripe Checkout, charged on day 15 unless she cancels; replaces "no free trial" | Approved (owner, in chat) |
+| 2026-12-11 | The yap button reads "Hand it over" instead of "Sort it for me" (owner asked for a change; wording chosen to echo "Hand her the chaos") | Proposed |
+| 2026-12-11 | Setup after joining: her name in a burgundy circle at the centre, a small cream circle in a slow orbit (still for reduced motion), one short note or sourced mental-load fact per screen; connections first (email, calendar, reminders), then one overwhelm question; every step skippable, "Finish later" leaves a card on Today that resumes at the same step | Proposed (concept from owner) |

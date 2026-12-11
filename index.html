@@ -449,6 +449,23 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .duebar .dbtn{display:flex;gap:8px}
 .duebar .btn{min-height:44px}
 .homecard{display:flex;gap:14px;align-items:flex-start;margin:18px 0 4px}
+/* Setup: her at the centre, Feralina in a slow orbit around her */
+.orbit{position:relative;width:118px;height:118px;margin:6px auto 4px;flex:none}
+.orbit .ring{position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(166,124,58,.55)}
+.orbit .her{position:absolute;inset:31px;border-radius:50%;background:#6B0F1F;color:#FBF6EC;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(86,22,17,.18)}
+.orbit .spin{position:absolute;inset:0;animation:orbit 16s linear infinite}
+.orbit .moon{position:absolute;top:0;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#FBF6EC;border:1.5px solid #6B0F1F;box-shadow:0 1px 3px rgba(86,22,17,.2)}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orbit .spin{animation:none;transform:rotate(40deg)}}
+.orbitnote{text-align:center;margin:4px auto 14px;max-width:30ch}
+.orbitnote p{margin:0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;line-height:1.3;color:var(--ink)}
+.orbitnote small{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-soft);font-style:normal;font-family:var(--sans,inherit)}
+.sudots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}.sudots i{width:7px;height:7px;border-radius:50%;background:rgba(107,15,31,.18)}.sudots i.on{background:#6B0F1F}
+.sustep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sustep .done{display:flex;gap:10px;align-items:center;background:#E8EDE0;color:#46523C;border-radius:12px;padding:12px 14px;font-size:15.5px;margin:0 0 12px}
+.sustep ol{padding-left:20px;margin:8px 0 12px;line-height:1.55;font-size:15.5px}
+.setupcard{display:flex;gap:12px;align-items:center;margin:18px 0 4px}.setupcard .orbit{width:64px;height:64px;margin:0}.setupcard .orbit .her{inset:17px;font-size:12px}.setupcard .orbit .moon{width:13px;height:13px;margin-left:-6.5px}.setupcard .orbit .ring{inset:4px}
+.setupcard p{margin:0 0 6px;font-size:15.5px}
 .homecard img{border-radius:13px;flex:none;box-shadow:0 1px 3px rgba(43,39,34,.18)}
 .homecard h2{font-family:var(--serif);font-size:20px;font-weight:600;margin:0 0 4px;line-height:1.2}
 .homecard p{margin:0 0 4px;font-size:15px;line-height:1.45}
@@ -555,7 +572,9 @@ body.locked{overflow:hidden}
 :is(#appts,#reminders) .aday::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% + 6px);height:1.5px;border-radius:2px;background:var(--acc)}
 :is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:0;box-shadow:inset 3px 0 0 var(--acc),inset 0 0 0 1px rgba(86,22,17,.10);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 :is(#appts,#reminders) .appt.tone-today{box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57}
-:is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--acc);line-height:1.25}
+:is(#appts,#reminders) .appt .calto{display:block;margin-top:6px;font-size:14px;color:var(--ink-soft)}
+  :is(#appts,#reminders) .appt .calto a{color:var(--acc);font-weight:600;text-underline-offset:3px;display:inline-block;padding:6px 0}
+  :is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--acc);line-height:1.25}
 :is(#appts,#reminders) .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
 :is(#appts,#reminders) .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
 :is(#appts,#reminders) .appt .x{margin-left:auto}
@@ -611,11 +630,12 @@ body.locked{overflow:hidden}
         <div class="bbar">
           <button class="mic" id="micq" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
-          <button class="btn solid small" id="yapqgo" type="button">Sort it for me</button>
+          <button class="btn solid small" id="yapqgo" type="button">Hand it over</button>
         </div>
       </div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqout"></div>
+      <div class="card setupcard" id="setupcard" hidden></div>
       <div class="card homecard" id="homecard" hidden>
         <img src="icon-app-180.png" alt="" width="56" height="56">
         <div><h2>Keep Feralina on your Home Screen</h2>
@@ -700,7 +720,7 @@ body.locked{overflow:hidden}
           <button class="mic" id="mic" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
           <button class="btn small" id="yapclear" type="button">Clear</button>
-          <button class="btn solid small" id="yapgo" type="button">Sort it for me</button>
+          <button class="btn solid small" id="yapgo" type="button">Hand it over</button>
         </div>
       </div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
@@ -1236,8 +1256,8 @@ body.locked{overflow:hidden}
   function renderModes(){
     const t=isMember()?'':freeLeft()?'Writing here is always free, and today\u2019s sort is on us: Feralina\u2019s full sort, so you can see her work.':'Writing here is always free. Today\u2019s free sort is used; every sort, every day, is part of membership.';
     $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Sorting your inbox is part of membership.';
-    $('#yapgo').innerHTML=isMember()||freeLeft()?'Sort it for me':'<span class="lock"></span>Sort it for me';
-    $('#yapqgo').innerHTML=isMember()||freeLeft()?'Sort it for me':'<span class="lock"></span>Sort it for me';
+    $('#yapgo').innerHTML=isMember()||freeLeft()?'Hand it over':'<span class="lock"></span>Hand it over';
+    $('#yapqgo').innerHTML=isMember()||freeLeft()?'Hand it over':'<span class="lock"></span>Hand it over';
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
@@ -1627,7 +1647,7 @@ body.locked{overflow:hidden}
     b.disabled=true; b.textContent='Connecting…';
     const r=await mailCall('imap',{provider:mailUI.form,address:addr,password:pw});
     b.disabled=false; b.textContent='Connect';
-    if(r.ok){ S.mailLinks=r.v.connected||[]; mailUI.form=''; save(); renderConnect(); toast('Connected. Reading your new mail.'); syncMail(true); return; }
+    if(r.ok){ S.mailLinks=r.v.connected||[]; mailUI.form=''; save(); renderConnect(); toast('Connected. Reading your new mail.'); syncMail(true); setupBack('mail'); return; }
     err(r.v.error==='login_failed'&&mailUI.form==='gmail'?'Gmail won\u2019t accept your usual Google password here. It needs an app password: 16 letters you make on Google\u2019s App passwords page (tap the button above). If Google says the page isn\u2019t available, turn on 2-Step Verification first. Work or school accounts may have it switched off by the admin.'
       :r.v.error==='login_failed'&&r.v.reason==='app_password_needed'?'Apple needs an app password here, not your usual one. Tap the button above to make one.'
       :r.v.error==='login_failed'?'That didn\u2019t sign in. Check the address, and that you pasted the app password, not your usual one.'
@@ -1670,7 +1690,7 @@ body.locked{overflow:hidden}
   // back from Google sign-in
   (()=>{ const q=new URLSearchParams(location.search); const m=q.get('mail'); if(!m) return; q.delete('mail'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const msg={gmail:'Gmail connected. Reading your new mail.',cancelled:'Gmail wasn\u2019t connected. You can try again anytime.',noaccess:'Feralina needs permission to read your mail. Try again and tick the Gmail box.',failed:'Gmail didn\u2019t connect. Try again in a moment.'}[m];
-    setTimeout(()=>{ go('inbox'); if(msg) toast(msg); if(m==='gmail'){ S.mailLinks=[]; syncMail(true); } },0); })();
+    setTimeout(()=>{ go('inbox'); if(msg) toast(msg); if(m==='gmail'){ S.mailLinks=[]; syncMail(true); setupBack('mail'); } },0); })();
   // ---------- Appointments: her own calendar (Google or Apple link) plus ones she adds here ----------
   S.appts=Array.isArray(S.appts)?S.appts:[];
   const apptTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
@@ -1692,12 +1712,19 @@ body.locked{overflow:hidden}
       if(d<=end) out.push({t:`${b.who||'Someone'}\u2019s birthday`,where:'',day:d,time:'',bday:true}); }
     return out.sort((a,b)=>a.day-b.day); }
   function apptsToday(){ const k=iso(today); return apptList().filter(a=>iso(a.day)===k); }
+  // Put one of her appointments into the calendar she already uses, with alerts the day before and an hour before.
+  function calLinks(a){ if(!a||!a.date) return ''; const q=new URLSearchParams({ics:'1',t:a.t||'',d:a.date}); if(a.time) q.set('h',a.time); if(a.where) q.set('w',a.where);
+    const ymd=a.date.replace(/-/g,''); let dates;
+    if(a.time){ const [H,M]=a.time.split(':').map(Number), e=Math.min(H*60+M+60,1439), p=n=>String(n).padStart(2,'0'); dates=`${ymd}T${p(H)}${p(M)}00/${ymd}T${p(Math.floor(e/60))}${p(e%60)}00`; }
+    else { const n=new Date(a.date+'T12:00:00'); n.setDate(n.getDate()+1); dates=`${ymd}/${iso(n).replace(/-/g,'')}`; }
+    const g='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.t||'',dates,location:a.where||'',details:'Added from FERALINA AI'});
+    return `<span class="calto">Add to <a href="/api/calendar?${esc(q.toString())}" data-calto="apple">iPhone calendar</a> · <a href="${esc(g)}" target="_blank" rel="noopener" data-calto="google">Google</a></span>`; }
   function renderAppts(){
     const el=$('#appts'); if(!el) return; const list=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
     const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
     let h='', last='';
     for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`<p class="aday ${tn}">${esc(l)}</p>`; last=l; }
-      h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+      h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
     h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
@@ -1724,7 +1751,7 @@ body.locked{overflow:hidden}
     if(mails.length) return `Your day is ready. ${lead}${W(mails.length)} email${mails.length>1?'s':''} need${mails.length>1?'':'s'} you${drafted?`, and I\u2019ve drafted ${drafted===mails.length?(mails.length===2?'both replies':mails.length>1?'every reply':'the reply'):W(drafted).toLowerCase()+(drafted>1?' replies':' reply')}`:''}.`;
     if(open) return `Your day is ready. ${lead}I\u2019ve kept it to ${W(open).toLowerCase()} move${open>1?'s':''}.`;
     return (S.moves||[]).length?'Everything on today\u2019s list is done. The rest can wait.':'Everything is in hand. Tell me what\u2019s on your mind and I\u2019ll sort it.'; }
-  function renderToday(){
+  function renderToday(){ renderSetupCard();
     { const me=$('#mailex'), ne=$('#northex'); if(me) me.hidden=!S.mailSample; if(ne) ne.hidden=G.source!=='sample'; }
     const R=rhythm(), P=PH[R.key], h=new Date().getHours();
     const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -2243,8 +2270,10 @@ body.locked{overflow:hidden}
     const memIn=Array.isArray(o.remember)?o.remember:[], remIn=Array.isArray(o.remind)?o.remind:localRemind(text); delete o.remember; delete o.remind;
     const learned=!crisis&&!resort&&!retry?learn(memIn):[];
     for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return k==='worries'||k==='letgo'?f:withCall(x.t,f.length?f:localFind(x.t)); })()}));
+    // "Add it to my calendar" is done, not a to-do: the event went into her appointments (with its calendar links).
+    if(memIn.some(m=>m&&m.kind==='appointment'&&YMD_RX.test(m.date||''))) for(const k of BUCKETS) o[k]=o[k].filter(x=>!/\b(add|put|pop|block|schedule|save)\b.{0,60}\b(calendar|diary|calender)\b/i.test(x.t));
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length) o.shopping=lm.shopping; }
@@ -2576,11 +2605,91 @@ body.locked{overflow:hidden}
     draw();
   }
   function onboard(){ if($('.sheet-bg')) return; const bg=sheetShell('Welcome',''); bg.querySelector('#sheetX').onclick=()=>{ S.galaxyAsked=true; save(); closeSheet(); }; knowMe(bg);  }
-  // After she joins: the questions a guest wasn't asked. Always editable later under You.
-  function memberSetup(){ if($('.sheet-bg')||!isMember()||!S.guestOnboard||S.memberSetup) return;
-    const bg=sheetShell('Set up Feralina',`<h2 class="greet" style="margin-top:14px">Welcome in. <em>A few more questions.</em></h2><p class="lede">So Feralina can run your days: meals, movement, where you feel most overwhelmed, and your Gmail. About two minutes, and you can change any of it under You.</p><button class="btn solid big" type="button" id="msgo">Let’s do it</button><button class="link" type="button" id="mslater" style="display:block;margin:10px auto 0">Later, from You</button>`);
-    const later=()=>{ S.memberSetup=true; save(); closeSheet(); };
-    bg.querySelector('#sheetX').onclick=later; bg.querySelector('#mslater').onclick=later; bg.querySelector('#msgo').onclick=()=>knowMe(bg,'member'); }
+  // ---------- Setup after she joins ----------
+  // Built for a woman being interrupted: one thing per screen, every step can wait, and she never loses her place.
+  // Her at the centre, Feralina in a slow orbit around her, with a short note (or a sourced fact) on each screen.
+  var SETUP=['intro','mail','cal','push','stress','done'];
+  var ORBIT_NOTES={
+    intro:['Just a few steps and you’ll be set up for less mental load.','About three minutes. Stop whenever you need to; she keeps your place.'],
+    mail:['Mothers carry about 7 in 10 of a household’s planning and remembering tasks.','Weeks and Ruppanner, Journal of Marriage and Family, 2024. A survey of 3,000 US parents.'],
+    cal:['Nearly 9 in 10 mothers in one study felt solely responsible for the family’s schedule.','Ciciolla and Luthar, Sex Roles, 2019. 393 US mothers.'],
+    push:['Anticipating, deciding and keeping track is real work. Women do more of the anticipating and keeping track.','Daminger, American Sociological Review, 2019. From here, she keeps track.'],
+    stress:['The mental load sticks to mothers even when they work full time or earn more.','Ruppanner, Weeks and Kowalewska, 2025.'],
+    done:['You’re set. Fewer things to hold in your head, starting now.','']
+  };
+  function initial(small){ const n=(S.name||'').trim(); return n?esc(small||n.length>8?n[0].toUpperCase():n):'You'; }
+  function orbitHTML(k,small){ return `<div class="orbit" aria-hidden="true"><span class="ring"></span><span class="spin"><span class="moon"></span></span><span class="her">${initial(small)}</span></div>${small?'':`<div class="orbitnote"><p>${esc(ORBIT_NOTES[k][0])}</p>${ORBIT_NOTES[k][1]?`<small>${esc(ORBIT_NOTES[k][1])}</small>`:''}</div>`}`; }
+  function setupState(){ S.setup=S.setup&&typeof S.setup==='object'?S.setup:{at:0,done:false,away:''}; return S.setup; }
+  function stepDone(k){ return ({mail:(S.mailLinks||[]).length>0,cal:!!S.calUrl,push:!!(pushUI.sub&&window.Notification&&Notification.permission==='granted'),stress:!!(S.stress&&((S.stress.areas||[]).length||S.stress.text))})[k]; }
+  function renderSetupCard(){ const c=$('#setupcard'); if(!c||!SETUP) return; const st=S.setup;
+    const left=st&&!st.done&&isMember()?SETUP.slice(1,-1).filter(k=>!stepDone(k)).length:0;
+    c.hidden=!left||!!$('.sheet-bg'); if(c.hidden) return;
+    c.innerHTML=`${orbitHTML('intro',true)}<div><p><b>Finish setting up.</b> ${left===1?'One step':left+' short steps'} left, right where you stopped.</p><button class="btn solid small" type="button" id="setupgo">Pick up where I left off</button></div>`;
+    $('#setupgo').onclick=()=>setupFlow(); }
+  // Back from connecting email in Inbox: carry on with the next step.
+  function setupBack(k){ const st=S.setup; if(!st||st.done||st.away!==k) return; st.away=''; st.at=Math.max(st.at,SETUP.indexOf(k)+1); save(); setTimeout(()=>{ if(!$('.sheet-bg')) setupFlow(); },1400); }
+  function setupFlow(){
+    if($('.sheet-bg')||!isMember()) return; const st=setupState(); if(st.done) return;
+    const bg=sheetShell('Set up Feralina','<div id="sbody" class="sustep"></div>'), body=bg.querySelector('#sbody'), ans={stress:((S.stress&&S.stress.areas)||[]).slice()};
+    let calProv='';
+    const later=()=>{ save(); closeSheet(); renderSetupCard(); toast('Saved. Pick up from Today whenever you’re ready.'); };
+    const move=n=>{ st.at=Math.max(0,Math.min(SETUP.length-1,n)); save(); draw(); body.scrollTop=0; };
+    const nav=(k,{next='Next',skip='Skip for now'}={})=>{ const i=SETUP.indexOf(k);
+      return `<div style="display:flex;gap:8px;align-items:center;margin-top:16px"><button class="btn" type="button" id="suback" ${i>1?'':'hidden'}>Back</button><span style="flex:1"></span>${stepDone(k)?`<button class="btn solid" type="button" id="sunext">${next}</button>`:`<button class="btn" type="button" id="suskip">${skip}</button>`}</div><button class="link" type="button" id="sulater" style="display:block;margin:14px auto 0">Finish later</button>`; };
+    const dots=k=>{ const i=SETUP.indexOf(k); return i>0&&i<SETUP.length-1?`<div class="sudots" role="img" aria-label="Step ${i} of ${SETUP.length-2}">${SETUP.slice(1,-1).map((_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')}</div>`:''; };
+    const steps={
+      intro:()=>`<h2 class="greet" style="margin:14px 0 10px;text-align:center">Welcome in${S.name?', '+esc(S.name):''}.</h2>${orbitHTML('intro')}
+        <p class="lede" style="text-align:center">Connect your email, your calendar and your reminders, once. Then she handles the noticing for you.</p>
+        <button class="btn solid big" type="button" id="sustart" style="width:100%">Let’s begin</button><button class="link" type="button" id="sulater" style="display:block;margin:14px auto 0">Later, from Today</button>`,
+      mail:()=>dots('mail')+orbitHTML('mail')+`<h2 class="greet" style="margin:0 0 6px">Let her read <em>your inbox.</em></h2>
+        ${stepDone('mail')?`<div class="done">✓ ${esc((S.mailLinks||[]).map(l=>MAILPROV[l.provider]||l.provider).join(' and '))} connected. Bills, family and work come first.</div>`:
+        `<p class="lede">She puts bills, family, work and money first, and only keeps a short note. She never sends or deletes anything.</p><div class="two"><button class="btn solid" type="button" data-sumail="gmail">Gmail</button><button class="btn solid" type="button" data-sumail="icloud">iCloud Mail</button></div>`}`+nav('mail'),
+      cal:()=>dots('cal')+orbitHTML('cal')+`<h2 class="greet" style="margin:0 0 6px">Bring in <em>your calendar.</em></h2>
+        ${stepDone('cal')?`<div class="done">✓ Calendar connected. Your week shows on Today.</div>`:
+        `<p class="lede">She reads it so your day plan fits around what’s booked. She never changes it.</p>
+        <div class="two"><button class="btn${calProv==='apple'?' solid':''}" type="button" data-sucal="apple" aria-pressed="${calProv==='apple'}">iPhone calendar</button><button class="btn${calProv==='google'?' solid':''}" type="button" data-sucal="google" aria-pressed="${calProv==='google'}">Google Calendar</button></div>
+        ${calProv==='apple'?`<ol><li>Open the <b>Calendar</b> app, tap <b>Calendars</b>.</li><li>Tap ⓘ next to your calendar, turn on <b>Public Calendar</b>.</li><li>Tap <b>Share Link</b>, then <b>Copy</b>, and paste it here.</li></ol><p class="fine">Anyone with that link can see the calendar, so keep it to yourself.</p>`:''}
+        ${calProv==='google'?`<ol><li>On a computer, open Google Calendar <b>Settings</b>.</li><li>Choose your calendar on the left.</li><li>Copy <b>Secret address in iCal format</b> and paste it here.</li></ol><p class="fine">Not near a computer? Skip this one; it’ll wait for you on Today.</p>`:''}
+        ${calProv?`<div class="field"><label for="sucalurl">Your calendar link</label><input id="sucalurl" inputmode="url" autocomplete="off" placeholder="${calProv==='apple'?'webcal://…icloud.com/…':'https://calendar.google.com/…'}"></div><button class="btn solid" type="button" id="sucalgo" style="width:100%">Connect calendar</button><p class="fine" id="sucalerr" role="alert" style="color:#8C1D18"></p>`:''}
+        <p class="fine">Prefer not to? Yap your plans instead. Each appointment gets a one-tap “Add to my calendar”.</p>`}`+nav('cal'),
+      push:()=>dots('push')+orbitHTML('push')+`<h2 class="greet" style="margin:0 0 6px">Reminders <em>on your phone.</em></h2>
+        ${stepDone('push')?`<div class="done">✓ Notifications are on. She’ll tap you at the time.</div>`:
+        !pushUI.key?`<p class="lede">Feralina shows your reminders here when the app is open. Phone notifications are on their way.</p>`:
+        isIOS&&!standalone()?`<p class="lede">On iPhone this needs Feralina on your Home Screen first: tap <b>Share</b>, then <b>Add to Home Screen</b>. Open her from there, and this step will be waiting.</p>`:
+        !('Notification' in window)?`<p class="lede">This browser can’t show notifications. Your reminders still show here when the app is open.</p>`:
+        Notification.permission==='denied'?`<p class="lede">Notifications are turned off for Feralina. Turn them on in your phone’s Settings, under Notifications.</p>`:
+        `<p class="lede">So “remind me at 3” actually taps you at 3, even when the app is closed. Reminders show on your lock screen, so keep private ones vague.</p><button class="btn solid" type="button" id="supush" style="width:100%" ${pushUI.busy?'disabled':''}>Turn on notifications</button>`}`+nav('push'),
+      stress:()=>dots('stress')+orbitHTML('stress')+`<h2 class="greet" style="margin:0 0 6px">Where do you feel <em>most overwhelmed?</em></h2><p class="lede">Tap any. This is where she lifts first.</p>
+        <div class="chips">${STRESS.map(x=>`<button class="chip" type="button" data-sustress="${esc(x)}" aria-pressed="${ans.stress.includes(x)}">${esc(x)}</button>`).join('')}</div>`+nav('stress',{next:'Next',skip:'Skip'}),
+      done:()=>`<h2 class="greet" style="margin:14px 0 10px;text-align:center">All set${S.name?', '+esc(S.name):''}.</h2>${orbitHTML('done')}
+        <button class="btn solid big" type="button" id="sufinish" style="width:100%">Hand her the first thing on your mind</button>
+        <button class="link" type="button" id="sumore" style="display:block;margin:14px auto 0">Tell her about meals, movement and your rhythm (optional)</button>`
+    };
+    const draw=()=>{ const k=SETUP[st.at]||'intro'; body.innerHTML=steps[k]();
+      const on=(sel,f)=>{ const el=body.querySelector(sel); if(el) el.onclick=f; };
+      on('#sustart',()=>move(1)); on('#sulater',later); on('#suback',()=>move(st.at-1));
+      on('#sunext',()=>{ if(k==='stress') commitStress(); move(st.at+1); }); on('#suskip',()=>{ if(k==='stress') commitStress(); move(st.at+1); });
+      on('#supush',async()=>{ await turnOnPush(); draw(); if(stepDone('push')) setTimeout(()=>move(st.at+1),900); });
+      on('#sucalgo',async()=>{ const v=body.querySelector('#sucalurl').value.trim(), err=body.querySelector('#sucalerr');
+        if(!CAL_OK.test(v)){ err.textContent=calProv==='apple'?'Paste the link from Share Link (it starts with webcal://).':'Paste the Secret address in iCal format.'; return; }
+        const b=body.querySelector('#sucalgo'); b.disabled=true; b.textContent='Connecting…';
+        S.calUrl=v; S.calAt=0; S.calErr=''; save(); await syncCal(true); renderAppts(); renderMe();
+        if(S.calErr){ S.calUrl=''; save(); b.disabled=false; b.textContent='Connect calendar'; err.textContent=S.calErr; return; }
+        draw(); setTimeout(()=>move(st.at+1),900); });
+      on('#sufinish',()=>{ st.done=true; S.memberSetup=true; save(); closeSheet(); renderAll(); go('today'); setTimeout(()=>{ const q=$('#yapq'); if(q) q.focus(); },350); });
+      on('#sumore',()=>{ st.done=true; S.memberSetup=true; save(); knowMe(bg,'member'); });
+    };
+    const commitStress=()=>{ S.stress={areas:ans.stress,text:(S.stress&&S.stress.text)||''}; save(); };
+    body.onclick=e=>{ const m=e.target.closest('[data-sumail]'), c=e.target.closest('[data-sucal]'), x=e.target.closest('[data-sustress]');
+      if(m){ st.away='mail'; save(); closeSheet(); go('inbox'); startConnect(m.dataset.sumail); toast('Connect here, and setup carries on after.'); return; }
+      if(c){ calProv=c.dataset.sucal; draw(); const i=body.querySelector('#sucalurl'); if(i) i.scrollIntoView({block:'center'}); return; }
+      if(x){ const v=x.dataset.sustress, j=ans.stress.indexOf(v); if(j>=0) ans.stress.splice(j,1); else ans.stress.push(v); commitStress(); draw(); } };
+    bg.querySelector('#sheetX').onclick=later;
+    draw();
+  }
+  // After she joins (or comes back signed in): offer setup once, then it waits on Today.
+  function memberSetup(){ if($('.sheet-bg')||!isMember()) return; const st=setupState();
+    if(st.done||st.offered||S.memberSetup||!S.guestOnboard){ renderSetupCard(); return; } st.offered=true; save(); setupFlow(); } // members from before this setup see it on Today instead
 
   if(location.hash.startsWith('#galaxy=')){
     try{ const inc=readGalaxyCode(decodeURIComponent(location.hash.slice(8))), key=x=>JSON.stringify(x.items.map(y=>[y.t,y.s])); if(!(G.source==='life-design'&&key(G)===key(inc))){ G=inc; gsave(); } if(G.ld&&G.ld.name&&!S.name) S.name=G.ld.name; S.galaxyAsked=true; dropSamples(); save(); setTimeout(()=>{ go('galaxy'); toast('Your Galaxy is in. Welcome home.'); askRhythm(); },50); }catch(err){ setTimeout(()=>toast('That Galaxy link didn\u2019t read. Copy the code instead.'),50); }

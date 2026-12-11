@@ -277,6 +277,47 @@ with sync_playwright() as p:
     check(pg.input_value('#yap') == 'reply to Dana', '401: her words are kept')
     pg.unroute('**/api/ai'); pg.close()
 
+    # B1c. "Add it to my calendar" becomes an appointment with calendar links, never a Today to-do.
+    pg = open_ea(ctx, M2)
+    view(pg, 'yap'); pg.fill('#yap', "add Ava's party on Sunday at 2pm to my calendar"); pg.click('#yapgo'); pg.wait_for_timeout(1500)
+    st = stored(pg); o = st.get('yapOut') or {}
+    check(not any('calendar' in x.get('t', '').lower() for k in ['today', 'tomorrow', 'week'] for x in o.get(k, [])), 'calendar: "add to calendar" is not left as a to-do')
+    check(any('party' in a.get('t', '') and a.get('time') == '14:00' for a in st.get('appts', [])), 'calendar: the party is in her appointments at 2pm')
+    view(pg, 'today'); pg.wait_for_timeout(300)
+    ap = pg.locator('#appts .calto a[data-calto="apple"]').first; gg = pg.locator('#appts .calto a[data-calto="google"]').first
+    check(ap.count() and '/api/calendar?ics=1' in ap.get_attribute('href') and 'h=14%3A00' in ap.get_attribute('href'), 'calendar: one tap adds it to the iPhone calendar (with alerts)')
+    check(gg.count() and 'calendar.google.com' in gg.get_attribute('href') and 'T140000' in gg.get_attribute('href'), 'calendar: and to Google Calendar')
+    pg.close()
+
+    # B1d. Setup after joining: one thing per screen, sourced notes, and she never loses her place.
+    pg = open_ea(ctx, {**M2, 'memberSetup': False, 'guestOnboard': True, 'setup': None, 'name': 'Maya'})
+    pg.reload(); pg.wait_for_timeout(900)
+    check(pg.locator('#sbody #sustart').count() == 1, 'setup: a new member is welcomed into setup once')
+    check('less mental load' in pg.inner_text('#sbody') and pg.locator('#sbody .orbit').count() == 1, 'setup: her at the centre, with the orbit note')
+    pg.click('#sustart'); pg.wait_for_timeout(200)
+    check('Weeks and Ruppanner' in pg.inner_text('#sbody') and pg.locator('[data-sumail="gmail"]').count(), 'setup: email step, with a sourced fact')
+    pg.click('#suskip'); pg.wait_for_timeout(200); pg.click('#sulater'); pg.wait_for_timeout(300)
+    check(pg.locator('.sheet-bg').count() == 0 and pg.locator('#setupcard').is_visible(), 'setup: Finish later closes it and leaves a card on Today')
+    pg.reload(); pg.wait_for_timeout(900)
+    check(pg.locator('.sheet-bg').count() == 0 and pg.locator('#setupcard').is_visible(), 'setup: it never pops up again uninvited')
+    pg.click('#setupgo'); pg.wait_for_timeout(300)
+    check('calendar' in pg.inner_text('#sbody').lower() and pg.locator('[data-sucal="apple"]').count(), 'setup: picks up exactly where she stopped')
+    pg.click('[data-sucal="apple"]'); pg.fill('#sucalurl', 'https://example.com/cal.ics'); pg.click('#sucalgo'); pg.wait_for_timeout(200)
+    check('webcal' in pg.inner_text('#sucalerr'), 'setup: a wrong calendar link gets a plain fix')
+    pg.click('#suskip'); pg.wait_for_timeout(200); pg.click('#suskip'); pg.wait_for_timeout(200)
+    pg.click('[data-sustress="Work and email"]'); pg.wait_for_timeout(100); pg.click('#sunext'); pg.wait_for_timeout(200)
+    check(stored(pg)['stress']['areas'] == ['Work and email'], 'setup: her overwhelm answer is kept')
+    pg.click('#sufinish'); pg.wait_for_timeout(500)
+    check(pg.locator('.sheet-bg').count() == 0 and stored(pg)['setup']['done'], 'setup: All set hands her straight to the yap box')
+    pg.close()
+    pg = open_ea(ctx, {**M2, 'memberSetup': False, 'setup': {'at': 1, 'done': False, 'offered': True, 'away': ''}})
+    pg.click('#setupgo'); pg.wait_for_timeout(300); pg.click('[data-sumail="icloud"]'); pg.wait_for_timeout(400)
+    check(pg.locator('#mcaddr').count() == 1 and stored(pg)['setup']['away'] == 'mail', 'setup: email connects in Inbox, and setup waits for her')
+    pg.fill('#mcaddr', 'maya@icloud.com'); pg.fill('#mcpass', 'abcd-efgh-ijkl-mnop'); pg.click('#mcgo'); pg.wait_for_timeout(2600)
+    check(pg.locator('#sbody').count() == 1 and 'calendar' in pg.inner_text('#sbody').lower(), 'setup: once email is in, she is back on the next step')
+    pg.evaluate("fetch('/api/mail',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':'TEST'},body:JSON.stringify({task:'disconnect',provider:'icloud'})})"); pg.wait_for_timeout(300)  # leave the test server as it was
+    pg.close()
+
     # B2. localSort on a messy dump (server unreachable).
     DUMP = ("ok so. the Hartley proposal has to go out by Thursday 5pm and I still haven't done the pricing page. dentist for Kenz is Tuesday at 3:40 and I have the client call at 4 so that won't work, need to move one. "
             "also I'm honestly so anxious about money this month, the Stripe payout is late again and rent is due on the 1st. need to buy dog food, printer ink and a birthday present for mum, her birthday is the 14th. "
@@ -412,10 +453,11 @@ with sync_playwright() as p:
     check(stored(pg).get('guestOnboard') is True, 'guest onboarding remembered')
     pg.close()
     pg = open_ea(ctx, dict(MEMBER, guestOnboard=True))
-    pg.wait_for_selector('.sheet #msgo', timeout=4000)
-    check('A few more questions' in pg.inner_text('.sheet'), 'after joining, the rest of the questions are offered')
-    pg.click('.sheet #msgo'); pg.wait_for_timeout(100)
-    check(re.search(r'age group', pg.inner_text('.sheet h2'), re.I) is not None, 'member setup starts with the questions a guest skipped')
+    pg.wait_for_selector('.sheet #sustart', timeout=4000)
+    check('less mental load' in pg.inner_text('.sheet'), 'after joining, setup is offered (connections first)')
+    pg.evaluate("()=>{ const s=JSON.parse(localStorage.getItem('feralina.dash.v2')); s.setup={at:5,done:false,offered:true,away:''}; localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); }"); pg.reload(); pg.wait_for_timeout(700); pg.click('#setupgo'); pg.wait_for_timeout(200)
+    pg.click('.sheet #sumore'); pg.wait_for_timeout(150)
+    check(re.search(r'age group', pg.inner_text('.sheet h2'), re.I) is not None, 'the questions a guest skipped are still there, as an optional last step')
     pg.close()
 
     # B8. Accessibility: focus trap, inert, scroll lock, Escape, focus return; colours and targets.
@@ -520,7 +562,7 @@ with sync_playwright() as p:
 
     # B10. Copy.
     pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
-    check('Yap, sort, flow. She handles the mental overload.' in t and 'Sort it for me' in pg.inner_text('#yapqgo'), 'tagline and Sort it for me')
+    check('Yap, sort, flow. She handles the mental overload.' in t and 'Hand it over' in pg.inner_text('#yapqgo'), 'tagline and Hand it over')
     pg.click('#joingo'); t = pg.inner_text('.sheet')
     check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
