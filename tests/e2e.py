@@ -481,7 +481,7 @@ with sync_playwright() as p:
             view(pg, v); report[f'ea-{v}-{w}'] = pg.evaluate(A11Y)
     check(pg.evaluate("(()=>{document.querySelector(`[data-go='today']`).click(); const t=document.querySelector('#yapq'); t.focus(); return getComputedStyle(t.closest('.bubble')).outlineStyle;})()") == 'solid', 'Yap field shows a visible focus ring')
     groups = pg.evaluate("()=>['today','tomorrow','week','month','waiting','ideas','worries','letgo'].map(k=>{const d=document.createElement('div'); d.className='bucket bk-'+k; document.body.appendChild(d); const c=getComputedStyle(d).backgroundColor; d.remove(); return c;})")
-    want = ['rgb(251, 248, 242)', 'rgb(248, 230, 200)', 'rgb(230, 237, 246)', 'rgb(231, 234, 219)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)']  # approved 2026-12-09; Tomorrow warm amber approved 2026-12-10
+    want = ['rgb(255, 252, 246)', 'rgb(238, 230, 218)', 'rgb(231, 237, 244)', 'rgb(239, 227, 210)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)']  # Coastal Heritage app palette approved 2026-12-11
     check(groups == want, f'sort-group colours ({groups})')
     pg.close()
     pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'yap'); report['ea-yap-guest'] = pg.evaluate(A11Y)
@@ -490,7 +490,7 @@ with sync_playwright() as p:
     pg.fill('#yapq', 'book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('.sheet #shareyes', timeout=4000)
     report['ea-consent-sheet'] = pg.evaluate(A11Y)
     bgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).backgroundColor"); fgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).color")
-    check(bgc == 'rgb(43, 39, 34)' and fgc == 'rgb(251, 248, 242)', f'Include it uses the primary tier ({bgc} / {fgc})')  # near-black primary, approved 2026-12-09
+    check(bgc == 'rgb(86, 22, 17)' and fgc == 'rgb(251, 246, 236)', f'Include it uses the primary tier ({bgc} / {fgc})')  # near-black primary, approved 2026-12-09
     pg.locator('.sheet').screenshot(path=f'{SHOTS2}/consent-sheet.png'); pg.close()
     pg = ctx.new_page(); pg.goto(BASE + '/design/')
     for step in [0, 3, 4, 8, 14, 15, 16]:
@@ -567,7 +567,7 @@ with sync_playwright() as p:
     # B10. Copy.
     pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
     check('Yap, sort, flow. She handles the mental overload.' in t and 'Hand it over' in pg.inner_text('#yapqgo'), 'tagline and Hand it over')
-    check(pg.get_attribute('#yapq', 'placeholder') == 'Drop any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
+    check(pg.get_attribute('#yapq', 'placeholder') == 'Drop in any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
     pg.click('#joingo'); t = pg.inner_text('.sheet')
     check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
