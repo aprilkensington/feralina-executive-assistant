@@ -433,7 +433,7 @@ with sync_playwright() as p:
             view(pg, v); report[f'ea-{v}-{w}'] = pg.evaluate(A11Y)
     check(pg.evaluate("(()=>{document.querySelector(`[data-go='today']`).click(); const t=document.querySelector('#yapq'); t.focus(); return getComputedStyle(t.closest('.bubble')).outlineStyle;})()") == 'solid', 'Yap field shows a visible focus ring')
     groups = pg.evaluate("()=>['today','tomorrow','week','month','waiting','ideas','worries','letgo'].map(k=>{const d=document.createElement('div'); d.className='bucket bk-'+k; document.body.appendChild(d); const c=getComputedStyle(d).backgroundColor; d.remove(); return c;})")
-    want = ['rgb(251, 248, 242)', 'rgb(241, 225, 222)', 'rgb(230, 237, 246)', 'rgb(231, 234, 219)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)']  # approved 2026-12-09: each horizon its own tint
+    want = ['rgb(251, 248, 242)', 'rgb(248, 230, 200)', 'rgb(230, 237, 246)', 'rgb(231, 234, 219)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)', 'rgb(243, 238, 229)']  # approved 2026-12-09; Tomorrow warm amber approved 2026-12-10
     check(groups == want, f'sort-group colours ({groups})')
     pg.close()
     pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'yap'); report['ea-yap-guest'] = pg.evaluate(A11Y)
