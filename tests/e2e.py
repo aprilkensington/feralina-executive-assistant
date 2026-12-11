@@ -331,6 +331,14 @@ with sync_playwright() as p:
     check('BetterHelp' not in t and 'houseplant' not in t.lower() and 'health visitor' in t, 'mum review: after a baby, the feelings card points to her GP, midwife or health visitor, with no joke or paid link')
     pg.close()
 
+    # B1f. A drafted reply opens ready to send in Gmail (or her mail app), no copy and paste.
+    pg = open_ea(ctx, {**M2, 'mailSample': False, 'mails': [{'from': 'Dana Hill', 'email': 'dana@example.com', 'subject': 'Saturday venue', 'verdict': 'today', 'category': 'work', 'why': 'Needs a yes by Friday', 'needs': 'Confirm Saturday', 'reply': 'Hi Dana, yes, Saturday works. See you at 10.', 'src': 'gmail', 'acct': 'me@gmail.com', 'when': 1}]})
+    view(pg, 'inbox'); pg.wait_for_timeout(300)
+    a = pg.locator('#mails a[data-replyopen]').first
+    href = a.get_attribute('href') if a.count() else ''
+    check(a.count() == 1 and 'Gmail' in a.inner_text() and 'mail.google.com/mail/?' in href and 'view=cm' in href and 'dana%40example.com' in href and 'Saturday+works' in href, 'inbox: Reply in Gmail opens her drafted reply ready to send')
+    pg.close()
+
     # B2. localSort on a messy dump (server unreachable).
     DUMP = ("ok so. the Hartley proposal has to go out by Thursday 5pm and I still haven't done the pricing page. dentist for Kenz is Tuesday at 3:40 and I have the client call at 4 so that won't work, need to move one. "
             "also I'm honestly so anxious about money this month, the Stripe payout is late again and rent is due on the 1st. need to buy dog food, printer ink and a birthday present for mum, her birthday is the 14th. "
@@ -381,7 +389,7 @@ with sync_playwright() as p:
     pg = open_ea(ctx, dict(M2, mf='today', mails=[{'from': 'Jen', 'email': 'jen@x.com', 'subject': 'Panel', 'why': 'Asks you to speak', 'verdict': 'today', 'reply': 'Hi Jen, thank you.'}]))
     view(pg, 'inbox'); t = main_text(pg)
     check('Firmer' in t and 'More sure' not in t, 'rewrite chip renamed Firmer')
-    check(pg.locator('.mail .btn.solid[data-copy]').count() == 1, 'Copy reply is the primary button')
+    check(pg.locator('.mail a.btn.solid[data-replyopen]').count() == 1 and pg.locator('.mail [data-copy]').count() == 1, 'Reply in Mail is the primary button, Copy is second')
     check(pg.locator('.mail .link[data-mdone]').count() == 1, 'Done is a quiet text button')
     check(pg.locator('.mail .tag').count() == 0, 'verdict badge hidden when its filter is selected')
     check(pg.locator('.rwrow .rwl').inner_text().strip().lower() == 'rewrite' and pg.evaluate("getComputedStyle(document.querySelector('.rwrow .rw')).flexWrap") == 'nowrap', 'rewrite chips in one labelled row')
