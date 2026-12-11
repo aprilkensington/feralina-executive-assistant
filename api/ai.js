@@ -24,6 +24,7 @@ const unb64 = s => Buffer.from(String(s), 'base64url').toString();
 const sign = s => crypto.createHmac('sha256', process.env.SESSION_SECRET || '').update(s).digest('base64url');
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const dbUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const GUEST_SORTS = () => Math.max(0, parseInt(process.env.GUEST_SORTS, 10) || 2), GUEST_TOTAL = () => Math.max(0, parseInt(process.env.GUEST_TOTAL, 10) || 400);
 const ipOf = req => String((req.headers || {})['x-forwarded-for'] || '').split(',')[0].trim() || 'anon';
 
 // token = base64url(kind|email|expires) . signature
@@ -400,6 +401,18 @@ export default async function handler(req, res) {
   // Everything else needs a signed-in member (or, only when allowed, a backup code).
   if (body.task === 'check' && !checkOk(req)) return res.status(429).json({ error: 'slow down' });
   const member = await memberFrom(req);
+
+  // A visitor's free sort: the real thing, so she sees Feralina work before she joins.
+  // Two a day per connection, and a ceiling for all visitors together, so it can't run up costs.
+  if (!member && body.task === 'sort' && body.guest === true) {
+    if ('prompt' in body) return res.status(400).json({ error: 'prompt not accepted' });
+    const prompt = buildPrompt('sort', body);
+    if (!prompt) return res.status(400).json({ error: 'missing fields' });
+    if (await countUse('guestsort:' + ipOf(req)) > GUEST_SORTS()) return res.status(429).json({ error: 'guest_used' });
+    if (await countUse('guestsort:all') > GUEST_TOTAL()) return res.status(429).json({ error: 'guest_busy' });
+    try { const v = await ask(prompt, { maxTokens: MAX_TOKENS.sort, temperature: 0.4, timeoutMs: 25000 }); if (v && typeof v === 'object') v.risk = v.risk === true; return res.status(200).json(v); }
+    catch (e) { console.error('ai: guest sort', e.message); return res.status(502).json({ error: 'ai unavailable' }); }
+  }
   if (!member) return res.status(401).json({ error: 'not a member' });
 
   if (body.task === 'check') return res.status(200).json({ ok: true });

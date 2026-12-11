@@ -411,6 +411,9 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
 .mail .needs{font-size:14px;margin-top:4px}
 .mailpaste{margin-top:22px}
+.guestjoin{margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:#FBF8F2;box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57}
+.guestjoin p{margin:0 0 10px;font-size:15px;line-height:1.45}
+.guestjoin .btn{min-height:44px}
 .cycleinv .cyh{font-family:var(--serif);font-size:21px;font-weight:600;margin:0 0 4px}
 .cycleinv .btn,.cycleinv .link{min-height:44px}
 /* wins: her running list, kept on this phone */
@@ -1230,7 +1233,7 @@ body.locked{overflow:hidden}
     bg.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
     bg.querySelector('#sheetX').onclick=()=>pick(''); bg.onclick=e=>{ if(e.target===bg) pick(''); }; }); }
   function renderModes(){
-    const t=isMember()?'':freeLeft()?'Writing here is always free, and you get one quick sort on your phone each day. Feralina\u2019s full sort is part of membership.':'Writing here is always free. Today\u2019s quick sort is used; Feralina\u2019s full sort is part of membership.';
+    const t=isMember()?'':freeLeft()?'Writing here is always free, and today\u2019s sort is on us: Feralina\u2019s full sort, so you can see her work.':'Writing here is always free. Today\u2019s free sort is used; every sort, every day, is part of membership.';
     $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Sorting your inbox is part of membership.';
     $('#yapgo').innerHTML=isMember()||freeLeft()?'Sort it for me':'<span class="lock"></span>Sort it for me';
     $('#yapqgo').innerHTML=isMember()||freeLeft()?'Sort it for me':'<span class="lock"></span>Sort it for me';
@@ -1781,6 +1784,7 @@ body.locked{overflow:hidden}
     const r=(o.reminded||[]).map(x=>`<p class="remset">Reminder set for ${esc(remWhen(x.at))}: ${esc(x.t)}</p>`).join('');
     const l=(o.learned||[]).length?`<p class="fine" style="margin:8px 0 0">Feralina will remember ${esc(o.learned.slice(0,3).join(', '))}${o.learned.length>3?' and more':''}. Ask her anytime on Yap.</p>`:'';
     return r+l; }
+  function guestHTML(o){ return !isMember()&&!o.blank&&!o.feelOnly&&!o.risk?`<div class="guestjoin"><p><b>That\u2019s Feralina.</b> Every yap sorted like this, every day, with your reminders, inbox and appointments in one place.</p><button class="btn solid small" type="button" data-joinnow>Join Feralina</button></div>`:''; }
   // The examples are for looking around. Her first own sort replaces them.
   function dropExampleMoves(){ const ex=new Set(defaults().moves.map(m=>m.t)); if(S.moves.some(m=>ex.has(m.t))){ S.moves=S.moves.filter(m=>!ex.has(m.t)); ex.forEach(t=>gone.add(t)); } }
   // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
@@ -1844,8 +1848,8 @@ body.locked{overflow:hidden}
       if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
       // the full sort shows right where she yapped: under the paperclip and photo on Today, or on Yap
-      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:(memoHTML(o)?`<div class="sortsum">${memoHTML(o)}</div>`:'')+h;
-      q.innerHTML=fromToday?`<div class="todaysort fullsort">${sumHTML(o)}${h}</div>`:'';
+      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:(memoHTML(o)?`<div class="sortsum">${memoHTML(o)}</div>`:'')+h+guestHTML(o);
+      q.innerHTML=fromToday?`<div class="todaysort fullsort">${sumHTML(o)}${h}${guestHTML(o)}</div>`:'';
       return renderYapHist();
     }
     renderYapHist();
@@ -2017,7 +2021,7 @@ body.locked{overflow:hidden}
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
-  const passThrough=t=>t.closest('#cycleinvite,#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('[data-joinnow],#cycleinvite,#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -2188,8 +2192,13 @@ body.locked{overflow:hidden}
       b.disabled=true; b.textContent='Sorting…';
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
       if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } return false; }
-    } else if(!member) S.freeSortDate=iso(today);
-    else r={mode:'local',reason:'crisis',v:null}; // the AI was skipped on purpose for the support card
+    } else if(!member&&!CRISIS.test(text)){
+      // her free sort is the real one: Feralina's full sort, links and all
+      await askShare(); b.disabled=true; b.textContent='Sorting…';
+      r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx(),guest:true});
+      S.freeSortDate=iso(today); S.guestSorted=(+S.guestSorted||0)+1;
+    }
+    else r={mode:'local',reason:member?'crisis':'guest',v:null}; // the AI was skipped on purpose for the support card
     let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
@@ -2326,6 +2335,7 @@ body.locked{overflow:hidden}
     S.close=''; $('#close').value=''; const line=cheerFor(S.wins); save();
     const c=$('#cheer'); c.innerHTML=`<b>${esc(S.wins[0].t.replace(/[.!\s]+$/,''))}.</b><span>${esc(line)}</span>`; c.hidden=false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     clearTimeout(saveWin.t); saveWin.t=setTimeout(()=>{ c.hidden=true; },9000); renderWins(); $('#close').blur(); }
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-joinnow]')) openSheet(); });
   document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-lookx]'); if(!x) return; S.lookHidden=+x.dataset.lookx; save(); renderWins(); });
   $('#winform').addEventListener('submit',e=>{ e.preventDefault(); saveWin(); });
   $('#close').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); saveWin(); } });

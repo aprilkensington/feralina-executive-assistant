@@ -91,6 +91,7 @@ with sync_playwright() as p:
     check(pg.locator('.feelonly .feelcard').count() == 1 and not st.get('freeSortDate'), 'a feeling-only yap gets the feelings card and keeps her free sort')
     pg.close()
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    pg.route('**/api/ai', lambda r: r.abort())  # the phone's own sort, as when Feralina can't be reached
     view(pg, 'yap'); pg.fill('#yap', 'Book the 8 week jabs at the paediatrician. CME paperwork due end of January. Partner away on a work trip next week. My postnatal check. Order pump parts, sterilising stuff every night'); pg.click('#yapgo'); pg.wait_for_timeout(600)
     o = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2')).yapOut")
     allx = {x['t']: (k, x.get('area')) for k in ['today','tomorrow','week','month'] for x in o.get(k, [])}
@@ -222,8 +223,17 @@ with sync_playwright() as p:
     hrefs = pg.evaluate("()=>[...document.querySelectorAll('a')].map(a=>a.href).filter(h=>/design|life-designer/i.test(h) && !/personal-assistant/.test(h))")  # the paid join link is separate
     check(hrefs and all(h.startswith('https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer') for h in hrefs), f'Life Designer buttons open the Stan checkout ({hrefs})')
     pg.close()
+    # A visitor's free sort is the real thing (owner, 2026-12-11): Feralina's sort with links, and no pop-up.
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'shareHealth': False})
+    bodies = capture(pg, 'sort')
+    pg.fill('#yapq', 'Order a present for Mum, book the dentist, buy nappies and wipes, call the bank about the card'); pg.click('#yapqgo'); pg.wait_for_timeout(2000)
+    check(bodies and bodies[-1].get('guest') is True and pg.locator('#yapqout .links a').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor sees Feralina\'s full sort, links and all, with no pop-up')
+    check(pg.locator('#yapqout .guestjoin [data-joinnow]').count() == 1, 'under her sort, a calm Join Feralina card')
+    pg.close()
+
     # From April's live sort (2026-12-09): flight rebooking, guest supplies, whole-word labels.
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
+    pg.route('**/api/ai', lambda r: r.abort())  # the phone's own sort
     view(pg, 'yap'); pg.fill('#yap', 'Rebook Iceland Air flight today. Order more body wash for guests next week.'); pg.click('#yapgo'); pg.wait_for_timeout(600)
     o = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2')).yapOut")
     items = {x['t']: x for k in ['today','tomorrow','week','month'] for x in o.get(k, [])}
