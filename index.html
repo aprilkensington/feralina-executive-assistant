@@ -411,6 +411,11 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .mail .cat.c-health,.mail .cat.c-school{background:#E3EEEC;color:#2F5A55}
 .mail .needs{font-size:14px;margin-top:4px}
 .mailpaste{margin-top:22px}
+.duebar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#FBF8F2;border-radius:18px;padding:14px 16px;box-shadow:inset 0 0 0 1px #561611,inset 3px 0 0 #B08D57,0 10px 30px rgba(43,39,34,.22)}
+.duebar p{margin:0 0 10px;font-size:17px;line-height:1.35;font-weight:500}
+.duebar .dl{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#561611;margin-bottom:2px}
+.duebar .dbtn{display:flex;gap:8px}
+.duebar .btn{min-height:44px}
 .homecard{display:flex;gap:14px;align-items:flex-start;margin:18px 0 4px}
 .homecard img{border-radius:13px;flex:none;box-shadow:0 1px 3px rgba(43,39,34,.18)}
 .homecard h2{font-family:var(--serif);font-size:20px;font-weight:600;margin:0 0 4px;line-height:1.2}
@@ -436,6 +441,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .pushnote{font-size:14px;margin:10px 2px 0;color:var(--ink-soft)}
 .pushnote .btn{margin-top:8px}
 .remset{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#F2E7D1;color:#7A5A24}
+.pwrow{display:flex;gap:8px;align-items:center}.pwrow input{flex:1;min-width:0}.pwrow .link{min-height:44px;min-width:52px}
 .mcerr{margin:6px 2px 0;font-size:14px;color:#7A2E2A;min-height:0}
 .mcerr:empty{display:none}
 .connect .btn,.mail .tools2 .btn,.seg button{min-height:44px}
@@ -547,6 +553,7 @@ body.locked{overflow:hidden}
     <p class="tagline"><b>Yap, sort, flow.</b> She handles the mental overload.</p>
   </header>
   <header class="cbar" id="cbar"><img src="hare-red.png" alt=""><b>FERALINA AI</b><span class="ctitle" id="ctitle"></span></header>
+  <div class="duebar" id="duebar" role="alert" hidden></div>
   <div class="joinbar" id="joinbar" hidden><p>30 days to a lighter mind, or your money back.</p><button class="btn small" id="joingo" type="button">Join for $29</button></div>
 
   <main class="main" id="main">
@@ -567,6 +574,13 @@ body.locked{overflow:hidden}
       </div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqout"></div>
+      <div class="card homecard" id="homecard" hidden>
+        <img src="icon-home-180.png" alt="" width="56" height="56">
+        <div><h2>Keep Feralina on your Home Screen</h2>
+        <p>Tap <svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-label="the Share button" role="img"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Share, then <b>Add to Home Screen</b>. She opens like an app and can tap you when a reminder is due.</p>
+        <button class="link" type="button" id="homelater">Not now</button></div>
+      </div>
+
 
       <h2 class="sec">How does your body feel?</h2>
       <div class="states" role="group" aria-label="How does your body feel">
@@ -580,13 +594,6 @@ body.locked{overflow:hidden}
       <h2 class="sec">How are you, really?</h2>
       <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
       <div id="feelcard"></div>
-
-      <div class="card homecard" id="homecard" hidden>
-        <img src="icon-home-180.png" alt="" width="56" height="56">
-        <div><h2>Keep Feralina on your Home Screen</h2>
-        <p>Tap <svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-label="the Share button" role="img"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Share, then <b>Add to Home Screen</b>. She opens like an app and can tap you when a reminder is due.</p>
-        <button class="link" type="button" id="homelater">Not now</button></div>
-      </div>
 
       <h2 class="sec">Appointments</h2>
       <div id="appts"></div>
@@ -1284,6 +1291,8 @@ body.locked{overflow:hidden}
     // a showing support card stays: the document's tasks wait underneath until she asks for her sort
     if(!S.yapOut||S.yapOut.blank||S.yapOut.feelOnly) S.yapOut={note:'',today:[],tomorrow:[],week:[],month:[]};
     const o=S.yapOut; let nt=0, dup=0, onToday=0;
+    o.reminded=[]; o.learned=[];
+    if(usedNote) setReminders(localRemind(usedNote)).then(r=>{ if(r.length){ o.reminded=r; save(); renderAll(); } });
     const have=new Set(['today','tomorrow','week','month'].flatMap(k=>(o[k]||[]).map(x=>(x.t||'').toLowerCase().trim())));
     for(const x of (v.tasks||[])){ const key=String(x.t).toLowerCase().trim(); if(have.has(key)){ dup++; continue; }
       const k=['today','tomorrow','week','month'].includes(x.when)?x.when:'week'; o[k]=Array.isArray(o[k])?o[k]:[];
@@ -1353,11 +1362,19 @@ body.locked{overflow:hidden}
     S.memory=S.memory.slice(0,400); S.bdays=S.bdays.slice(0,200);
     return names; }
   // Guests and quick sorts: "remind me to X at 3pm (tomorrow)"
-  function localRemind(text){ const out=[];
-    for(const m of String(text).matchAll(/remind me (?:to )?(.{3,80}?)\s+(?:at|by)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(\s+tomorrow)?\b/gi)){
-      let h=+m[2]; const mi=+(m[3]||0); if(m[4]){ const pm=m[4].toLowerCase()==='pm'; if(pm&&h<12) h+=12; if(!pm&&h===12) h=0; } else if(h<8) h+=12;
-      const d=new Date(); d.setHours(h,mi,0,0); if(m[5]||d.getTime()<Date.now()) d.setDate(d.getDate()+1);
-      out.push({t:m[1].replace(/^./,c=>c.toUpperCase()),at:`${iso(d)}T${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`}); }
+  function localRemind(text){ const out=[], pad=n=>String(n).padStart(2,'0'), stamp=d=>`${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`, cap=t=>t.trim().replace(/[.,;!]+$/,'').replace(/^./,c=>c.toUpperCase());
+    const amount=w=>/^half/i.test(w)?0.5:/^an?$/i.test(w)?1:+w;
+    for(const sent of String(text).split(/(?<=[.!?;])\s+|\n+/)){ let m;
+      // "remind me in an hour to pump" / "remind me to pump in 20 minutes"
+      if((m=sent.match(/remind me in (\d+|an?|half an) (minutes?|mins?|hours?|hrs?)\s*(?:to\s+)?(.{3,80})/i))||(m=sent.match(/remind me (?:to\s+)?(.{3,80}?)\s+in (\d+|an?|half an) (minutes?|mins?|hours?|hrs?)\b/i))){
+        const first=/^remind me in/i.test(m[0]), n=amount(first?m[1]:m[2]), unit=first?m[2]:m[3], what=first?m[3]:m[1];
+        const d=new Date(Date.now()+n*(/^h/i.test(unit)?3600e3:60e3)); out.push({t:cap(what),at:stamp(d)}); continue; }
+      // "remind me to call the GP at 8:30 tomorrow" / "tomorrow, remind me to ... at 3pm"
+      if((m=sent.match(/remind me (?:to\s+)?(.{3,80}?)\s+(?:at|by)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/i))){
+        let h=+m[2]; const mi=+(m[3]||0), ap=(m[4]||'').toLowerCase().replace(/\./g,'');
+        if(ap){ if(ap==='pm'&&h<12) h+=12; if(ap==='am'&&h===12) h=0; } else if(h<8) h+=12;
+        const d=new Date(); d.setHours(h,mi,0,0); if(/\btomorrow\b/i.test(sent)||d.getTime()<Date.now()) d.setDate(d.getDate()+1);
+        out.push({t:cap(m[1]),at:stamp(d)}); } }
     return out; }
   function notesForRecall(){ const L=[];
     for(const m of (S.memory||[])) L.push(`${m.k}: ${m.kind}${m.who?' ('+m.who+')':''}: ${m.t}${m.date?' on '+m.date:''}${m.time?' at '+m.time:''}${m.phone?' phone '+m.phone:''}`);
@@ -1383,7 +1400,7 @@ body.locked{overflow:hidden}
     if(isMember()){ out.innerHTML='<p class="ans fine">Thinking back…</p>'; const r=await askAI('recall',{q,notes:notesForRecall(),today:iso(today)});
       if(r.mode==='limit'||r.mode==='auth'){ out.innerHTML=''; return; }
       if(r.mode==='ai'&&r.v){ ans=r.v.found&&r.v.answer?{a:String(r.v.answer),said:String(r.v.said||'')}:{none:true}; } }
-    if(!ans){ const l=localRecall(q); if(l) ans=l; } // only when Feralina couldn't answer at all, never over her "not found"
+    if(!ans||ans.none){ const l=localRecall(q); if(l) ans=l; } // the phone's own search needs every word she asked about, so a near-miss never shows
     out.innerHTML=ans&&!ans.none?`<p class="ans">${esc(ans.a)}${ans.said?`<small>You told her ${esc(saidWhen(ans.said))}.</small>`:''}</p>`:'<p class="ans">She doesn’t have that yet. Yap it once and she’ll remember.</p>'; });
 
   // ---------- Reminders, with a notification on her phone ----------
@@ -1414,11 +1431,11 @@ body.locked{overflow:hidden}
     if(Notification.permission==='granted'&&pushUI.sub) return `<p class="pushnote">Notifications are on for this phone. <button class="link" type="button" id="pushtest">Send a test</button></p>`;
     return `<p class="pushnote">Get a notification at the time, even when Feralina is closed. Reminders show on your lock screen, so keep private ones vague.<br><button class="btn solid small" type="button" id="pushon" ${pushUI.busy?'disabled':''}>Turn on notifications</button></p>`; }
   function renderReminders(){ const el=$('#reminders'); if(!el) return; const now=Date.now();
-    const list=(S.reminders||[]).filter(r=>!r.sent&&Date.parse(r.at)>now-6*3600e3).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+    const list=(S.reminders||[]).filter(r=>!r.done&&(Date.parse(r.at)>now||now-Date.parse(r.at)<12*3600e3)).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
     const def=new Date(now+3600e3); def.setMinutes(0,0,0);
     let last='';
     el.innerHTML=(list.length?list.map(r=>{ const d=new Date(r.at), tn=toneOf(d), l=remDay(r.at)||'Today', head=l!==last?`<p class="aday ${tn}">${esc(l)}</p>`:''; last=l;
-      return head+`<div class="appt rem ${tn}"><time datetime="${esc(r.at)}">${esc(d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b></div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`; }).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
+      return head+`<div class="appt rem ${tn}"><time datetime="${esc(r.at)}">${esc(d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</time><div><b>${esc(r.t)}</b>${Date.parse(r.at)<=now?`<small>Due now \u00b7 <button class="link" type="button" data-rdone="${esc(r.id)}">Done</button></small>`:''}</div><button class="x" type="button" data-remx="${esc(r.id)}" aria-label="Remove reminder: ${esc(r.t)}">×</button></div>`; }).join(''):'<div class="aempty">Nothing to remind you of. Add one, or say “remind me to…” when you yap.</div>')
       +`<details class="addmore" id="remaddw"${formOpen('rem')?' open':''}><summary>Add a reminder</summary><form class="aadd" id="remadd" autocomplete="off"><input name="t" maxlength="140" placeholder="Remind me to…" aria-label="What to remind you of"><input name="date" type="date" aria-label="Day" value="${iso(def)}"><input name="time" type="time" aria-label="Time" value="${String(def.getHours()).padStart(2,'0')}:00"><button class="btn small" type="submit">Add reminder</button></form></details>`+(list.length||(S.reminders||[]).length?pushState():'');
     const on=$('#pushon'); if(on) on.onclick=turnOnPush; const tst=$('#pushtest'); if(tst) tst.onclick=async()=>{ const r=await remCall('test'); toast(r.ok&&r.v.sent?'Sent. It should arrive in a moment.':'Couldn’t send a test just now.'); }; }
   document.addEventListener('submit',async e=>{ if(e.target.id!=='remadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), d=String(f.get('date')||''), tm=String(f.get('time')||'09:00');
@@ -1448,15 +1465,24 @@ body.locked{overflow:hidden}
       if(JSON.stringify(S.reminders||[])!==before) save(); } // only when something changed, so it never writes over newer changes
     renderReminders(); }
   // While the app is open, a due reminder shows right away (and as a notification if she allowed them).
+  function showDue(){ const bar=$('#duebar'); if(!bar) return; const now=Date.now();
+    const due=(S.reminders||[]).filter(r=>!r.done&&Date.parse(r.at)<=now&&now-Date.parse(r.at)<12*3600e3).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+    const r=due[0]; bar.hidden=!r; if(!r) return;
+    bar.innerHTML=`<p><span class="dl">Reminder${due.length>1?` \u00b7 ${due.length}`:''}</span>${esc(r.t)}</p><div class="dbtn"><button class="btn solid small" type="button" data-rdone="${esc(r.id)}">Done</button><button class="btn small" type="button" data-rsnooze="${esc(r.id)}">Snooze 10 min</button></div>`; }
+  document.addEventListener('click',async e=>{ const d=e.target.closest&&e.target.closest('[data-rdone],[data-rsnooze]'); if(!d) return;
+    const id=d.dataset.rdone||d.dataset.rsnooze, r=(S.reminders||[]).find(x=>x.id===id); if(!r) return;
+    if(d.dataset.rdone){ r.done=true; r.shown=true; save(); showDue(); renderReminders(); return; }
+    r.at=new Date(Date.now()+10*60e3).toISOString(); r.sent=false; r.shown=false; r.done=false; save(); showDue(); renderReminders(); toast('Snoozed for 10 minutes.');
+    if(isMember()){ const x=await remCall('add',{id:r.id,t:r.t,at:r.at}); r.synced=!!x.ok; save(); } });
   function dueCheck(){ const now=Date.now(); let n=0;
     for(const r of (S.reminders||[])){ if(r.shown||r.sent||Date.parse(r.at)>now) continue; r.shown=true; n++;
-      if(now-Date.parse(r.at)<6*3600e3){ toast('Reminder: '+r.t); if(!pushUI.sub&&'Notification' in window&&Notification.permission==='granted') swReg().then(g=>g&&g.showNotification('Feralina',{body:r.t,tag:'r-'+r.id,icon:'/icon-home-180.png'})).catch(()=>{}); } }
-    if(n){ save(); renderReminders(); } }
+      if(now-Date.parse(r.at)<6*3600e3){ if(!pushUI.sub&&'Notification' in window&&Notification.permission==='granted') swReg().then(g=>g&&g.showNotification('Feralina',{body:r.t,tag:'r-'+r.id,icon:'/icon-home-180.png'})).catch(()=>{}); } }
+    if(n){ save(); renderReminders(); } showDue(); }
   setInterval(dueCheck,30000);
   // iPhone in Safari: once, a gentle card to put Feralina on the Home Screen (where notifications work). Never in the app itself.
   (()=>{ const c=$('#homecard'); if(!c) return; const until=+S.homeLater||0;
     c.hidden=!(isIOS&&!standalone()&&Date.now()>until);
-    $('#homelater').onclick=()=>{ S.homeLater=Date.now()+14*DAY; save(); c.hidden=true; }; })();
+    $('#homelater').onclick=()=>{ S.homeLaterN=(+S.homeLaterN||0)+1; S.homeLater=S.homeLaterN>=2?8.64e15:Date.now()+14*DAY; save(); c.hidden=true; }; })();
   (()=>{ const q=new URLSearchParams(location.search), id=q.get('remind'); if(!id) return; q.delete('remind'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const r=(S.reminders||[]).find(x=>x.id===id); if(r){ r.shown=true; r.sent=true; save(); } setTimeout(()=>{ go('today'); if(r) toast('Reminder: '+r.t); const el=$('#reminders'); if(el) el.scrollIntoView({block:'center'}); },0); })();
 
@@ -1470,6 +1496,7 @@ body.locked{overflow:hidden}
   async function mailCall(task,extra){ try{ const r=await fetch('/api/mail',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); if(r.status===401&&isMember()) signinEnded(); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
   const ago=t=>{ const m=Math.round((Date.now()-t)/60000); return m<1?'just now':m<60?`${m} min ago`:`${Math.round(m/60)} h ago`; };
   function renderConnect(){
+    { const L=S.mailLinks||[], yt=$('#youmailtext'); if(yt) yt.textContent=L.length?`${L.map(l=>MAILPROV[l.provider]||l.provider).join(' and ')} connected. New email is sorted for you in Inbox.`:'Connect Gmail or iCloud Mail and Feralina sorts new email for you by what needs you.'; }
     const box=$('#mailconnect'); if(!box) return;
     const L=S.mailLinks=Array.isArray(S.mailLinks)?S.mailLinks:[];
     if(mailUI.form){ const h=MAILHELP[mailUI.form];
@@ -1478,9 +1505,10 @@ body.locked{overflow:hidden}
       box.innerHTML=`<h2>Connect ${h.name}</h2>${mailUI.form==='gmail'&&!mailUI.google?'<p>Sign in with Google is coming soon. For now, Gmail connects with an app password.</p>':''}<ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
         <p><a class="btn small" href="${h.where}" target="_blank" rel="noopener">${h.label}</a></p>
         <div class="field"><label for="mcaddr">Your ${h.form==="icloud"?"iCloud email":"Gmail address"}</label><input id="mcaddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="${h.ph}"></div>
-        <div class="field"><label for="mcpass">App password</label><input id="mcpass" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="mcerr"><p class="mcerr" id="mcerr" role="alert"></p></div>
+        <div class="field"><label for="mcpass">App password</label><span class="pwrow"><input id="mcpass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="mcerr"><button class="link" type="button" id="mcshow" aria-pressed="false">Show</button></span><p class="mcerr" id="mcerr" role="alert"></p></div>
         <div class="addrow"><button class="btn solid" id="mcgo" type="button">Connect</button><button class="link" id="mccancel" type="button">Cancel</button></div>
         <p class="fine" style="margin-top:10px">This isn\u2019t your ${mailUI.form==='icloud'?'Apple':'Google'} password. It lets Feralina reach your mail, and she only reads new email: she never sends, moves or deletes anything. Remove her here anytime, and delete the app password in your ${mailUI.form==='icloud'?'Apple':'Google'} account.</p>`;
+      $('#mcshow').onclick=()=>{ const i=$('#mcpass'), sh=i.type==='password'; i.type=sh?'text':'password'; $('#mcshow').textContent=sh?'Hide':'Show'; $('#mcshow').setAttribute('aria-pressed',String(sh)); };
       $('#mcgo').onclick=connectImap; $('#mccancel').onclick=()=>{ mailUI.form=''; renderConnect(); }; return; }
     box.dataset.form='';
     if(L.length){
@@ -1544,7 +1572,7 @@ body.locked{overflow:hidden}
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-mcadd]'); if(a){ startConnect(a.dataset.mcadd); return; }
     const d=e.target.closest&&e.target.closest('[data-mdis]'); if(!d) return; const k=d.dataset.mdis;
     if(mailUI.sure!==k){ mailUI.sure=k; renderConnect(); return; } mailUI.sure='';
-    mailCall('disconnect',{provider:k}).then(r=>{ if(r.ok){ S.mailLinks=r.v.connected||[]; if(!(S.mailLinks||[]).length) mailUI.manage=false; save(); renderConnect(); toast(`${MAILPROV[k]||'Email'} removed.`); } else toast('Couldn\u2019t remove it just now. Try again in a moment.'); }); });
+    mailCall('disconnect',{provider:k}).then(r=>{ if(r.ok){ S.mailLinks=r.v.connected||[]; if(!(S.mailLinks||[]).length) mailUI.manage=false; save(); renderConnect(); renderInbox(); toast(`${MAILPROV[k]||'Email'} removed.`); } else toast('Couldn\u2019t remove it just now. Try again in a moment.'); }); });
   // back from Google sign-in
   (()=>{ const q=new URLSearchParams(location.search); const m=q.get('mail'); if(!m) return; q.delete('mail'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const msg={gmail:'Gmail connected. Reading your new mail.',cancelled:'Gmail wasn\u2019t connected. You can try again anytime.',noaccess:'Feralina needs permission to read your mail. Try again and tick the Gmail box.',failed:'Gmail didn\u2019t connect. Try again in a moment.'}[m];
@@ -1577,7 +1605,7 @@ body.locked{overflow:hidden}
     for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`<p class="aday ${tn}">${esc(l)}</p>`; last=l; }
       h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
-    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="Add an appointment, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
+    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
     el.innerHTML=h; }
   document.addEventListener('submit',e=>{ if(e.target.id!=='apptadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), date=String(f.get('date')||'');
@@ -1886,7 +1914,7 @@ body.locked{overflow:hidden}
     if(t.dataset&&t.dataset.kf==='age') renderKnows(); });
   document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('[data-kc],[data-forget]'); if(!c||!c.closest('#knows')) return;
     if(c.dataset.forget){ const f=c.dataset.forget;
-      ({memory:()=>{ S.memory=[]; S.bdays=[]; S.yapHist=[]; },name:()=>S.name='',email:()=>S.email='',age:()=>S.age='',focus:()=>S.focus=[],cycle:()=>{ S.noCycle=true; },diet:()=>S.diet=[],allergies:()=>S.allergies='',fit:()=>S.fit={want:'',goals:[]},stress:()=>S.stress={areas:[],text:''},zap:()=>S.zap='',share:()=>{ delete S.shareHealth; }})[f]();
+      ({memory:()=>{ const snap={m:S.memory,b:S.bdays,y:S.yapHist}; S.memory=[]; S.bdays=[]; S.yapHist=[]; setTimeout(()=>undoToast('Feralina\u2019s memory cleared.',()=>{ S.memory=snap.m; S.bdays=snap.b; S.yapHist=snap.y; save(); renderMe(); }),0); },name:()=>S.name='',email:()=>S.email='',age:()=>S.age='',focus:()=>S.focus=[],cycle:()=>{ S.noCycle=true; },diet:()=>S.diet=[],allergies:()=>S.allergies='',fit:()=>S.fit={want:'',goals:[]},stress:()=>S.stress={areas:[],text:''},zap:()=>S.zap='',share:()=>{ delete S.shareHealth; }})[f]();
       save(); renderAll(); toast('Cleared.'); return; }
     const key=c.dataset.kc, v=c.dataset.v;
     if(key==='fitWant'){ S.fit=Object.assign({goals:[]},S.fit); S.fit.want=S.fit.want===v?'':v; }
