@@ -455,6 +455,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .homebtns .btn{min-height:44px}
 .homepoint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:70;background:#2B2722;color:#FBF8F2;font-size:14px;font-weight:600;border-radius:999px;padding:10px 16px;box-shadow:0 8px 24px rgba(43,39,34,.25);white-space:nowrap}
 .homepoint span{display:inline-block;margin-left:8px;animation:hp 1.2s ease-in-out infinite}
+.homepoint.top{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
 @keyframes hp{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.homepoint span{animation:none}}
 :is(#appts,#reminders) .appt .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink-soft);flex:none;margin:-8px -8px -8px auto;cursor:pointer}
@@ -613,12 +614,8 @@ body.locked{overflow:hidden}
       <div class="card homecard" id="homecard" hidden>
         <img src="icon-app-180.png" alt="" width="56" height="56">
         <div><h2>Keep Feralina on your Home Screen</h2>
-        <p>She opens like an app and can tap you when a reminder is due. Apple only lets you add her from Safari’s own buttons, so here’s how.</p>
-        <ol class="homesteps" id="homesteps" hidden>
-          <li>In Safari’s toolbar, tap the Share button <svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>. On newer iPhones, tap <b>•••</b> at the bottom right first, then <b>Share</b>.</li>
-          <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
-          <li>Tap <b>Add</b>, then open Feralina from her new icon.</li>
-        </ol>
+        <p id="homewhy">She opens like an app and can tap you when a reminder is due.</p>
+        <ol class="homesteps" id="homesteps" hidden></ol>
         <div class="homebtns"><button class="btn solid small" type="button" id="homehow" aria-expanded="false" aria-controls="homesteps">Show me how</button><button class="link" type="button" id="homelater">Not now</button></div></div>
       </div>
       <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
@@ -1148,7 +1145,7 @@ body.locked{overflow:hidden}
       <p>Yap it all out. She carries the mental load.</p>
       <ul>
         <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
-        <li>Paste the emails weighing on you. She tells you which need you and drafts the replies</li>
+        <li>Connect Gmail or iCloud Mail. She tells you which emails need you, bills and family first</li>
         <li>Break it down and Help me decide, whenever you're stuck</li>
         <li>Quick questions that clear up anything unclear</li>
         <li>Your Galaxy from Life Design guiding every priority</li>
@@ -1527,10 +1524,29 @@ body.locked{overflow:hidden}
     if(n){ save(); renderReminders(); } showDue(); }
   setInterval(dueCheck,30000);
   // iPhone in Safari: once, a gentle card to put Feralina on the Home Screen (where notifications work). Never in the app itself.
-  (()=>{ const c=$('#homecard'); if(!c) return; const until=+S.homeLater||0;
-    c.hidden=!(isIOS&&!standalone()&&Date.now()>until);
-    $('#homehow').onclick=()=>{ const st=$('#homesteps'), open=st.hidden; st.hidden=!open; $('#homehow').textContent=open?'Got it':'Show me how'; $('#homehow').setAttribute('aria-expanded',String(open)); $('#homepoint').hidden=!open;
-      if(open) setTimeout(()=>{ $('#homepoint').hidden=true; },8000); };
+  // Add Feralina to the Home Screen: the right steps for her phone and browser, and a real button where the phone allows one.
+  (()=>{ const c=$('#homecard'); if(!c) return; const ua=navigator.userAgent;
+    const android=/Android/i.test(ua), inApp=/FBAN|FBAV|Instagram|Line\/|GSA\/|Snapchat|Pinterest|TikTok|LinkedInApp|Twitter/i.test(ua)||(isIOS&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua));
+    const chromeIOS=isIOS&&/CriOS/.test(ua), edgeIOS=isIOS&&/EdgiOS/.test(ua);
+    const SH='<svg class="shareic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    let installEvt=null;
+    const steps=()=>inApp?['You’re inside another app’s browser, which can’t add Feralina. Tap <b>•••</b> or the compass and choose <b>Open in Safari</b> (or Chrome).','Then come back to this card for the next steps.']
+      :chromeIOS||edgeIOS?[`In ${chromeIOS?'Chrome':'Edge'}, tap the Share button ${SH} at the top right, next to the web address.`,'Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>, then open Feralina from her new icon.']
+      :isIOS?[`In Safari’s toolbar, tap the Share button ${SH}. On newer iPhones, tap <b>•••</b> at the bottom right first, then <b>Share</b>.`,'Scroll down and tap <b>Add to Home Screen</b>.','Leave <b>Open as Web App</b> on, tap <b>Add</b>, then open Feralina from her new icon.']
+      :['In Chrome, tap <b>⋮</b> at the top right.','Tap <b>Add to Home screen</b> (it may say <b>Install app</b>).','Tap <b>Install</b> or <b>Add</b>, then open Feralina from her new icon.'];
+    const show=()=>{ const until=+S.homeLater||0; c.hidden=!((isIOS||android)&&!standalone()&&Date.now()>until); };
+    $('#homesteps').innerHTML=steps().map(x=>`<li>${x}</li>`).join('');
+    if(isIOS&&!inApp) $('#homewhy').textContent='She opens like an app and can tap you when a reminder is due. On iPhone, adding her is done from the browser’s own buttons, so here’s how.';
+    // Android Chrome offers a real install prompt: one tap, no steps
+    window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; $('#homehow').textContent='Add to Home Screen'; show(); });
+    window.addEventListener('appinstalled',()=>{ c.hidden=true; $('#homepoint').hidden=true; toast('Feralina is on your Home Screen.'); });
+    show();
+    $('#homehow').onclick=async()=>{
+      if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice.catch(()=>({})); installEvt=null; if(r&&r.outcome==='accepted') c.hidden=true; else $('#homehow').textContent='Show me how'; return; }
+      const st=$('#homesteps'), open=st.hidden; st.hidden=!open; $('#homehow').textContent=open?'Got it':'Show me how'; $('#homehow').setAttribute('aria-expanded',String(open));
+      const pt=$('#homepoint'); pt.firstChild.textContent=chromeIOS||edgeIOS?'The Share button is up here ':android?'The ⋮ menu is up here ':'Safari’s buttons are down here ';
+      pt.querySelector('span').textContent=chromeIOS||edgeIOS||android?'↑':'↓'; pt.classList.toggle('top',!!(chromeIOS||edgeIOS||android)); pt.hidden=!open||inApp;
+      if(open) setTimeout(()=>{ pt.hidden=true; },8000); };
     $('#homelater').onclick=()=>{ $('#homepoint').hidden=true; S.homeLaterN=(+S.homeLaterN||0)+1; S.homeLater=S.homeLaterN>=2?8.64e15:Date.now()+14*DAY; save(); c.hidden=true; }; })();
   (()=>{ const q=new URLSearchParams(location.search), id=q.get('remind'); if(!id) return; q.delete('remind'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const r=(S.reminders||[]).find(x=>x.id===id); if(r){ r.shown=true; r.sent=true; save(); } setTimeout(()=>{ go('today'); if(r) toast('Reminder: '+r.t); const el=$('#reminders'); if(el) el.scrollIntoView({block:'center'}); },0); })();
@@ -1975,7 +1991,7 @@ body.locked{overflow:hidden}
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
-  const passThrough=t=>t.closest('#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
