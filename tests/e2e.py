@@ -213,7 +213,7 @@ with sync_playwright() as p:
     check(pg.locator('#moves .brk li').count() == 3, 'Break it down shows steps')
     check(bool(steps) and set(steps[-1]) <= {'task', 't', 'ctx'} and steps[-1].get('t'), 'steps sends {t, ctx}')
     view(pg, 'today')  # the full sort, with Stuck on a choice, now shows on Today
-    check(pg.locator('#yapqout details.sortfold').count() == 1 and not pg.evaluate("document.querySelector('#yapqout details.sortfold').open") and 'more from feralina' in pg.inner_text('#yapqout .sortfold summary').lower(), 'Today: the extras fold under More from Feralina, so the list sits right below')
+    check(pg.locator('#yapqout details.sortfold').count() == 1 and not pg.evaluate("document.querySelector('#yapqout details.sortfold').open") and 'you, at the center' in pg.inner_text('#yapqout .sortfold summary').lower() and 'inside:' in pg.inner_text('#yapqout .sortfold summary').lower(), 'Today: the extras sit under You, at the center, which says what is inside')
     check(pg.evaluate("(()=>{const f=document.querySelector('#yapqout .sortfold').getBoundingClientRect().bottom, l=document.querySelector('[data-sec=list]').getBoundingClientRect().top; return l>f && l-f<300})()"), 'Today: Today\'s list follows the folded sort closely')
     pg.click('#yapqout .sortfold summary'); pg.wait_for_timeout(150)
     pg.locator('.decq:visible').first.fill('keep the studio or move it home')
