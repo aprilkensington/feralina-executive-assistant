@@ -499,6 +499,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .askcard{background:var(--card);border:1.5px solid var(--gold);border-radius:18px;padding:14px 16px;margin:12px 0 0}
 .askcard .askq{font-family:var(--serif);font-size:21px;color:var(--oxblood);margin:0 0 2px;line-height:1.2}.askcard .askt{margin:0 0 10px;font-size:15px;color:var(--ink-soft)}
 .askcard .chips{display:flex;flex-wrap:wrap;gap:8px}.askcard input[type=date]{min-height:40px;border-radius:12px;border:1px solid rgba(61,85,115,.35);padding:0 10px;font:inherit;margin-top:8px}
+.feelfold{margin:14px 0 0}.feelfold>summary{list-style:none;cursor:pointer;display:block;background:var(--paper);border-left:4px solid var(--moss);border-radius:16px;padding:14px 16px}.feelfold>summary::-webkit-details-marker{display:none}.feelfold .fm1{display:block;font-family:var(--serif);font-size:21px;font-weight:600;color:var(--oxblood);line-height:1.2}.feelfold .fm2{display:block;margin-top:3px;font-size:15px;color:var(--ink)}.feelfold .fm2::after{content:'\00a0\203A';color:var(--harbour);font-weight:700}.feelfold[open]>summary{border-radius:16px 16px 0 0}.feelfold[open] .fm2::after{content:'\00a0\2304'}.feelfold[open] .feelcard{margin-top:0;border-radius:0 0 16px 16px}.feelfold .feelcard .what{display:none}.feelfold[open] .feelcard{padding-top:6px}.feelfold>summary:focus-visible{outline:3px solid var(--harbour);outline-offset:3px}
 .secbox{margin:0}.secbox:not(.fixed){margin:14px 0 0;border:1px solid rgba(176,141,87,.45);border-radius:18px;background:var(--card);box-shadow:0 1px 2px rgba(61,85,115,.08)}.secbox:not(.fixed)>.sechead{flex-wrap:wrap;align-items:center;margin:0;padding:14px 18px;min-height:64px;border:0}.secbox:not(.fixed)[open]{padding:0 10px 14px}.secbox:not(.fixed)[open]>.sechead{margin:0 -10px 12px;border-bottom:1px solid rgba(176,141,87,.25)}.secbox>.sechead .sec{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.15}.secbox:not(.fixed)>.sechead .chev{margin:0 4px 4px auto}.secbox .secpeek{flex:0 0 100%;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(176,141,87,.25);font-size:15.5px;color:var(--ink)}.secbox .secpeek:empty{display:none}.secbox .secpeek b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.secbox .secpeek em{font-style:normal;font-size:14px;font-weight:600;color:var(--harbour)}.secbox .secpeek em::after{content:' \203A'}.secbox[open] .secpeek{display:none}.secbox.fixed>.sechead{cursor:default;pointer-events:none}.secbox.fixed .chev{display:none}.secbox.fixed .secmeta{display:none}.secbox>.sechead{list-style:none;display:flex;align-items:flex-end;gap:10px;cursor:pointer;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(176,141,87,.55);min-height:44px;-webkit-tap-highlight-color:transparent}
 .secbox>.sechead::-webkit-details-marker{display:none}.secbox>.sechead .sec{margin:0;padding:0;border:0;flex:none}
 .secbox .secmeta{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-bottom:1px}
@@ -1151,8 +1152,9 @@ body.locked{overflow:hidden}
   const FEEL_RX=[['flat',/\b(so tired|too tired|exhausted|can'?t think|running on empty|no sleep|not sleeping|don'?t feel like myself|not myself|numb)\b/],['overwhelmed',/\b(failing at (everything|it all)|i'?m failing|can'?t cope)\b/],['sad',/\b(sad|crying|cry|cried|lonely|heartbroken|grief|grieving|depressed|down in the dumps|hopeless)\b/],['overwhelmed',/\b(overwhelm\w*|too much|drowning|can'?t keep up|so much to do|swamped)\b/],['anxious',/\b(anxious|anxiety|panic\w*|nervous|scared|dread\w*|freaking out)\b/],['frustrated',/\b(frustrat\w*|annoy\w*|irritat\w*|pissed|angry|furious|fed up|so mad)\b/],['flat',/\b(exhausted|burnt out|burned out|unmotivated|meh|numb|drained|no energy)\b/]];
   const feelOf=t=>{ const l=String(t||'').toLowerCase(); for(const [k,rx] of FEEL_RX) if(rx.test(l)) return k; return null; };
   const POSTNATAL_LINE=`<p class="fine therapy">If you\u2019ve felt low, flat or not yourself most days for two weeks or more, tell your OB, midwife or doctor. It\u2019s common after a baby, and it\u2019s treatable.</p>`;
-  function feelHTML(k){
-    const F=FEEL[k]; if(!F) return ''; const n=S.feelN||0;
+  function feelHTML(k,afterYap){
+    const F0=FEEL[k]; if(!F0) return ''; const n=S.feelN||0;
+    const F=afterYap?{...F0,tries:F0.tries.map(x=>/^Yap it all out/.test(x)?'Move anything that can wait to This week.':x)}:F0;
     const pick=a=>a.length?a[n%a.length]:'';
     return `<div class="feelcard"><p class="what">${esc(F.what)}</p><p class="lab">Try one</p><ul>${F.tries.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.postpartum?'':`<p class="laugh">${esc(pick(F.laugh))}</p>`}${k==='fine'?'':S.postpartum?POSTNATAL_LINE:THERAPY_LINE}${k==='sad'?'<p class="fine">If sad has turned into not wanting to be here, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, any time.</p>':''}<button class="link" data-feelmore type="button">Another one</button></div>`;
   }
@@ -1970,7 +1972,6 @@ body.locked{overflow:hidden}
     save(); return to; }
   // Says exactly what is inside "You, at the center" for this yap, so the button never feels like an upsell.
   function insideLine(o){ const parts=[]; const nq=o.local!=='guest'?(o.questions||[]).length:0;
-    if(o.feeling&&FEEL[o.feeling]) parts.push('a feelings check-in');
     if(nq) parts.push('Feralina follow-up');
     if((o.shopping||[]).length) parts.push('your shopping list');
     if((o.meals||[]).length) parts.push('meal ideas');
@@ -2050,7 +2051,7 @@ body.locked{overflow:hidden}
         }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Update my sort</button></div>`;
       }
       fu+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
-      if(o.feeling&&FEEL[o.feeling]) fu+=`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`;
+      const feelPart=o.feeling&&FEEL[o.feeling]?`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`:''; fu+=feelPart;
       if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
       // the full sort shows right where she yapped: under the paperclip and photo on Today, or on Yap
@@ -2058,14 +2059,15 @@ body.locked{overflow:hidden}
       // On Today the full sort folds away under a one-line summary, so Today's list sits right below the yap box.
       // Anything she must see (a safety note, a booking added) stays outside the fold.
       const keep=(o.crisis?CRISIS_MINI:'')+banner+docAddedHTML(o);
-      const body=hx+h.slice(h1).replace('<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>','');
+      const body=(hx+h.slice(h1)).replace(feelPart,'').replace('<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>','');
       // The receipt: every task she handed over, and the list it is on now. She can move any of them with one tap.
       const rows=[]; const seen=new Set();
       for(const k of ['today','tomorrow','week','month']) (o[k]||[]).forEach(x=>{ const key=x.t.toLowerCase().trim(); if(seen.has(key)) return; seen.add(key); const f=findTask(x.t); if(!f) return; rows.push({t:x.t,w:f.where,f:(x.find||[]).slice(0,1)}); });
       const sel=r=>`<select class="rwhere" data-t="${esc(r.t)}" aria-label="Move ${esc(r.t)}">${Object.entries(WHEN).map(([w,l])=>`<option value="${w}"${w===r.w?' selected':''}>${l}</option>`).join('')}</select>`;
       const receipt=rows.length?`<div class="receipt sortsum" role="status"><p class="rh">Handled. Here\u2019s where everything went:</p>${rows.map(r=>`<div class="rrow"><span class="rt">${esc(r.t)}${linksHTML(r.f)}</span>${sel(r)}</div>`).join('')}${memoHTML(o)}</div>`:`<div class="sortsum"><p>${(o.today||[]).length?'Today\u2019s were already on your list.':'Nothing to add to your to-dos.'}</p>${memoHTML(o)}</div>`;
       const ak=o.ask, askHTML=ak&&!ak.done&&findTask(ak.t)?`<div class="askcard"><p class="askq">When do you need this by?</p><p class="askt">${esc(ak.t)}</p><div class="chips"><button class="chip" type="button" data-askw="today">Today</button><button class="chip" type="button" data-askw="week">This week</button><button class="chip" type="button" data-askdate>Pick a date</button></div><input type="date" id="askdate" min="${isoDay(0)}" hidden aria-label="Pick a date"></div>`:'';
-      q.innerHTML=fromToday?`<div class="todaysort fullsort">${keep}${askHTML}${receipt}${body.trim()?`<details class="sortfold"${S.sortOpen?' open':''}><summary><span class="orbitc" aria-hidden="true"><span class="ring"></span><span class="spin"><span class="moon"></span></span><span class="her">${initial(true)}</span></span><span class="oct"><b>You, at the center</b><small>${esc(insideLine(o))}</small></span></summary>${body}</details>`:''}${guestHTML(o)}<button class="link clearsort" type="button" data-clearsort="1">Clear this sort</button></div>`:'';
+      const feelMini=o.feeling&&FEEL[o.feeling]?`<details class="feelfold"><summary><span class="fm1">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}.</span><span class="fm2">${esc(FEEL[o.feeling].what)}</span></summary>${feelHTML(o.feeling,true)}</details>`:'';
+      q.innerHTML=fromToday?`<div class="todaysort fullsort">${keep}${askHTML}${receipt}${feelMini}${body.trim()?`<details class="sortfold"${S.sortOpen?' open':''}><summary><span class="orbitc" aria-hidden="true"><span class="ring"></span><span class="spin"><span class="moon"></span></span><span class="her">${initial(true)}</span></span><span class="oct"><b>You, at the center</b><small>${esc(insideLine(o))}</small></span></summary>${body}</details>`:''}${guestHTML(o)}<button class="link clearsort" type="button" data-clearsort="1">Clear this sort</button></div>`:'';
       return renderYapHist();
     }
     renderYapHist();
