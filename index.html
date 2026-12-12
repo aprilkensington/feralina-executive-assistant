@@ -484,6 +484,8 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .orbitnote p{margin:0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;line-height:1.3;color:var(--ink)}
 .orbitnote small{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-soft);font-style:normal;font-family:var(--sans,inherit)}
 .sudots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}.sudots i{width:7px;height:7px;border-radius:50%;background:rgba(86,22,17,.18)}.sudots i.on{background:#561611}
+.winsline{position:relative;margin:18px 0 0;padding-left:28px;font-size:15.5px;line-height:1.45;color:var(--moss);font-weight:600}.winsline::before{content:"";position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:5px;background:var(--moss) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27 fill=%27none%27 stroke=%27%23FBF6EC%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/14px no-repeat}.winsline span{font-weight:400;color:var(--ink)}
+.plateq{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--oxblood);margin:14px 0 10px;line-height:1.2}
 .secbox{margin:0}.secbox:not(.fixed){margin:14px 0 0;border:1px solid rgba(176,141,87,.45);border-radius:18px;background:var(--card);box-shadow:0 1px 2px rgba(61,85,115,.08)}.secbox:not(.fixed)>.sechead{flex-wrap:wrap;align-items:center;margin:0;padding:14px 18px;min-height:64px;border:0}.secbox:not(.fixed)[open]{padding:0 10px 14px}.secbox:not(.fixed)[open]>.sechead{margin:0 -10px 12px;border-bottom:1px solid rgba(176,141,87,.25)}.secbox>.sechead .sec{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.15}.secbox:not(.fixed)>.sechead .chev{margin:0 4px 4px auto}.secbox .secpeek{flex:0 0 100%;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(176,141,87,.25);font-size:15.5px;color:var(--ink)}.secbox .secpeek:empty{display:none}.secbox .secpeek b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.secbox .secpeek em{font-style:normal;font-size:14px;font-weight:600;color:var(--harbour)}.secbox .secpeek em::after{content:' \203A'}.secbox[open] .secpeek{display:none}.secbox.fixed>.sechead{cursor:default;pointer-events:none}.secbox.fixed .chev{display:none}.secbox.fixed .secmeta{display:none}.secbox>.sechead{list-style:none;display:flex;align-items:flex-end;gap:10px;cursor:pointer;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(176,141,87,.55);min-height:44px;-webkit-tap-highlight-color:transparent}
 .secbox>.sechead::-webkit-details-marker{display:none}.secbox>.sechead .sec{margin:0;padding:0;border:0;flex:none}
 .secbox .secmeta{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-bottom:1px}
@@ -673,6 +675,8 @@ body.locked{overflow:hidden}
       <h1 class="greet" id="greet"></h1>
       <p class="lede" id="lede"></p>
 
+      <p class="winsline" id="winsline" hidden></p>
+      <p class="plateq" id="plateq">What can I take off your plate today?</p>
       <div class="bubble" id="todaybubble">
         <label for="yapq" class="sr">Drop any thought, note or task. Feralina will handle it.</label>
         <textarea id="yapq" rows="3" placeholder="Drop in any thought, note or task. Feralina will handle it."></textarea>
@@ -684,15 +688,6 @@ body.locked{overflow:hidden}
       </div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqout"></div>
-      <div class="card setupcard" id="setupcard" hidden></div>
-      <div class="card homecard" id="homecard" hidden>
-        <img src="icon-app-180.png" alt="" width="56" height="56">
-        <div><h2>Keep Feralina on your Home Screen</h2>
-        <p id="homewhy">She opens like an app and can tap you when a reminder is due.</p>
-        <ol class="homesteps" id="homesteps" hidden></ol>
-        <div class="homebtns"><button class="btn solid small" type="button" id="homehow" aria-expanded="false" aria-controls="homesteps">Show me how</button><button class="link" type="button" id="homelater">Not now</button></div></div>
-      </div>
-      <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
 
 
 
@@ -724,6 +719,16 @@ body.locked{overflow:hidden}
       <div id="todaymail"></div>
       </details>
 
+      <div class="card setupcard" id="setupcard" hidden></div>
+      <div class="card homecard" id="homecard" hidden>
+        <img src="icon-app-180.png" alt="" width="56" height="56">
+        <div><h2>Keep Feralina on your Home Screen</h2>
+        <p id="homewhy">She opens like an app and can tap you when a reminder is due.</p>
+        <ol class="homesteps" id="homesteps" hidden></ol>
+        <div class="homebtns"><button class="btn solid small" type="button" id="homehow" aria-expanded="false" aria-controls="homesteps">Show me how</button><button class="link" type="button" id="homelater">Not now</button></div></div>
+      </div>
+      <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
+
       <details class="secbox" data-sec="checkin"><summary class="sechead"><h2 class="sec">Check in</h2><span class="secmeta" id="meta-checkin"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-checkin"></span></summary>
       <p class="subhead">How does your body feel?</p>
       <div class="states" role="group" aria-label="How does your body feel">
@@ -739,6 +744,12 @@ body.locked{overflow:hidden}
       <div id="feelcard"></div>
       </details>
 
+      <details class="secbox" data-sec="north"><summary class="sechead"><h2 class="sec">Your north star</h2><span class="secmeta" id="meta-north"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-north"></span></summary>
+      <p class="fine exnote" id="northex" hidden>An example, so you can look around. Add your own in Galaxy.</p>
+      <div class="frame small"><p class="north" id="todaynorth" style="margin:0"></p></div>
+      <div id="movecard"></div>
+      </details>
+
       <div id="rhythmsec"><details class="secbox" data-sec="rhythm"><summary class="sechead"><h2 class="sec">Your rhythm</h2><span class="secmeta" id="meta-rhythm"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-rhythm"></span></summary>
       <div class="card" id="energy"></div>
       <button class="link" data-go="rhythm" type="button">See your whole rhythm</button></details></div>
@@ -749,11 +760,6 @@ body.locked{overflow:hidden}
         <div class="addrow"><button class="btn solid small" type="button" data-go="rhythm" id="cygo">Set up my rhythm</button><button class="link" type="button" id="cyno">Not for me</button></div>
       </div></details></div>
 
-      <details class="secbox" data-sec="north"><summary class="sechead"><h2 class="sec">Your north star</h2><span class="secmeta" id="meta-north"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-north"></span></summary>
-      <p class="fine exnote" id="northex" hidden>An example, so you can look around. Add your own in Galaxy.</p>
-      <div class="frame small"><p class="north" id="todaynorth" style="margin:0"></p></div>
-      <div id="movecard"></div>
-      </details>
 
       <details class="secbox" data-sec="wins"><summary class="sechead"><h2 class="sec">Your wins</h2><span class="secmeta" id="meta-wins"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-wins"></span></summary>
       <div class="card wins" id="wins">
@@ -1825,6 +1831,10 @@ body.locked{overflow:hidden}
   function applySecs(){ const st=secState(); $$('details.secbox').forEach(d=>{ const k=d.dataset.sec, want=k==='list'||(st.all?true:k in st?!!st[k]:!!SEC_DEFAULT[k]); if(d.open!==want){ d.dataset.sync='1'; d.open=want; } }); }
   document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.secbox')) return; if(d.classList.contains('fixed')){ if(!d.open) d.open=true; return; } if(d.dataset.sync){ delete d.dataset.sync; return; } const st=secState(); delete st.all; st[d.dataset.sec]=d.open; save(); },true);
   function secMeta(){ const m=(k,t)=>{ const el=$('#meta-'+k); if(el) el.textContent=t; };
+    { // One quiet line of what she has already done, so progress is the first thing she sees (never what's left).
+      const wl=$('#winsline'); if(wl){ const dn=(S.moves||[]).filter(x=>x.d).map(x=>x.t), lw=(S.wins||[])[0];
+        const list=dn.length>3?dn.slice(0,2).join(', ')+` and ${dn.length-2} more`:dn.length>1?dn.slice(0,-1).join(', ')+' and '+dn[dn.length-1]:dn[0];
+        wl.innerHTML=dn.length?`Already done today: <span>${esc(list)}.</span>`:lw?`Your last win: <span>${esc(lw.t)}.</span>`:''; wl.hidden=!wl.innerHTML; } }
     const mv=S.moves||[], dn=mv.filter(x=>x.d).length; m('list',mv.length?`${dn} of ${mv.length} done`:'Nothing yet');
     const ap=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0)))[0];
     { const n=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0))).length; m('coming',n?`${n} booked`:'Nothing booked'); }
