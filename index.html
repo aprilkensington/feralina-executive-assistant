@@ -1971,7 +1971,7 @@ body.locked{overflow:hidden}
   // Says exactly what is inside "You, at the center" for this yap, so the button never feels like an upsell.
   function insideLine(o){ const parts=[]; const nq=o.local!=='guest'?(o.questions||[]).length:0;
     if(o.feeling&&FEEL[o.feeling]) parts.push('a feelings check-in');
-    if(nq) parts.push(nq>1?nq+' questions':'a question');
+    if(nq) parts.push('Feralina follow-up');
     if((o.shopping||[]).length) parts.push('your shopping list');
     if((o.meals||[]).length) parts.push('meal ideas');
     if((o.ideas||[]).length) parts.push('Galaxy ideas');
