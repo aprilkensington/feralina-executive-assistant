@@ -353,7 +353,7 @@ with sync_playwright() as p:
     pg = open_ea(ctx, {**M2, 'secOpen': {}})
     o_ = pg.evaluate("Object.fromEntries([...document.querySelectorAll('details.secbox')].map(d=>[d.dataset.sec,d.open]))")
     check(o_.get('list') and o_.get('coming') and o_.get('rem') and not o_.get('checkin') and not o_.get('wins'), 'drawers: today list, Coming up and reminders open; check-in and wins folded')
-    check('coming up' in pg.inner_text('[data-sec="coming"] summary').lower() and pg.locator('#meta-list').inner_text() != '', 'drawers: Appointments is now Coming up, and each drawer shows a one-line summary')
+    check('coming up' in pg.inner_text('[data-sec="coming"] summary').lower() and pg.locator('#meta-list').text_content() != '', 'drawers: Appointments is now Coming up, and each drawer shows a one-line summary')
     pg.click('[data-sec="wins"] summary'); pg.wait_for_timeout(200); pg.reload(); pg.wait_for_timeout(700)
     check(pg.evaluate("document.querySelector('details[data-sec=wins]').open") is True, 'drawers: a drawer she opens stays open next time')
     pg.close()
