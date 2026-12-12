@@ -328,7 +328,7 @@ with sync_playwright() as p:
     pg = open_ea(ctx, {**M2, 'postpartum': True})
     view(pg, 'yap'); pg.fill('#yap', "I'm so tired"); pg.click('#yapgo'); pg.wait_for_timeout(800)
     t = pg.inner_text('#yapout') if pg.locator('#yapout').count() else pg.inner_text('body')
-    check('BetterHelp' not in t and 'houseplant' not in t.lower() and 'health visitor' in t, 'mum review: after a baby, the feelings card points to her GP, midwife or health visitor, with no joke or paid link')
+    check('BetterHelp' not in t and 'houseplant' not in t.lower() and 'OB, midwife or doctor' in t, 'mom review: after a baby, the feelings card points to her OB, midwife or doctor, with no joke or paid link')
     pg.close()
 
     # B1f. A drafted reply opens ready to send in Gmail (or her mail app), no copy and paste.
