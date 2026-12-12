@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Feralina AI Executive Assistant</title>
+<meta name="description" content="Your AI executive assistant, designed for women. Yap it out and she sorts your day, your calendar and your inbox. 14 days free.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FERALINA AI">
+<meta property="og:title" content="FERALINA AI: hand her the mental load">
+<meta property="og:description" content="Your AI executive assistant, designed for women. Yap it out and she sorts your day. 14 days free.">
+<meta property="og:url" content="https://assistant.aprilkensington.com/">
+<meta property="og:image" content="https://assistant.aprilkensington.com/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The FERALINA AI app on a phone, beside the words Hand her the mental load, 14 days free.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://assistant.aprilkensington.com/share-card.png">
 <meta name="theme-color" content="#E7DECD">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -472,6 +484,17 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .orbitnote p{margin:0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;line-height:1.3;color:var(--ink)}
 .orbitnote small{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-soft);font-style:normal;font-family:var(--sans,inherit)}
 .sudots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}.sudots i{width:7px;height:7px;border-radius:50%;background:rgba(86,22,17,.18)}.sudots i.on{background:#561611}
+.secbox{margin:0}.secbox>.sechead{list-style:none;display:flex;align-items:flex-end;gap:10px;cursor:pointer;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(176,141,87,.55);min-height:44px;-webkit-tap-highlight-color:transparent}
+.secbox>.sechead::-webkit-details-marker{display:none}.secbox>.sechead .sec{margin:0;padding:0;border:0;flex:none}
+.secbox .secmeta{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-bottom:1px}
+.secbox .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--oxblood);border-bottom:2px solid var(--oxblood);transform:rotate(45deg);margin:0 4px 6px 2px;transition:transform .2s}
+.secbox[open] .chev{transform:rotate(-135deg);margin-bottom:2px}
+.secbox[open] .secmeta{visibility:hidden}
+.secbox .subhead{font-size:14px;font-weight:600;color:var(--ink-soft);margin:6px 0 8px}
+@media (prefers-reduced-motion:reduce){.secbox .chev{transition:none}}
+.docadded{background:#FFFFFF;border:1.5px solid #B08D57;border-radius:14px;padding:12px 14px;margin:0 0 12px}.docadded .dah{margin:0 0 6px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#3D5573}
+.docadded .dai{padding:6px 0;border-top:1px solid rgba(176,141,87,.35)}.docadded .dai:first-of-type{border-top:0}.docadded .dai b{display:block;font-size:16px}.docadded .dai span{display:block;font-size:14px;color:var(--ink-soft)}
+.docadded .calto{display:block;margin-top:2px;font-size:14px;color:var(--ink-soft)}.docadded .calto a{color:#3D5573;font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 .sheetwhy{margin:0;padding:12px var(--pad);background:#E7EDF4;color:#3D5573;font-weight:600;font-size:15px}
 .sustep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sustep .done{display:flex;gap:10px;align-items:center;background:#E5E8DF;color:#485131;border-radius:12px;padding:12px 14px;font-size:15.5px;margin:0 0 12px}
@@ -673,7 +696,7 @@ body.locked{overflow:hidden}
 
 
 
-      <h2 class="sec">Today’s list</h2>
+      <details class="secbox" data-sec="list"><summary class="sechead"><h2 class="sec">Today’s list</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
       <p class="capnote" id="capnote"></p>
       <ol class="moves" id="moves"></ol>
       <details class="wait" id="waitwrap" hidden>
@@ -685,19 +708,24 @@ body.locked{overflow:hidden}
         <button class="btn" type="submit">Add</button>
       </form>
       <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
+      </details>
 
-      <h2 class="sec">Appointments</h2>
+      <details class="secbox" data-sec="coming"><summary class="sechead"><h2 class="sec">Coming up</h2><span class="secmeta" id="meta-coming"></span><i class="chev" aria-hidden="true"></i></summary>
       <div id="appts"></div>
+      </details>
 
-      <h2 class="sec">Reminders</h2>
+      <details class="secbox" data-sec="rem"><summary class="sechead"><h2 class="sec">Reminders</h2><span class="secmeta" id="meta-rem"></span><i class="chev" aria-hidden="true"></i></summary>
       <div id="reminders"></div>
+      </details>
 
 
-      <h2 class="sec">Needs your reply</h2>
+      <details class="secbox" data-sec="mail"><summary class="sechead"><h2 class="sec">Needs your reply</h2><span class="secmeta" id="meta-mail"></span><i class="chev" aria-hidden="true"></i></summary>
       <p class="fine exnote" id="mailex" hidden>These are examples, so you can look around. Connect your email in Inbox.</p>
       <div id="todaymail"></div>
+      </details>
 
-      <h2 class="sec">How does your body feel?</h2>
+      <details class="secbox" data-sec="checkin"><summary class="sechead"><h2 class="sec">Check in</h2><span class="secmeta" id="meta-checkin"></span><i class="chev" aria-hidden="true"></i></summary>
+      <p class="subhead">How does your body feel?</p>
       <div class="states" role="group" aria-label="How does your body feel">
         <button class="state" data-ns="settled" aria-pressed="false"><i style="background:var(--moss)"></i>Settled</button>
         <button class="state" data-ns="buzzing" aria-pressed="false"><i style="background:var(--ochre)"></i>Buzzing</button>
@@ -706,13 +734,14 @@ body.locked{overflow:hidden}
       </div>
       <div class="card" id="practice" style="margin-top:10px" hidden></div>
 
-      <h2 class="sec">How are you, really?</h2>
+      <p class="subhead">How are you, really?</p>
       <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
       <div id="feelcard"></div>
+      </details>
 
-      <div id="rhythmsec"><h2 class="sec">Your rhythm</h2>
+      <div id="rhythmsec"><details class="secbox" data-sec="rhythm"><summary class="sechead"><h2 class="sec">Your rhythm</h2><span class="secmeta" id="meta-rhythm"></span><i class="chev" aria-hidden="true"></i></summary>
       <div class="card" id="energy"></div>
-      <button class="link" data-go="rhythm" type="button">See your whole rhythm</button></div>
+      <button class="link" data-go="rhythm" type="button">See your whole rhythm</button></details></div>
       <div id="cycleinvite" hidden><h2 class="sec">Your rhythm</h2>
       <div class="card cycleinv">
         <p class="cyh">Plan around your energy?</p>
@@ -720,12 +749,13 @@ body.locked{overflow:hidden}
         <div class="addrow"><button class="btn solid small" type="button" data-go="rhythm" id="cygo">Set up my rhythm</button><button class="link" type="button" id="cyno">Not for me</button></div>
       </div></div>
 
-      <h2 class="sec">Your north star</h2>
+      <details class="secbox" data-sec="north"><summary class="sechead"><h2 class="sec">Your north star</h2><span class="secmeta" id="meta-north"></span><i class="chev" aria-hidden="true"></i></summary>
       <p class="fine exnote" id="northex" hidden>An example, so you can look around. Add your own in Galaxy.</p>
       <div class="frame small"><p class="north" id="todaynorth" style="margin:0"></p></div>
       <div id="movecard"></div>
+      </details>
 
-      <h2 class="sec">Your wins</h2>
+      <details class="secbox" data-sec="wins"><summary class="sechead"><h2 class="sec">Your wins</h2><span class="secmeta" id="meta-wins"></span><i class="chev" aria-hidden="true"></i></summary>
       <div class="card wins" id="wins">
         <form id="winform" autocomplete="off">
           <label for="close" class="winlabel">Document your wins</label>
@@ -736,6 +766,7 @@ body.locked{overflow:hidden}
         <div class="cheer" id="cheer" role="status" aria-live="polite" hidden></div>
         <div id="winlist"></div>
       </div>
+      </details>
     </section>
 
     <!-- YAP -->
@@ -1425,11 +1456,14 @@ body.locked{overflow:hidden}
     for(const k of ['today','tomorrow','week','month']) if(Array.isArray(o[k])) o[k].sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
     S.appts=Array.isArray(S.appts)?S.appts:[]; let na=0; const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     for(const a of (v.appts||[])){ if(S.appts.some(b=>b.date===a.date&&(norm(b.t)===norm(a.t)||(a.time&&b.time===a.time)))){ dup++; continue; }
-      S.appts.push({t:a.t,date:a.date,time:a.time||'',where:[a.where,a.details].filter(Boolean).join(' · '),doc:src}); na++; }
+      const ap={t:a.t,date:a.date,time:a.time||'',where:[a.where,a.details].filter(Boolean).join(' · '),doc:src}; S.appts.push(ap); (o.docAppts=Array.isArray(o.docAppts)?o.docAppts:[]).push({...ap}); na++; }
     { const k0=iso(today); S.appts=S.appts.filter(a=>a.date>=k0).concat(S.appts.filter(a=>a.date<k0)).slice(0,60); } // keep what's coming; drop the past first
-    const what=[nt?`${nt} task${nt>1?'s':''} in your sort${onToday?` (${onToday} on today)`:''}`:'',na?`${na} appointment${na>1?'s':''} on Today`:''].filter(Boolean).join(' and ');
+    if(Array.isArray(o.docAppts)) o.docAppts=o.docAppts.slice(-6);
+    const what=[nt?`${nt} task${nt>1?'s':''} in your sort${onToday?` (${onToday} on today)`:''}`:'',na?`${na===1?'the booking':na+' bookings'} added to Coming up`:''].filter(Boolean).join(' and ');
     o.docNotes=(Array.isArray(o.docNotes)?o.docNotes:[]).concat(`From ${src}: ${what||'nothing new'}${dup?', the rest was already here':''}.${v.summary?' '+v.summary:''}`).slice(-4);
-    save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&here.view==='yap'&&!nt) go('today');
+    { const here=($('section[data-view]:not([hidden])')||{dataset:{}}).dataset.view; S.sortedFrom=here==='yap'?'yap':'today'; } // the result shows where she added it
+    save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&here.view==='yap'&&!nt){ S.sortedFrom='today'; save(); go('today'); renderYap(); }
+    setTimeout(()=>{ const box=(S.sortedFrom==='today'?$('#yapqout'):$('#yapout')); const d=box&&box.querySelector('.docadded'); if(d) d.scrollIntoView({behavior:S.calm?'auto':'smooth',block:'center'}); },250);
     undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
   // photos with nothing to act on: ask what she'd like, right there, and keep the photos so she needn't pick them again
   function askPhotoNote(){ const box=(docNoteFrom&&docNoteFrom.closest('section')||document).querySelector('.docadd'); if(!box) return; box.querySelector('.docask')?.remove();
@@ -1758,8 +1792,8 @@ body.locked{overflow:hidden}
     for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`${last?'</div>':''}<div class="dayblock ${tn}"><p class="aday ${tn}">${esc(l)}</p>`; last=l; }
       h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(last) h+='</div>';
-    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing here yet. Add one below, or connect your Google or Apple calendar under You.'}</div>`;
-    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
+    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar under You.'}</div>`;
+    h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment or event</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
     el.innerHTML=h; }
   document.addEventListener('submit',e=>{ if(e.target.id!=='apptadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), date=String(f.get('date')||'');
@@ -1785,7 +1819,20 @@ body.locked{overflow:hidden}
     const done=(S.moves||[]).filter(m=>m.d).length;
     if(open) return `Your day is ready. ${lead}${done?`${done} of ${open+done} done, ${open} to go.`:`${open} thing${open>1?'s':''} on today\u2019s list.`}`;
     return (S.moves||[]).length?'Everything on today\u2019s list is done. The rest can wait.':'Everything is in hand. Tell me what\u2019s on your mind and I\u2019ll sort it.'; }
-  function renderToday(){ renderSetupCard();
+  // Today's sections open and close like drawers, and stay the way she left them.
+  var SEC_DEFAULT={list:true,coming:true,rem:true,mail:true,checkin:false,rhythm:false,north:false,wins:false};
+  function secState(){ S.secOpen=S.secOpen&&typeof S.secOpen==='object'?S.secOpen:{}; return S.secOpen; }
+  function applySecs(){ const st=secState(); $$('details.secbox').forEach(d=>{ const k=d.dataset.sec, want=st.all?true:k in st?!!st[k]:!!SEC_DEFAULT[k]; if(d.open!==want){ d.dataset.sync='1'; d.open=want; } }); }
+  document.addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('details.secbox')) return; if(d.dataset.sync){ delete d.dataset.sync; return; } const st=secState(); delete st.all; st[d.dataset.sec]=d.open; save(); },true);
+  function secMeta(){ const m=(k,t)=>{ const el=$('#meta-'+k); if(el) el.textContent=t; };
+    const mv=S.moves||[], dn=mv.filter(x=>x.d).length; m('list',mv.length?`${dn} of ${mv.length} done`:'Nothing yet');
+    const ap=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0)))[0];
+    m('coming',ap?`Next: ${ap.t}`+' \u00b7 '+ap.day.toLocaleDateString(undefined,{weekday:'short'})+(ap.time?' '+ap.time:''):'Nothing booked');
+    const rn=(S.reminders||[]).filter(r=>Date.parse(r.at)>Date.now()-36e5).length; m('rem',rn?`${rn} set`:'None set');
+    const tm=(S.mails||[]).filter(x=>x.verdict==='today'&&!x.done&&!x.sent).length; m('mail',S.mailSample?'Examples':tm?`${tm} need${tm>1?'':'s'} you`:'All clear');
+    m('checkin',S.ns&&NS[S.ns]?S.ns[0].toUpperCase()+S.ns.slice(1):'Not yet today');
+    const wn=(S.wins||[]).length; m('wins',wn?`${wn} win${wn>1?'s':''}`:''); m('north',''); m('rhythm',''); }
+  function renderToday(){ renderSetupCard(); applySecs();
     { const me=$('#mailex'), ne=$('#northex'); if(me) me.hidden=!S.mailSample; if(ne) ne.hidden=G.source!=='sample'; }
     const R=rhythm(), P=PH[R.key], h=new Date().getHours();
     const part=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -1822,7 +1869,7 @@ body.locked{overflow:hidden}
       const pick=low?vids.gentle:vids.full; const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
       mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
     } else mc.innerHTML='';
-    $('#close').value=S.close; renderWins();
+    $('#close').value=S.close; renderWins(); secMeta();
   }
 
   // Tapping the words of a task ticks it too: a thumb shouldn't have to find a 26px box.
@@ -1847,6 +1894,9 @@ body.locked{overflow:hidden}
     const b=m?` ${m} more ${m===1?'is':'are'} sorted for later.`:'';
     const full=o.bumpedN?`<p class="fine" style="margin:6px 0 0">Today’s list is very full, so ${o.bumpedN===1?'one went':o.bumpedN+' went'} to tomorrow. Tap <b>Add to today</b> on anything that can’t wait.</p>`:'';
     return `<div class="sortsum"><p>${a}${b}</p>${full}${memoHTML(o)}</div>`; }
+  function docAddedHTML(o){ const L=(o&&o.docAppts)||[]; if(!L.length) return '';
+    const when=a=>{ const d=new Date(a.date+'T12:00:00'); return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+(a.time?' \u00b7 '+apptTime(new Date(a.date+'T'+a.time)):''); };
+    return `<div class="docadded" role="status"><p class="dah">\u2713 Added to Coming up</p>${L.map(a=>`<div class="dai"><b>${esc(a.t)}</b><span>${esc(when(a))}${a.where?' \u00b7 '+esc(a.where):''}</span>${calLinks(a)}</div>`).join('')}</div>`; }
   function memoHTML(o){
     const r=(o.reminded||[]).map(x=>`<p class="remset">Reminder set for ${esc(remWhen(x.at))}: ${esc(x.t)}</p>`).join('');
     const l=(o.learned||[]).length?`<p class="fine" style="margin:8px 0 0">Feralina will remember ${esc(o.learned.slice(0,3).join(', '))}${o.learned.length>3?' and more':''}. Ask her anytime on Yap.</p>`:'';
@@ -1886,7 +1936,7 @@ body.locked{overflow:hidden}
     else{
       const banner=o.local==='guest'?FREE_HTML:o.local==='fallback'?FALLBACK_HTML:'';
       let h=(o.crisis?CRISIS_MINI:'')+banner;
-      h+=`<p class="note">${esc(o.note||'')}</p>`+(o.docNotes||[]).map(n=>`<p class="note" style="font-size:16px">${esc(n)}</p>`).join('');
+      h+=docAddedHTML(o)+`<p class="note">${esc(o.note||'')}</p>`+(o.docNotes||[]).map(n=>`<p class="note" style="font-size:16px">${esc(n)}</p>`).join('');
       let amzn=(o.shopping||[]).length>0;
       for(const [k,label,col] of BK){
         const arr=(o[k]||[]); if(!arr.length) continue;

@@ -37,6 +37,7 @@ def open_ea(ctx, state=None, galaxy=None):
     pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(BASE + '/')
+    if state is not None and 'secOpen' not in state: state = {**state, 'secOpen': {'all': True}}  # every Today drawer open, so tests can reach them
     pg.evaluate("""([s,g])=>{localStorage.clear(); if(s) localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); if(g) localStorage.setItem('feralina.galaxy.v1',JSON.stringify(g));}""", [state, galaxy])
     pg.reload(); fonts(pg)
     return pg

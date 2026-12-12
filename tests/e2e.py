@@ -37,6 +37,7 @@ def open_ea(ctx, state=None, galaxy=None):
     pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(BASE + '/')
+    if state is not None and 'secOpen' not in state: state = {**state, 'secOpen': {'all': True}}  # every Today drawer open, so tests can reach them
     pg.evaluate("""([s,g])=>{localStorage.clear(); if(s) localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); if(g) localStorage.setItem('feralina.galaxy.v1',JSON.stringify(g));}""", [state, galaxy])
     pg.reload(); fonts(pg)
     return pg
@@ -337,6 +338,24 @@ with sync_playwright() as p:
     a = pg.locator('#mails a[data-replyopen]').first
     href = a.get_attribute('href') if a.count() else ''
     check(a.count() == 1 and 'Gmail' in a.inner_text() and 'mail.google.com/mail/?' in href and 'view=cm' in href and 'dana%40example.com' in href and 'Saturday+works' in href, 'inbox: Reply in Gmail opens her drafted reply ready to send')
+    pg.close()
+
+    # B1g. A booking screenshot says plainly what went into Coming up, with one tap into her own calendar.
+    import base64 as _b64
+    png = '/tmp/booking.png'; open(png, 'wb').write(_b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
+    pg = open_ea(ctx, M2)
+    pg.set_input_files('#docphoto', png); pg.wait_for_timeout(2500)
+    box = pg.locator('#yapqout .docadded')
+    check(box.count() == 1 and 'added to coming up' in box.inner_text().lower() and 'Flight FI 615' in box.inner_text() and box.locator('a[data-calto="apple"]').count() == 1, 'booking screenshot: a lasting note says it was added to Coming up, with Add to iPhone and Google')
+    check(any('Flight FI 615' in a.get('t', '') for a in stored(pg).get('appts', [])), 'booking screenshot: the booking is in Coming up')
+    pg.close()
+    # B1h. Today's sections are drawers: list and Coming up open, check-ins folded, and they stay as she leaves them.
+    pg = open_ea(ctx, {**M2, 'secOpen': {}})
+    o_ = pg.evaluate("Object.fromEntries([...document.querySelectorAll('details.secbox')].map(d=>[d.dataset.sec,d.open]))")
+    check(o_.get('list') and o_.get('coming') and o_.get('rem') and not o_.get('checkin') and not o_.get('wins'), 'drawers: today list, Coming up and reminders open; check-in and wins folded')
+    check('coming up' in pg.inner_text('[data-sec="coming"] summary').lower() and pg.locator('#meta-list').inner_text() != '', 'drawers: Appointments is now Coming up, and each drawer shows a one-line summary')
+    pg.click('[data-sec="wins"] summary'); pg.wait_for_timeout(200); pg.reload(); pg.wait_for_timeout(700)
+    check(pg.evaluate("document.querySelector('details[data-sec=wins]').open") is True, 'drawers: a drawer she opens stays open next time')
     pg.close()
 
     # B2. localSort on a messy dump (server unreachable).
