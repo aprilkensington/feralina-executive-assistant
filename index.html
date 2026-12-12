@@ -486,7 +486,19 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .sudots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}.sudots i{width:7px;height:7px;border-radius:50%;background:rgba(86,22,17,.18)}.sudots i.on{background:#561611}
 .winsline{position:relative;margin:18px 0 0;padding-left:28px;font-size:15.5px;line-height:1.45;color:var(--moss);font-weight:600}.winsline::before{content:"";position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:5px;background:var(--moss) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27 fill=%27none%27 stroke=%27%23FBF6EC%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/14px no-repeat}.winsline span{font-weight:400;color:var(--ink)}
 .plateq{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--oxblood);margin:14px 0 10px;line-height:1.2}
-.sortfold{margin:10px 0 0}.sortfold>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;font-size:15px;color:var(--harbour)}.sortfold>summary::-webkit-details-marker{display:none}.sortfold>summary::after{content:'\203A';font-size:20px;transition:transform .2s}.sortfold[open]>summary::after{transform:rotate(90deg)}.sortfold[open]>summary{margin-bottom:8px}.todaysort .clearsort{display:block;margin:4px 0 0;font-size:14px}
+.sortfold{margin:10px 0 0}.sortfold>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;font-size:15px;color:var(--harbour)}.sortfold>summary::-webkit-details-marker{display:none}.sortfold>summary::after{content:'\203A';font-size:20px;transition:transform .2s}.sortfold[open]>summary::after{transform:rotate(90deg)}.sortfold[open]>summary{margin-bottom:8px}.todaysort .clearsort{display:block;margin:0;font-size:14px}.todaysort .sortfold{margin:6px 0 0}
+.todotabs{display:flex;gap:5px;margin:4px 0 14px;overflow-x:auto;scrollbar-width:none}.todotabs::-webkit-scrollbar{display:none}
+.todotab{flex:1 0 auto;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid rgba(61,85,115,.35);background:var(--card);color:var(--harbour);font:600 13.5px/1 var(--sans,inherit);cursor:pointer;white-space:nowrap}
+.todotab[aria-selected="true"]{background:var(--harbour);border-color:var(--harbour);color:var(--cream)}.todotab .n{opacity:.75;margin-left:4px;font-weight:500}
+.moveto{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;padding:0;border:0;background:none;color:var(--harbour);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.receipt{background:var(--card);border-radius:18px;padding:14px 16px;margin:14px 0 0;box-shadow:0 1px 2px rgba(61,85,115,.08)}
+.receipt .rh{margin:0 0 8px;font-weight:600;font-size:15px;color:#485131}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(176,141,87,.22)}.rrow:first-of-type{border-top:0}
+.rrow .rt{flex:1;min-width:0;font-size:15.5px}.rrow .rt::before{content:"\2713";color:var(--moss);font-weight:700;margin-right:8px}
+.rwhere{flex:none;appearance:none;-webkit-appearance:none;min-height:36px;padding:0 28px 0 12px;border-radius:999px;border:1px solid rgba(61,85,115,.35);background:var(--tint-blue,#E7EDF4) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%233D5573%27 stroke-width=%271.8%27/%3E%3C/svg%3E") right 10px center/10px no-repeat;color:var(--harbour);font:600 13.5px/1 inherit}
+.askcard{background:var(--card);border:1.5px solid var(--gold);border-radius:18px;padding:14px 16px;margin:12px 0 0}
+.askcard .askq{font-family:var(--serif);font-size:21px;color:var(--oxblood);margin:0 0 2px;line-height:1.2}.askcard .askt{margin:0 0 10px;font-size:15px;color:var(--ink-soft)}
+.askcard .chips{display:flex;flex-wrap:wrap;gap:8px}.askcard input[type=date]{min-height:40px;border-radius:12px;border:1px solid rgba(61,85,115,.35);padding:0 10px;font:inherit;margin-top:8px}
 .secbox{margin:0}.secbox:not(.fixed){margin:14px 0 0;border:1px solid rgba(176,141,87,.45);border-radius:18px;background:var(--card);box-shadow:0 1px 2px rgba(61,85,115,.08)}.secbox:not(.fixed)>.sechead{flex-wrap:wrap;align-items:center;margin:0;padding:14px 18px;min-height:64px;border:0}.secbox:not(.fixed)[open]{padding:0 10px 14px}.secbox:not(.fixed)[open]>.sechead{margin:0 -10px 12px;border-bottom:1px solid rgba(176,141,87,.25)}.secbox>.sechead .sec{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.15}.secbox:not(.fixed)>.sechead .chev{margin:0 4px 4px auto}.secbox .secpeek{flex:0 0 100%;min-width:0;max-width:100%;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(176,141,87,.25);font-size:15.5px;color:var(--ink)}.secbox .secpeek:empty{display:none}.secbox .secpeek b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.secbox .secpeek em{font-style:normal;font-size:14px;font-weight:600;color:var(--harbour)}.secbox .secpeek em::after{content:' \203A'}.secbox[open] .secpeek{display:none}.secbox.fixed>.sechead{cursor:default;pointer-events:none}.secbox.fixed .chev{display:none}.secbox.fixed .secmeta{display:none}.secbox>.sechead{list-style:none;display:flex;align-items:flex-end;gap:10px;cursor:pointer;margin:28px 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(176,141,87,.55);min-height:44px;-webkit-tap-highlight-color:transparent}
 .secbox>.sechead::-webkit-details-marker{display:none}.secbox>.sechead .sec{margin:0;padding:0;border:0;flex:none}
 .secbox .secmeta{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-bottom:1px}
@@ -692,15 +704,19 @@ body.locked{overflow:hidden}
 
 
 
-      <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec">Today’s list</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
+      <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec">Your to-dos</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
+      <div class="todotabs" role="tablist" aria-label="Your to-dos" id="todotabs"></div>
+      <div id="todaypane">
       <p class="capnote" id="capnote"></p>
       <ol class="moves" id="moves"></ol>
       <details class="wait" id="waitwrap" hidden>
         <summary id="waitsum"></summary>
         <ol class="moves" id="waiting" style="margin-top:8px"></ol>
       </details>
+      </div>
+      <div id="laterpane" hidden><ol class="moves" id="latermoves"></ol></div>
       <form class="addrow" id="addmove">
-        <input id="newmove" placeholder="Add to today’s list" aria-label="Add to today’s list" maxlength="120" autocomplete="off">
+        <input id="newmove" placeholder="Add to today" aria-label="Add a to-do" maxlength="120" autocomplete="off">
         <button class="btn" type="submit">Add</button>
       </form>
       <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
@@ -1874,6 +1890,15 @@ body.locked{overflow:hidden}
     $('#listwrap').hidden=!(S.list||[]).length; $('#shoplist').innerHTML=listHTML();
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl>${RDISC}`;
+    rollLater();
+    { const L=S.later||[], cnt={today:S.moves.filter(m=>!m.d).length}; ['tomorrow','week','later'].forEach(w=>cnt[w]=L.filter(x=>x.when===w&&!x.d).length);
+      const tab=window.__todoTab||'today';
+      $('#todotabs').innerHTML=Object.entries(WHEN).map(([w,l])=>`<button class="todotab" role="tab" type="button" data-tab="${w}" aria-selected="${tab===w}">${l}${cnt[w]?`<span class="n">${cnt[w]}</span>`:''}</button>`).join('');
+      $('#todaypane').hidden=tab!=='today'; $('#laterpane').hidden=tab==='today';
+      $('#newmove').placeholder='Add to '+(tab==='week'?'this week':tab==='later'?'later':tab);
+      if(tab!=='today'){ const items=L.map((x,i)=>({...x,i})).filter(x=>x.when===tab);
+        const dueTxt=x=>x.due?`<small class="due">Due ${esc(new Date(x.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small>`:'';
+        $('#latermoves').innerHTML=items.length?items.map(x=>`<li class="move ${x.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(x.t)}" data-li="${x.i}" ${x.d?'checked':''}><span>${esc(x.t)}${dueTxt(x)}${linksHTML(x.f)}${x.d?'':`<button class="moveto" type="button" data-totoday="${x.i}">Move to today</button>`}</span><button class="x" data-ldel="${x.i}" type="button" aria-label="Remove ${esc(x.t)}">×</button></li>`).join(''):`<li class="empty">Nothing for ${tab==='week'?'this week':tab==='later'?'later':tab} yet.</li>`; } }
     const cap=capacity(), shown=S.moves.map((m,i)=>({...m,i})), rest=[];
     const exm=new Set(defaults().moves.map(m=>m.t)), nDone=shown.filter(m=>m.d).length, firstOpen=new Set(shown.filter(m=>!m.d).slice(0,cap).map(m=>m.i));
     const startNote=S.ns&&shown.length-nDone>cap?` Your check-in says start with the first ${cap===1?'one':cap===2?'two':'three'}.`:'';
@@ -1927,7 +1952,33 @@ body.locked{overflow:hidden}
   // The examples are for looking around. Her first own sort replaces them.
   function dropExampleMoves(){ const ex=new Set(defaults().moves.map(m=>m.t)); if(S.moves.some(m=>ex.has(m.t))){ S.moves=S.moves.filter(m=>!ex.has(m.t)); ex.forEach(t=>gone.add(t)); } }
   // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
+  // Her to-dos beyond today live here, so nothing she hands over ever disappears into a sort.
+  const WHEN={today:'Today',tomorrow:'Tomorrow',week:'This week',later:'Later'}, BK2WHEN={tomorrow:'tomorrow',week:'week',month:'later'};
+  const isoDay=n=>iso(new Date(new Date().setHours(0,0,0,0)+n*DAY));
+  function whenForDate(d){ const t=isoDay(0), t1=isoDay(1), t7=isoDay(7); return d<=t?'today':d===t1?'tomorrow':d<=t7?'week':'later'; }
+  function rollLater(){ S.later=Array.isArray(S.later)?S.later:[]; const t=isoDay(0); let moved=false;
+    S.later=S.later.filter(x=>{ const due=(x.when==='tomorrow'&&x.day&&x.day<=t)||(x.due&&x.due<=t);
+      if(due&&!x.d){ if(!S.moves.some(m=>m.t.toLowerCase()===x.t.toLowerCase())) S.moves.push({t:x.t,d:false,f:x.f||[]}); moved=true; return false; } return true; });
+    if(moved) save(); }
+  function findTask(t){ const k=t.toLowerCase().trim(); const mi=S.moves.findIndex(m=>!m.d&&m.t.toLowerCase().trim()===k); if(mi>-1) return {where:'today',i:mi,x:S.moves[mi]};
+    const li=(S.later||[]).findIndex(x=>x.t.toLowerCase().trim()===k); return li>-1?{where:S.later[li].when,i:li,x:S.later[li]}:null; }
+  function moveTask(t,to,due){ const f=findTask(t); let item={t,f:[]};
+    if(f){ item=f.x; if(f.where==='today') S.moves.splice(f.i,1); else S.later.splice(f.i,1); }
+    if(due) to=whenForDate(due);
+    if(to==='today') S.moves.push({t:item.t,d:false,f:item.f||[],steps:item.steps,first:item.first});
+    else (S.later=S.later||[]).push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:item.t,when:to,day:to==='tomorrow'?isoDay(1):undefined,due:due||item.due,f:item.f||[],d:false});
+    save(); return to; }
+  function fileLater(o){ S.later=Array.isArray(S.later)?S.later:[]; if(o.filed) return; o.filed=true;
+    for(const [k,w] of Object.entries(BK2WHEN)) (o[k]||[]).forEach(x=>{ if(findTask(x.t)) return;
+      S.later.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:x.t,when:x.due?whenForDate(x.due):w,day:w==='tomorrow'?isoDay(1):undefined,due:x.due,f:x.find||[],d:false}); });
+    // One question at most, only when timing matters and she didn't say when.
+    if(!o.ask){ const TIMEY=/\b(today|tonight|tomorrow|mon|tues?|wed|thur?s?|fri|sat|sun)(day)?\b|\b(this|next) (week|month)\b|\bby\b|\bon the\b|\b\d{1,2}(st|nd|rd|th)\b|\bjan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i;
+      const MATTERS=/\b(gift|present|buy|order|book|birthday|renew|schedule|reserve|tickets?|rsvp|pay)\b/i;
+      // gifts and birthdays first, then bookings, then purchases
+      const PRI=[/\b(gift|present|birthday)\b/i,/\b(book|reserve|tickets?|rsvp|renew|schedule)\b/i,MATTERS], pool=['week','month','tomorrow'].flatMap(k=>o[k]||[]).filter(x=>!x.due&&!TIMEY.test(x.t));
+      for(const re of PRI){ const x=pool.find(x=>re.test(x.t)); if(x){ o.ask={t:x.t}; break; } } } }
   function addToday(o){
+
     if(!o||o.autoAdded) return; dropExampleMoves();
     let room=Math.max(0,TODAY_MAX-S.moves.filter(m=>!m.d).length), added=0; // no daily cap: everything she's doing today goes on the list
     const have=new Set(S.moves.map(m=>m.t.toLowerCase().trim())), keep=[], extra=[];
@@ -1935,10 +1986,11 @@ body.locked{overflow:hidden}
       if(have.has(k)){ x.added=true; keep.push(x); return; }
       if(room>0){ S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); gone.delete(x.t); have.add(k); x.added=true; room--; added++; keep.push(x); }
       else extra.push({...x,added:false,bumped:true}); });
-    o.today=keep; o.tomorrow=extra.concat(o.tomorrow||[]); o.addedN=added; o.bumpedN=extra.length; o.autoAdded=true; }
+    o.today=keep; o.tomorrow=extra.concat(o.tomorrow||[]); o.addedN=added; o.bumpedN=extra.length; o.autoAdded=true; fileLater(o); }
   function renderYap(){
     if(document.activeElement!==$('#yap')) $('#yap').value=S.yap;
     const o=S.yapOut, out=$('#yapout'), q=$('#yapqout'), fromToday=S.sortedFrom==='today';
+    if(o&&o.autoAdded&&!o.filed){ fileLater(o); save(); } // a sort from before to-dos had tabs
     if(!o){ out.innerHTML=''; q.innerHTML=''; }
     else if(o.feelOnly){
       const h=`<div class="blank feelonly"><p class="note" style="margin:0 0 8px">That sounds like a feeling, not a to-do list. Here\u2019s something for it.</p>${feelHTML(o.feelOnly)}<p class="fine" style="margin-top:10px">When you\u2019re ready, yap the tasks too and I\u2019ll sort them.</p></div>`;
@@ -1960,8 +2012,9 @@ body.locked{overflow:hidden}
       let h=(o.crisis?CRISIS_MINI:'')+banner;
       h+=docAddedHTML(o)+`<p class="note">${esc(o.note||'')}</p>`+(o.docNotes||[]).map(n=>`<p class="note" style="font-size:16px">${esc(n)}</p>`).join('');
       let amzn=(o.shopping||[]).length>0;
+      let hx='';
       for(const [k,label,col] of BK){
-        const arr=(o[k]||[]); if(!arr.length) continue;
+        const arr=(o[k]||[]); if(!arr.length) continue; const h0=h.length;
         h+=`<div class="bucket bk-${k}"><h3><i style="background:${col}"></i>${label}</h3>`+arr.map((x,i)=>{
           const sub=(x.why||x.reframe||'')+''; let btn=''; const dueTxt=x.due?`<small class="due">Due ${esc(new Date(x.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small>`:''; const fromDoc=dueTxt+(x.doc?`<small class="fromdoc">From ${esc(x.doc)}</small>`:'')+(['today','tomorrow','week','month'].includes(k)?`<button class="link yx" type="button" data-yx="${k}:${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`:'');
           if((x.find||[]).some(f=>f.type==='amazon'||f.type==='shop')) amzn=true;
@@ -1971,7 +2024,9 @@ body.locked{overflow:hidden}
           const tool=(k==='today'||k==='tomorrow'||k==='week'||k==='month')?`<button class="act ghost" data-break="y:${k}:${i}" type="button">${x.steps&&!x.docSteps?'Break it down again':'Break it down'}</button>`:k==='worries'?`<button class="act ghost" data-decide="w:${i}" type="button">${x.think?'Think it through again':'Think it through'}</button>`:'';
           const ar=AREA[x.area]; return `<div class="item"><div><b>${esc(x.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${fromDoc}${ar?`<span style="font-size:12px;margin-top:4px"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${ar.c};margin-right:5px"></i>${esc(ar.f)}</span>`:''}${linksHTML(x.find)}${tool?`<div class="tools">${tool}</div>`:''}</div>${btn}${stepsHTML(x,`y:${k}:${i}`)}${k==='worries'?decideHTML(x.think,`w:${i}`):''}</div>`;
         }).join('')+`</div>`;
+        if(!['today','tomorrow','week','month'].includes(k)) hx+=h.slice(h0);
       }
+      const h1=h.length;
       h+=mealsHTML(o).replace(AMZ_NOTE(),'');
       if(amzn) h+=AMZ_NOTE();
       // Follow up, after the sort: her questions, the feeling card and Stuck on a choice?
@@ -1991,8 +2046,14 @@ body.locked{overflow:hidden}
       // On Today the full sort folds away under a one-line summary, so Today's list sits right below the yap box.
       // Anything she must see (a safety note, a booking added) stays outside the fold.
       const keep=(o.crisis?CRISIS_MINI:'')+banner+docAddedHTML(o);
-      const body=h.replace(keep,'').replace('<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>','');
-      q.innerHTML=fromToday?`<div class="todaysort fullsort">${keep}${sumHTML(o)}<details class="sortfold"${S.sortOpen?' open':''}><summary>See the full sort and follow-up</summary>${body}${guestHTML(o)}</details><button class="link clearsort" type="button" data-clearsort="1">Clear this sort</button></div>`:'';
+      const body=hx+h.slice(h1).replace('<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>','');
+      // The receipt: every task she handed over, and the list it is on now. She can move any of them with one tap.
+      const rows=[]; const seen=new Set();
+      for(const k of ['today','tomorrow','week','month']) (o[k]||[]).forEach(x=>{ const key=x.t.toLowerCase().trim(); if(seen.has(key)) return; seen.add(key); const f=findTask(x.t); if(!f) return; rows.push({t:x.t,w:f.where,f:(x.find||[]).slice(0,1)}); });
+      const sel=r=>`<select class="rwhere" data-t="${esc(r.t)}" aria-label="Move ${esc(r.t)}">${Object.entries(WHEN).map(([w,l])=>`<option value="${w}"${w===r.w?' selected':''}>${l}</option>`).join('')}</select>`;
+      const receipt=rows.length?`<div class="receipt sortsum" role="status"><p class="rh">Handled. Here\u2019s where everything went:</p>${rows.map(r=>`<div class="rrow"><span class="rt">${esc(r.t)}${linksHTML(r.f)}</span>${sel(r)}</div>`).join('')}${memoHTML(o)}</div>`:`<div class="sortsum"><p>${(o.today||[]).length?'Today\u2019s were already on your list.':'Nothing to add to your to-dos.'}</p>${memoHTML(o)}</div>`;
+      const ak=o.ask, askHTML=ak&&!ak.done&&findTask(ak.t)?`<div class="askcard"><p class="askq">When do you need this by?</p><p class="askt">${esc(ak.t)}</p><div class="chips"><button class="chip" type="button" data-askw="today">Today</button><button class="chip" type="button" data-askw="week">This week</button><button class="chip" type="button" data-askdate>Pick a date</button></div><input type="date" id="askdate" min="${isoDay(0)}" hidden aria-label="Pick a date"></div>`:'';
+      q.innerHTML=fromToday?`<div class="todaysort fullsort">${keep}${askHTML}${receipt}${body.trim()?`<details class="sortfold"${S.sortOpen?' open':''}><summary>More from Feralina</summary>${body}</details>`:''}${guestHTML(o)}<button class="link clearsort" type="button" data-clearsort="1">Clear this sort</button></div>`:'';
       return renderYapHist();
     }
     renderYapHist();
@@ -2304,7 +2365,7 @@ body.locked{overflow:hidden}
     if(t.dataset.ns){ S.ns=S.ns===t.dataset.ns?null:t.dataset.ns; S.nsDate=iso(today); save(); renderToday(); return; }
     if(t.dataset.del!=null){ const i=+t.dataset.del, m=S.moves[i]; if(!m) return; S.moves.splice(i,1); gone.add(m.t); save(); renderToday();
       undoToast('Move removed.',()=>{ gone.delete(m.t); S.moves.splice(Math.min(i,S.moves.length),0,m); save(); renderToday(); }); return; }
-    if(t.dataset.add){ const [k,i]=t.dataset.add.split(':'); const x=S.yapOut[k][+i]; S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); x.added=true; save(); renderYap(); renderToday(); toast('Added to today.'); }
+    if(t.dataset.add){ const [k,i]=t.dataset.add.split(':'); const x=S.yapOut[k][+i]; { const f=findTask(x.t); if(f&&f.where!=='today') S.later.splice(f.i,1); } if(!findTask(x.t)) S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); x.added=true; save(); renderYap(); renderToday(); toast('Added to today.'); }
     if(t.dataset.plant!=null){ const x=S.yapOut.ideas[+t.dataset.plant]; G.items.push({t:x.t,s:'waits',a:x.area||'future'}); x.added=true; gsave(); save(); renderYap(); renderGalaxy(); toast('Placed in Next, in your Galaxy.'); }
     if(t.dataset.q){ const [qi,oi]=t.dataset.q.split(':').map(Number); S.answers[qi]=oi; save(); renderYap(); }
     if(t.dataset.mf){ S.mf=t.dataset.mf; save(); renderInbox(); }
@@ -2472,7 +2533,20 @@ body.locked{overflow:hidden}
     toast(`${fresh.length} sorted.`);
   };
 
-  $('#addmove').onsubmit=e=>{ e.preventDefault(); const v=$('#newmove').value.trim(); if(!v) return; S.moves.push({t:v,d:false}); $('#newmove').value=''; save(); renderToday(); };
+  $('#addmove').onsubmit=e=>{ e.preventDefault(); const v=$('#newmove').value.trim(); if(!v) return; const tab=window.__todoTab||'today'; if(tab==='today') S.moves.push({t:v,d:false}); else moveTask(v,tab); $('#newmove').value=''; save(); renderToday(); };
+  // Your to-dos: tabs, ticking and moving her later to-dos; the receipt and the one timing question under the yap box.
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tab],[data-totoday],[data-ldel],[data-askw],[data-askdate]'); if(!t) return;
+    if(t.dataset.tab){ window.__todoTab=t.dataset.tab; renderToday(); return; }
+    if(t.dataset.totoday!=null){ const x=(S.later||[])[+t.dataset.totoday]; if(!x) return; moveTask(x.t,'today'); renderToday(); renderYap(); toast('Moved to today.'); return; }
+    if(t.dataset.ldel!=null){ (S.later||[]).splice(+t.dataset.ldel,1); save(); renderToday(); return; }
+    if(t.dataset.askw){ const o=S.yapOut; if(!o||!o.ask) return; const to=moveTask(o.ask.t,t.dataset.askw); o.ask.done=to; save(); renderYap(); renderToday(); return; }
+    if(t.dataset.askdate!=null){ const d=$('#askdate'); if(d){ d.hidden=false; d.focus(); try{ d.showPicker&&d.showPicker(); }catch(err){} } }
+  });
+  document.addEventListener('change',e=>{ const t=e.target;
+    if(t.matches&&t.matches('#latermoves input[data-li]')){ const x=(S.later||[])[+t.dataset.li]; if(x){ x.d=t.checked; save(); renderToday(); if(t.checked) toast('Done. One less thing.'); } return; }
+    if(t.matches&&t.matches('select.rwhere')){ moveTask(t.dataset.t,t.value); const o=S.yapOut; if(o&&o.ask&&o.ask.t===t.dataset.t) o.ask.done=t.value; save(); renderToday(); renderYap(); toast('Moved to '+WHEN[t.value].toLowerCase()+'.'); return; }
+    if(t.id==='askdate'&&t.value){ const o=S.yapOut; if(!o||!o.ask) return; const to=moveTask(o.ask.t,null,t.value); o.ask.done=to; o.ask.due=t.value; save(); renderYap(); renderToday(); }
+  });
   $('#northin').oninput=e=>{ G.northStar=e.target.value.trim(); gsave(); renderGalaxy(); renderToday(); };
   $('#gimport').onclick=()=>{
     try{

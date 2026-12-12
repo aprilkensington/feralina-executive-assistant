@@ -228,7 +228,7 @@ with sync_playwright() as p:
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'shareHealth': False})
     bodies = capture(pg, 'sort')
     pg.fill('#yapq', 'Order a present for Mum, book the dentist, buy nappies and wipes, call the bank about the card'); pg.click('#yapqgo'); pg.wait_for_timeout(2000)
-    check(bodies and bodies[-1].get('guest') is True and pg.locator('#yapqout .links a').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor sees Feralina\'s full sort, links and all, with no pop-up')
+    check(bodies and bodies[-1].get('guest') is True and pg.locator('#yapqout .receipt').count() == 1 and pg.locator('#yapqout .receipt .links a').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor sees Feralina\'s sort as a receipt, with links on her to-dos, and no pop-up')
     check(pg.locator('#yapqout .guestjoin [data-joinnow]').count() == 1, 'under her sort, a calm Join Feralina card')
     pg.close()
 
