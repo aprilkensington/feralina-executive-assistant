@@ -1969,34 +1969,26 @@ body.locked{overflow:hidden}
       if(!spheres.length) spheres=AK.map(k=>({name:AREA[k].s,closeness:3,area:k}));
     }
     const hasLD=spheres.some(x=>x.closeness!==3);
-    const W=420,H=364,cx=210,cy=186,ry=.9;
-    const orb={stays:[62,'#5C1424','#4A0F1C',7],waits:[102,'#B08A4A','#7A5A24',5.5],goes:[140,'#C9A7A0','#7A4A4E',4.5]};
+    // The calm orbit map (owner's choice, 2026-12-11): her at the centre, what stays close, what waits, what goes. Names live in the chips below.
+    const W=420,H=380,cx=210,cy=200,ry=1;
+    const orb={stays:[78,'#6F7D4C','#485131',10],waits:[128,'#B08D57','#6A5534',8],goes:[178,'#B5AA98','#5E564B',5.5]};
     const ringOf=c=>c>=4?'stays':c===3?'waits':'goes';
     let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Your Galaxy">`;
-    for(const [k,[r,col]] of Object.entries(orb)) svg+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="1" ${k==='goes'?'stroke-dasharray="3 5"':''}/>`;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="33" fill="#EAD7CB"/><circle cx="${cx}" cy="${cy}" r="25.5" fill="#C9A15A"/><circle cx="${cx}" cy="${cy}" r="23.5" fill="#4A0F1C"><title>${esc(nm)}</title></circle>${(()=>{ const ini=String(S.name||"").trim().charAt(0).toUpperCase(); return ini?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-weight="500" font-size="30" fill="#F6EFE2">${ini.replace(/[&<>]/g,"")}</text>`:`<g transform="translate(${cx-16.2} ${cy-17.4}) scale(1.35)" fill="none" stroke="#F6EFE2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></g>`; })()}`;
-    let dots='',labels='';
-    // every dream gets a spot where its name touches nothing else (same spacing as the Life Design Galaxy)
-    const lh=15, wrapW=t=>{ const L=[]; let c=''; String(t||'').replace(/&amp;/g,'&').split(/\s+/).forEach(x=>{ if(c&&(c+' '+x).length>14){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
-    const hit=(p,q)=>Math.max(0,Math.min(p[2],q[2])-Math.max(p[0],q[0]))*Math.max(0,Math.min(p[3],q[3])-Math.max(p[1],q[1]));
-    const solid=[['CLOSEST',62],['NEXT',102],['STILL MINE',140]].map(([t,r])=>[cx-t.length*4.6-3,cy-r*ry-20,cx+t.length*4.6+3,cy-r*ry-5]).concat([[cx-34,cy-34,cx+34,cy+34]]);
-    const todo=[]; Object.keys(orb).forEach(k=>{ const g=spheres.filter(x=>ringOf(x.closeness)===k); g.forEach((x,i)=>todo.push({x,k,i,n:g.length,L:wrapW(x.name)})); });
-    let best=null;
-    for(let t=0;t<30&&(!best||best.cost>60);t++){ const done=[]; let cost=0;
-      todo.forEach(it=>{ const [r,,,pr]=orb[it.k], want=-Math.PI/2+(it.i+.5)/it.n*Math.PI*2+{stays:0,waits:.75,goes:.35}[it.k]+t*.21, w=Math.max(...it.L.map(l=>l.length))*6.8+2, h=it.L.length*lh, g=pr+5; let pick=null;
-        for(let q=0;q<60;q++){ const ang=want+(q%2?1:-1)*Math.ceil(q/2)*.105, c0=Math.cos(ang), s0=Math.sin(ang), px=cx+r*c0, py=cy+r*ry*s0, dot=[px-pr-2,py-pr-2,px+pr+2,py+pr+2];
-          [['start',px+g,px+g,py-h/2,(1-c0)*7],['end',px-g,px-g-w,py-h/2,(1+c0)*7],['middle',px,px-w/2,py+g-1,(1-s0)*8+2],['middle',px,px-w/2,py-g-h+1,(1+s0)*8+2]].forEach(([anc,lx,x0,y0,pen])=>{ const B=[x0,y0-1,x0+w,y0+h+2]; let c=pen+Math.abs(ang-want)*9+Math.max(0,4-B[0])*60+Math.max(0,B[2]-(W-4))*60+Math.max(0,4-B[1])*60+Math.max(0,B[3]-(H-2))*60;
-            solid.forEach(z=>{ c+=(hit(B,z)+hit(dot,z))*9; }); done.forEach(p=>{ c+=(hit(B,p.B)+hit(B,p.dot)*2+hit(dot,p.B)*2+hit(dot,p.dot)*2)*9; if(p.it.k===it.k) c+=Math.max(0,.6-Math.abs(Math.atan2(Math.sin(ang-p.ang),Math.cos(ang-p.ang))))*60; });
-            if(!pick||c<pick.c) pick={c,it,ang,px,py,anc,lx,y0,B,dot}; }); }
-        done.push(pick); cost+=pick.c; });
-      if(!best||cost<best.cost) best={cost,done}; }
-    (best?best.done:[]).forEach(({it,px,py,anc,lx,y0})=>{ const x=it.x, k=it.k, [,col,ink,pr]=orb[k], on=S.ga===x.area;
-      dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}">`+
-        `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(pr+9,17)}" fill="transparent"/>`+
-        `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" ${k==='goes'?'fill-opacity=".7"':''} stroke="${on?'#C9A15A':'none'}" stroke-width="${on?2.2:0}"/>`+
-        `<text text-anchor="${anc}" font-family="'Cormorant Garamond',Georgia,serif" font-size="14.5" font-weight="${on?700:600}" fill="${ink}" stroke="#F4E6DC" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${it.L.map((w,li)=>`<tspan x="${lx.toFixed(1)}" y="${(y0+lh*(li+.8)).toFixed(1)}">${esc(w)}</tspan>`).join('')}</text></g>`; });
-    svg+=dots+labels;
-    svg+=`<text x="${cx}" y="${cy-62*ry-9}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="11.5" font-weight="600" letter-spacing="2" fill="#4A0F1C">CLOSEST</text><text x="${cx}" y="${cy-102*ry-9}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="11.5" font-weight="600" letter-spacing="2" fill="#7A5A24">NEXT</text><text x="${cx}" y="${cy-140*ry-7}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="11.5" font-weight="600" letter-spacing="2" fill="#7A4A4E">STILL MINE</text>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.stays[0]}" fill="none" stroke="#9AA197" stroke-width="1.2"/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.waits[0]}" fill="none" stroke="#B08D57" stroke-opacity=".75" stroke-width="1.2"/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.goes[0]}" fill="none" stroke="#B5AA98" stroke-opacity=".8" stroke-width="1.1" stroke-dasharray="4 6"/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="34" fill="#EFE3D2"/><circle cx="${cx}" cy="${cy}" r="15.5" fill="#561611"><title>${esc(nm)}</title></circle>`;
+    let dots='';
+    for(const [k,[r,col,,pr]] of Object.entries(orb)){
+      const its=spheres.filter(x=>ringOf(x.closeness)===k), n=its.length, phase={stays:-1.05,waits:-.62,goes:Math.PI}[k];
+      its.forEach((x,i)=>{ let ang=phase+i*(2*Math.PI/Math.max(n,1)); const off=Math.atan2(Math.sin(ang+Math.PI/2),Math.cos(ang+Math.PI/2)); if(Math.abs(off)<.32) ang+=off<0?-.32-off:.32-off; const px=cx+r*Math.cos(ang), py=cy+r*ry*Math.sin(ang), on=S.ga===x.area;
+        dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}"><title>${esc(x.name)}</title>`+
+          `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(pr+10,20)}" fill="transparent"/>`+
+          `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" stroke="${on?'#561611':'none'}" stroke-width="${on?2.4:0}"/></g>`; });
+    }
+    svg+=dots;
+    const lab=(t,r,ink)=>`<text x="${cx}" y="${cy-r-12}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" letter-spacing="1.2" fill="${ink}" stroke="#CAD6E6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+    svg+=lab('STAYS',orb.stays[0],'#485131')+lab('WAITS',orb.waits[0],'#6A5534')+lab('GOES',orb.goes[0],'#5E564B');
     svg+='</svg>';
     $('#galaxy').innerHTML=svg;
     let ach=$('#achips'); if(!ach){ ach=document.createElement('div'); ach.id='achips'; ach.className='chips'; ach.style.cssText='margin-top:14px;justify-content:center'; $('#galaxy').after(ach); }
