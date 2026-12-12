@@ -213,6 +213,9 @@ with sync_playwright() as p:
     check(pg.locator('#moves .brk li').count() == 3, 'Break it down shows steps')
     check(bool(steps) and set(steps[-1]) <= {'task', 't', 'ctx'} and steps[-1].get('t'), 'steps sends {t, ctx}')
     view(pg, 'today')  # the full sort, with Stuck on a choice, now shows on Today
+    check(pg.locator('#yapqout details.sortfold').count() == 1 and not pg.evaluate("document.querySelector('#yapqout details.sortfold').open"), 'Today: the full sort folds under a summary, so the list sits right below')
+    check(pg.evaluate("(()=>{const f=document.querySelector('#yapqout .sortfold').getBoundingClientRect().bottom, l=document.querySelector('[data-sec=list]').getBoundingClientRect().top; return l>f && l-f<300})()"), 'Today: Today\'s list follows the folded sort closely')
+    pg.click('#yapqout .sortfold summary'); pg.wait_for_timeout(150)
     pg.locator('.decq:visible').first.fill('keep the studio or move it home')
     pg.locator('[data-decide="box"]:visible').first.click(); pg.wait_for_selector('.decidebox .opt', timeout=5000)
     check(pg.locator('.decidebox:visible .opt').count() == 2, 'Help me decide shows options')
