@@ -759,7 +759,7 @@ body.locked{overflow:hidden}
       <div class="card recall" id="recallcard">
         <h2>Ask what you told her</h2>
         <p class="fine" style="margin:0 0 10px">Birthdays, appointments, names and numbers you yapped. Feralina remembers them on this phone.</p>
-        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mum’s birthday?" aria-label="Ask Feralina what you told her"><button class="btn solid small" type="submit">Ask</button></form>
+        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mom’s birthday?" aria-label="Ask Feralina what you told her"><button class="btn solid small" type="submit">Ask</button></form>
         <div id="recallout" role="status" aria-live="polite"></div>
       </div>
       <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
@@ -1096,7 +1096,7 @@ body.locked{overflow:hidden}
   const THERAPY_LINE=`<p class="fine therapy">If this keeps coming back, talking it through with a licensed therapist can help. <a href="${THERAPY_URL}" target="_blank" rel="noopener">BetterHelp</a></p>`;
   const FEEL_RX=[['flat',/\b(so tired|too tired|exhausted|can'?t think|running on empty|no sleep|not sleeping|don'?t feel like myself|not myself|numb)\b/],['overwhelmed',/\b(failing at (everything|it all)|i'?m failing|can'?t cope)\b/],['sad',/\b(sad|crying|cry|cried|lonely|heartbroken|grief|grieving|depressed|down in the dumps|hopeless)\b/],['overwhelmed',/\b(overwhelm\w*|too much|drowning|can'?t keep up|so much to do|swamped)\b/],['anxious',/\b(anxious|anxiety|panic\w*|nervous|scared|dread\w*|freaking out)\b/],['frustrated',/\b(frustrat\w*|annoy\w*|irritat\w*|pissed|angry|furious|fed up|so mad)\b/],['flat',/\b(exhausted|burnt out|burned out|unmotivated|meh|numb|drained|no energy)\b/]];
   const feelOf=t=>{ const l=String(t||'').toLowerCase(); for(const [k,rx] of FEEL_RX) if(rx.test(l)) return k; return null; };
-  const POSTNATAL_LINE=`<p class="fine therapy">If you\u2019ve felt low, flat or not yourself most days for two weeks or more, tell your GP, midwife, health visitor or OB. It\u2019s common after a baby, and it\u2019s treatable.</p>`;
+  const POSTNATAL_LINE=`<p class="fine therapy">If you\u2019ve felt low, flat or not yourself most days for two weeks or more, tell your OB, midwife or doctor. It\u2019s common after a baby, and it\u2019s treatable.</p>`;
   function feelHTML(k){
     const F=FEEL[k]; if(!F) return ''; const n=S.feelN||0;
     const pick=a=>a.length?a[n%a.length]:'';
