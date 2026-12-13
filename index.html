@@ -186,6 +186,11 @@ details.wait[open] summary::before{content:"− ";}
 .item .links,.move .links{margin-top:6px}
 .move span .links a{text-decoration:none}
 /* blank yap */
+.answercard{background:var(--card,#FFFCF6);border:1px solid rgba(86,22,17,.14);border-left:4px solid #3D5573;border-radius:var(--r);padding:14px 16px;margin:12px 0}
+.answercard .rh{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#3D5573;margin:0 0 6px}
+.answercard .ans+.ans{border-top:1px solid rgba(43,39,34,.1);margin-top:10px;padding-top:10px}
+.answercard .ansq{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.2;margin:0 0 4px}
+.answercard .ansa{font-size:15px;margin:0 0 6px;color:var(--ink-soft)}
 .blank{background:var(--paper);border-radius:var(--r);padding:16px;margin-top:14px}
 .blank p{margin:0 0 10px;font-size:15px}
 /* feelings */
@@ -1100,6 +1105,16 @@ body.locked{overflow:hidden}
   const CALL_RX=/\b(call|ring|phone)\b/i, PLACE_RX=/\b(doctor|dr\.?|dentist|pediatrician|paediatrician|gp|clinic|office|surgery|hospital|vet|pharmacy|school|nursery|daycare|airline|insurance|bank|council|landlord|plumber|electrician|salon|spa|restaurant)\b/i;
   const rxEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   function phoneFor(t){ for(const m of (S.memory||[])) if(m.phone&&m.who&&m.who.length>2&&new RegExp('\\b'+rxEsc(m.who)+'\\b','i').test(String(t||''))) return m; return null; }
+  // Her questions ("is there a dog park with a coffee shop near ...") get an answer card with search links, never a task.
+  const ASK_RX=/^(is there|are there|where (can|do|is|are|should)|what(?:'s| is| are) (a |the )?(best|good|nearest|closest)|any (good|recommendations?)|can you find|find me|recommend|who (can|does|sells))\b|\?\s*$/i;
+  const STOP=new Set('a an the is are there that also has have in on at of for to and or with near me my any some can you find where what who does do i'.split(' '));
+  function overlap(a,b){ const w=x=>new Set(x.replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(t=>t.length>2&&!STOP.has(t))); const A=w(a),B=w(b); let n=0; A.forEach(t=>{ if(B.has(t)) n++; }); return n; }
+  function askFind(q){ const words=String(q).toLowerCase().replace(/[?]/g,'').replace(/^(is there|are there|can you find|find me|where can i (find|get|go)|where is|where are|any good|what's the best|what is the best)\s+(an?|any|some|the)?\s*/,'').replace(/\b(that|which|who)\s+(also\s+)?(has|have|offers?)\b/g,'with').replace(/\b(in|around|near) the\b/g,'').replace(/\barea\b/g,'').replace(/\s+/g,' ').trim().slice(0,110);
+    const f=[]; if(/\b(park|cafe|café|coffee|shop|store|restaurant|salon|spa|gym|studio|clinic|vet|school|place|bar|bakery|market|beach|trail|hotel)\b/.test(words)) f.push({type:'place',label:'See them on a map',q:words});
+    if(/\b(meet ?ups?|group|club|class|event|sunday|saturday|weekly|tonight)\b/.test(words)||!f.length) f.push({type:'read',label:/\b(meet ?ups?|group|club|event)\b/.test(words)?'Find meetups':'Look it up',q:words});
+    return f.slice(0,2); }
+  function localAnswers(text){ return String(text||'').split(/\n+|(?<=[?])\s+/).map(x=>x.trim()).filter(x=>x.length>8&&ASK_RX.test(x)).slice(0,3).map(q=>({q:q.charAt(0).toUpperCase()+q.slice(1),a:'Here is where to look. Check the details before you go.',find:askFind(q)})); }
+  function answersHTML(o){ const a=(o&&o.answers)||[]; return a.length?`<div class="answercard" role="status"><p class="rh">${a.length>1?'Your answers':'Your answer'}</p>${a.map(x=>`<div class="ans"><p class="ansq">${esc(x.q)}</p>${x.a?`<p class="ansa">${esc(x.a)}</p>`:''}${linksHTML(x.find)}</div>`).join('')}</div>`:''; }
   function withCall(t,f){ f=f||[]; if(f.some(x=>x.type==='tel')) return f; const m=phoneFor(t); if(m) return [{type:'tel',label:wordCut('Call '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2);
     if(CALL_RX.test(t)&&PLACE_RX.test(t)&&!f.some(x=>x.type==='call')) return [{type:'call',label:'Find the number',q:String(t).replace(/^\s*(call|ring|phone)\s+/i,'')+' phone number'}].concat(f).slice(0,2);
     return f; }
@@ -1390,6 +1405,7 @@ body.locked{overflow:hidden}
     const goes=G.source==='sample'?[]:G.items.filter(x=>x.s==='goes').map(x=>x.t.toLowerCase().replace(/[^\w\s']/g,'').trim()).filter(g=>g.split(/\s+/).length>=2);
     const whole=(l,g)=>new RegExp('(^|\\W)'+g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|\\W)').test(l);
     for(const p of parts){
+      if(ASK_RX.test(p)) continue; // a question gets an answer card, not a task
       const l=p.toLowerCase(), cap=p.charAt(0).toUpperCase()+p.slice(1)+(/[.!?]$/.test(p)?'':'');
       // feelings and worries first: a feeling is never something to let go of
       if(FEELING_RX.test(l)) o.worries.push({t:cap,reframe:'A worry is not a task. It can sit here while you do the next small thing.'});
@@ -2029,7 +2045,7 @@ body.locked{overflow:hidden}
     else{
       const banner=o.local==='guest'?FREE_HTML:o.local==='fallback'?FALLBACK_HTML:'';
       let h=(o.crisis?CRISIS_MINI:'')+banner;
-      h+=docAddedHTML(o)+`<p class="note">${esc(o.note||'')}</p>`+(o.docNotes||[]).map(n=>`<p class="note" style="font-size:16px">${esc(n)}</p>`).join('');
+      h+=docAddedHTML(o)+`<p class="note">${esc(o.note||'')}</p>`+answersHTML(o)+(o.docNotes||[]).map(n=>`<p class="note" style="font-size:16px">${esc(n)}</p>`).join('');
       let amzn=(o.shopping||[]).length>0;
       let hx='';
       for(const [k,label,col] of BK){
@@ -2064,13 +2080,13 @@ body.locked{overflow:hidden}
       out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:(memoHTML(o)?`<div class="sortsum">${memoHTML(o)}</div>`:'')+h+guestHTML(o);
       // On Today the full sort folds away under a one-line summary, so Today's list sits right below the yap box.
       // Anything she must see (a safety note, a booking added) stays outside the fold.
-      const keep=(o.crisis?CRISIS_MINI:'')+banner+docAddedHTML(o);
+      const keep=(o.crisis?CRISIS_MINI:'')+banner+docAddedHTML(o)+answersHTML(o);
       const body=(hx+h.slice(h1)).replace(feelPart,'').replace('<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>','');
       // The receipt: every task she handed over, and the list it is on now. She can move any of them with one tap.
       const rows=[]; const seen=new Set();
       for(const k of ['today','tomorrow','week','month']) (o[k]||[]).forEach(x=>{ const key=x.t.toLowerCase().trim(); if(seen.has(key)) return; seen.add(key); const f=findTask(x.t); if(!f) return; rows.push({t:x.t,w:f.where,f:(x.find||[]).slice(0,1)}); });
       const sel=r=>`<select class="rwhere" data-t="${esc(r.t)}" aria-label="Move ${esc(r.t)}">${Object.entries(WHEN).map(([w,l])=>`<option value="${w}"${w===r.w?' selected':''}>${l}</option>`).join('')}</select>`;
-      const receipt=rows.length?`<div class="receipt sortsum" role="status"><p class="rh">Handled. Here\u2019s where everything went:</p>${rows.map(r=>`<div class="rrow"><span class="rt">${esc(r.t)}${linksHTML(r.f)}</span>${sel(r)}</div>`).join('')}${memoHTML(o)}</div>`:`<div class="sortsum"><p>${(o.today||[]).length?'Today\u2019s were already on your list.':'Nothing to add to your to-dos.'}</p>${memoHTML(o)}</div>`;
+      const receipt=rows.length?`<div class="receipt sortsum" role="status"><p class="rh">Handled. Here\u2019s where everything went:</p>${rows.map(r=>`<div class="rrow"><span class="rt">${esc(r.t)}${linksHTML(r.f)}</span>${sel(r)}</div>`).join('')}${memoHTML(o)}</div>`:`<div class="sortsum"><p>${(o.today||[]).length?'Today\u2019s were already on your list.':(o.answers||[]).length?'Nothing added to your to-dos, just your answer.':'Nothing to add to your to-dos.'}</p>${memoHTML(o)}</div>`;
       const ak=o.ask, askHTML=ak&&!ak.done&&findTask(ak.t)?`<div class="askcard"><p class="askq">When do you need this by?</p><p class="askt">${esc(ak.t)}</p><div class="chips"><button class="chip" type="button" data-askw="today">Today</button><button class="chip" type="button" data-askw="week">This week</button><button class="chip" type="button" data-askdate>Pick a date</button></div><input type="date" id="askdate" min="${isoDay(0)}" hidden aria-label="Pick a date"></div>`:'';
       const fh=o.feeling&&FEEL[o.feeling]?(FEELHEAD[o.feeling]||['You sound '+FEEL[o.feeling].l.toLowerCase()+'.',FEEL[o.feeling].what]):null, P=POS[o.feeling];
       const feelMini=fh?`<details class="feelfold"><summary><span class="fm1">${esc(fh[0])}</span><span class="fm2">${esc(fh[1])}</span></summary>${feelHTML(o.feeling,true)}</details>`:P?`<div class="feelfold posfeel"><div class="fsum"><span class="fm1">${esc(P.h)}</span>${o.winSaved?`<span class="fm2 saved">Saved to your wins \u2713</span>`:`<button class="fm2 fmbtn" type="button" data-savewin>${esc(P.c)}</button>`}</div></div>`:'';
@@ -2470,8 +2486,11 @@ body.locked{overflow:hidden}
     for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return k==='worries'||k==='letgo'?f:withCall(x.t,f.length?f:localFind(x.t)); })()}));
     // "Add it to my calendar" is done, not a to-do: the event went into her appointments (with its calendar links).
     if(memIn.some(m=>m&&m.kind==='appointment'&&YMD_RX.test(m.date||''))) for(const k of BUCKETS) o[k]=o[k].filter(x=>!/\b(add|put|pop|block|schedule|save)\b.{0,60}\b(calendar|diary|calender)\b/i.test(x.t));
+    o.answers=(Array.isArray(o.answers)?o.answers:[]).filter(x=>x&&x.q).slice(0,3).map(x=>{ const q=String(x.q).slice(0,200); const f=cleanFind(x.find); return {q,a:String(x.a||'').slice(0,400),find:f.length?f:askFind(q)}; });
+    if(r.mode!=='ai'&&!o.answers.length) o.answers=localAnswers(text);
+    { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!o.answers.length&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands

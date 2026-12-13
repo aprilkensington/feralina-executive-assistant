@@ -1,0 +1,35 @@
+"""A question in the yap ("is there a dog park with a coffee shop ...") gets an answer card with search links,
+never a Galaxy idea or a "research" task, with the AI and with the offline sorter. Run against the mock server."""
+import json, sys
+from playwright.sync_api import sync_playwright
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8790').rstrip('/')
+MEMBER = {'name': 'April', 'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'shareHealth': False, 'mailSample': False, 'moves': [], 'secOpen': {'all': True}}
+Q = "is there a Dog Park that also has a coffee shop in the Chapel hill Raleigh Durham area that has Sunday meet ups"
+AIV = {"note": "Here's where to look.", "feeling": "none", "risk": False, "today": [], "tomorrow": [], "week": [], "month": [], "waiting": [],
+       "ideas": [{"t": "Research dog parks with coffee options", "area": "friends"}], "worries": [], "letgo": [], "meals": [], "shopping": [], "remember": [], "remind": [], "questions": [],
+       "answers": [{"q": "A dog park with a coffee shop and Sunday meetups", "a": "Look for off-leash parks with a cafe and local dog meetup groups.",
+                    "find": [{"type": "place", "label": "See them on a map", "q": "dog park with coffee shop Chapel Hill Durham Raleigh"}, {"type": "read", "label": "Find Sunday meetups", "q": "Sunday dog meetup Chapel Hill Durham Raleigh"}]}]}
+passed = failed = 0
+def check(c, n):
+    global passed, failed
+    print(('ok    ' if c else 'FAIL  ') + n); passed += bool(c); failed += (not c)
+with sync_playwright() as p:
+    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    for mode in ['ai', 'offline']:
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", MEMBER); pg.reload()
+        def h(route, *_, mode=mode):
+            d = json.loads(route.request.post_data or '{}')
+            if d.get('task') != 'sort': return route.continue_()
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps(AIV)) if mode == 'ai' else route.abort()
+        pg.route('**/api/ai', h)
+        pg.fill('#yapq', Q); pg.click('#yapqgo'); pg.wait_for_timeout(1500)
+        out = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2')).yapOut")
+        hrefs = pg.locator('#yapqout .answercard a').evaluate_all('a=>a.map(x=>x.href)')
+        check(pg.locator('#yapqout .answercard').count() == 1, f'{mode}: her question gets an answer card')
+        check(any('google.com/maps/search/' in u for u in hrefs) and any('meet' in u.lower() for u in hrefs), f'{mode}: a map link and a meetup link')
+        check(not out.get('blank'), f'{mode}: not the "Quiet in there?" empty state')
+        check(len(out.get('ideas', [])) == 0, f'{mode}: no "research" idea sent to her Galaxy')
+        check(errs == [], f'{mode}: no page errors {errs}')
+    b.close()
+print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)
