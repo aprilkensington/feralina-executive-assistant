@@ -9,7 +9,7 @@
 
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { memberFrom, safeEq, dbUrl, memberStatus, countUse, APP } from './ai.js';
+import { memberFrom, safeEq, dbUrl, memberStatus, countUse, APP, denied, trialNotes } from './ai.js';
 
 export const config = { maxDuration: 30 };
 
@@ -174,7 +174,8 @@ export default async function handler(req, res) {
     let booked = 0; for (const r of await unscheduled()) { const msg = await schedule(r); if (msg) { await putRem({ ...r, sent: false, msg }); booked++; } }
     for (const m of await membersWithData()) if ((await memberStatus(m)) === false) { await dropMember(m); removed++; }
     await tidy();
-    return res.status(200).json({ ok: true, sent, removed, booked });
+    let notes = 0; try { notes = await trialNotes(); } catch (e) { console.error('trial notes', e.message); }
+    return res.status(200).json({ ok: true, sent, removed, booked, notes });
   }
 
   // QStash, at the reminder's time.
@@ -192,7 +193,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const body = parse(req);
   const member = await memberFrom(req);
-  if (!member) return res.status(401).json({ error: 'not a member' });
+  if (!member) return denied(req, res);
 
   if (body.task === 'key') return res.status(200).json({ key: pushOn() ? process.env.VAPID_PUBLIC_KEY : '', scheduled: qstashOn() });
   if (body.task === 'subscribe') {

@@ -41,11 +41,11 @@ function readToken(kind, tok) {
 // and Stripe (a free trial or a paid membership started in the app, kept up to date by Stripe's webhook).
 let billingReady = false;
 export async function billingTable(sql) {
-  if (!billingReady) { await sql.query('CREATE TABLE IF NOT EXISTS billing_members (email text PRIMARY KEY, status text NOT NULL, customer text, subscription text, trial_end timestamptz, updated timestamptz DEFAULT now())'); billingReady = true; }
+  if (!billingReady) { await sql.query('CREATE TABLE IF NOT EXISTS billing_members (email text PRIMARY KEY, status text NOT NULL, customer text, subscription text, trial_end timestamptz, updated timestamptz DEFAULT now())'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS name text'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS trial_note timestamptz'); billingReady = true; }
 }
 async function activeMember(email) {
   const sql = neon(dbUrl()); await billingTable(sql);
-  const rows = await sql.query("SELECT 1 FROM lda_members WHERE email = $1 AND lower(status) = 'active' UNION ALL SELECT 1 FROM billing_members WHERE email = $1 AND status IN ('trialing','active','past_due') LIMIT 1", [email]);
+  const rows = await sql.query("SELECT 1 FROM lda_members WHERE email = $1 AND lower(status) = 'active' UNION ALL SELECT 1 FROM billing_members WHERE email = $1 AND (status IN ('trialing','active','past_due') OR (status = 'free_trial' AND trial_end > now())) LIMIT 1", [email]);
   return rows.length > 0;
 }
 async function isMember(email) {
@@ -55,6 +55,23 @@ async function isMember(email) {
   try { return await activeMember(email); } catch (e) { console.error('member check', e.message); return false; }
 }
 
+// The no-card trial: 14 days from her name and email alone. When it ends she sees the paywall, and her data stays.
+const FREE_DAYS = () => Math.max(1, Math.min(60, Number(process.env.FREE_TRIAL_DAYS) || 14));
+// Her free days are over and she has no paid membership.
+async function trialEnded(email) {
+  if (!email || !dbUrl() || admins().includes(email)) return false;
+  try { const sql = neon(dbUrl()); await billingTable(sql);
+    const r = await sql.query("SELECT status, trial_end FROM billing_members WHERE email = $1", [email]);
+    return !!(r[0] && r[0].status === 'free_trial' && new Date(r[0].trial_end) <= new Date()) && !(await activeMember(email));
+  } catch (e) { console.error('trial check', e.message); return false; }
+}
+// A member-only route turned someone away: 402 when her free days are over (the app shows the paywall), else 401.
+export async function denied(req, res) {
+  const email = readToken('sess', (req.headers || {})['x-member-session']);
+  if (email && await trialEnded(email)) return res.status(402).json({ error: 'trial_ended', email });
+  return res.status(401).json({ error: 'not a member' });
+}
+
 // true / false, or null when the member list can't be read right now. Clean-ups only act on a clear false,
 // so a short database outage never deletes anyone's reminders or email connection.
 async function memberStatus(m) {
@@ -62,8 +79,34 @@ async function memberStatus(m) {
   if (m.startsWith('code:')) return codeOk(m.slice(5));
   if (admins().includes(m)) return true;
   const url = dbUrl(); if (!url) return false;
-  try { return await activeMember(m); }
+  try { if (await activeMember(m)) return true;
+    // A finished free trial keeps her data for 90 days, so subscribing later brings everything back.
+    const sql = neon(url); const r = await sql.query("SELECT 1 FROM billing_members WHERE email = $1 AND status = 'free_trial' AND trial_end > now() - interval '90 days'", [m]);
+    return r.length ? null : false; }
   catch (e) { console.error('member check', e.message); return null; }
+}
+
+// Daily (from the reminder sweep): a friendly note two days before her free days end, once.
+async function trialNotes() {
+  if (!dbUrl() || !process.env.RESEND_API_KEY) return 0;
+  const sql = neon(dbUrl()); await billingTable(sql);
+  const rows = await sql.query("SELECT email, name, trial_end FROM billing_members WHERE status = 'free_trial' AND trial_note IS NULL AND trial_end > now() AND trial_end < now() + interval '2 days 12 hours' LIMIT 200");
+  let n = 0;
+  for (const r of rows) {
+    const day = new Date(r.trial_end).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+    const hi = r.name ? `Hi ${h(r.name)},` : 'Hi,';
+    const html = `<div style="background:#F1ECE3;padding:32px 20px;font-family:Georgia,serif;color:#2B2722"><div style="max-width:460px;margin:0 auto;background:#FBF8F2;border-radius:18px;padding:30px 26px;border:1px solid #E4DACA">
+    <p style="font-style:italic;font-size:22px;letter-spacing:2px;color:#6B1420;margin:0 0 18px">FERALINA AI</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 12px">${hi}</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 12px">Your free days with Feralina end on ${h(day)}. Nothing happens automatically and nothing is charged. You never gave us a card.</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 20px">If she's made your days lighter, you can keep her for $29 a month. Everything you've added stays right where it is.</p>
+    <p style="margin:0 0 20px"><a href="${APP}/?keep=1" style="display:inline-block;background:#6B1420;color:#FBF8F2;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;padding:14px 26px;border-radius:999px">Keep Feralina</a></p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#7A6E60;margin:0">Questions? Just reply, or write to hello@aprilkensington.com.</p></div></div>`;
+    const ok = await sendMail({ to: [r.email], subject: 'Your free days with Feralina end soon', html,
+      text: `${r.name ? 'Hi ' + r.name + ',' : 'Hi,'}\nYour free days with Feralina end on ${day}. Nothing is charged: you never gave us a card.\nTo keep her for $29 a month, open ${APP}/?keep=1 . Everything you've added stays where it is.` });
+    if (ok) { await sql.query('UPDATE billing_members SET trial_note = now() WHERE email = $1', [r.email]); n++; }
+  }
+  return n;
 }
 
 // Everything that goes into an HTML email body passes through h().
@@ -335,6 +378,25 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) { return res.status(400).json({ error: 'bad json' }); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ error: 'bad json' });
 
+  // 0. The free trial: name and email, no card. Her sign-in code arrives by email, the same as a member's.
+  if (body.task === 'trial') {
+    const email = normEmail(body.email), name = String(body.name || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60);
+    if (!email) return res.status(400).json({ error: 'email' });
+    if (!process.env.RESEND_API_KEY || !process.env.SESSION_SECRET || !dbUrl()) return res.status(503).json({ error: 'email_unavailable' });
+    if (await countUse('trial:' + ipOf(req)) > 8) return res.status(429).json({ error: 'too_many' });
+    try {
+      const sql = neon(dbUrl()); await billingTable(sql);
+      if (!(await isMember(email))) {
+        const r = await sql.query('SELECT status FROM billing_members WHERE email = $1', [email]);
+        if (r[0]) return res.status(200).json({ ok: true, ended: true }); // one free trial per email: she goes to the paywall
+        await sql.query("INSERT INTO billing_members (email, status, trial_end, name, updated) VALUES ($1, 'free_trial', now() + make_interval(days => $2::int), $3, now()) ON CONFLICT (email) DO NOTHING", [email, FREE_DAYS(), name || null]);
+      }
+      const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
+      if (!sent) return res.status(503).json({ error: 'email_unavailable' });
+      const t = await sql.query('SELECT trial_end, status FROM billing_members WHERE email = $1', [email]);
+      return res.status(200).json({ ok: true, trialEnd: t[0] && t[0].status === 'free_trial' ? new Date(t[0].trial_end).getTime() : 0 });
+    } catch (e) { console.error('trial', e.message); return res.status(503).json({ error: 'email_unavailable' }); }
+  }
   // 1. She asks for a sign-in link.
   if (body.task === 'signin') {
     const email = normEmail(body.email);
@@ -364,7 +426,7 @@ export default async function handler(req, res) {
   // 2c. While she keeps using it, her session renews, so she stays signed in.
   if (body.task === 'renew') {
     const email = readToken('sess', (req.headers || {})['x-member-session']);
-    if (!email || !(await isMember(email))) return res.status(401).json({ error: 'signed_out' });
+    if (!email || !(await isMember(email))) return email && await trialEnded(email) ? res.status(402).json({ error: 'trial_ended', email }) : res.status(401).json({ error: 'signed_out' });
     return res.status(200).json({ ok: true, session: makeToken('sess', email, SESSION_DAYS * 864e5) });
   }
 
@@ -421,7 +483,7 @@ export default async function handler(req, res) {
     try { const v = await ask(prompt, { maxTokens: MAX_TOKENS.sort, temperature: 0.4, timeoutMs: 25000 }); if (v && typeof v === 'object') v.risk = v.risk === true; return res.status(200).json(v); }
     catch (e) { console.error('ai: guest sort', e.message); return res.status(502).json({ error: 'ai unavailable' }); }
   }
-  if (!member) return res.status(401).json({ error: 'not a member' });
+  if (!member) return denied(req, res);
 
   if (body.task === 'check') return res.status(200).json({ ok: true });
   if (!MEMBER_TASKS.includes(body.task)) return res.status(400).json({ error: 'unknown task' });
@@ -442,4 +504,4 @@ export default async function handler(req, res) {
 }
 
 // Shared with /api/inbox (Gmail intake through Zapier).
-export { makeToken, normEmail, ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk, memberStatus, MAIL_CATS, MAIL_RULES };
+export { trialNotes, trialEnded, FREE_DAYS, sendMail, h as escHtml, makeToken, normEmail, ask, sign, safeEq, b64, unb64, dbUrl, countUse, dailyLimit, wrap, DATA_RULE, VOICE, APP, isMember, codeOk, memberStatus, MAIL_CATS, MAIL_RULES };

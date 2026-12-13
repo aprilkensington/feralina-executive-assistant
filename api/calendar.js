@@ -156,9 +156,9 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
-  const { memberFrom } = await import('./ai.js');
+  const { memberFrom, denied } = await import('./ai.js');
   const member = await memberFrom(req);
-  if (!member) return res.status(401).json({ error: 'not a member' });
+  if (!member) return denied(req, res);
   const url = cleanCalUrl(body.url);
   // Diagnostics name only the host and the HTTP status, never the private link itself.
   const host = (() => { try { return new URL(String(body.url || '').replace(/^webcals?:\/\//i, 'https://')).hostname; } catch (e) { return 'unparseable'; } })();

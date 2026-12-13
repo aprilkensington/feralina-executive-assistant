@@ -9,7 +9,7 @@
 
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, SAFETY, APP, isMember, codeOk, memberStatus, MAIL_RULES, MAIL_CATS } from './ai.js';
+import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, SAFETY, APP, isMember, codeOk, memberStatus, MAIL_RULES, MAIL_CATS, denied } from './ai.js';
 
 export const config = { maxDuration: 60 };
 
@@ -236,7 +236,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const body = parse(req);
   const member = await memberFrom(req);
-  if (!member) return res.status(401).json({ error: 'not a member' });
+  if (!member) return denied(req, res);
   if (!storageOk() || !process.env.SESSION_SECRET) return res.status(503).json({ error: 'storage_unavailable' });
   // A backup code can be shared between people, so it can never hold someone's mailbox.
   if (member.startsWith('code:') && process.env.MAIL_ALLOW_CODES !== '1') return res.status(403).json({ error: 'sign_in_with_email' });

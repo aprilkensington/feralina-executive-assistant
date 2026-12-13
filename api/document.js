@@ -2,7 +2,7 @@
 // a letter) and hand back the tasks, steps and appointments in it. Members only.
 // The files are sent to OpenAI once to be read and are never stored here. Only the result goes back to her phone.
 
-import { memberFrom, ask, countUse, dailyLimit, DATA_RULE, VOICE, SAFETY } from './ai.js';
+import { memberFrom, ask, countUse, dailyLimit, DATA_RULE, VOICE, SAFETY, denied } from './ai.js';
 
 const MAX_FILES = 6;
 const MAX_CHARS = 4_200_000; // all files together, as data URLs (Vercel allows about 4.5 MB per request)
@@ -69,7 +69,7 @@ export const config = { maxDuration: 90 };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const member = await memberFrom(req);
-  if (!member) return res.status(401).json({ error: 'not a member' });
+  if (!member) return denied(req, res);
   const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
   const files = Array.isArray(body.files) ? body.files : [];
   if (!files.length || files.length > MAX_FILES) return res.status(400).json({ error: 'files' });

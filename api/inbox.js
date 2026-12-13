@@ -8,7 +8,7 @@
 
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
-import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, VOICE, SAFETY, APP, isMember, codeOk } from './ai.js';
+import { memberFrom, ask, sign, safeEq, b64, unb64, dbUrl, countUse, wrap, DATA_RULE, VOICE, SAFETY, APP, isMember, codeOk, denied } from './ai.js';
 
 // Emails have their own daily allowance, so a busy inbox never uses up her own sorting.
 const inboxLimit = () => Math.max(1, parseInt(process.env.INBOX_DAILY_LIMIT, 10) || 150);
@@ -119,7 +119,7 @@ export default async function handler(req, res) {
 
   // From the app: a signed-in member.
   const member = await memberFrom(req);
-  if (!member) return res.status(401).json({ error: 'not a member' });
+  if (!member) return denied(req, res);
   if (body.task === 'key' || body.task === 'newkey') {
     let n = body.task === 'key' ? await currentNonce(member) : '';
     if (!n) n = await setNonce(member);

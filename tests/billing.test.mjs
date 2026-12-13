@@ -1,4 +1,4 @@
-// Stripe membership: 14-day free trial checkout, sign-in on return, webhook, Manage my membership.
+// Stripe membership: the paid checkout after the no-card free days, sign-in on return, webhook, Manage my membership.
 // node tests/billing.test.mjs   (Stripe is faked; nothing leaves this machine)
 import crypto from 'node:crypto';
 import { Readable } from 'node:stream';
@@ -38,7 +38,7 @@ let r = await call({ task: 'checkout', email: 'New@Member.com' });
 const ck = sent.find(s => s.url.endsWith('/checkout/sessions'));
 ok(r.status === 200 && r.json.url.startsWith('https://checkout.stripe.com') && r.json.id, 'Start 14 days free opens Stripe checkout and returns its id');
 ok(ck.body.get('mode') === 'subscription' && ck.body.get('line_items[0][price]') === 'price_test_29', 'it is a monthly subscription at the FERALINA price');
-ok(ck.body.get('subscription_data[trial_period_days]') === '14' && ck.body.get('payment_method_collection') === 'always', '14 days free, card taken up front ($0 today)');
+ok(!ck.body.get('subscription_data[trial_period_days]') && ck.body.get('payment_method_collection') === 'always', 'after the free days, checkout starts the paid membership (no second trial)');
 ok(ck.body.get('customer_email') === 'new@member.com', 'her email is filled in for her');
 ok(ck.body.get('success_url').endsWith('/?joined={CHECKOUT_SESSION_ID}') && ck.body.get('cancel_url').endsWith('/?join=later'), 'Stripe sends her back into the app');
 ok(ck.auth === 'Bearer sk_test_fake', 'calls Stripe with the server key only');

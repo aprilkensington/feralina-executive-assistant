@@ -1,6 +1,7 @@
 // FERALINA Executive Assistant: membership through Stripe.
-// She taps Start 14 days free → Stripe's own checkout page takes her card ($0 today) → Stripe sends her back
-// signed in. Day 15 Stripe charges the monthly price unless she cancels from Manage my membership.
+// Her 14 free days start in the app with her name and email, no card (task 'trial' in /api/ai). When they end,
+// the paywall sends her here: Stripe's own checkout takes her card for the monthly membership and sends her back
+// signed in, with everything she added still in place.
 // Stripe tells us about every change (trial, paid, cancelled, card failed) through the webhook below.
 //
 // POST /api/billing {task:'checkout', email?}      → {url}  (Stripe Checkout)
@@ -14,7 +15,6 @@ import { APP, dbUrl, safeEq, makeToken, normEmail, memberFrom, billingTable } fr
 
 export const config = { maxDuration: 30, api: { bodyParser: false } };
 
-const TRIAL_DAYS = () => Math.max(0, parseInt(process.env.TRIAL_DAYS, 10) || 14);
 const SESSION_DAYS = 365;
 const on = () => !!(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
 
@@ -116,8 +116,9 @@ export default async function handler(req, res) {
         mode: 'subscription', line_items: { 0: { price: process.env.STRIPE_PRICE_ID, quantity: 1 } },
         payment_method_collection: 'always', allow_promotion_codes: 'true', billing_address_collection: 'auto',
         customer_email: email || undefined,
-        subscription_data: { trial_period_days: TRIAL_DAYS(), trial_settings: { end_behavior: { missing_payment_method: 'cancel' } }, metadata: { app: 'feralina', email: email || undefined } },
-        custom_text: { submit: { message: `Nothing is charged today. Your ${TRIAL_DAYS()} free days start now; cancel any time before they end and you won't pay.` } },
+        // Her free days already happened in the app (name and email, no card), so checkout starts the paid membership.
+        subscription_data: { metadata: { app: 'feralina', email: email || undefined } },
+        custom_text: { submit: { message: 'Your membership starts today. Cancel anytime, and the 30-day mental load guarantee still applies.' } },
         success_url: `${APP}/?joined={CHECKOUT_SESSION_ID}`, cancel_url: `${APP}/?join=later`
       });
       return res.status(200).json({ url: s.url, id: s.id });
