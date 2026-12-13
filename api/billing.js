@@ -44,7 +44,7 @@ const MEM = new Map(); // INBOX_MEMORY=1 (local tests only)
 async function db() { const url = dbUrl(); if (!url) return null; const sql = neon(url); await billingTable(sql); return sql; }
 async function saveMember(m) {
   const sql = await db();
-  if (sql) await sql.query('INSERT INTO billing_members (email, status, customer, subscription, trial_end, updated) VALUES ($1,$2,$3,$4,$5, now()) ON CONFLICT (email) DO UPDATE SET status = $2, customer = coalesce($3, billing_members.customer), subscription = coalesce($4, billing_members.subscription), trial_end = $5, updated = now()',
+  if (sql) await sql.query('INSERT INTO billing_members (email, status, customer, subscription, trial_end, updated, source) VALUES ($1,$2,$3,$4,$5, now(), \'stripe\') ON CONFLICT (email) DO UPDATE SET status = $2, customer = coalesce($3, billing_members.customer), subscription = coalesce($4, billing_members.subscription), trial_end = $5, updated = now()',
     [m.email, m.status, m.customer || null, m.subscription || null, m.trial_end ? new Date(m.trial_end * 1000).toISOString() : null]);
   else MEM.set(m.email, { ...(MEM.get(m.email) || {}), ...Object.fromEntries(Object.entries(m).filter(([, v]) => v != null)) });
 }

@@ -41,7 +41,7 @@ function readToken(kind, tok) {
 // and Stripe (a free trial or a paid membership started in the app, kept up to date by Stripe's webhook).
 let billingReady = false;
 export async function billingTable(sql) {
-  if (!billingReady) { await sql.query('CREATE TABLE IF NOT EXISTS billing_members (email text PRIMARY KEY, status text NOT NULL, customer text, subscription text, trial_end timestamptz, updated timestamptz DEFAULT now())'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS name text'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS trial_note timestamptz'); billingReady = true; }
+  if (!billingReady) { await sql.query('CREATE TABLE IF NOT EXISTS billing_members (email text PRIMARY KEY, status text NOT NULL, customer text, subscription text, trial_end timestamptz, updated timestamptz DEFAULT now())'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS name text'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS trial_note timestamptz'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS created timestamptz DEFAULT now()'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS source text'); await sql.query('ALTER TABLE billing_members ADD COLUMN IF NOT EXISTS optin boolean DEFAULT false'); billingReady = true; }
 }
 async function activeMember(email) {
   const sql = neon(dbUrl()); await billingTable(sql);
@@ -371,6 +371,25 @@ export async function memberFrom(req) {
   return '';
 }
 
+// Starts her free days (once per email) and emails her sign-in code. Used by the app's form and by the Stan hook.
+async function startFreeTrial(email, rawName, source, optin) {
+  const name = String(rawName || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60);
+  if (!email) return { status: 400, json: { error: 'email' } };
+  if (!process.env.RESEND_API_KEY || !process.env.SESSION_SECRET || !dbUrl()) return { status: 503, json: { error: 'email_unavailable' } };
+  try {
+    const sql = neon(dbUrl()); await billingTable(sql);
+    if (!(await isMember(email))) {
+      const r = await sql.query('SELECT status FROM billing_members WHERE email = $1', [email]);
+      if (r[0]) { if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]); return { status: 200, json: { ok: true, ended: true } }; }
+      await sql.query("INSERT INTO billing_members (email, status, trial_end, name, source, optin, created, updated) VALUES ($1, 'free_trial', now() + make_interval(days => $2::int), $3, $4, $5, now(), now()) ON CONFLICT (email) DO NOTHING", [email, FREE_DAYS(), name || null, source, !!optin]);
+    } else if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]);
+    const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
+    if (!sent) return { status: 503, json: { error: 'email_unavailable' } };
+    const t = await sql.query('SELECT trial_end, status FROM billing_members WHERE email = $1', [email]);
+    return { status: 200, json: { ok: true, trialEnd: t[0] && t[0].status === 'free_trial' ? new Date(t[0].trial_end).getTime() : 0 } };
+  } catch (e) { console.error('trial', e.message); return { status: 503, json: { error: 'email_unavailable' } }; }
+}
+
 export const config = { maxDuration: 60 };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
@@ -378,24 +397,31 @@ export default async function handler(req, res) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) { return res.status(400).json({ error: 'bad json' }); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ error: 'bad json' });
 
-  // 0. The free trial: name and email, no card. Her sign-in code arrives by email, the same as a member's.
-  if (body.task === 'trial') {
-    const email = normEmail(body.email), name = String(body.name || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60);
-    if (!email) return res.status(400).json({ error: 'email' });
-    if (!process.env.RESEND_API_KEY || !process.env.SESSION_SECRET || !dbUrl()) return res.status(503).json({ error: 'email_unavailable' });
-    if (await countUse('trial:' + ipOf(req)) > 8) return res.status(429).json({ error: 'too_many' });
+  // 0a. Stan → Zapier → here: a woman signed up for the free trial on Stan, so her free days start and her code is emailed.
+  //     Zapier's request carries the shared secret in X-Stan-Secret. Stan keeps her on April's email list.
+  if (body.task === 'stan_trial') {
+    const want = process.env.STAN_HOOK_SECRET || '';
+    if (!want || !safeEq(String((req.headers || {})['x-stan-secret'] || ''), want)) return res.status(401).json({ error: 'no' });
+    const r = await startFreeTrial(normEmail(body.email), body.name, 'stan', true);
+    return res.status(r.status).json(r.json);
+  }
+  // 0b. The owner's dashboard: sign-ups by day, where everyone stands, and the email list with opt-ins.
+  if (body.task === 'owner') {
+    const email = readToken('sess', (req.headers || {})['x-member-session']);
+    if (!email || !admins().includes(email)) return res.status(403).json({ error: 'owner only' });
+    if (!dbUrl()) return res.status(503).json({ error: 'no database' });
     try {
       const sql = neon(dbUrl()); await billingTable(sql);
-      if (!(await isMember(email))) {
-        const r = await sql.query('SELECT status FROM billing_members WHERE email = $1', [email]);
-        if (r[0]) return res.status(200).json({ ok: true, ended: true }); // one free trial per email: she goes to the paywall
-        await sql.query("INSERT INTO billing_members (email, status, trial_end, name, updated) VALUES ($1, 'free_trial', now() + make_interval(days => $2::int), $3, now()) ON CONFLICT (email) DO NOTHING", [email, FREE_DAYS(), name || null]);
-      }
-      const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
-      if (!sent) return res.status(503).json({ error: 'email_unavailable' });
-      const t = await sql.query('SELECT trial_end, status FROM billing_members WHERE email = $1', [email]);
-      return res.status(200).json({ ok: true, trialEnd: t[0] && t[0].status === 'free_trial' ? new Date(t[0].trial_end).getTime() : 0 });
-    } catch (e) { console.error('trial', e.message); return res.status(503).json({ error: 'email_unavailable' }); }
+      const people = await sql.query("SELECT email, coalesce(name,'') AS name, status, coalesce(source,'') AS source, coalesce(optin,false) AS optin, created, trial_end FROM billing_members ORDER BY created DESC NULLS LAST LIMIT 5000");
+      let stan = []; try { stan = await sql.query("SELECT email, status FROM lda_members WHERE lower(status) = 'active' LIMIT 5000"); } catch (e) { stan = []; }
+      return res.status(200).json({ ok: true, now: Date.now(), people: people.map(r => ({ ...r, created: r.created ? new Date(r.created).getTime() : 0, trial_end: r.trial_end ? new Date(r.trial_end).getTime() : 0 })), stanMembers: stan.length });
+    } catch (e) { console.error('owner', e.message); return res.status(503).json({ error: 'database' }); }
+  }
+  // 0. The free trial: name and email, no card. Her sign-in code arrives by email, the same as a member's.
+  if (body.task === 'trial') {
+    if (await countUse('trial:' + ipOf(req)) > 8) return res.status(429).json({ error: 'too_many' });
+    const r = await startFreeTrial(normEmail(body.email), body.name, 'app', body.optin === true);
+    return res.status(r.status).json(r.json);
   }
   // 1. She asks for a sign-in link.
   if (body.task === 'signin') {

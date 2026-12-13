@@ -8,7 +8,7 @@ def check(c, n):
     global passed, failed
     print(('ok    ' if c else 'FAIL  ') + n); passed += bool(c); failed += (not c)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block')
     # 1. A visitor starts free from a link: name and email only.
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); seen = []
     def ai(route, *_):
@@ -21,9 +21,9 @@ with sync_playwright() as p:
     t = pg.locator('.sheet .member .ttile')
     check(t.is_visible(), 'Start free opens the name-and-email form, no checkout page')
     check('card' in t.inner_text().lower() and 'no card' in t.inner_text().lower(), 'the form says no card is needed')
-    t.locator('.tname').fill('Maya'); t.locator('.temail').fill('maya@example.com'); t.locator('.tgo').click(); pg.wait_for_timeout(500)
+    t.locator('.tname').fill('Maya'); t.locator('.temail').fill('maya@example.com'); t.locator('.toptin').check(); t.locator('.tgo').click(); pg.wait_for_timeout(500)
     tr = [d for d in seen if d.get('task') == 'trial']
-    check(tr and tr[0].get('name') == 'Maya' and tr[0].get('email') == 'maya@example.com', 'she sends only her name and email')
+    check(tr and tr[0].get('name') == 'Maya' and tr[0].get('email') == 'maya@example.com' and tr[0].get('optin') is True, 'she sends only her name, email and her email opt-in')
     box = pg.locator('.sheet .member .mcodebox')
     check(box.is_visible() and 'Welcome, Maya' in pg.locator('.sheet .member .mtile .mtile-h').inner_text(), 'then the code box, welcoming her by name')
     pg.locator('.sheet .member .mpin').fill('123456'); pg.wait_for_timeout(700)
@@ -50,5 +50,29 @@ with sync_playwright() as p:
     pg.locator('#paywall .pwgo').click(); pg.wait_for_timeout(800)
     check(bills and bills[0].get('task') == 'checkout' and bills[0].get('email') == 'maya@example.com', 'Keep Feralina opens Stripe checkout with her email')
     check(errs == [], f'no page errors {errs}')
+    # 3. The owner's dashboard: today's sign-ups, where everyone stands, the list and the opted-in download.
+    import time
+    now = int(time.time() * 1000); D = 864e5
+    people = [{'email': 'a@x.com', 'name': 'Ana Ruiz', 'status': 'free_trial', 'source': 'stan', 'optin': True, 'created': now - 3600e3, 'trial_end': now + 13 * D},
+              {'email': 'b@x.com', 'name': 'Bea', 'status': 'free_trial', 'source': 'app', 'optin': False, 'created': now - 12 * D, 'trial_end': now + 2 * D},
+              {'email': 'c@x.com', 'name': 'Cara', 'status': 'active', 'source': 'stripe', 'optin': True, 'created': now - 20 * D, 'trial_end': 0},
+              {'email': 'd@x.com', 'name': 'Dee', 'status': 'free_trial', 'source': 'app', 'optin': True, 'created': now - 16 * D, 'trial_end': now - 2 * D}]
+    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/api/ai', lambda route, *_: route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'now': now, 'people': people, 'stanMembers': 3})) if json.loads(route.request.post_data or '{}').get('task') == 'owner' else route.continue_())
+    pg.goto(BASE + '/'); pg.evaluate("localStorage.setItem('feralina.dash.v2', JSON.stringify({memberOk:true,session:'s.x',memberEmail:'hello@aprilkensington.com',known:true,galaxyAsked:true}))")
+    pg.goto(BASE + '/?owner=1'); pg.wait_for_timeout(1200)
+    o = pg.locator('#owner')
+    txt = o.inner_text() if o.count() else ''
+    check(o.count() == 1 and 'new today' in txt and 'opted in' in txt.lower(), 'the owner dashboard opens with the day\'s numbers')
+    vals = pg.locator('#owner .owstats b').all_inner_texts()
+    check(vals[:6] == ['1', '2', '1', '1', '1', '3'], f'counts: new today, on trial, ending soon, paying, ended, opted in {vals}')
+    check(pg.locator('#owner tbody tr').count() == 4, 'everyone is in the list')
+    pg.locator('#owner .owf[data-f="Opted in"]').click(); pg.wait_for_timeout(200)
+    check(pg.locator('#owner tbody tr').count() == 3, 'the Opted in filter shows only women who said yes to emails')
+    with pg.expect_download() as dl: pg.locator('#owner .owopt').click()
+    body = open(dl.value.path()).read()
+    check(body.startswith('First Name,Last Name,Email') and 'a@x.com' in body and 'b@x.com' not in body, 'the Stan download has the right columns and only opted-in emails')
+    check(errs == [], f'no page errors {errs}')
+    pg.screenshot(path='/tmp/owner-dash.png', full_page=False)
     b.close()
 print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)
