@@ -163,6 +163,7 @@ textarea{min-height:200px;resize:vertical}
 <div class="bar"><div class="in2" id="bar"></div></div>
 
 <script src="/design/night-sky.js"></script>
+<script src="/design/year-board.js"></script>
 <script src="/design/vision-board.js"></script>
 <script src="/design/reveal.js"></script>
 <script>
@@ -218,8 +219,9 @@ const VB=window.FeralinaVision; let vbPick={};
 // Her vision board is the photos she shared. The etchings only stand in when she shared none.
 // Her year: from November she is designing the year ahead, so a Life Design made in December 2026 is her 2027
 function designYear(d){ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); }
-function yearBoard(srcs,year){ const im=srcs.slice(0,8), at=Math.min(4,Math.floor(im.length/2)); const cells=im.map(src=>`<img src="${src}" alt="">`); cells.splice(at,0,`<div class="yr" aria-label="${year}"><span>My year</span><b>${year}</b></div>`);
-  return `<div class="collage yearboard" aria-label="Your vision board for ${year}">${cells.join('')}</div>`; }
+function yearBoard(srcs,year){ return `<figure class="ybfig"><img id="ybimg" alt="Your ${year} vision board" width="1080" height="1350"></figure>`; }
+function boardOpts(){ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1); return {images:boardSrcs(),year:D.year||designYear(),name:D.name,words:tierList().filter(x=>x.closeness===5).map(x=>cap(x.name)).slice(0,4),quote:D.northStar||''}; }
+function fillBoard(){ const im=$('#ybimg'); if(im&&window.drawYearBoard) drawYearBoard(boardOpts()).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
 function boardSrcs(){ return (D.images||[]).concat((D.board||[]).map(k=>VB.src(k))); } // her own photos and screenshots first, then the pictures she chose here
 function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
@@ -521,26 +523,7 @@ async function makeCanvas(kind){
   return c;
 }
 // Her vision board as one picture: eight of her images around her year, on cream, ready for a fridge or a phone
-async function boardCanvas(){
-  const year=D.year||designYear(), W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
-  try{ await document.fonts.load('600 120px "Cormorant Garamond"'); }catch(e){}
-  x.fillStyle='#F6EFE6'; x.fillRect(0,0,W,H);
-  x.fillStyle='#8A3B36'; x.font='600 26px Inter, system-ui, sans-serif'; x.textAlign='center'; x.letterSpacing='6px';
-  x.fillText(((D.name?D.name+'’s ':'MY ')+year+' VISION BOARD').toUpperCase(),W/2,96); x.letterSpacing='0px';
-  const srcs=boardSrcs().slice(0,8), M=60, gap=18, cw=(W-2*M-2*gap)/3, ch=(H-170-M-2*gap)/3, at=Math.min(4,Math.floor(srcs.length/2));
-  const cells=srcs.slice(); cells.splice(at,0,'YEAR');
-  for(let i=0;i<cells.length&&i<9;i++){ const cx=M+(i%3)*(cw+gap), cy=150+Math.floor(i/3)*(ch+gap);
-    x.save(); x.beginPath(); x.roundRect(cx,cy,cw,ch,22); x.clip();
-    if(cells[i]==='YEAR'){ const g=x.createRadialGradient(cx+cw/2,cy+ch*.45,10,cx+cw/2,cy+ch/2,cw*.8); g.addColorStop(0,'#34496B'); g.addColorStop(1,'#18212F'); x.fillStyle=g; x.fillRect(cx,cy,cw,ch);
-      for(let k=0;k<90;k++){ x.fillStyle=k%5===0?'rgba(235,210,154,.8)':'rgba(255,247,236,.6)'; x.beginPath(); x.arc(cx+Math.random()*cw,cy+Math.random()*ch,Math.random()*1.4+.3,0,7); x.fill(); }
-      x.fillStyle='#D8B978'; x.font='600 20px Inter, system-ui, sans-serif'; x.letterSpacing='5px'; x.fillText('MY YEAR',cx+cw/2,cy+ch/2-46); x.letterSpacing='0px';
-      x.fillStyle='#F7E6E4'; x.font='600 104px "Cormorant Garamond", Georgia, serif'; x.fillText(String(year),cx+cw/2,cy+ch/2+42); }
-    else { const im=await new Promise(r=>{ const m=new Image(); m.onload=()=>r(m); m.onerror=()=>r(null); m.src=cells[i]; });
-      if(im){ const sc=Math.max(cw/im.naturalWidth,ch/im.naturalHeight), w=im.naturalWidth*sc, h=im.naturalHeight*sc; x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); } else { x.fillStyle='#E8DED2'; x.fillRect(cx,cy,cw,ch); } }
-    x.restore(); }
-  x.fillStyle='#5E564B'; x.font='italic 500 30px "Cormorant Garamond", Georgia, serif'; x.fillText(D.northStar?'“'+D.northStar+'”':'Your world does revolve around you.',W/2,H-40);
-  return c;
-}
+async function boardCanvas(){ return drawYearBoard(boardOpts()); } // the owner's vision board layout, shared with the app
 async function downloadBoard(){ const c=await boardCanvas(); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(D.year||designYear())+'-vision-board.png'; a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 async function download(kind){ const c=await makeCanvas(kind); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(kind==='lock'?'galaxy-lock-screen.png':'galaxy.png'); a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 
@@ -588,6 +571,7 @@ function render(){
   $('#screen').innerHTML=html; bar(b); wire(key);
   if(key==='sort'&&!D.focuses) loadFocuses();
   if(key==='result'&&!D.letter) loadLetter();
+  if(key==='result') fillBoard();
 }
 function wire(key){
   const next=$('#next'), skip=$('#skip');

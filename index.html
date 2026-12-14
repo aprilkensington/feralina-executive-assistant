@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="FERALINA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
   --page:#CAD6E6; --blush:#F7E6E4; --rose:#B8706A; --card:#FFFCF6; --paper:#EFE3D2; --paper-2:#E5D6BF;
@@ -48,6 +48,7 @@ button{cursor:pointer}
 #yearbox .yr,#vboard .yr{aspect-ratio:4/5;border-radius:14px;background:radial-gradient(circle at 50% 45%,#34496B,#18212F);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F7E6E4;position:relative;overflow:hidden}
 #yearbox .yr::before,#vboard .yr::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#FFF7EC,transparent),radial-gradient(1px 1px at 70% 20%,#EBD29A,transparent),radial-gradient(1.4px 1.4px at 80% 70%,#FFF7EC,transparent),radial-gradient(1px 1px at 35% 80%,#E4EAF6,transparent),radial-gradient(1px 1px at 55% 55%,#FFF7EC,transparent),radial-gradient(1px 1px at 12% 62%,#EBD29A,transparent)}
 #yearbox .yr span,#vboard .yr span{font:600 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#D8B978;position:relative}#yearbox .yr b,#vboard .yr b{font:600 34px/1.1 var(--serif);position:relative;margin-top:4px}
+#vboard .ybfig{margin:14px 0 4px}#vboard .ybfig img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 12px 30px rgba(60,40,25,.18);background:#EDE3D3;aspect-ratio:1080/1350}
 #yearbox .newyear{margin:16px 0 4px;text-align:center;border-top:3px solid var(--gold,#B08D57)}#yearbox .newyear .btn{background:#561611;color:#fff;border-color:#561611}#yearbox .nyh{font:600 26px/1.15 var(--serif);margin:4px 0 6px}#yearbox .wearrow{text-align:center;margin:10px 0 0}
 .shopcard{margin:16px 0 4px;background:#E5E8DF;border:1px solid #485131;border-radius:18px;overflow:hidden}
 .shophead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#485131;padding:10px 16px}
@@ -740,6 +741,7 @@ body.locked{overflow:hidden}
 .bucket .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
 </style>
 <script src="/design/night-sky.js"></script>
+<script src="/design/year-board.js"></script>
 </head>
 <body class="v-today">
 <div class="app">
@@ -1287,7 +1289,9 @@ body.locked{overflow:hidden}
   let VBMAP=null; function vbMap(){ if(VBMAP) return VBMAP; VBMAP={}; fetch('/design/vision-board/manifest.json').then(r=>r.ok?r.json():[]).then(m=>{ (m||[]).forEach(i=>{ if(i&&i.id&&i.path&&i.enabled!==false) VBMAP[i.id]='/design/vision-board/'+i.path; }); renderGalaxy(); }).catch(()=>{}); return VBMAP; } // her board's pictures as the current Heritage set
   function herBoard(){ const D0=store.get(DKEY)||{}, own=(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return own.concat(lib.length?lib:ids).slice(0,8); } // her own photos first, then her chosen pictures
   setTimeout(wearHerColor,0);
-  function yearBoardHTML(){ const im=herBoard(); if(!im.length) return ''; const y=G.year||designYear(), at=Math.min(4,Math.floor(im.length/2)); const cells=im.map(src=>`<img src="${esc(src)}" alt="" loading="lazy">`); cells.splice(at,0,`<div class="yr"><span>My year</span><b>${y}</b></div>`); return `<div class="yearboard" aria-label="Your vision board for ${y}">${cells.join('')}</div>`; }
+  function yearBoardHTML(){ return herBoard().length?`<figure class="ybfig"><img id="ybimg" alt="Your ${G.year||designYear()} vision board" width="1080" height="1350"></figure>`:''; }
+  function fillYearBoard(){ const im=$('#ybimg'); if(!im||!window.drawYearBoard) return; const key=JSON.stringify([herBoard(),G.year,G.northStar,(G.items||[]).length]); if(im.dataset.k===key) return; im.dataset.k=key;
+    drawYearBoard({images:herBoard(),year:G.year||designYear(),name:S.name,words:(G.items||[]).filter(x=>x.s==='stays').map(x=>x.t).slice(0,4),quote:G.northStar||''}).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
 
   if(S.movesDate!==iso(today)){ S.moves.filter(m=>m.d).forEach(m=>gone.add(m.t)); S.moves=S.moves.filter(m=>!m.d); S.movesDate=iso(today); }
   if(S.close&&typeof S.close==='object'){ S.closeness=Object.assign({},S.closeness||{},S.close); S.close=''; } // older saves kept closeness under the evening note's name
@@ -2288,7 +2292,7 @@ body.locked{overflow:hidden}
     gn.textContent=hasLD?'Closer to you means more of your time and heart.':''; gn.hidden=!hasLD;
     let vb=$('#vboard'); if(!vb){ vb=document.createElement('div'); vb.id='vboard'; gn.after(vb); }
     const goal=G.dream&&G.dream.incomeGoal;
-    const ybh=yearBoardHTML(); vb.innerHTML=(ybh?`<h2 class="sec" style="margin-top:22px">Your ${G.year||designYear()} vision board</h2>${ybh}`:'')+(goal?`<p class="ldkey" style="margin-top:12px">Income goal: <b>${esc(goal)}</b> a year${G.dream.money?` · ${esc(String(G.dream.money).replace(/\s*\(.*\)$/,''))}`:''}</p>`:'');
+    const ybh=yearBoardHTML(); vb.innerHTML=(ybh?`<h2 class="sec" style="margin-top:22px">Your ${G.year||designYear()} vision board</h2>${ybh}`:'')+(goal?`<p class="ldkey" style="margin-top:12px">Income goal: <b>${esc(goal)}</b> a year${G.dream.money?` · ${esc(String(G.dream.money).replace(/\s*\(.*\)$/,''))}`:''}</p>`:''); fillYearBoard();
     let lc=$('#ldcta'); if(!lc){ lc=document.createElement('div'); lc.id='ldcta'; gn.after(lc); }
     let why=$('#whycenter'); if(!why){ why=document.createElement('details'); why.id='whycenter'; why.className='card whyc'; lc.before(why);
       why.innerHTML=`<summary><span>Why you’re at the center</span><i aria-hidden="true">+</i></summary>

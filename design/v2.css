@@ -62,3 +62,4 @@ html.v2 .yearboard .yr span{font:600 10px/1 var(--sans);letter-spacing:.18em;tex
 html.v2 .yearboard .yr b{font:600 34px/1.1 'Cormorant Garamond',Georgia,serif;position:relative;margin-top:4px}
 html.v2 .newyear{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px;padding:18px;margin:10px 0 16px;text-align:center}
 html.v2 .wearin{display:flex;gap:10px;align-items:center;justify-content:center;font:15px/1.4 var(--sans);color:var(--soft);margin:14px 0 4px}html.v2 .wearin input{width:22px;height:22px;accent-color:#561611}
+html.v2 .ybfig{margin:18px -4px}html.v2 .ybfig img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 12px 30px rgba(60,40,25,.18);background:#EDE3D3;aspect-ratio:1080/1350}
