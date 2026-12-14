@@ -31,5 +31,24 @@ with sync_playwright() as p:
         check(not out.get('blank'), f'{mode}: not the "Quiet in there?" empty state')
         check(len(out.get('ideas', [])) == 0, f'{mode}: no "research" idea sent to her Galaxy')
         check(errs == [], f'{mode}: no page errors {errs}')
+    # "find me ..." for a product: never empty, an Amazon link and a web link, and it lands on the shopping list
+    P = "I asked for you to find it on Amazon - Life Extension NAD+ Cell Regenerator \u2014 NIAGEN\u00ae 300 mg"
+    EMPTY = {"note": "", "feeling": "none", "risk": False, "today": [], "tomorrow": [], "week": [], "month": [], "waiting": [], "ideas": [], "worries": [], "letgo": [], "meals": [], "shopping": [], "remember": [], "remind": [], "questions": [], "answers": []}
+    for mode in ['ai-empty', 'offline']:
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", MEMBER); pg.reload()
+        def h2(route, *_, mode=mode):
+            d = json.loads(route.request.post_data or '{}')
+            if d.get('task') != 'sort': return route.continue_()
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps(EMPTY)) if mode == 'ai-empty' else route.abort()
+        pg.route('**/api/ai', h2)
+        pg.fill('#yapq', P); pg.click('#yapqgo'); pg.wait_for_timeout(1500)
+        st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
+        hrefs = pg.locator('#yapqout a, #listwrap a').evaluate_all('a=>a.map(x=>x.href)')
+        check(not (st.get('yapOut') or {}).get('blank'), f'{mode}: find me is never empty')
+        check(any('amazon.com/s?k=Life%20Extension%20NAD' in u for u in hrefs) and any('google.com/search?q=Life%20Extension' in u for u in hrefs), f'{mode}: an Amazon link and a find-it-online link for the exact product')
+        check(any('NIAGEN' in x['t'] for x in st.get('list') or []), f'{mode}: it lands on the shopping list')
+        check(pg.locator('#listwrap .shophead').count() == 1 and pg.locator('#listwrap').is_visible(), f'{mode}: shopping list shows under the to-dos')
+        check(errs == [], f'{mode}: no page errors {errs}')
     b.close()
 print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)

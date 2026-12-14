@@ -40,6 +40,15 @@ html,body{margin:0}
 body{background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+.blank.slim{padding:10px 12px}.blank.slim .note{margin:0 0 8px;font-size:15px}
+.blank.slim .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px}.blank.slim .chips::-webkit-scrollbar{display:none}
+.blank.slim .chip{flex:0 0 auto;padding:8px 12px;font-size:14px;min-height:40px}
+.shopcard{margin:16px 0 4px;background:#E5E8DF;border:1px solid #485131;border-radius:18px;overflow:hidden}
+.shophead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#485131;padding:10px 16px}
+.shophead .sec{color:#FBF6EC;margin:0}#meta-shop{color:#E5E8DF;font-size:13px}
+#shoplist{padding:6px 14px 14px}.shopul .move{background:#FFFCF6}.shopul .links a{color:#485131}
+.shopempty{margin:8px 2px 4px;color:#485131;font-size:15px;line-height:1.4}
+.shopadd{margin-top:10px}.shopadd .btn{background:#485131;background-image:none;color:#FBF6EC}
 :focus-visible{outline:2px solid var(--moss);outline-offset:2px;border-radius:8px}
 .app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
 
@@ -775,7 +784,7 @@ body.locked{overflow:hidden}
         <input id="newmove" placeholder="Add to today" aria-label="Add a to-do" maxlength="120" autocomplete="off">
         <button class="btn" type="submit">Add</button>
       </form>
-      <div id="listwrap" hidden><h2 class="sec">Your list</h2><div id="shoplist"></div></div>
+      <section id="listwrap" class="shopcard" aria-labelledby="shoph"><div class="shophead"><h2 class="sec" id="shoph">Shopping list</h2><span id="meta-shop"></span></div><div id="shoplist"></div></section>
       </details>
 
       <details class="secbox" data-sec="coming"><summary class="sechead"><h2 class="sec">Coming up</h2><span class="secmeta" id="meta-coming"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-coming"></span></summary>
@@ -1040,7 +1049,7 @@ body.locked{overflow:hidden}
   const JOIN_URL='https://stan.store/aprilkensington/p/become-a-founding-member--6fpz9lb5';
   const TRIAL_ON=true; // 14 free days from name and email, then the paywall's Stripe checkout (false: the Stan page)
   const PRICE_LINE=TRIAL_ON?'14 days free with just your name and email. No card, nothing to cancel. Then $29 a month for our first 100 members, kept as long as you stay (then $39).':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
-  const LD_URL='/design/'; // included for her in the app; the $12 Stan page is for people who aren't clients
+  const LD_STAN='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; const ldIn=()=>(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now()); const ldUrl=()=>(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now())?'/design/':LD_STAN; // included for clients and trials; $12 on Stan for anyone else
   // Workout ideas by focus: free video searches, gentler on low days
   const MOVE_VIDEOS={
     mobility:{full:['20 minute full body mobility routine','hip and back mobility flow'],gentle:['10 minute gentle stretch before bed']},
@@ -1135,6 +1144,7 @@ body.locked{overflow:hidden}
   const ageWords=()=>S.age?(S.age==='60s+'?'for women over 60':`for women in their ${S.age}`):'for women';
   const wordCut=(x,n)=>{ x=String(x||'').trim(); if(x.length<=n) return x; const c=x.slice(0,n+1); const i=c.lastIndexOf(' '); return (i>8?c.slice(0,i):x.slice(0,n)).replace(/[\s,.;:-]+$/,''); };
   function localFind(t){
+    const pf=productFind(t); if(pf) return pf;
     const l=String(t||'').toLowerCase(), f=[], aw=ageWords();
     const meal=(l.match(/\b(breakfast|lunch|lunches|dinner|dinners|snack|snacks|meal prep|meals?)\b/)||[])[1];
     if(meal||/\b(protein|recipe|cook|cooking)\b/.test(l)){ const m=({lunches:'lunch',dinners:'dinner',snacks:'snack',meals:'meal'})[meal]||meal||'meal'; const base=/protein/.test(l)?`high protein ${m}`:`easy healthy ${m}`;
@@ -1150,6 +1160,15 @@ body.locked{overflow:hidden}
     if(/\b(doctor|dentist|vet|nail|hair|massage|facial|physio|book a|appointment)\b/.test(l)){ const k=(l.match(/\b(doctor|dentist|vet|nail salon|nails|hair salon|hair|massage|facial|physio)\b/)||['','appointment'])[1]; f.push({type:'place',label:`${k.replace(/^./,c=>c.toUpperCase())} near me`,q:`${k} near me`}); }
     return f.slice(0,2);
   }
+  // "find me", "I'm looking for", "I need to buy", "a friend told me about": the exact thing on Amazon, plus a web search for it
+  const FIND_RX=/\b(find me|find it|find this|find that|help me find|can you find|i'?m looking for|looking for|i need to buy|need to buy|want to buy|i want to purchase|want to purchase|need to purchase|need to order|where (?:can|do) i (?:buy|get|find)|friend (?:told|recommended|mentioned)|told me about|recommended me|on amazon)\b/i;
+  function productName(t){ let x=String(t||'').replace(/\s+/g,' ').trim();
+    const d=x.match(/\s[-–—:]\s(.{3,})$/); if(d&&FIND_RX.test(x.slice(0,d.index+1))) x=d[1];
+    else { const m=x.match(/\b(?:find me|help me find|can you find|find|i'?m looking for|looking for|need to buy|want to buy|want to purchase|need to purchase|need to order|where (?:can|do) i (?:buy|get|find)|told me about|recommended)\s+(.{3,})$/i); if(m) x=m[1]; }
+    x=x.replace(/\b(?:on|from|at) amazon\b/ig,'').replace(/^(?:it|this|that|me|for me)\b[\s,:-]*/i,'').replace(/^(?:a|an|the|some|this|that)\s+/i,'').replace(/\b(?:for me|please|thanks|thank you)\b/ig,'').replace(/[.?!]+$/,'').replace(/\s+/g,' ').trim();
+    return x.slice(0,90); }
+  function productFind(t){ if(!FIND_RX.test(String(t||''))) return null; const n=productName(t); if(n.length<3||/^(it|this|that|one|something)$/i.test(n)) return null;
+    return [{type:'amazon',label:'Find it on Amazon',q:n},{type:'read',label:'Find it online',q:n}]; }
   function cleanFind(arr){ return (Array.isArray(arr)?arr:[]).filter(x=>x&&LINK[x.type]&&x.q).slice(0,2).map(x=>({type:x.type,label:wordCut(x.label||LINK[x.type][1],32),q:String(x.q).slice(0,120)})); }
   const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}"${x.type==='tel'?'':' target="_blank" rel="noopener"'}>${esc(x.label)}</a>`).join('')}</div>`:'';
   // a number she told Feralina before turns "call the dentist" into a Call button
@@ -1160,7 +1179,7 @@ body.locked{overflow:hidden}
   const ASK_RX=/^(is there|are there|where (can|do|is|are|should)|what(?:'s| is| are) (a |the )?(best|good|nearest|closest)|any (good|recommendations?)|can you find|find me|recommend|who (can|does|sells))\b|\?\s*$/i;
   const STOP=new Set('a an the is are there that also has have in on at of for to and or with near me my any some can you find where what who does do i'.split(' '));
   function overlap(a,b){ const w=x=>new Set(x.replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(t=>t.length>2&&!STOP.has(t))); const A=w(a),B=w(b); let n=0; A.forEach(t=>{ if(B.has(t)) n++; }); return n; }
-  function askFind(q){ const words=String(q).toLowerCase().replace(/[?]/g,'').replace(/^(is there|are there|can you find|find me|where can i (find|get|go)|where is|where are|any good|what's the best|what is the best)\s+(an?|any|some|the)?\s*/,'').replace(/\b(that|which|who)\s+(also\s+)?(has|have|offers?)\b/g,'with').replace(/\b(in|around|near) the\b/g,'').replace(/\barea\b/g,'').replace(/\s+/g,' ').trim().slice(0,110);
+  function askFind(q){ const pf=/\b(park|cafe|café|coffee shop|restaurant|salon|spa|gym|studio|clinic|vet|school|bar|bakery|beach|trail|hotel|near)\b/i.test(q)?null:productFind(q); if(pf) return pf; const words=String(q).toLowerCase().replace(/[?]/g,'').replace(/^(is there|are there|can you find|find me|where can i (find|get|go)|where is|where are|any good|what's the best|what is the best)\s+(an?|any|some|the)?\s*/,'').replace(/\b(that|which|who)\s+(also\s+)?(has|have|offers?)\b/g,'with').replace(/\b(in|around|near) the\b/g,'').replace(/\barea\b/g,'').replace(/\s+/g,' ').trim().slice(0,110);
     const f=[]; if(/\b(park|cafe|café|coffee|shop|store|restaurant|salon|spa|gym|studio|clinic|vet|school|place|bar|bakery|market|beach|trail|hotel)\b/.test(words)) f.push({type:'place',label:'See them on a map',q:words});
     if(/\b(meet ?ups?|group|club|class|event|sunday|saturday|weekly|tonight)\b/.test(words)||!f.length) f.push({type:'read',label:/\b(meet ?ups?|group|club|event)\b/.test(words)?'Find meetups':'Look it up',q:words});
     return f.slice(0,2); }
@@ -1189,9 +1208,11 @@ body.locked{overflow:hidden}
     return h;
   }
   function listHTML(){
-    const L=S.list||[]; if(!L.length) return '';
-    return `<ul class="moves" style="margin-top:6px">${L.map((x,i)=>`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links"><a href="${esc(amz(x.q))}" target="_blank" rel="noopener">Amazon</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">\u00d7</button></li>`).join('')}</ul><div style="display:flex;gap:8px;margin-top:6px"><button class="chip" data-lclear type="button">Clear ticked</button></div>${AMZ_NOTE()}`;
+    const L=S.list||[];
+    const rows=L.length?`<ul class="moves shopul">${L.map((x,i)=>`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links"><a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a><a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>${L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''}${AMZ_NOTE()}`:`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here with links.</p>`;
+    return rows+`<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add to your shopping list" aria-label="Add to your shopping list" maxlength="90" autocomplete="off"><button class="btn" type="submit">Add</button></form>`;
   }
+
 
   /* ---------- Feelings check-in ---------- */
   const FEEL={
@@ -1548,7 +1569,7 @@ body.locked{overflow:hidden}
     const have=new Set(['today','tomorrow','week','month'].flatMap(k=>(o[k]||[]).map(x=>(x.t||'').toLowerCase().trim())));
     for(const x of (v.tasks||[])){ const key=String(x.t).toLowerCase().trim(); if(have.has(key)){ dup++; continue; }
       const k=['today','tomorrow','week','month'].includes(x.when)?x.when:'week'; o[k]=Array.isArray(o[k])?o[k]:[];
-      const it={t:x.t,why:x.why||'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',area:AK.includes(x.area)?x.area:'family',find:cleanFind(x.find),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,docSteps:(x.steps||[]).length>0,first:'',doc:src};
+      const it={t:x.t,why:x.why||'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',area:AK.includes(x.area)?x.area:'family',find:productFind(x.t)||(cleanFind(x.find).length?cleanFind(x.find):localFind(x.t)),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,docSteps:(x.steps||[]).length>0,first:'',doc:src};
       // due today or overdue: straight onto her moves, as a sort does
       if(k==='today'&&!(o.crisis&&!o.showAnyway)){ S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.t===it.t)) S.moves.push({t:it.t,d:false,f:it.find,steps:it.steps,first:''}); it.added=true; onToday++; }
       o[k].push(it); have.add(key); nt++; }
@@ -1986,7 +2007,7 @@ body.locked{overflow:hidden}
     } else pr.hidden=true;
     $('#feels').innerHTML=Object.entries(FEEL).map(([k,F])=>`<button class="chip" data-feel="${k}" aria-pressed="${S.feel===k}" type="button">${esc(F.l)}</button>`).join('');
     $('#feelcard').innerHTML=S.feel?feelHTML(S.feel):'';
-    $('#listwrap').hidden=!(S.list||[]).length; $('#shoplist').innerHTML=listHTML();
+    $('#listwrap').hidden=false; $('#shoplist').innerHTML=listHTML(); $('#meta-shop').textContent=(S.list||[]).filter(x=>!x.d).length?(S.list||[]).filter(x=>!x.d).length+' to buy':'';
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl>${RDISC}`;
     rollLater();
@@ -2107,7 +2128,7 @@ body.locked{overflow:hidden}
       out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
     }
     else if(o.blank){
-      const h=`<div class="blank"><p class="note" style="margin:0 0 8px">Quiet in there? Lucky. Or it’s hiding behind the dishes.</p><p>Tap one to start a sentence, then keep going.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}…</button>`).join('')}</div></div>`;
+      const h=`<div class="blank slim"><p class="note">Quiet in there? Tap one to start a sentence.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}…</button>`).join('')}</div></div>`;
       out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
     }
     else if(o.crisis&&!o.showAnyway){
@@ -2259,7 +2280,7 @@ body.locked{overflow:hidden}
         <li><b>Why you sit in the center.</b> Plans built around everyone else tend to leave you with the time that is left over. Starting from you makes it easier to see what to protect and what to put down.</li>
       </ul>
       <p class="whyclose">So you sit at the center. Everything else orbits you.</p>`; }
-    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">Your Life Design is included. Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${LD_URL}" style="text-decoration:none">Start my Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
+    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">${ldIn()?'Your Life Design is included.':'The Life Designer, $12.'} Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${ldUrl()}" style="text-decoration:none">Start my Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
     $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'Add your north star: one line about the life you want.';
     if($('#northedit').hidden) $('#northgo').textContent=G.northStar?'Edit':'Add it';
     if(document.activeElement!==$('#northin')) $('#northin').value=G.northStar||'';
@@ -2617,11 +2638,12 @@ body.locked{overflow:hidden}
     // what to remember comes first, so a number she just gave turns "call Dr Lee" into a Call button
     const memIn=Array.isArray(o.remember)?o.remember:[], remIn=Array.isArray(o.remind)?o.remind:localRemind(text); delete o.remember; delete o.remind;
     const learned=!crisis&&!resort&&!retry?learn(memIn):[];
-    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); return k==='worries'||k==='letgo'?f:withCall(x.t,f.length?f:localFind(x.t)); })()}));
+    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); if(k==='worries'||k==='letgo') return f; const pf=productFind(x.t); return withCall(x.t,pf&&!f.some(y=>y.type==='amazon')?pf:(f.length?f:localFind(x.t))); })()}));
     // "Add it to my calendar" is done, not a to-do: the event went into her appointments (with its calendar links).
     if(memIn.some(m=>m&&m.kind==='appointment'&&YMD_RX.test(m.date||''))) for(const k of BUCKETS) o[k]=o[k].filter(x=>!/\b(add|put|pop|block|schedule|save)\b.{0,60}\b(calendar|diary|calender)\b/i.test(x.t));
     o.answers=(Array.isArray(o.answers)?o.answers:[]).filter(x=>x&&x.q).slice(0,3).map(x=>{ const q=String(x.q).slice(0,200); const f=cleanFind(x.find); return {q,a:String(x.a||'').slice(0,400),find:f.length?f:askFind(q)}; });
     if(r.mode!=='ai'&&!o.answers.length) o.answers=localAnswers(text);
+    if(!BUCKETS.some(k=>o[k].length)&&!o.answers.length){ const pf=productFind(text); if(pf) o.answers=[{q:productName(text),a:'Here it is. If Amazon doesn\u2019t have it, Find it online shows where else to buy it.',find:pf}]; } // "find me..." never comes back empty
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
     if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!o.answers.length&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
@@ -2637,6 +2659,7 @@ body.locked{overflow:hidden}
     if(!crisis) addToday(o); // with the support card up, nothing is added until she asks for her sort
     if(!crisis&&!resort&&!retry) o.reminded=await setReminders(remIn);
     o.learned=learned; S.yapOut=o; S.answers={}; S.qtext={};
+    if(!crisis){ S.list=S.list||[]; const have=t=>S.list.some(y=>y.t.toLowerCase()===t.toLowerCase()); (o.shopping||[]).forEach(x=>{ if(x&&x.item&&!have(x.item)) S.list.push({t:x.item,q:x.q||x.item,d:false}); }); BUCKETS.forEach(k=>(o[k]||[]).forEach(x=>{ if(productFind(x.t)){ const n=productName(x.t); if(n.length>2&&!have(n)) S.list.push({t:n,q:n,d:false}); } })); (o.answers||[]).forEach(x=>{ if((x.find||[]).some(f=>f.type==='amazon')&&productFind(text)){ const n=(x.find.find(f=>f.type==='amazon')||{}).q; if(n&&!have(n)) S.list.push({t:n,q:n,d:false}); } }); o.listAdded=true; } // what she needs to buy goes straight onto her shopping list
     if(!resort&&!retry){ S.lastYap=text; S.yapHist=Array.isArray(S.yapHist)?S.yapHist:[]; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),k:iso(today),t:text.slice(0,2000)}); S.yapHist=S.yapHist.slice(0,150); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
     save(); restore(); renderModes(); renderYap(); renderToday(); renderAppts(); renderGalaxy();
@@ -2707,6 +2730,7 @@ body.locked{overflow:hidden}
     toast(`${fresh.length} sorted.`);
   };
 
+  document.addEventListener('submit',e=>{ if(e.target.id!=='addshop') return; e.preventDefault(); const v=$('#newshop').value.trim().slice(0,90); if(!v) return; S.list=S.list||[]; if(!S.list.some(y=>y.t.toLowerCase()===v.toLowerCase())) S.list.push({t:v,q:v,d:false}); save(); renderToday(); const n=$('#newshop'); if(n) n.focus(); });
   $('#addmove').onsubmit=e=>{ e.preventDefault(); const v=$('#newmove').value.trim(); if(!v) return; const tab=window.__todoTab||'today'; if(tab==='today') S.moves.push({t:v,d:false}); else moveTask(v,tab); $('#newmove').value=''; save(); renderToday(); };
   // Your to-dos: tabs, ticking and moving her later to-dos; the receipt and the one timing question under the yap box.
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tab],[data-totoday],[data-ldel],[data-askw],[data-askdate],[data-savewin]'); if(!t) return;
@@ -2948,8 +2972,8 @@ body.locked{overflow:hidden}
   function welcomeGalaxy(){
     if($('.sheet-bg')) return;
     const bg=sheetShell('Welcome',`<h2 class="greet" style="margin-top:14px">Welcome. <em>Your world does in fact revolve around you.</em></h2>
-      <p class="lede">Feralina works best when she knows your world. Start with your Life Design, included with Feralina: what lights you up, your ideal day, and what matters most. She builds your Galaxy from it.</p>
-      <a class="upl" href="${LD_URL}" style="width:100%;text-decoration:none">Start my Life Design</a>
+      <p class="lede">Feralina works best when she knows your world. Start with your Life Design${ldIn()?', included with Feralina':''}: what lights you up, your ideal day, and what matters most. She builds your Galaxy from it.</p>
+      <a class="upl" href="${ldUrl()}" style="width:100%;text-decoration:none">Start my Life Design</a>
       <label class="btn" for="gpdf2" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;cursor:pointer">Upload your Life Design PDF</label><input type="file" id="gpdf2" accept="application/pdf,.pdf" hidden>
       <button class="link" id="knowMe" type="button" style="display:block;margin:14px auto 0">Skip for now and let her get to know me here</button>
       <p class="fine" style="text-align:center">You can do your Life Design any time from the Galaxy tab.</p>`);
