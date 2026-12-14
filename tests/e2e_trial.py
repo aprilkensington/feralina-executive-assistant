@@ -1,5 +1,5 @@
 """No-card free trial and paywall, in the browser with the server answers stubbed. Run against the mock server.
-Start free: name and email only, then the sign-in code. Free days over (402): the paywall, data kept, Keep Feralina opens Stripe."""
+Welcome: one email box, then the sign-in code. Free days over (402): the paywall, data kept, Keep Feralina opens Stripe."""
 import json, sys
 from playwright.sync_api import sync_playwright
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8790').rstrip('/')
@@ -9,27 +9,43 @@ def check(c, n):
     print(('ok    ' if c else 'FAIL  ') + n); passed += bool(c); failed += (not c)
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block')
-    # 1. A visitor starts free from a link: name and email only.
+    # 1. From Stan's thank-you link, or a first visit: Welcome, and one email box. No sign-up form.
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); seen = []
     def ai(route, *_):
         d = json.loads(route.request.post_data or '{}'); seen.append(d)
-        if d.get('task') == 'trial': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'trialEnd': 4102444800000}))
+        if d.get('task') == 'signin': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'trialEnd': 4102444800000}))
         if d.get('task') == 'code': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'email': d['email'], 'session': 'sess.x'}))
         return route.continue_()
     pg.route('**/api/ai', ai)
     pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.goto(BASE + '/?start=trial'); pg.wait_for_timeout(900)
-    t = pg.locator('.sheet .member .ttile')
-    check(t.is_visible(), 'Start free opens the name-and-email form, no checkout page')
-    check('card' in t.inner_text().lower() and 'no card' in t.inner_text().lower(), 'the form says no card is needed')
-    t.locator('.tname').fill('Maya'); t.locator('.temail').fill('maya@example.com'); t.locator('.toptin').check(); t.locator('.tgo').click(); pg.wait_for_timeout(500)
-    tr = [d for d in seen if d.get('task') == 'trial']
-    check(tr and tr[0].get('name') == 'Maya' and tr[0].get('email') == 'maya@example.com' and tr[0].get('optin') is True, 'she sends only her name, email and her email opt-in')
-    box = pg.locator('.sheet .member .mcodebox')
-    check(box.is_visible() and 'Welcome, Maya' in pg.locator('.sheet .member .mtile .mtile-h').inner_text(), 'then the code box, welcoming her by name')
-    pg.locator('.sheet .member .mpin').fill('123456'); pg.wait_for_timeout(700)
+    w = pg.locator('.wsign')
+    check(w.is_visible() and 'Welcome.' in w.inner_text() and 'Enter your email to get your sign-in link.' in w.inner_text(), 'first thing she sees: Welcome, enter your email (owner, 2026-12-13)')
+    check(w.locator('input').count() == 2 and w.locator('.wemail').is_visible() and not w.locator('.wpin').is_visible(), 'one email box, nothing else to fill in')
+    check('no card' in w.inner_text().lower(), 'it says no card is needed')
+    w.locator('.wemail').fill('maya@example.com'); w.locator('.wsend').click(); pg.wait_for_timeout(500)
+    si = [d for d in seen if d.get('task') == 'signin']
+    check(si and si[0].get('email') == 'maya@example.com' and si[0].get('start') is True and set(si[0]) <= {'task', 'email', 'start', 'name'}, 'she sends only her email (a new email starts her free days)')
+    check(w.locator('.wpin').is_visible() and 'on its way' in w.inner_text(), 'then the code box')
+    w.locator('.wpin').fill('123456'); pg.wait_for_timeout(700)
     st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
-    check(st.get('memberOk') and st.get('trialEnd') == 4102444800000, 'the code signs her in and the app knows when her free days end')
+    check(st.get('memberOk') and st.get('trialEnd') == 4102444800000 and pg.locator('.wsign').count() == 0, 'the code signs her in and the app knows when her free days end')
     check(errs == [], f'no page errors {errs}')
+    pg.close()
+    # 1b. Look around first: the welcome steps aside and does not come back on its own; Start free brings it back.
+    pg = ctx.new_page(); pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(900)
+    check(pg.locator('.wsign').is_visible(), 'a first visit opens the welcome')
+    pg.locator('.wsign .wlook').click(); pg.reload(); pg.wait_for_timeout(900)
+    check(pg.locator('.wsign').count() == 0, 'after Look around first it stays out of her way')
+    pg.click('#joingo'); pg.wait_for_timeout(400)
+    check(pg.locator('.wsign').is_visible(), 'Start free opens the same welcome')
+    pg.close()
+    # 1c. An email whose free days are over goes straight to the paywall.
+    pg = ctx.new_page()
+    pg.route('**/api/ai', lambda route, *_: route.fulfill(status=200, content_type='application/json', body='{"ok":true,"ended":true}') if json.loads(route.request.post_data or '{}').get('task') == 'signin' else route.continue_())
+    pg.route('**/api/billing', lambda route, *_: route.fulfill(status=200, content_type='application/json', body='{}'))
+    pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(900)
+    pg.locator('.wsign .wemail').fill('done@example.com'); pg.locator('.wsign .wsend').click(); pg.wait_for_timeout(600)
+    check(pg.locator('#paywall').is_visible(), 'a used-up email sees the paywall')
     pg.close()
     # 2. Her free days are over: the server answers 402, the paywall shows, her lists stay.
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); bills = []

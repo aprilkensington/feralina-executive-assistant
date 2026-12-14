@@ -222,6 +222,10 @@ details.wait[open] summary::before{content:"− ";}
 .upl{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--oxblood);background:var(--oxblood);color:var(--cream);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
 .welcomeg .lede{margin:0 0 12px}
 
+.sheet-bg:has(.wsign){background:var(--page)}.sheet.wsign{max-width:none;height:100dvh;max-height:none;border-radius:0}.wsign .sheet-in{max-width:520px;margin:0 auto;padding-top:6dvh}
+.wsign header.paper{padding:calc(18px + var(--safe-t)) var(--pad) 10px;position:relative;border-radius:0}.wsign #sheetX{position:absolute;right:8px;top:8px;border:0;background:none;font-size:26px;width:44px;height:44px;color:var(--ink)}
+.wsign .greet{margin:18px 0 6px}.wsign .lede{margin:0 0 16px}.wsign .wemail,.wsign .wpin{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font:inherit;font-size:16px}
+.wsign .wsend{width:100%}.wsign .wcode .addrow .wpin{margin:0}.wsign .wfree{margin:14px 0 0;text-align:center}.wsign .wlook{display:block;margin:10px auto 0}
 /* Header option C (owner, 2026-12-13): the hare centred, FERALINA under it, nothing else */
 #fullhead{padding-bottom:10px}
 .brandlock{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -334,9 +338,6 @@ body.crisis-on .laugh{display:none!important}
 .whyc .whyclose{margin:14px 18px 18px;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--oxblood)}
 
 .mopen{width:100%;margin-top:12px;border-radius:999px;border:1px solid var(--umber);background:transparent;min-height:48px;font-weight:600}
-.ttile{margin-top:14px;background:#F1ECE3;border:1px solid #E4DACA;border-radius:18px;padding:18px 16px}
-.topt{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-soft);margin:2px 0 12px;line-height:1.4}.ttile .topt input{width:20px;min-height:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--oxblood,#561611)}
-.ttile input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;font:inherit;font-size:16px}
 .paywall{position:fixed;inset:0;z-index:200;background:rgba(43,39,34,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .pwcard{background:#FFFCF6;border-radius:24px;max-width:460px;width:100%;padding:26px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 18px 50px rgba(43,39,34,.28);max-height:92vh;overflow:auto}
 .pwcard h2{margin:6px 0 10px}.pwcard .btn{width:100%;margin-top:10px}
@@ -1007,7 +1008,7 @@ body.locked{overflow:hidden}
 {
   const KEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
   // Membership: set these to your live Stan Store product and price.
-  const JOIN_URL='https://stan.store/aprilkensington/p/feralina-life-designer--personal-assistant';
+  const JOIN_URL='https://stan.store/aprilkensington/p/become-a-founding-member--6fpz9lb5';
   const TRIAL_ON=true; // 14 free days from name and email, then the paywall's Stripe checkout (false: the Stan page)
   const PRICE_LINE=TRIAL_ON?'14 days free with just your name and email. No card, nothing to cancel. Then $29 a month for our first 100 members, kept as long as you stay (then $39).':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
   const LD_URL='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; // free Life Designer: Stan emails her private link
@@ -1314,15 +1315,6 @@ body.locked{overflow:hidden}
       <p class="price">${PRICE_LINE}</p>
       ${GUARANTEE_HTML()}
       <a class="btn solid big" id="joinBtn" target="_blank" rel="noopener">${TRIAL_ON?'Start 14 days free':'Join Feralina'}</a>
-      <div class="ttile" hidden>
-        <p class="mtile-h">Start your 14 free days</p>
-        <p class="fine" style="margin:0 0 12px">Just your name and email. No card, nothing to cancel.</p>
-        <input class="tname" type="text" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name">
-        <input class="temail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email">
-        <label class="topt"><input type="checkbox" class="toptin"> <span>Send me news about new Feralina features and offers</span></label>
-        <button class="btn solid tgo" type="button">Start my free days</button>
-        <p class="fine tnote" aria-live="polite"></p>
-      </div>
       <button class="btn mopen" type="button" aria-expanded="false">Already a member? Sign in</button>
       <div class="mtile" hidden>
         <p class="mtile-h">Welcome back.</p>
@@ -1338,20 +1330,6 @@ body.locked{overflow:hidden}
     </div>`;
   function wireOffer(root){
     const jb=root.querySelector('#joinBtn'); jb.href=JOIN_URL; if(TRIAL_ON) jb.onclick=e=>{ e.preventDefault(); startTrial(jb); };
-    const tg=root.querySelector('.tgo'); if(tg){ const tt=root.querySelector('.ttile'), tn=root.querySelector('.tnote');
-      const send=async()=>{ const name=root.querySelector('.tname').value.trim(), email=root.querySelector('.temail').value.trim();
-        if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ tn.textContent='Enter your email so I can send your way in.'; root.querySelector('.temail').focus(); return; }
-        if(tg.dataset.busy) return; tg.dataset.busy='1'; tn.textContent='Starting…'; let r=null, v={};
-        try{ r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'trial',name,email,optin:!!(root.querySelector('.toptin')||{}).checked})}); v=await r.json().catch(()=>({})); }catch(e){}
-        delete tg.dataset.busy;
-        if(r&&r.ok&&v.ended){ S.memberEmail=email; save(); tn.textContent=''; showPaywall(true); return; }
-        if(r&&r.ok){ S.memberEmail=email; S.trialEnd=+v.trialEnd||0; S.firstName=S.firstName||name; save();
-          tt.hidden=true; jb.hidden=true; const mo=root.querySelector('.mopen'), mt=root.querySelector('.mtile'); mt.hidden=false; mo.hidden=true;
-          root.querySelector('.memail').value=email; root.querySelector('.mtile .mtile-h').textContent=name?`Welcome, ${name}.`:'Welcome.';
-          root.querySelector('.mnote').textContent='Your 6-digit code is on its way. Check your inbox, and your spam folder too.';
-          const cb=root.querySelector('.mcodebox'); cb.hidden=false; root.querySelector('.msend').textContent='Send again'; setTimeout(()=>cb.querySelector('.mpin').focus(),50); return; }
-        tn.textContent=r&&r.status===429?'Too many tries from here. Try again later.':r&&r.status===503?"We couldn't send your code just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.'; };
-      tg.onclick=send; root.querySelector('.temail').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); send(); } }; }
     const mo=root.querySelector('.mopen'), mt=root.querySelector('.mtile');
     mo.onclick=()=>{ mt.hidden=false; mo.hidden=true; mo.setAttribute('aria-expanded','true'); const i=mt.querySelector('.memail'); if(i) setTimeout(()=>i.focus(),30); };
     root.querySelector('.msend').onclick=async()=>{
@@ -2312,7 +2290,7 @@ body.locked{overflow:hidden}
     t.blur(); openSheet();
   },true);
   function renderMember(){
-    $('#joinbar').hidden=isMember(); $('#joingo').onclick=openSheet;
+    $('#joinbar').hidden=isMember(); $('#joingo').onclick=()=>TRIAL_ON?startTrial():openSheet();
     const c=$('#memberCard');
     if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button> <button class="link" id="managemem" type="button">Manage my membership</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
@@ -2333,12 +2311,8 @@ body.locked{overflow:hidden}
   // Stripe sends her back to (the Home Screen app or Safari), this app signs her in as soon as she returns.
   async function billCall(task,extra){ try{ const r=await fetch('/api/billing',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); return {ok:r.ok,status:r.status,v:await r.json().catch(()=>({}))}; }catch(e){ return {ok:false,status:0,v:{}}; } }
   // Start free: her name and email only. The form sits in the membership card.
-  function startTrial(btn){
-    const own=btn&&btn.closest&&btn.closest('.member'); let c=own&&own.querySelector('.ttile');
-    if(!c){ openSheet(); c=document.querySelector('.sheet .member .ttile'); }
-    if(!c) return; c.hidden=false; const jb=c.closest('.member').querySelector('#joinBtn'); if(jb) jb.hidden=true;
-    const n=c.querySelector('.tname'); setTimeout(()=>{ (n.value?c.querySelector('.temail'):n).focus(); c.scrollIntoView({block:'center',behavior:'smooth'}); },60);
-  }
+  // Every "Start free" opens the one welcome: enter your email, get your sign-in link.
+  function startTrial(){ closeSheet(); setTimeout(welcomeSignin,30); }
   // Paid: from the paywall, Stripe's checkout takes her card for the monthly membership.
   async function startCheckout(btn){
     if(btn.dataset.busy) return; btn.dataset.busy='1'; const was=btn.textContent; btn.textContent='Opening secure checkout…';
@@ -2858,6 +2832,50 @@ body.locked{overflow:hidden}
     bg.innerHTML=`<div class="sheet welcomeg" role="dialog" aria-modal="true" aria-label="${esc(label)}"><header class="paper" style="padding:14px var(--pad) 14px"><div class="paper-row" style="align-items:center"><p class="tagline" style="margin:0">${TAGLINE}</p><button id="sheetX" aria-label="Close" style="border:0;background:none;font-size:26px;width:44px;height:44px">×</button></div></header><div class="sheet-in" id="wbody">${inner}</div></div>`;
     document.body.appendChild(bg); modalOpen(bg); return bg;
   }
+  // The first thing a visitor sees (and where Stan's thank-you link lands): Welcome, and one email box.
+  // A new email starts her 14 free days on the server; a member's email gets her sign-in code. One way in for everyone.
+  function welcomeSignin(){
+    if($('.sheet-bg')) return;
+    const bg=document.createElement('div'); bg.className='sheet-bg';
+    bg.innerHTML=`<div class="sheet welcomeg wsign" role="dialog" aria-modal="true" aria-label="Welcome"><header class="paper"><button id="sheetX" aria-label="Close">×</button><div class="brandlock"><img class="hare" src="hare-red.png" alt="" width="720" height="458"><p class="eatitle">FERALINA</p></div></header><div class="sheet-in">
+      <h2 class="greet">Welcome.</h2>
+      <p class="lede">Enter your email to get your sign-in link.</p>
+      <input class="wemail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email">
+      <button class="btn solid wsend" type="button">Send my link</button>
+      <p class="fine wnote" role="status" aria-live="polite"></p>
+      <div class="wcode" hidden>
+        <label class="fine" for="wpin">Type the 6-digit code from the email.</label>
+        <div class="addrow"><input class="wpin" id="wpin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="Sign-in code"><button class="btn solid wgo" type="button">Sign in</button></div>
+      </div>
+      <p class="fine wfree">New here? Your 14 free days start when you sign in. No card needed.</p>
+      <button class="link wlook" type="button">Look around first</button>
+    </div></div>`;
+    document.body.appendChild(bg); modalOpen(bg);
+    const em=bg.querySelector('.wemail'), note=bg.querySelector('.wnote'), send=bg.querySelector('.wsend'), pin=bg.querySelector('.wpin');
+    const leave=()=>{ S.welcomeSeen=true; save(); closeSheet(); };
+    bg.querySelector('#sheetX').onclick=leave;
+    bg.querySelector('.wlook').onclick=()=>{ leave(); if(!S.guestOnboard&&!S.known) setTimeout(onboard,60); }; // looking around: she still tells Feralina her name and focus
+    const ask=async()=>{ const email=em.value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ note.textContent='Enter your email so I can send your link.'; em.focus(); return; }
+      if(send.dataset.busy) return; send.dataset.busy='1'; note.textContent='Sending…'; let r=null, v={};
+      try{ r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'signin',email,start:true,name:S.name||''})}); v=await r.json().catch(()=>({})); }catch(e){}
+      delete send.dataset.busy;
+      if(r&&r.ok&&v.ended){ S.memberEmail=email; S.welcomeSeen=true; save(); closeSheet(); showPaywall(true); return; }
+      if(r&&r.ok){ S.memberEmail=email; if(v.trialEnd) S.trialEnd=+v.trialEnd; S.welcomeSeen=true; save();
+        note.textContent='Your link is on its way. Open it on this phone, or type the code below. Check your spam folder too.';
+        send.textContent='Send again'; send.classList.remove('solid'); bg.querySelector('.wcode').hidden=false; bg.querySelector('.wfree').hidden=true; setTimeout(()=>pin.focus(),50); return; }
+      note.textContent=r&&r.status===429?'Too many tries from here. Try again later.':r&&r.status===503?"We couldn't send your link just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.'; };
+    send.onclick=ask; em.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ask(); } };
+    const go=async()=>{ const code=pin.value.replace(/\D/g,'');
+      if(code.length!==6){ note.textContent='The code has 6 numbers.'; pin.focus(); return; }
+      note.textContent='Checking…'; let r=null, v=null;
+      try{ r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'code',email:em.value.trim(),code})}); v=r.ok?await r.json():null; }catch(e){}
+      if(v&&v.session){ signedIn(v); return; }
+      note.textContent=r&&r.status===429?'Too many tries. Ask for a new code in a few minutes.':'That code didn\u2019t work. Check it, or tap Send again for a fresh one.'; };
+    bg.querySelector('.wgo').onclick=go; pin.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
+    pin.oninput=e=>{ if(e.target.value.replace(/\D/g,'').length===6) go(); };
+    setTimeout(()=>em.focus(),60);
+  }
   function welcomeGalaxy(){
     if($('.sheet-bg')) return;
     const bg=sheetShell('Welcome',`<h2 class="greet" style="margin-top:14px">Welcome. <em>Your world does in fact revolve around you.</em></h2>
@@ -3039,7 +3057,8 @@ body.locked{overflow:hidden}
   renderAll();
   syncCal(false); syncGmail(); initReminders(); dueCheck(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); dueCheck(); if(!$('section[data-view=inbox]').hidden) syncMail(false); } });
   if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
-  if(G.source!=='life-design'&&!S.galaxyAsked&&!/[?&]joined=/.test(location.search)&&!S.pendingCheckout) setTimeout(welcomeGalaxy,400); // straight back from checkout: setup comes first
+  if(!isMember()&&!S.welcomeSeen&&!/[?&](joined|signin|keep|owner)=/.test(location.search)&&!S.pendingCheckout&&!S.paywall) setTimeout(welcomeSignin,400);
+  else if(isMember()&&G.source!=='life-design'&&!S.galaxyAsked&&!/[?&]joined=/.test(location.search)&&!S.pendingCheckout) setTimeout(welcomeGalaxy,400); // straight back from checkout: setup comes first
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);
   else setTimeout(memberSetup,400);
 }

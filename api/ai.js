@@ -404,7 +404,12 @@ async function startFreeTrial(email, rawName, source, optin) {
       if (r[0]) { if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]); return { status: 200, json: { ok: true, ended: true } }; }
       const ins = await sql.query("INSERT INTO billing_members (email, status, trial_end, name, source, optin, created, updated) VALUES ($1, 'free_trial', now() + make_interval(days => $2::int), $3, $4, $5, now(), now()) ON CONFLICT (email) DO NOTHING RETURNING email", [email, FREE_DAYS(), name || null, source, !!optin]);
       isNew = ins.length > 0;
-    } else if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]);
+    } else {
+      // She signed in on the app first and Stan's sign-up arrives a few minutes later: mark her as from Stan, no second email.
+      if (source === 'stan') { const c = await sql.query("SELECT 1 FROM billing_members WHERE email = $1 AND status = 'free_trial' AND created > now() - interval '3 hours'", [email]);
+        if (c.length) { await sql.query("UPDATE billing_members SET source = 'stan', optin = true, name = coalesce(name, $2) WHERE email = $1", [email, name || null]); return { status: 200, json: { ok: true, quiet: true } }; } }
+      if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]);
+    }
     const sent = isNew
       ? await sendWelcome(email, name, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, WELCOME_HOURS * 3600e3))}`, codeFor(email, slotNow()))
       : await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
@@ -452,6 +457,12 @@ export default async function handler(req, res) {
     const email = normEmail(body.email);
     if (!email) return res.status(400).json({ error: 'email' });
     if (!process.env.RESEND_API_KEY || !process.env.SESSION_SECRET) return res.status(503).json({ error: 'email_unavailable' });
+    // From the welcome screen (start: true) one email box serves everyone: a new email starts her 14 free days.
+    if (body.start === true && !(await isMember(email))) {
+      if (await countUse('trial:' + ipOf(req)) > 8) return res.status(429).json({ error: 'too_many' });
+      const r = await startFreeTrial(email, body.name, 'app', false);
+      return res.status(r.status).json(r.json);
+    }
     if (await isMember(email)) {
       const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
       if (!sent) return res.status(503).json({ error: 'email_unavailable' });

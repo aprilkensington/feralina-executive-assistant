@@ -38,6 +38,7 @@ def open_ea(ctx, state=None, galaxy=None):
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(BASE + '/')
     if state is not None and 'secOpen' not in state: state = {**state, 'secOpen': {'all': True}}  # every Today drawer open, so tests can reach them
+    state = state if (state is not None and 'welcomeSeen' in state) else {**(state or {}), 'welcomeSeen': True}  # past the first-visit welcome unless a test asks for it
     pg.evaluate("""([s,g])=>{localStorage.clear(); if(s) localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); if(g) localStorage.setItem('feralina.galaxy.v1',JSON.stringify(g));}""", [state, galaxy])
     pg.reload(); fonts(pg)
     return pg
@@ -70,14 +71,15 @@ with sync_playwright() as p:
     pg = open_ea(ctx, {'galaxyAsked': True})
     check(pg.locator('#joinbar').is_visible(), 'non-member sees the join bar')
     pg.click('#joingo'); pg.wait_for_timeout(300)
-    t = pg.evaluate("()=>document.body.innerText")
+    check(pg.locator('.wsign .wemail').is_visible(), 'Start free opens the one email box (owner, 2026-12-13)')
+    pg.locator('.wsign #sheetX').click(); view(pg, 'me'); pg.wait_for_timeout(200)
+    t = pg.inner_text('#memberCard')
     check(not re.search(r'trial|3 days|3-day|free for', t, re.I), 'EA offer has no trial wording')
     check(GUARANTEE in t, 'EA offer shows the guarantee wording')
-    check(pg.locator('.sheet a[href="/legal/refund.html"]').count() == 1 and pg.locator('.sheet a[href="/legal/privacy.html"]').count() == 1, 'EA offer links Refund policy and Privacy policy')
+    check(pg.locator('#memberCard a[href="/legal/refund.html"]').count() == 1 and pg.locator('#memberCard a[href="/legal/privacy.html"]').count() == 1, 'EA offer links Refund policy and Privacy policy')
     check('$29 a month' in t and 'first 100' in t, 'EA offer shows the founding member price')
-    check(pg.locator('.sheet .mcode, .sheet .mcheck').count() == 0 and pg.locator('.sheet .mcodebox').is_hidden(), 'no backup member code entry; the sign-in code box only appears after she asks for one')
-    pg.locator('.sheet').screenshot(path=f'{SHOTS}/offer-sheet.png')
-    pg.click('#sheetX'); view(pg, 'me')
+    check(pg.locator('#memberCard .mcode, #memberCard .mcheck').count() == 0 and pg.locator('#memberCard .mcodebox').is_hidden(), 'no backup member code entry; the sign-in code box only appears after she asks for one')
+    pg.locator('#memberCard').screenshot(path=f'{SHOTS}/offer-sheet.png')
     t = main_text(pg)
     check(not re.search(r'trial|3 days|3-day', t, re.I), 'EA You tab has no trial wording')
     # sign-in error shows the honest message (the mock server sends mail; force a 503 here)
@@ -523,7 +525,7 @@ with sync_playwright() as p:
     pg.close()
     pg = ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); fonts(pg)
-    pg.wait_for_selector('.sheet #knowMe', timeout=4000); pg.click('.sheet #knowMe'); pg.wait_for_timeout(200)
+    pg.wait_for_selector('.wsign .wlook', timeout=4000); pg.click('.wsign .wlook'); pg.wait_for_selector('.sheet #knext', timeout=4000); pg.wait_for_timeout(200)
     seen = []
     for _ in range(6):
         seen.append(pg.inner_text('.sheet h2'))
@@ -546,7 +548,7 @@ with sync_playwright() as p:
 
     # B8. Accessibility: focus trap, inert, scroll lock, Escape, focus return; colours and targets.
     pg = open_ea(ctx, {'galaxyAsked': True})
-    pg.focus('#joingo'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet #joinBtn', timeout=3000); pg.wait_for_timeout(100)
+    pg.focus('#joingo'); pg.keyboard.press('Enter'); pg.wait_for_selector('.sheet .wemail', timeout=3000); pg.wait_for_timeout(100)
     check(pg.evaluate("document.querySelector('.app').inert") and pg.evaluate("getComputedStyle(document.body).overflow") == 'hidden', 'sheet: app behind is inert and the page is locked')
     inside = True
     for k in ['Tab'] * 14 + ['Shift+Tab'] * 5:
@@ -660,7 +662,7 @@ with sync_playwright() as p:
     view(pg, 'today')
     check(pg.locator('#yaplist details').count() == 0 and pg.locator('[data-view="today"] details[data-sec="list"]').is_visible(), 'Today: the list is back in place')
     check(pg.get_attribute('#yapq', 'placeholder') == 'Drop in any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
-    pg.click('#joingo'); t = pg.inner_text('.sheet')
+    view(pg, 'me'); t = pg.inner_text('#memberCard')
     check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
     pg = open_ea(ctx, MEMBER); t = main_text(pg)
@@ -687,7 +689,7 @@ with sync_playwright() as p:
     ld(15, tiers={'f0': 1, 'f1': 1, 'f2': 1}); check(pg.locator('#bar #next').is_enabled(), 'LD: top three opens the result')
     ld(16, tiers={'f0': 1, 'f1': 1, 'f2': 1}, letter={'paras': ['Ana, read this slowly.', 'Your morning pilates matters.'], 'seal': ''}, northStar='A soft life.', products=[{'phrase': 'a reformer mat', 'query': 'pilates mat'}])
     t = pg.inner_text('#screen')
-    check(pg.locator('.invite a.btn').count() == 1 and 'Join Feralina' in pg.inner_text('.invite a.btn') and pg.locator('.invite a[href="/#signin"]').inner_text() == 'Already a member? Sign in', 'LD: one call to action and a sign-in link')
+    check(pg.locator('.invite a.btn').count() == 1 and 'Start 14 days free' in pg.inner_text('.invite a.btn') and 'become-a-founding-member' in pg.get_attribute('.invite a.btn', 'href') and pg.locator('.invite a[href="/#signin"]').inner_text() == 'Already a member? Sign in', 'LD: one call to action and a sign-in link')
     check('Open my Assistant' not in t and 'Brain dump' not in t, 'LD: no second CTA')
     check(pg.locator('.letter a').count() == 0 and pg.locator('.prods a[href*="amazon.com"]').count() == 1 and AMZ in pg.inner_text('.prods'), 'LD: products listed under the letter with the disclosure')
     check(t.count('revolve around you') <= 1, 'LD: the letter does not repeat the headline')

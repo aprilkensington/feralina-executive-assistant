@@ -16,9 +16,11 @@ function db(q, p) {
   if (q.includes('FROM lda_members') && q.includes('UNION ALL')) return out(live(members.get(p[0])) ? [{ '?column?': 1 }] : [], ['?column?']);
   if (q.startsWith('SELECT status FROM billing_members')) { const m = members.get(p[0]); return out(m ? [{ status: m.status }] : [], ['status']); }
   if (q.startsWith('UPDATE billing_members SET optin')) { const m = members.get(p[0]); if (m) m.optin = true; return out([], []); }
-  if (q.startsWith('INSERT INTO billing_members')) { if (members.has(p[0])) return out([], ['email']); members.set(p[0], { status: 'free_trial', trial_end: now() + p[1] * 864e5, name: p[2], source: p[3], optin: p[4] }); return out([{ email: p[0] }], ['email']); }
+  if (q.startsWith('INSERT INTO billing_members')) { if (members.has(p[0])) return out([], ['email']); members.set(p[0], { status: 'free_trial', trial_end: now() + p[1] * 864e5, name: p[2], source: p[3], optin: p[4], created: now() }); return out([{ email: p[0] }], ['email']); }
   if (q.startsWith('SELECT trial_end, status')) { const m = members.get(p[0]); return out(m ? [{ trial_end: new Date(m.trial_end).toISOString(), status: m.status }] : [], ['trial_end', 'status']); }
   if (q.startsWith('SELECT status, trial_end')) { const m = members.get(p[0]); return out(m ? [{ status: m.status, trial_end: new Date(m.trial_end).toISOString() }] : [], ['status', 'trial_end']); }
+  if (q.startsWith("SELECT 1 FROM billing_members WHERE email = $1 AND status = 'free_trial' AND created")) { const m = members.get(p[0]); return out(m && m.status === 'free_trial' && now() - m.created < 3 * 3600e3 ? [{ '?column?': 1 }] : [], ['?column?']); }
+  if (q.startsWith("UPDATE billing_members SET source = 'stan'")) { const m = members.get(p[0]); if (m) { m.source = 'stan'; m.optin = true; m.name = m.name || p[1]; } return out([], []); }
   throw new Error('unexpected query: ' + q.slice(0, 80));
 }
 global.fetch = async (url, opts = {}) => {
@@ -50,7 +52,7 @@ ok(!/[—!]/.test(w.html.replace(/<!--[\s\S]*?-->/g, '')), 'welcome email: no em
 // Zapier retries, or she signs up twice: no second trial, just a fresh sign-in code.
 mails = [];
 r = await call({ task: 'stan_trial', name: 'Cara', email: 'cara@example.com' }, { 'x-stan-secret': 'stan-test-secret' });
-ok(r.status === 200 && members.size === 1 && mails.length === 1 && /Your Feralina code/.test(mails[0].subject), 'a repeat sends a normal sign-in code, not a second trial');
+ok(r.status === 200 && members.size === 1 && mails.length === 0, 'a Zapier retry soon after: no second trial and no second email');
 
 // The app's own form.
 mails = [];
@@ -66,6 +68,19 @@ r = await call({ task: 'trial', name: 'Ana', email: 'ana@example.com' });
 ok(r.status === 200 && r.json.ended === true && mails.length === 0, 'after her free days, the form does not start them again');
 r = await call({ task: 'stan_trial', name: 'Ana', email: 'ana@example.com' }, { 'x-stan-secret': 'stan-test-secret' });
 ok(r.status === 200 && r.json.ended === true && String(members.get('ana@example.com').optin) === 'true', 'a later Stan sign-up only adds her opt-in');
+
+// One email box on the welcome screen: a new email starts her free days.
+mails = [];
+r = await call({ task: 'signin', email: 'lu@example.com', start: true });
+ok(r.status === 200 && members.get('lu@example.com')?.status === 'free_trial' && members.get('lu@example.com').source === 'app' && /Welcome/.test(mails[0].subject), 'welcome box: a new email starts the trial and gets the welcome');
+mails = [];
+r = await call({ task: 'signin', email: 'nobody@example.com' });
+ok(r.status === 200 && !members.has('nobody@example.com') && mails.length === 0, 'the plain member sign-in never starts a trial or says who is a member');
+// She signed in on the app straight from Stan's thank-you page, then Zapier delivers her Stan sign-up.
+mails = [];
+r = await call({ task: 'stan_trial', name: 'Lu', email: 'lu@example.com' }, { 'x-stan-secret': 'stan-test-secret' });
+const lu = members.get('lu@example.com');
+ok(r.status === 200 && mails.length === 0 && lu.source === 'stan' && String(lu.optin) === 'true' && lu.name === 'Lu', 'Stan arriving after she signed in: marked as Stan, on the list, no second email');
 
 // Too many tries from one address are slowed down.
 let last;
