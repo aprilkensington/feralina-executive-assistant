@@ -222,23 +222,36 @@ details.wait[open] summary::before{content:"− ";}
 .upl{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--oxblood);background:var(--oxblood);color:var(--cream);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
 .welcomeg .lede{margin:0 0 12px}
 
-/* Landing (owner, 2026-12-13): heritage ticking stripes, the embossed scalloped oval card, sign-in inside, sign-up below */
-.sheet-bg.landbg{background:#F8F2E9;align-items:stretch}
-.landbg::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#CAD6E6 0 30px,#C2CFE1 30px 31px,#F8F2E9 31px 61px,#C2CFE1 61px 62px)}
+/* Landing (owner, 2026-12-13): deep green velvet cover with the hare and FERALINA embossed tone-on-tone in a cartouche; a heavyweight die-cut card below */
+.sheet-bg.landbg{--vtone:#7E8A58;align-items:stretch;background:radial-gradient(120% 70% at 30% 16%,rgba(255,255,240,.13),rgba(255,255,240,0) 55%),radial-gradient(140% 90% at 70% 112%,rgba(0,0,0,.42),rgba(0,0,0,0) 60%),url(velvet-green.webp) center/300px #3A4628}
 .sheet.landing{position:relative;background:transparent;max-width:none;height:100dvh;max-height:none;border-radius:0;box-shadow:none;padding:0;overflow:auto}
-.landin{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + var(--safe-t)) 16px calc(20px + var(--safe-b));box-sizing:border-box}
-.lframe{position:relative;width:min(92vw,400px);aspect-ratio:400/560}
-.lfsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.lin{position:absolute;inset:15% 21% 13%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.lin .hare{width:64px;margin:0}.lin .eatitle{margin:6px 0 0}
-.lq{font-family:var(--serif);font-style:italic;font-weight:500;font-size:22px;color:var(--oxblood);margin:14px 0 4px;line-height:1.15}
-.lsub{text-wrap:balance;font-size:14px;color:var(--ink-soft);margin:0 0 12px;line-height:1.35}
-.lin .wemail,.lin .wpin{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;background:#fff;border:1px solid #DCCFBC;border-radius:12px;padding:11px 14px;min-height:46px;font:inherit;font-size:16px;text-align:center}
-.lin .wsend{width:100%}.lin .wcode{width:100%}.lin .wcode .addrow{gap:8px}.lin .wcode .wpin{margin:0}
-.lin .wnote{text-wrap:balance;margin:10px 0 0;font-size:13px;line-height:1.4}.lin .wnote .link{font-size:13px}
-.lnew{position:relative;margin-top:18px;background:#FFFCF6;border:1px solid #E4DACA;border-radius:22px;padding:14px 22px 12px;text-align:center;width:min(92vw,400px);box-sizing:border-box;box-shadow:0 4px 14px -8px rgba(43,58,82,.35)}
-.lnew .lq{margin:0 0 10px;font-size:21px}.lnew .lsign{width:100%;text-decoration:none;display:flex;justify-content:center}.lnew .fine{margin:8px 0 0}
-.landing .wlook{position:relative;display:block;margin:14px auto 0;background:#FFFCF6;border-radius:999px;padding:6px 14px}
+.landin{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + var(--safe-t)) 16px calc(18px + var(--safe-b));box-sizing:border-box}
+.vcover{position:relative;width:min(64vw,270px);aspect-ratio:300/370;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.vcart{position:absolute;inset:0;width:100%;height:100%}
+.vhare{position:relative;width:48%;aspect-ratio:720/458}
+.vhare i{position:absolute;inset:0;-webkit-mask:url(hare-red.png) center/contain no-repeat;mask:url(hare-red.png) center/contain no-repeat}
+.vhare .sh{background:rgba(0,0,0,.55);transform:translate(1.2px,1.6px);filter:blur(.6px)}.vhare .hi{background:rgba(255,255,235,.5);transform:translate(-.8px,-1px)}.vhare .fi{background:var(--vtone)}
+.vword{position:relative;width:86%;height:auto;margin:10px 0 0;overflow:visible}.vword text{font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.42em}
+.lcwrap{margin-top:22px;width:min(92vw,380px);filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+.lcard{--n:22px;position:relative;padding:30px 32px 26px;text-align:center;box-sizing:border-box;background:#FBF6EC;
+ -webkit-mask:radial-gradient(circle var(--n) at 0 0,#0000 98%,#000) top left/51% 51% no-repeat,radial-gradient(circle var(--n) at 100% 0,#0000 98%,#000) top right/51% 51% no-repeat,radial-gradient(circle var(--n) at 0 100%,#0000 98%,#000) bottom left/51% 51% no-repeat,radial-gradient(circle var(--n) at 100% 100%,#0000 98%,#000) bottom right/51% 51% no-repeat;
+ mask:radial-gradient(circle var(--n) at 0 0,#0000 98%,#000) top left/51% 51% no-repeat,radial-gradient(circle var(--n) at 100% 0,#0000 98%,#000) top right/51% 51% no-repeat,radial-gradient(circle var(--n) at 0 100%,#0000 98%,#000) bottom left/51% 51% no-repeat,radial-gradient(circle var(--n) at 100% 100%,#0000 98%,#000) bottom right/51% 51% no-repeat}
+.lcard::before{content:'';position:absolute;inset:9px;border:1px solid rgba(176,141,87,.55);
+ -webkit-mask:radial-gradient(circle 15px at 0 0,#0000 98%,#000) top left/51% 51% no-repeat,radial-gradient(circle 15px at 100% 0,#0000 98%,#000) top right/51% 51% no-repeat,radial-gradient(circle 15px at 0 100%,#0000 98%,#000) bottom left/51% 51% no-repeat,radial-gradient(circle 15px at 100% 100%,#0000 98%,#000) bottom right/51% 51% no-repeat;
+ mask:radial-gradient(circle 15px at 0 0,#0000 98%,#000) top left/51% 51% no-repeat,radial-gradient(circle 15px at 100% 0,#0000 98%,#000) top right/51% 51% no-repeat,radial-gradient(circle 15px at 0 100%,#0000 98%,#000) bottom left/51% 51% no-repeat,radial-gradient(circle 15px at 100% 100%,#0000 98%,#000) bottom right/51% 51% no-repeat;pointer-events:none}
+.lcard>*{position:relative}
+.lch{font-family:var(--serif);font-weight:600;font-size:29px;margin:0 0 14px;color:#2B2722;line-height:1.1}
+.lseg{display:flex;gap:8px;margin:0 0 14px}
+.lseg button{flex:1;font:inherit;font-size:15px;min-height:44px;border-radius:999px;border:1px solid #CDBFA9;background:transparent;color:#2B2722}
+.lseg button[aria-pressed=true]{background:var(--oxblood);border-color:var(--oxblood);color:#FBF6EC}
+.lsub{text-wrap:balance;font-size:14px;color:var(--ink-soft);margin:0 0 10px;line-height:1.35}
+.lcard .wemail,.lcard .wpin{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;background:#fff;border:1px solid #DCCFBC;border-radius:12px;padding:11px 14px;min-height:46px;font:inherit;font-size:16px;text-align:center}
+.lcard .wsend,.lcard .lsign{width:100%}.lcard .lsign{display:flex;justify-content:center;text-decoration:none}.lcard .wcode .addrow{gap:8px}.lcard .wcode .wpin{margin:0}
+.lcard .wnote{text-wrap:balance;margin:10px 0 0;font-size:13px;line-height:1.4}.lcard .wnote:empty{display:none}
+.lq{font-family:var(--serif);font-style:italic;font-weight:500;font-size:21px;color:var(--oxblood);margin:2px 0 12px;line-height:1.2;text-wrap:balance}
+.lhire .fine{margin:8px 0 0}
+.pwperk{background:#F4EEE3;border:1px solid #E4DACA;border-radius:16px;padding:12px 14px;margin:6px 0 12px;text-align:left}.pwph{margin:0 0 6px;font-family:var(--serif);font-weight:600;font-size:18px;color:var(--oxblood);line-height:1.2}.pwph span{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--ink-soft)}.pwperk ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
+.landing .wlook{display:block;margin:16px auto 0;color:#F3ECDD;opacity:.9}
 /* Header option C (owner, 2026-12-13): the hare centred, FERALINA under it, nothing else */
 #fullhead{padding-bottom:10px}
 .brandlock{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -2342,9 +2355,11 @@ body.locked{overflow:hidden}
       <h2 id="pwh">Keep Feralina?</h2>
       <p>${fromStart?'You\u2019ve already had your free days with this email.':'We hope she made your days lighter.'} Everything you added is safe, right here, waiting for you.</p>
       <p class="price">$29 a month for our first 100 members, kept as long as you stay. Cancel anytime.</p>
+      <div class="pwperk"><p class="pwph">Keep her now and your Life Designer is included <span>(a $12 value)</span></p>
+        <ul><li>Find what lights you up and what matters most</li><li>A personal letter Feralina writes for you</li><li>Your Galaxy, so she plans your days around what you love</li><li>A keepsake to come back to all year</li></ul></div>
       ${GUARANTEE_HTML()}
       <button class="btn solid big pwgo" type="button">Keep Feralina</button>
-      <button class="btn pwsign" type="button">Already a member? Sign in</button>
+      <button class="btn pwsign" type="button">Already a client? Sign in</button>
       <p class="fine">Questions? <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a></p></div>`;
     document.body.appendChild(d); document.body.classList.add('pwopen');
     d.querySelector('.pwgo').onclick=e=>startCheckout(e.currentTarget);
@@ -2847,29 +2862,40 @@ body.locked{overflow:hidden}
   }
   // The first thing a visitor sees (and where Stan's thank-you link lands): Welcome, and one email box.
   // A new email starts her 14 free days on the server; a member's email gets her sign-in code. One way in for everyone.
-  const LANDFRAME=`<svg class="lfsvg" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="lfs" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#2B3A52" flood-opacity=".28"/></filter><radialGradient id="lfg" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFCF6"/><stop offset="1" stop-color="#F3EBDD"/></radialGradient></defs><path d="M200.0 22.0Q223.2 6.0 243.1 29.5Q268.3 21.9 283.7 51.6Q309.4 52.8 319.4 86.9Q344.2 96.9 348.1 133.4Q370.5 151.7 368.3 188.5Q387.0 213.9 378.7 248.9Q392.6 280.0 378.7 311.1Q387.0 346.1 368.3 371.5Q370.5 408.3 348.1 426.6Q344.2 463.1 319.4 473.1Q309.4 507.2 283.7 508.4Q268.3 538.1 243.1 530.5Q223.2 554.0 200.0 538.0Q176.8 554.0 156.9 530.5Q131.7 538.1 116.3 508.4Q90.6 507.2 80.6 473.1Q55.8 463.1 51.9 426.6Q29.5 408.3 31.7 371.5Q13.0 346.1 21.3 311.1Q7.4 280.0 21.3 248.9Q13.0 213.9 31.7 188.5Q29.5 151.7 51.9 133.4Q55.8 96.9 80.6 86.9Q90.6 52.8 116.3 51.6Q131.7 21.9 156.9 29.5Q176.8 6.0 200.0 22.0Z" fill="url(#lfg)" filter="url(#lfs)"/><path d="M200.0 22.0Q223.2 6.0 243.1 29.5Q268.3 21.9 283.7 51.6Q309.4 52.8 319.4 86.9Q344.2 96.9 348.1 133.4Q370.5 151.7 368.3 188.5Q387.0 213.9 378.7 248.9Q392.6 280.0 378.7 311.1Q387.0 346.1 368.3 371.5Q370.5 408.3 348.1 426.6Q344.2 463.1 319.4 473.1Q309.4 507.2 283.7 508.4Q268.3 538.1 243.1 530.5Q223.2 554.0 200.0 538.0Q176.8 554.0 156.9 530.5Q131.7 538.1 116.3 508.4Q90.6 507.2 80.6 473.1Q55.8 463.1 51.9 426.6Q29.5 408.3 31.7 371.5Q13.0 346.1 21.3 311.1Q7.4 280.0 21.3 248.9Q13.0 213.9 31.7 188.5Q29.5 151.7 51.9 133.4Q55.8 96.9 80.6 86.9Q90.6 52.8 116.3 51.6Q131.7 21.9 156.9 29.5Q176.8 6.0 200.0 22.0Z" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2" transform="translate(-.6 -.8)"/><path d="M200.0 42.0Q212.0 34.3 223.1 44.4Q235.6 39.3 245.6 51.6Q258.6 49.2 267.3 63.5Q280.4 63.8 287.6 79.8Q300.5 82.8 306.1 100.1Q318.6 105.8 322.4 124.1Q334.2 132.4 336.3 151.3Q347.2 161.9 347.4 181.1Q357.1 193.9 355.4 212.9Q363.8 227.6 360.4 246.1Q367.2 262.4 362.0 280.0Q367.2 297.6 360.4 313.9Q363.8 332.4 355.4 347.1Q357.1 366.1 347.4 378.9Q347.2 398.1 336.3 408.7Q334.2 427.6 322.4 435.9Q318.6 454.2 306.1 459.9Q300.5 477.2 287.6 480.2Q280.4 496.2 267.3 496.5Q258.6 510.8 245.6 508.4Q235.6 520.7 223.1 515.6Q212.0 525.7 200.0 518.0Q188.0 525.7 176.9 515.6Q164.4 520.7 154.4 508.4Q141.4 510.8 132.7 496.5Q119.6 496.2 112.4 480.2Q99.5 477.2 93.9 459.9Q81.4 454.2 77.6 435.9Q65.8 427.6 63.7 408.7Q52.8 398.1 52.6 378.9Q42.9 366.1 44.6 347.1Q36.2 332.4 39.6 313.9Q32.8 297.6 38.0 280.0Q32.8 262.4 39.6 246.1Q36.2 227.6 44.6 212.9Q42.9 193.9 52.6 181.1Q52.8 161.9 63.7 151.3Q65.8 132.4 77.6 124.1Q81.4 105.8 93.9 100.1Q99.5 82.8 112.4 79.8Q119.6 63.8 132.7 63.5Q141.4 49.2 154.4 51.6Q164.4 39.3 176.9 44.4Q188.0 34.3 200.0 42.0Z" fill="none" stroke="#B9A88E" stroke-opacity=".45" stroke-width="1.6" transform="translate(.8 1.1)"/><path d="M200.0 42.0Q212.0 34.3 223.1 44.4Q235.6 39.3 245.6 51.6Q258.6 49.2 267.3 63.5Q280.4 63.8 287.6 79.8Q300.5 82.8 306.1 100.1Q318.6 105.8 322.4 124.1Q334.2 132.4 336.3 151.3Q347.2 161.9 347.4 181.1Q357.1 193.9 355.4 212.9Q363.8 227.6 360.4 246.1Q367.2 262.4 362.0 280.0Q367.2 297.6 360.4 313.9Q363.8 332.4 355.4 347.1Q357.1 366.1 347.4 378.9Q347.2 398.1 336.3 408.7Q334.2 427.6 322.4 435.9Q318.6 454.2 306.1 459.9Q300.5 477.2 287.6 480.2Q280.4 496.2 267.3 496.5Q258.6 510.8 245.6 508.4Q235.6 520.7 223.1 515.6Q212.0 525.7 200.0 518.0Q188.0 525.7 176.9 515.6Q164.4 520.7 154.4 508.4Q141.4 510.8 132.7 496.5Q119.6 496.2 112.4 480.2Q99.5 477.2 93.9 459.9Q81.4 454.2 77.6 435.9Q65.8 427.6 63.7 408.7Q52.8 398.1 52.6 378.9Q42.9 366.1 44.6 347.1Q36.2 332.4 39.6 313.9Q32.8 297.6 38.0 280.0Q32.8 262.4 39.6 246.1Q36.2 227.6 44.6 212.9Q42.9 193.9 52.6 181.1Q52.8 161.9 63.7 151.3Q65.8 132.4 77.6 124.1Q81.4 105.8 93.9 100.1Q99.5 82.8 112.4 79.8Q119.6 63.8 132.7 63.5Q141.4 49.2 154.4 51.6Q164.4 39.3 176.9 44.4Q188.0 34.3 200.0 42.0Z" fill="none" stroke="#fff" stroke-width="1.6"/><g fill="#fff" transform="translate(-.5 -.7)"><circle cx="349.0" cy="280.0" r="2.6"/><circle cx="348.3" cy="302.0" r="2.6"/><circle cx="346.1" cy="323.7" r="2.6"/><circle cx="342.6" cy="345.0" r="2.6"/><circle cx="337.7" cy="365.7" r="2.6"/><circle cx="331.4" cy="385.6" r="2.6"/><circle cx="323.9" cy="404.4" r="2.6"/><circle cx="315.2" cy="422.1" r="2.6"/><circle cx="305.4" cy="438.4" r="2.6"/><circle cx="294.5" cy="453.2" r="2.6"/><circle cx="282.8" cy="466.2" r="2.6"/><circle cx="270.2" cy="477.6" r="2.6"/><circle cx="257.0" cy="486.9" r="2.6"/><circle cx="243.3" cy="494.4" r="2.6"/><circle cx="229.1" cy="499.7" r="2.6"/><circle cx="214.6" cy="502.9" r="2.6"/><circle cx="200.0" cy="504.0" r="2.6"/><circle cx="185.4" cy="502.9" r="2.6"/><circle cx="170.9" cy="499.7" r="2.6"/><circle cx="156.7" cy="494.4" r="2.6"/><circle cx="143.0" cy="486.9" r="2.6"/><circle cx="129.8" cy="477.6" r="2.6"/><circle cx="117.2" cy="466.2" r="2.6"/><circle cx="105.5" cy="453.2" r="2.6"/><circle cx="94.6" cy="438.4" r="2.6"/><circle cx="84.8" cy="422.1" r="2.6"/><circle cx="76.1" cy="404.4" r="2.6"/><circle cx="68.6" cy="385.6" r="2.6"/><circle cx="62.3" cy="365.7" r="2.6"/><circle cx="57.4" cy="345.0" r="2.6"/><circle cx="53.9" cy="323.7" r="2.6"/><circle cx="51.7" cy="302.0" r="2.6"/><circle cx="51.0" cy="280.0" r="2.6"/><circle cx="51.7" cy="258.0" r="2.6"/><circle cx="53.9" cy="236.3" r="2.6"/><circle cx="57.4" cy="215.0" r="2.6"/><circle cx="62.3" cy="194.3" r="2.6"/><circle cx="68.6" cy="174.4" r="2.6"/><circle cx="76.1" cy="155.6" r="2.6"/><circle cx="84.8" cy="137.9" r="2.6"/><circle cx="94.6" cy="121.6" r="2.6"/><circle cx="105.5" cy="106.8" r="2.6"/><circle cx="117.2" cy="93.8" r="2.6"/><circle cx="129.8" cy="82.4" r="2.6"/><circle cx="143.0" cy="73.1" r="2.6"/><circle cx="156.7" cy="65.6" r="2.6"/><circle cx="170.9" cy="60.3" r="2.6"/><circle cx="185.4" cy="57.1" r="2.6"/><circle cx="200.0" cy="56.0" r="2.6"/><circle cx="214.6" cy="57.1" r="2.6"/><circle cx="229.1" cy="60.3" r="2.6"/><circle cx="243.3" cy="65.6" r="2.6"/><circle cx="257.0" cy="73.1" r="2.6"/><circle cx="270.2" cy="82.4" r="2.6"/><circle cx="282.8" cy="93.8" r="2.6"/><circle cx="294.5" cy="106.8" r="2.6"/><circle cx="305.4" cy="121.6" r="2.6"/><circle cx="315.2" cy="137.9" r="2.6"/><circle cx="323.9" cy="155.6" r="2.6"/><circle cx="331.4" cy="174.4" r="2.6"/><circle cx="337.7" cy="194.3" r="2.6"/><circle cx="342.6" cy="215.0" r="2.6"/><circle cx="346.1" cy="236.3" r="2.6"/><circle cx="348.3" cy="258.0" r="2.6"/></g><g fill="#C9B89E" fill-opacity=".55"><circle cx="349.0" cy="280.0" r="2.6"/><circle cx="348.3" cy="302.0" r="2.6"/><circle cx="346.1" cy="323.7" r="2.6"/><circle cx="342.6" cy="345.0" r="2.6"/><circle cx="337.7" cy="365.7" r="2.6"/><circle cx="331.4" cy="385.6" r="2.6"/><circle cx="323.9" cy="404.4" r="2.6"/><circle cx="315.2" cy="422.1" r="2.6"/><circle cx="305.4" cy="438.4" r="2.6"/><circle cx="294.5" cy="453.2" r="2.6"/><circle cx="282.8" cy="466.2" r="2.6"/><circle cx="270.2" cy="477.6" r="2.6"/><circle cx="257.0" cy="486.9" r="2.6"/><circle cx="243.3" cy="494.4" r="2.6"/><circle cx="229.1" cy="499.7" r="2.6"/><circle cx="214.6" cy="502.9" r="2.6"/><circle cx="200.0" cy="504.0" r="2.6"/><circle cx="185.4" cy="502.9" r="2.6"/><circle cx="170.9" cy="499.7" r="2.6"/><circle cx="156.7" cy="494.4" r="2.6"/><circle cx="143.0" cy="486.9" r="2.6"/><circle cx="129.8" cy="477.6" r="2.6"/><circle cx="117.2" cy="466.2" r="2.6"/><circle cx="105.5" cy="453.2" r="2.6"/><circle cx="94.6" cy="438.4" r="2.6"/><circle cx="84.8" cy="422.1" r="2.6"/><circle cx="76.1" cy="404.4" r="2.6"/><circle cx="68.6" cy="385.6" r="2.6"/><circle cx="62.3" cy="365.7" r="2.6"/><circle cx="57.4" cy="345.0" r="2.6"/><circle cx="53.9" cy="323.7" r="2.6"/><circle cx="51.7" cy="302.0" r="2.6"/><circle cx="51.0" cy="280.0" r="2.6"/><circle cx="51.7" cy="258.0" r="2.6"/><circle cx="53.9" cy="236.3" r="2.6"/><circle cx="57.4" cy="215.0" r="2.6"/><circle cx="62.3" cy="194.3" r="2.6"/><circle cx="68.6" cy="174.4" r="2.6"/><circle cx="76.1" cy="155.6" r="2.6"/><circle cx="84.8" cy="137.9" r="2.6"/><circle cx="94.6" cy="121.6" r="2.6"/><circle cx="105.5" cy="106.8" r="2.6"/><circle cx="117.2" cy="93.8" r="2.6"/><circle cx="129.8" cy="82.4" r="2.6"/><circle cx="143.0" cy="73.1" r="2.6"/><circle cx="156.7" cy="65.6" r="2.6"/><circle cx="170.9" cy="60.3" r="2.6"/><circle cx="185.4" cy="57.1" r="2.6"/><circle cx="200.0" cy="56.0" r="2.6"/><circle cx="214.6" cy="57.1" r="2.6"/><circle cx="229.1" cy="60.3" r="2.6"/><circle cx="243.3" cy="65.6" r="2.6"/><circle cx="257.0" cy="73.1" r="2.6"/><circle cx="270.2" cy="82.4" r="2.6"/><circle cx="282.8" cy="93.8" r="2.6"/><circle cx="294.5" cy="106.8" r="2.6"/><circle cx="305.4" cy="121.6" r="2.6"/><circle cx="315.2" cy="137.9" r="2.6"/><circle cx="323.9" cy="155.6" r="2.6"/><circle cx="331.4" cy="174.4" r="2.6"/><circle cx="337.7" cy="194.3" r="2.6"/><circle cx="342.6" cy="215.0" r="2.6"/><circle cx="346.1" cy="236.3" r="2.6"/><circle cx="348.3" cy="258.0" r="2.6"/></g><ellipse cx="200" cy="280" rx="138" ry="211" fill="none" stroke="#561611" stroke-opacity=".22" stroke-width=".8"/></svg>`;
+  const VCART=`<svg class="vcart" viewBox="0 0 300 370" aria-hidden="true"><defs><filter id="vemb"><feDropShadow dx="1" dy="1.4" stdDeviation=".6" flood-color="#000" flood-opacity=".55"/></filter></defs><g fill="none" stroke-linecap="round"><g stroke="rgba(255,255,235,.4)" stroke-width="2.2" transform="translate(-.8 -1)"><use href="#vc"/></g><g stroke="var(--vtone)" stroke-width="2.2" filter="url(#vemb)"><g id="vc"><path d="M150 14C236 14 286 92 286 185C286 278 236 356 150 356C64 356 14 278 14 185C14 92 64 14 150 14Z"/><path d="M150 28C226 28 272 100 272 185C272 270 226 342 150 342C74 342 28 270 28 185C28 100 74 28 150 28Z" stroke-width="1.2"/><circle cx="150" cy="14" r="6"/><circle cx="150" cy="356" r="6"/><circle cx="14" cy="185" r="6"/><circle cx="286" cy="185" r="6"/><path d="M132 14q9-12 18 0q9-12 18 0"/><path d="M132 356q9 12 18 0q9 12 18 0"/></g></g></g></svg>`;
+  const LCARD=''; // the card's gold inner line is drawn in CSS (straight edges, die-cut corners; owner, 2026-12-13)
   function welcomeSignin(){
     if($('.sheet-bg')) return;
     const bg=document.createElement('div'); bg.className='sheet-bg';
     bg.className='sheet-bg landbg';
     bg.innerHTML=`<div class="sheet wsign landing" role="dialog" aria-modal="true" aria-label="Welcome to FERALINA"><div class="landin">
-      <div class="lframe">${LANDFRAME}<div class="lin">
-        <img class="hare" src="hare-red.png" alt="" width="720" height="458"><p class="eatitle">FERALINA</p>
-        <p class="lq">Already a client?</p>
-        <p class="lsub wlead">Add your email for your sign-in link.</p>
-        <input class="wemail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email">
-        <button class="btn solid wsend" type="button">Send my link</button>
-        <div class="wcode" hidden>
-          <label class="lsub" for="wpin">Type the 6-digit code from the email.</label>
-          <div class="addrow"><input class="wpin" id="wpin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="Sign-in code"><button class="btn solid wgo" type="button">Sign in</button></div>
+      <div class="vcover" role="img" aria-label="FERALINA">${VCART}<div class="vhare" aria-hidden="true"><i class="sh"></i><i class="hi"></i><i class="fi"></i></div><svg class="vword" viewBox="0 0 240 30" aria-hidden="true"><text x="120" y="22" text-anchor="middle" fill="rgba(255,255,235,.42)" transform="translate(-.6 -.8)">FERALINA</text><text x="120" y="22" text-anchor="middle" fill="var(--vtone)" filter="url(#vemb)">FERALINA</text></svg></div>
+      <div class="lcwrap"><div class="lcard">${LCARD}
+        <h1 class="lch">Clients, sign in.</h1>
+        <div class="lseg" role="group" aria-label="Are you a client?"><button type="button" class="lyes" aria-pressed="true">I'm a client</button><button type="button" class="lno" aria-pressed="false">Not yet</button></div>
+        <div class="lclient">
+          <p class="lsub wlead">Enter the email you used to sign up, and we'll send your access link.</p>
+          <input class="wemail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email">
+          <button class="btn solid wsend" type="button">Send my access link</button>
+          <div class="wcode" hidden>
+            <label class="lsub" for="wpin">Type the 6-digit code from the email.</label>
+            <div class="addrow"><input class="wpin" id="wpin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="Sign-in code"><button class="btn solid wgo" type="button">Sign in</button></div>
+          </div>
+          <p class="fine wnote" role="status" aria-live="polite"></p>
         </div>
-        <p class="fine wnote" role="status" aria-live="polite"></p>
+        <div class="lhire" hidden>
+          <p class="lq">Your executive assistant is ready when you are.</p>
+          <a class="btn solid lsign" href="${JOIN_URL}" target="_blank" rel="noopener">Hire FERALINA</a>
+          <p class="fine">14 days free. No card needed.</p>
+        </div>
       </div></div>
-      <div class="lnew"><p class="lq">Not a client yet?</p><a class="btn solid lsign" href="${JOIN_URL}" target="_blank" rel="noopener">Sign up for 14 days free</a><p class="fine">No card needed.</p></div>
       <button class="link wlook" type="button">Look around first</button>
     </div></div>`;
     document.body.appendChild(bg); modalOpen(bg);
     const em=bg.querySelector('.wemail'), note=bg.querySelector('.wnote'), send=bg.querySelector('.wsend'), pin=bg.querySelector('.wpin');
+    const yes=bg.querySelector('.lyes'), no=bg.querySelector('.lno');
+    const pick=c=>{ yes.setAttribute('aria-pressed',String(c)); no.setAttribute('aria-pressed',String(!c)); bg.querySelector('.lclient').hidden=!c; bg.querySelector('.lhire').hidden=c; if(c) setTimeout(()=>em.focus(),30); };
+    yes.onclick=()=>pick(true); no.onclick=()=>pick(false);
     const leave=()=>{ S.welcomeSeen=true; save(); closeSheet(); };
     bg.querySelector('.wlook').onclick=()=>{ leave(); if(!S.guestOnboard&&!S.known) setTimeout(onboard,60); }; // looking around: she still tells Feralina her name and focus
     const ask=async()=>{ const email=em.value.trim();
@@ -2879,7 +2905,7 @@ body.locked{overflow:hidden}
       delete send.dataset.busy;
       if(r&&r.ok&&v.ended){ S.memberEmail=email; S.welcomeSeen=true; save(); closeSheet(); showPaywall(true); return; }
       if(r&&r.ok){ S.memberEmail=email; if(v.trialEnd) S.trialEnd=+v.trialEnd; S.welcomeSeen=true; save();
-        note.innerHTML='Your link is on its way. Check your spam folder too. <button class="link wagain" type="button">Send again</button>';
+        note.innerHTML='Your access link is on its way. Check your spam folder too. <button class="link wagain" type="button">Send again</button>';
         em.hidden=true; send.hidden=true; bg.querySelector('.wlead').hidden=true; bg.querySelector('.wcode').hidden=false; note.querySelector('.wagain').onclick=()=>{ em.hidden=false; send.hidden=false; bg.querySelector('.wlead').hidden=false; bg.querySelector('.wcode').hidden=true; note.textContent=''; em.focus(); }; setTimeout(()=>pin.focus(),50); return; }
       note.textContent=r&&r.status===429?'Too many tries from here. Try again later.':r&&r.status===503?"We couldn't send your link just now. Email hello@aprilkensington.com and we'll get you in.":'Something went wrong. Try again in a moment.'; };
     send.onclick=ask; em.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ask(); } };
@@ -2891,7 +2917,6 @@ body.locked{overflow:hidden}
       note.textContent=r&&r.status===429?'Too many tries. Ask for a new code in a few minutes.':'That code didn\u2019t work. Check it, or tap Send again for a fresh one.'; };
     bg.querySelector('.wgo').onclick=go; pin.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
     pin.oninput=e=>{ if(e.target.value.replace(/\D/g,'').length===6) go(); };
-    setTimeout(()=>em.focus(),60);
   }
   function welcomeGalaxy(){
     if($('.sheet-bg')) return;
