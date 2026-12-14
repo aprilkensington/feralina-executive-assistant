@@ -391,6 +391,13 @@ export async function memberFrom(req) {
   return '';
 }
 
+// Her first name from her sign-up (Stan or the app), so the greeting knows her on any phone. '' when unknown.
+async function nameOf(email) {
+  if (!email || !dbUrl()) return '';
+  try { const sql = neon(dbUrl()); await billingTable(sql); const r = await sql.query('SELECT name FROM billing_members WHERE email = $1', [email]);
+    return String((r[0] && r[0].name) || '').trim().split(/\s+/)[0].slice(0, 40); } catch (e) { return ''; }
+}
+
 // Starts her free days (once per email) and emails her sign-in code. Used by the app's form and by the Stan hook.
 async function startFreeTrial(email, rawName, source, optin) {
   const name = String(rawName || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 60);
@@ -473,7 +480,7 @@ export default async function handler(req, res) {
   if (body.task === 'verify') {
     const email = readToken('link', body.token);
     if (!email || !(await isMember(email))) return res.status(401).json({ error: 'expired' });
-    return res.status(200).json({ ok: true, email, session: makeToken('sess', email, SESSION_DAYS * 864e5) });
+    return res.status(200).json({ ok: true, email, name: await nameOf(email), session: makeToken('sess', email, SESSION_DAYS * 864e5) });
   }
 
   // 2b. She types the code from the email, without leaving the app (so the Home Screen app signs in too).
@@ -482,7 +489,7 @@ export default async function handler(req, res) {
     if (!email || !process.env.SESSION_SECRET) return res.status(400).json({ error: 'email' });
     if (await countUse('signincode:' + email) > CODE_TRIES) return res.status(429).json({ error: 'too_many' });
     if (!codeMatches(email, body.code) || !(await isMember(email))) return res.status(401).json({ error: 'wrong_code' });
-    return res.status(200).json({ ok: true, email, session: makeToken('sess', email, SESSION_DAYS * 864e5) });
+    return res.status(200).json({ ok: true, email, name: await nameOf(email), session: makeToken('sess', email, SESSION_DAYS * 864e5) });
   }
   // 2c. While she keeps using it, her session renews, so she stays signed in.
   if (body.task === 'renew') {

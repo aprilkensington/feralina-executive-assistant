@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def ai(route, *_):
         d = json.loads(route.request.post_data or '{}'); seen.append(d)
         if d.get('task') == 'signin': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'trialEnd': 4102444800000}))
-        if d.get('task') == 'code': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'email': d['email'], 'session': 'sess.x'}))
+        if d.get('task') == 'code': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'email': d['email'], 'name': 'Maya', 'session': 'sess.x'}))
         return route.continue_()
     pg.route('**/api/ai', ai)
     pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.goto(BASE + '/?start=trial'); pg.wait_for_timeout(900)
@@ -31,7 +31,16 @@ with sync_playwright() as p:
     w.locator('.wpin').fill('123456'); pg.wait_for_timeout(700)
     st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
     check(st.get('memberOk') and st.get('trialEnd') == 4102444800000 and pg.locator('.wsign').count() == 0, 'the code signs her in and the app knows when her free days end')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    check('Maya' in pg.inner_text('#greet') and pg.locator('#askname').is_hidden(), 'her name from sign-up is in the greeting')
     check(errs == [], f'no page errors {errs}')
+    pg.close()
+    # 1a. A client Feralina doesn't know by name: she asks once, under the greeting.
+    pg = ctx.new_page(); pg.goto(BASE + '/'); pg.evaluate("localStorage.setItem('feralina.dash.v2', JSON.stringify({memberOk:true,session:'s.x',known:true,galaxyAsked:true,welcomeSeen:true,setup:{done:true,offered:true}}))"); pg.reload(); pg.wait_for_timeout(900)
+    pg.evaluate("()=>document.querySelectorAll('.sheet-bg').forEach(e=>e.remove())")
+    check(pg.locator('#askname').is_visible(), 'no name yet: What should I call you? under the greeting')
+    pg.fill('#asknamein', 'April'); pg.locator('#askname button').click(); pg.wait_for_timeout(300)
+    check('April' in pg.inner_text('#greet') and pg.locator('#askname').is_hidden(), 'once she answers, the greeting says her name')
     pg.close()
     # 1b. Look around first: the welcome steps aside and does not come back on its own; Start free brings it back.
     pg = ctx.new_page(); pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(900)

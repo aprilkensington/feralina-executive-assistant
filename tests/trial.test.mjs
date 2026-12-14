@@ -17,6 +17,7 @@ function db(q, p) {
   if (q.startsWith('SELECT status FROM billing_members')) { const m = members.get(p[0]); return out(m ? [{ status: m.status }] : [], ['status']); }
   if (q.startsWith('UPDATE billing_members SET optin')) { const m = members.get(p[0]); if (m) m.optin = true; return out([], []); }
   if (q.startsWith('INSERT INTO billing_members')) { if (members.has(p[0])) return out([], ['email']); members.set(p[0], { status: 'free_trial', trial_end: now() + p[1] * 864e5, name: p[2], source: p[3], optin: p[4], created: now() }); return out([{ email: p[0] }], ['email']); }
+  if (q.startsWith('SELECT name FROM billing_members')) { const m = members.get(p[0]); return out(m ? [{ name: m.name }] : [], ['name']); }
   if (q.startsWith('SELECT trial_end, status')) { const m = members.get(p[0]); return out(m ? [{ trial_end: new Date(m.trial_end).toISOString(), status: m.status }] : [], ['trial_end', 'status']); }
   if (q.startsWith('SELECT status, trial_end')) { const m = members.get(p[0]); return out(m ? [{ status: m.status, trial_end: new Date(m.trial_end).toISOString() }] : [], ['status', 'trial_end']); }
   if (q.startsWith("SELECT 1 FROM billing_members WHERE email = $1 AND status = 'free_trial' AND created")) { const m = members.get(p[0]); return out(m && m.status === 'free_trial' && now() - m.created < 3 * 3600e3 ? [{ '?column?': 1 }] : [], ['?column?']); }
@@ -81,6 +82,14 @@ mails = [];
 r = await call({ task: 'stan_trial', name: 'Lu', email: 'lu@example.com' }, { 'x-stan-secret': 'stan-test-secret' });
 const lu = members.get('lu@example.com');
 ok(r.status === 200 && mails.length === 0 && lu.source === 'stan' && String(lu.optin) === 'true' && lu.name === 'Lu', 'Stan arriving after she signed in: marked as Stan, on the list, no second email');
+
+// Signing in brings her first name from her sign-up, so the greeting says it on any phone.
+{ const lw = mails.length ? mails : []; }
+mails = [];
+await call({ task: 'signin', email: 'cara@example.com' });
+const cc = (mails[0] && mails[0].subject.match(/(\d{6})/) || [])[1];
+r = await call({ task: 'code', email: 'cara@example.com', code: cc });
+ok(r.status === 200 && r.json.session && r.json.name === 'Cara', 'signing in returns her first name from her sign-up');
 
 // Too many tries from one address are slowed down.
 let last;
