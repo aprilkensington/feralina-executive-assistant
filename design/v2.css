@@ -1,0 +1,49 @@
+/* Life Designer v2 creative direction (approved 2026-12-14): clean cards on her color, Cormorant headings, Inter body,
+   flat blood red buttons, no embossed paper. Loaded last; every rule is scoped to html.v2 so it can be switched off. */
+html.v2{--ground:#E8EEE9;--card:#FFFCF6;--ink:#2B2722;--soft:#5E564B;--oxblood:#561611;--wine:#561611;--gold:#B08D57;--rose:#B8706A;--line:rgba(43,39,34,.12);--sans:Inter,system-ui,-apple-system,sans-serif;background:var(--ground)}
+html.v2 body{background:var(--ground)!important;background-image:none!important;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+html.v2 .top .leaf,html.v2 .mark img,html.v2 .mark small,html.v2 .tile,html.v2 .art{display:none!important}
+html.v2 .top{display:flex;align-items:center;justify-content:space-between;min-height:0;padding:14px 0 4px;position:relative}
+html.v2 .mark{position:static;transform:none;display:block;text-decoration:none;order:2;margin-left:auto}
+html.v2 .mark b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.2em;color:var(--oxblood)}
+html.v2 .back{position:static;font-family:var(--sans);font-size:14px;color:var(--soft);background:none;border:0;padding:8px 0;order:1}
+html.v2 .prog{margin:6px 0 4px}html.v2 .prog p{font-family:var(--sans);font-size:12px;letter-spacing:.12em;color:var(--soft);margin:0 0 6px;text-align:left}
+html.v2 .prog [role=progressbar]{height:4px;border-radius:9px;background:rgba(86,22,17,.15);box-shadow:none;border:0}
+html.v2 .prog [role=progressbar] *{background:var(--oxblood)!important;box-shadow:none!important;border-radius:9px}
+html.v2 h1,html.v2 h2,html.v2 h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;color:var(--ink);letter-spacing:-.01em;text-shadow:none}
+html.v2 h1{font-size:34px!important;line-height:1.08;margin:14px 0 8px}html.v2 h2{font-size:30px;line-height:1.1;margin:12px 0 8px}html.v2 h3{font-size:21px;margin:0 0 4px}
+html.v2 .eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--rose);text-shadow:none}
+html.v2 .lede,html.v2 .ital{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:19px;line-height:1.35;color:#5E4A47}
+html.v2 p,html.v2 li,html.v2 label,html.v2 .note,html.v2 .hint,html.v2 .fine{font-family:var(--sans)}
+html.v2 .note,html.v2 .hint,html.v2 .fine{font-size:13.5px;color:var(--soft);font-style:normal}
+html.v2 .btn,html.v2 .btn:not(.ghost){font-family:var(--sans)!important;font-style:normal!important;font-weight:600!important;font-size:16px!important;min-height:52px;border-radius:14px!important;border:0!important;background:var(--oxblood)!important;background-image:none!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+html.v2 .btn:not(.ghost)::before,html.v2 .btn::after{display:none!important}
+html.v2 .btn.ghost{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+html.v2 .btn[disabled]{opacity:.45}
+html.v2 .bar{background:linear-gradient(transparent,var(--ground) 30%)!important}html.v2 .bar::before{display:none!important}
+html.v2 .in,html.v2 textarea,html.v2 input.in{font-family:var(--sans)!important;font-style:normal!important;font-size:16px!important;background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--ink)}
+html.v2 .field span{font-family:var(--sans);font-size:14px;color:var(--soft);font-style:normal}
+html.v2 .chip,html.v2 .suggest,html.v2 .prompts button{font-family:var(--sans)!important;font-style:normal!important;font-size:14.5px!important;font-weight:500;background:#fff!important;background-image:none!important;border:1px solid rgba(43,39,34,.16)!important;border-radius:999px!important;box-shadow:none!important;color:var(--ink)!important}
+html.v2 .chip[aria-pressed=true],html.v2 .chip.t1,html.v2 .chip.on{background:var(--oxblood)!important;border-color:var(--oxblood)!important;color:#fff!important}
+html.v2 .chip.t2{background:#E7EDF4!important;border-color:#3D5573!important;color:#3D5573!important}
+html.v2 .why,html.v2 .letter,html.v2 .tues,html.v2 .money,html.v2 .rate,html.v2 .places,html.v2 .uploads .ph,html.v2 .emb,html.v2 .mlabel,html.v2 .prods,html.v2 .collage,html.v2 .northstar,html.v2 blockquote.hers,html.v2 .vb-card,html.v2 .board{background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:0 6px 24px rgba(86,22,17,.07)!important;outline:0!important}
+html.v2 .why{padding:14px;margin:12px 0}html.v2 .why p{font-size:15px;line-height:1.45;color:var(--soft)}
+html.v2 .letter{padding:22px 20px}html.v2 .letter p{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;line-height:1.45;color:var(--ink)}
+html.v2 .letter::before,html.v2 .letter::after,html.v2 .mlabel::before,html.v2 .mlabel::after{display:none!important}
+html.v2 .galaxy{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 6px 24px rgba(86,22,17,.07)}
+html.v2 .cover-galaxy{background:none;border:0;box-shadow:none}
+html.v2 .invite{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 6px 24px rgba(86,22,17,.08)!important;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px!important}
+html.v2 .invite .eyebrow{color:var(--gold)}html.v2 .invite h2{color:var(--ink)}html.v2 .invite .ilede{color:var(--soft);font-family:var(--sans);font-size:16px}
+html.v2 .invite .nocard,html.v2 .invite .fine{color:var(--soft)}html.v2 .invite a{color:var(--oxblood)}html.v2 .invite .btn{color:#fff!important}
+html.v2 .ldfoot{font-family:var(--sans);font-size:12.5px;color:var(--soft)}html.v2 .ldfoot a{color:var(--soft)}
+html.v2 .skip{font-family:var(--sans);font-style:normal;color:var(--soft)}
+html.v2 .tues p,html.v2 .hers p,html.v2 .place,html.v2 .prompts li,html.v2 .count,html.v2 .loading p,html.v2 .letter .sig,html.v2 .northstar,html.v2 .sealed span,html.v2 #mn,html.v2 .in::placeholder,html.v2 textarea::placeholder{font-family:'Cormorant Garamond',Georgia,serif!important}
+html.v2 .prompts li{font-size:20px;color:var(--oxblood)}html.v2 .count{color:var(--oxblood)}
+html.v2 .in,html.v2 textarea{padding:12px 14px!important}html.v2 .in::placeholder,html.v2 textarea::placeholder{font-size:18px;color:#8A7A72}
+html.v2 .place{background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--ink);font-size:18px;min-height:84px}
+html.v2 .place::before,html.v2 .place::after{display:none!important}html.v2 .place.on{border-color:var(--oxblood)!important;color:var(--oxblood)}
+html.v2 .northstar{background:none!important;border:0!important;box-shadow:none!important;color:var(--oxblood);font-size:24px}
+html.v2 .field span{text-transform:none;letter-spacing:0;font-size:15px}
+html.v2 .skip{font-size:15px!important}
+html.v2 .invite .eyebrow{color:#6A5534!important;opacity:1!important}
+html.v2 .eyebrow{color:#8A3B36}html.v2 .mark{min-height:44px;display:flex;align-items:center}

@@ -685,7 +685,7 @@ with sync_playwright() as p:
     ld(1, flow=3)
     check(pg.locator('.sw[data-color]').count() == 6 and pg.locator('#bar button[disabled]').count() == 1, 'LD: color question, six colors, button waits for a choice')
     pg.click('[data-color=peony]'); pg.wait_for_timeout(200)
-    check(pg.evaluate("JSON.parse(localStorage.getItem('feralina.design.v1')).color") == 'peony' and pg.evaluate("document.body.style.backgroundColor") != '' and pg.locator('[data-color=peony][aria-checked=true]').count() == 1, 'LD: her color is saved and the page wears it')
+    check(pg.evaluate("JSON.parse(localStorage.getItem('feralina.design.v1')).color") == 'peony' and pg.evaluate("document.documentElement.style.getPropertyValue('--ground')") == '#F6E5E2' and pg.locator('[data-color=peony][aria-checked=true]').count() == 1, 'LD: her color is saved and the page wears it')
     pg.click('#bar #next'); pg.wait_for_timeout(200); check('why this matters' in pg.inner_text('#screen'), 'LD: This one leads on')
     ld(14); check('Choose what matters most' in pg.inner_text('#bar'), 'LD: Choose what matters most')
     ld(15, tiers={'f0': 1})
