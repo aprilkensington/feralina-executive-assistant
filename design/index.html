@@ -220,7 +220,7 @@ const VB=window.FeralinaVision; let vbPick={};
 function designYear(d){ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); }
 function yearBoard(srcs,year){ const im=srcs.slice(0,8), at=Math.min(4,Math.floor(im.length/2)); const cells=im.map(src=>`<img src="${src}" alt="">`); cells.splice(at,0,`<div class="yr" aria-label="${year}"><span>My year</span><b>${year}</b></div>`);
   return `<div class="collage yearboard" aria-label="Your vision board for ${year}">${cells.join('')}</div>`; }
-function boardSrcs(){ const im=D.images||[]; return im.length?im.slice():(D.board||[]).map(k=>VB.src(k)); }
+function boardSrcs(){ return (D.images||[]).concat((D.board||[]).map(k=>VB.src(k))); } // her own photos and screenshots first, then the pictures she chose here
 function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
 function suggestFor(text){ return VB.suggest(text,D.board,D.nope,[],4).map(a=>{ const p=VB.get(vbPick[a.group]); return p&&!(D.nope||[]).includes(p.id)?p:a; }); }
@@ -491,7 +491,7 @@ function handOff(){
   const sp=tierList(), sMap={5:'stays',3:'waits',1:'waits'}; // nothing she chose is something to let go
   const G={northStar:D.northStar||'', items:sp.map(x=>({t:x.name.charAt(0).toUpperCase()+x.name.slice(1),s:sMap[x.closeness],a:x.area})),
     ld:{name:D.name, spheres:sp.slice().sort((a,b)=>b.closeness-a.closeness).map(x=>({name:x.name,closeness:x.closeness,meaning:'',items:[],area:x.area})), stars:[], values:[]},
-    dream:answersForAI(), care:careForAssistant(), source:'life-design', updated:new Date().toISOString().slice(0,10), year:D.year||designYear(), color:D.wearInApp===false?'':(D.color||''), boardLib:(D.images||[]).length?[]:boardSrcs().filter(x=>x.startsWith('/design/vision-board/')).slice(0,8)};
+    dream:answersForAI(), care:careForAssistant(), source:'life-design', updated:new Date().toISOString().slice(0,10), year:D.year||designYear(), color:D.wearInApp===false?'':(D.color||''), boardLib:boardSrcs().filter(x=>x.startsWith('/design/vision-board/')).slice(0,8)};
   store.set(GKEY,G);
   const S0=store.get(SKEY)||{}; if(D.name&&!S0.name) S0.name=D.name; if(D.email&&!S0.email) S0.email=D.email; S0.galaxyAsked=true;
   const c=D.care||{}, F=(c.load||[]).filter(k=>['todos','inbox','meals','feelings','me'].includes(k)); if(F.length) S0.focus=F; if(c.age) S0.age=c.age;
