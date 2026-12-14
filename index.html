@@ -1884,10 +1884,11 @@ body.locked{overflow:hidden}
     const n=addMailNotes(r.v.items||[]);
     const re=(r.v.problems||[]).filter(p=>p.reconnect).map(p=>MAILPROV[p.provider]||p.provider);
     const P=r.v.problems||[];
-    $('#mailmode').textContent=re.length?`${re.join(' and ')} needs connecting again. Tap Manage, remove it, then add it back.`:P.some(p=>p.limit)?'Today\u2019s sorting allowance is used, so new emails show by subject under This week until tomorrow.':P.some(p=>p.ai)?'Feralina couldn\u2019t read everything just now. She\u2019ll try again next time you open Inbox.':r.v.more?'More new email is waiting. Tap Check now in a minute and she\u2019ll read the rest.':'';
+    const bad=P.filter(p=>p.failed&&!p.reconnect).map(p=>MAILPROV[p.provider]||p.provider);
+    $('#mailmode').textContent=re.length?`${re.join(' and ')} needs connecting again. Tap Manage, remove it, then add it back.`:bad.length?`Feralina couldn\u2019t read ${bad.join(' and ')} just now. We\u2019ve been told and are fixing it, so nothing is missed.`:P.some(p=>p.limit)?'Today\u2019s sorting allowance is used, so new emails show by subject under This week until tomorrow.':P.some(p=>p.ai)?'Feralina couldn\u2019t read everything just now. She\u2019ll try again next time you open Inbox.':r.v.more?'More new email is waiting. Tap Check now in a minute and she\u2019ll read the rest.':'';
     if(n){ const v=S.mails.slice(0,n); S.mf=pickFilter(v); }
     save(); renderConnect(); renderInbox(); renderToday();
-    if(force) toast(n?`${n} new ${n===1?'email':'emails'} sorted.`:'Nothing new.');
+    if(force) toast(n?`${n} new ${n===1?'email':'emails'} sorted.`:P.some(p=>p.failed&&!p.reconnect)?'Couldn\u2019t read your mail just now.':'Nothing new.');
   }
   // the first tab that actually has something in it, so she never lands on an empty one
   function pickFilter(v){ return v.some(m=>m.verdict==='today')?'today':v.some(m=>m.verdict==='week')?'week':v.length?'rest':S.mf; }

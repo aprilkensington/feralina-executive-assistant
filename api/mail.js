@@ -293,7 +293,7 @@ export default async function handler(req, res) {
       if (deadline - Date.now() < 25e3) { more = true; break; } // the rest next time, rather than running out of time
       let got;
       try { got = l.provider === 'gmail' && open(l.secret)?.refresh ? await readGmail(l, deadline) : await readImap(l); }
-      catch (e) { console.error('mail: read', l.provider, e.message); problems.push({ provider: l.provider, reconnect: !!e.reconnect }); continue; }
+      catch (e) { console.error('mail: read', l.provider, e.message); problems.push({ provider: l.provider, reconnect: !!e.reconnect, setup: !!e.setup, failed: !e.reconnect }); continue; }
       more = more || !!got.more;
       if (got.mails.length) {
         let notes, allowed = true;
