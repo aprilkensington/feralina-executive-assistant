@@ -272,7 +272,7 @@ details.wait[open] summary::before{content:"− ";}
 .eatitle{margin:0;font-family:var(--serif);font-style:italic;font-weight:500;font-size:24px;line-height:1.05;color:var(--oxblood);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .eatitle span{display:block;white-space:nowrap;margin-top:3px;font-family:var(--sans);font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--umber);text-shadow:none}
 
-#galaxy{background:transparent;line-height:0;margin:18px 0 0}
+#galaxy{background:transparent;line-height:0;margin:18px 0 0;border-radius:22px;overflow:hidden;box-shadow:0 12px 30px rgba(24,33,47,.22)}
 #gnote{margin:12px 0 0!important}
 [data-view="galaxy"] .north{margin:18px 8px 6px;text-align:center;line-height:1.35}
 #galaxy svg{width:100%;height:auto;display:block}
@@ -733,6 +733,7 @@ body.locked{overflow:hidden}
 .bucket .yx{display:block;font-size:13.5px;min-height:44px;padding:0;margin-top:2px;color:var(--ink-soft)}
 .bucket .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
 </style>
+<script src="/design/night-sky.js"></script>
 </head>
 <body class="v-today">
 <div class="app">
@@ -2240,25 +2241,25 @@ body.locked{overflow:hidden}
     }
     const hasLD=spheres.some(x=>x.closeness!==3);
     // The calm orbit map (owner's choice, 2026-12-11): her at the centre, what stays close, what waits, what goes. Names live in the chips below.
-    const W=420,H=380,cx=210,cy=200,ry=1;
-    const orb={stays:[78,'#6F7D4C','#485131',10],waits:[128,'#B08D57','#6A5534',8],goes:[178,'#B5AA98','#5E564B',5.5]};
+    const W=420,H=400,cx=210,cy=208,ry=1;
+    const orb={stays:[78,'#C3CF98','#F4EBDD',10],waits:[128,'#E6C47E','#F4EBDD',8],goes:[178,'#B9C2D2','#E3DCD0',5.5]}; // night sky colors, the same as the Life Designer's Galaxy
     const ringOf=c=>c>=4?'stays':c===3?'waits':'goes';
-    let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Your Galaxy">`;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.stays[0]}" fill="none" stroke="#9AA197" stroke-width="1.2"/>`;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.waits[0]}" fill="none" stroke="#B08D57" stroke-opacity=".75" stroke-width="1.2"/>`;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.goes[0]}" fill="none" stroke="#B5AA98" stroke-opacity=".8" stroke-width="1.1" stroke-dasharray="4 6"/>`;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="34" fill="#EFE3D2"/><circle cx="${cx}" cy="${cy}" r="15.5" fill="#561611"><title>${esc(nm)}</title></circle>`;
+    let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Your Galaxy">${window.nightSky?nightSky(W,H,{rx:22}):''}`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.stays[0]}" fill="none" stroke="#AEBB98" stroke-opacity=".6" stroke-width="1.2"/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.waits[0]}" fill="none" stroke="#D4B375" stroke-opacity=".6" stroke-width="1.2"/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.goes[0]}" fill="none" stroke="#93A0B6" stroke-opacity=".55" stroke-width="1.1" stroke-dasharray="4 6"/>`;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="40" fill="#F7E6E4" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="31" fill="#F7E6E4"><title>${esc(nm)}</title></circle><text x="${cx}" y="${cy+8}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="24" font-weight="600" fill="#561611">You</text>`;
     let dots='';
     for(const [k,[r,col,,pr]] of Object.entries(orb)){
       const its=spheres.filter(x=>ringOf(x.closeness)===k), n=its.length, phase={stays:-1.05,waits:-.62,goes:Math.PI}[k];
       its.forEach((x,i)=>{ let ang=phase+i*(2*Math.PI/Math.max(n,1)); const off=Math.atan2(Math.sin(ang+Math.PI/2),Math.cos(ang+Math.PI/2)); if(Math.abs(off)<.32) ang+=off<0?-.32-off:.32-off; const px=cx+r*Math.cos(ang), py=cy+r*ry*Math.sin(ang), on=S.ga===x.area;
         dots+=`<g data-area="${x.area}" role="button" tabindex="0" aria-label="${esc(x.name)}, ${k}" aria-pressed="${on}"><title>${esc(x.name)}</title>`+
           `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(pr+10,20)}" fill="transparent"/>`+
-          `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" stroke="${on?'#561611':'none'}" stroke-width="${on?2.4:0}"/></g>`; });
+          `<circle class="b" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${col}" stroke="${on?'#F7E6E4':'none'}" stroke-width="${on?2.6:0}"/></g>`; });
     }
     svg+=dots;
-    const lab=(t,r,ink)=>`<text x="${cx}" y="${cy-r-12}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" letter-spacing="1.2" fill="${ink}" stroke="#CAD6E6" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
-    svg+=lab('STAYS',orb.stays[0],'#485131')+lab('WAITS',orb.waits[0],'#6A5534')+lab('GOES',orb.goes[0],'#5E564B');
+    const lab=(t,r,ink)=>`<text x="${cx}" y="${cy-r-12}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" letter-spacing="1.2" fill="${ink}" stroke="#22304A" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+    svg+=lab('STAYS',orb.stays[0],'#C9D3B4')+lab('WAITS',orb.waits[0],'#E3CDA0')+lab('GOES',orb.goes[0],'#B9C2D2');
     svg+='</svg>';
     $('#galaxy').innerHTML=svg;
     let ach=$('#achips'); if(!ach){ ach=document.createElement('div'); ach.id='achips'; ach.className='chips'; ach.style.cssText='margin-top:14px;justify-content:center'; $('#galaxy').after(ach); }

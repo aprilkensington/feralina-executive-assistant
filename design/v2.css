@@ -47,3 +47,9 @@ html.v2 .field span{text-transform:none;letter-spacing:0;font-size:15px}
 html.v2 .skip{font-size:15px!important}
 html.v2 .invite .eyebrow{color:#6A5534!important;opacity:1!important}
 html.v2 .eyebrow{color:#8A3B36}html.v2 .mark{min-height:44px;display:flex;align-items:center}
+/* the Galaxy lives in the night sky (owner, 2026-12-14): women create in darkness */
+html.v2 .galaxy{background:none!important;border:0!important;padding:0!important;box-shadow:0 12px 32px rgba(24,33,47,.28)!important;border-radius:22px;overflow:hidden}
+html.v2 .galaxy svg{display:block;width:100%;height:auto}
+html.v2 .nightpanel{background:radial-gradient(120% 80% at 50% 30%,#2E415A,#1C2738);margin:8px -20px 18px;padding:26px 20px 22px;border-radius:0 0 28px 28px}
+html.v2 .nightpanel .eyebrow{color:#D8B978!important}html.v2 .nightpanel h1{color:#F7E6E4!important}
+html.v2 .nightpanel .galaxy{box-shadow:none!important}html.v2 .nightpanel .northstar{color:#F4EBDD!important;margin:14px 0 0}

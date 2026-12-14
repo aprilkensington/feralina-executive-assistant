@@ -162,6 +162,7 @@ textarea{min-height:200px;resize:vertical}
 </div>
 <div class="bar"><div class="in2" id="bar"></div></div>
 
+<script src="/design/night-sky.js"></script>
 <script src="/design/vision-board.js"></script>
 <script src="/design/reveal.js"></script>
 <script>
@@ -370,10 +371,10 @@ sortBar(){ if(!D.focuses) return ''; const t1=D.focuses.filter(f=>D.tiers[f.id]=
   return t1<3?`<button class="btn" type="button" disabled>Pick 3 to continue</button>`:`<button class="btn olive" id="next" type="button">Draw my Galaxy</button>`; },
 
 result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9A15A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#4A0F1C"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#B08A4A"/></g></svg><p>Drawing your Galaxy…</p></div>`;
-  return `<div class="fade"><p class="eyebrow" style="text-align:center">${D.name?esc(D.name)+'’s':'Your'} Galaxy</p>
+  return `<div class="fade"><section class="nightpanel"><p class="eyebrow" style="text-align:center">${D.name?esc(D.name)+'’s':'Your'} Galaxy</p>
   <h1 style="text-align:center;font-size:38px">Your world does in fact revolve around you.</h1>
   <div class="galaxy">${galaxySvg()}</div>
-  ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}
+  ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}</section>
   ${boardSrcs().length?`<div class="collage">${boardSrcs().map(src=>`<img src="${src}" alt="">`).join('')}</div>`:''}
   <div class="letter">${letterHtml()}</div>${productsHtml()}
   <div class="dl"><button class="btn ghost" id="dlp" type="button">Save my Life Design (PDF)</button></div>
@@ -400,17 +401,17 @@ function tierList(){ const fs=D.focuses||[]; return fs.map(f=>({name:f.name,area
 const GW=420, GH=364, GCX=210, GCY=186, GRING='/design/art/ref/gold-ring.png';
 // the one Galaxy: the cover's example and her finished map are drawn by the same hand
 function galaxySvg(opts={}){
-  const paper=opts.paper||'#FFFCF6', sp=(opts.items||tierList()).slice(0,12), fs=opts.fs||14, lh=fs-1, W=GW,H=GH,cx=GCX,cy=GCY,ry=1,TAU=Math.PI*2;
-  const orb={stays:[62,'#6F7D4C','#485131',8],waits:[102,'#B08D57','#6A5534',7],goes:[142,'#B5AA98','#5E564B',5.5]}; // the same calm orbit map as her Executive Assistant
+  const night=opts.light?false:!!window.nightSky, paper=night?'#22304A':(opts.paper||'#FFFCF6'), sp=(opts.items||tierList()).slice(0,12), fs=opts.fs||14, lh=fs-1, W=GW,H=GH,cx=GCX,cy=GCY,ry=1,TAU=Math.PI*2;
+  const orb=night?{stays:[62,'#C3CF98','#F4EBDD',8],waits:[102,'#E6C47E','#F4EBDD',7],goes:[142,'#B9C2D2','#E3DCD0',5.5]}:{stays:[62,'#6F7D4C','#485131',8],waits:[102,'#B08D57','#6A5534',7],goes:[142,'#B5AA98','#5E564B',5.5]}; // the same calm orbit map as her Executive Assistant
   const ringOf=c=>c>=4?'stays':c===3?'waits':'goes', serif="Inter,system-ui,sans-serif";
-  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.items?'An example Galaxy, with you at the center':'Your Galaxy'}">${opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
-  for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${k==='stays'?'#9AA197':k==='waits'?'#B08D57':'#B5AA98'}" stroke-opacity="${k==='waits'?'.75':'1'}" stroke-width="1.2" ${k==='goes'?'stroke-dasharray="3 4"':''}/>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.items?'An example Galaxy, with you at the center':'Your Galaxy'}">${night?nightSky(W,H,{rx:opts.bg?0:22}):opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
+  for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${night?(k==='stays'?'#AEBB98':k==='waits'?'#D4B375':'#93A0B6'):(k==='stays'?'#9AA197':k==='waits'?'#B08D57':'#B5AA98')}" stroke-opacity="${night?(k==='goes'?'.55':'.6'):(k==='waits'?'.75':'1')}" stroke-width="1.2" ${k==='goes'?'stroke-dasharray="3 4"':''}/>`;
   // her initial, inside the gold embossed ring
-  s+=`<circle cx="${cx}" cy="${cy}" r="29" fill="#EFE3D3"/><circle cx="${cx}" cy="${cy}" r="13" fill="#561611"/>`;
+  s+=night?`<circle cx="${cx}" cy="${cy}" r="34" fill="#F7E6E4" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="27" fill="#F7E6E4"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="21" font-weight="600" fill="#561611">You</text>`:`<circle cx="${cx}" cy="${cy}" r="29" fill="#EFE3D3"/><circle cx="${cx}" cy="${cy}" r="13" fill="#561611"/>`;
   const nm=String(D.name||'').trim(), ini=nm?Array.from(nm)[0].toUpperCase():'';
   if(false) s+=`<text class="g-ini" x="${cx-1}" y="${cy+(ini?16:10)}" text-anchor="middle" font-family="'Pinyon Script',${serif}" font-size="${ini?46:29}" fill="#5a0d18">${esc(ini||'You')}</text>`;
   // place every label where it touches nothing else
-  const cw=fs*.56, titles=[['STAYS',62,'#485131'],['WAITS',102,'#6A5534'],['GOES',142,'#5E564B']].map(([t,r,c])=>({t,c,y:cy-r*ry-8,w:t.length*8.2}));
+  const cw=fs*.56, titles=[['STAYS',62,night?'#C9D3B4':'#485131'],['WAITS',102,night?'#E3CDA0':'#6A5534'],['GOES',142,night?'#B9C2D2':'#5E564B']].map(([t,r,c])=>({t,c,y:cy-r*ry-8,w:t.length*8.2}));
   const solid=titles.map(t=>[cx-t.w/2-3,t.y-10,cx+t.w/2+3,t.y+3]).concat([[cx-30,cy-30,cx+30,cy+30]]);
   const wrap=t=>{ const w=String(t||'').split(/\s+/), L=[]; let c=''; w.forEach(x=>{ if(c&&(c+' '+x).length>13){ L.push(c); c=x; } else c=c?c+' '+x:x; }); if(c) L.push(c); return L.slice(0,3); };
   const hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
