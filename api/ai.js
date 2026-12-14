@@ -126,6 +126,26 @@ const codeFor = (email, slot) => String(parseInt(crypto.createHmac('sha256', Str
 const slotNow = () => Math.floor(Date.now() / 600e3);
 function codeMatches(email, code) { const c = String(code || '').replace(/\D/g, ''); if (c.length !== 6) return false; const n = slotNow(); return [n, n - 1].some(sl => safeEq(codeFor(email, sl), c)); }
 
+// The first email after she starts her free days: a welcome, with a button that lasts 3 days, because a Stan
+// sign-up often reads it later and maybe on another device.
+const WELCOME_HOURS = 72;
+function sendWelcome(email, name, link, code) {
+  const hi = name ? `Hi ${h(name)},` : 'Hi,';
+  const html = `<div style="background:#F1ECE3;padding:32px 20px;font-family:Georgia,serif;color:#2B2722">
+  <div style="max-width:460px;margin:0 auto;background:#FBF8F2;border-radius:18px;padding:30px 26px;border:1px solid #E4DACA">
+    <p style="font-size:15px;letter-spacing:6px;color:#6B1420;margin:0 0 22px;text-align:center">FERALINA</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 12px">${hi}</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 12px">Your 14 free days start today. No card, nothing to cancel.</p>
+    <p style="font-size:17px;line-height:1.5;margin:0 0 20px">Open Feralina on your phone with the button below. Then add her to your Home Screen so she is one tap away: in Safari, tap Share, then Add to Home Screen.</p>
+    <p style="margin:0 0 22px;text-align:center"><a href="${h(link)}" style="display:inline-block;background:#6B1420;color:#FBF8F2;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;padding:14px 26px;border-radius:999px">Open Feralina</a></p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;letter-spacing:1px;color:#7A6E60;margin:0 0 6px">ALREADY IN THE APP? TYPE THIS CODE</p>
+    <p style="font-family:Georgia,serif;font-size:30px;letter-spacing:8px;font-weight:bold;color:#2B2722;margin:0 0 20px">${h(code)}</p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#7A6E60;margin:0">The button works for 3 days and the code for about 15 minutes. After that, open assistant.aprilkensington.com and enter your email for a fresh code. Questions? Just reply.</p>
+  </div></div>`;
+  return sendMail({ to: [email], subject: 'Welcome to Feralina. Your 14 free days start today', html,
+    text: `${name ? 'Hi ' + name + ',' : 'Hi,'}\nYour 14 free days with Feralina start today. No card, nothing to cancel.\nOpen Feralina on your phone (this link works for 3 days):\n${link}\nAlready in the app? Type this code: ${code} (works for about 15 minutes).\nAfter that, open assistant.aprilkensington.com and enter your email for a fresh code.` });
+}
+
 function sendLink(email, link, code) {
   const html = `<div style="background:#F1ECE3;padding:32px 20px;font-family:Georgia,serif;color:#2B2722">
   <div style="max-width:460px;margin:0 auto;background:#FBF8F2;border-radius:18px;padding:30px 26px;border:1px solid #E4DACA">
@@ -378,12 +398,16 @@ async function startFreeTrial(email, rawName, source, optin) {
   if (!process.env.RESEND_API_KEY || !process.env.SESSION_SECRET || !dbUrl()) return { status: 503, json: { error: 'email_unavailable' } };
   try {
     const sql = neon(dbUrl()); await billingTable(sql);
+    let isNew = false;
     if (!(await isMember(email))) {
       const r = await sql.query('SELECT status FROM billing_members WHERE email = $1', [email]);
       if (r[0]) { if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]); return { status: 200, json: { ok: true, ended: true } }; }
-      await sql.query("INSERT INTO billing_members (email, status, trial_end, name, source, optin, created, updated) VALUES ($1, 'free_trial', now() + make_interval(days => $2::int), $3, $4, $5, now(), now()) ON CONFLICT (email) DO NOTHING", [email, FREE_DAYS(), name || null, source, !!optin]);
+      const ins = await sql.query("INSERT INTO billing_members (email, status, trial_end, name, source, optin, created, updated) VALUES ($1, 'free_trial', now() + make_interval(days => $2::int), $3, $4, $5, now(), now()) ON CONFLICT (email) DO NOTHING RETURNING email", [email, FREE_DAYS(), name || null, source, !!optin]);
+      isNew = ins.length > 0;
     } else if (optin) await sql.query('UPDATE billing_members SET optin = true WHERE email = $1', [email]);
-    const sent = await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
+    const sent = isNew
+      ? await sendWelcome(email, name, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, WELCOME_HOURS * 3600e3))}`, codeFor(email, slotNow()))
+      : await sendLink(email, `${APP}/?signin=${encodeURIComponent(makeToken('link', email, LINK_MIN * 60e3))}`, codeFor(email, slotNow()));
     if (!sent) return { status: 503, json: { error: 'email_unavailable' } };
     const t = await sql.query('SELECT trial_end, status FROM billing_members WHERE email = $1', [email]);
     return { status: 200, json: { ok: true, trialEnd: t[0] && t[0].status === 'free_trial' ? new Date(t[0].trial_end).getTime() : 0 } };

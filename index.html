@@ -982,7 +982,7 @@ body.locked{overflow:hidden}
       <h2 class="sec">Help and account</h2>
       <div class="card helpcard">
         <p><b>Questions?</b> <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a></p>
-        <p><b>Manage or cancel membership.</b> Use the customer portal link in your purchase receipt, or email us and we'll cancel it for you. <a href="mailto:hello@aprilkensington.com?subject=Cancel%20my%20membership">Email to cancel</a></p>
+        <p><b>Manage or cancel membership.</b> Tap Manage membership above to cancel or change your card, or email us and we'll cancel it for you. <a href="mailto:hello@aprilkensington.com?subject=Cancel%20my%20membership">Email to cancel</a></p>
         <p><b>Delete my data.</b> Clear this phone with Start fresh above, and email us to delete your member record. <a href="mailto:hello@aprilkensington.com?subject=Delete%20my%20data">Email to delete my data</a></p>
         <p class="fine" style="margin:0"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
       </div>
@@ -1028,9 +1028,9 @@ body.locked{overflow:hidden}
     {name:'Online coaching program',url:'',goals:['strength','pilates','yoga']}
   ];
   const TAGLINE='<b>Yap, sort, flow.</b> She carries the mental load.';
-  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t reducing your mental load, email hello@aprilkensington.com within 30 days of joining for a full refund. No questions asked.';
+  const GUARANTEE='30-day mental load guarantee. If Feralina isn\'t reducing your mental load, email hello@aprilkensington.com within 30 days of your first payment for a full refund. No questions asked.';
   const PRIVACY_URL='/legal/privacy.html', REFUND_URL='/legal/refund.html', THERAPY_URL='https://www.betterhelp.com';
-  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't reducing your mental load, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> within 30 days of joining for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
+  const GUARANTEE_HTML=()=>`<p class="fine guarantee" style="margin-top:6px">30-day mental load guarantee. If Feralina isn't reducing your mental load, email <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a> within 30 days of your first payment for a full refund. No questions asked.</p><p class="fine policies" style="margin-top:4px"><a href="${REFUND_URL}" target="_blank" rel="noopener">Refund policy</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>`;
   // Amazon Associates: put your tracking ID here (for example yourname-20). Empty = plain Amazon links.
   const AMAZON_TAG='aprilkensingt-20';
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -2353,7 +2353,7 @@ body.locked{overflow:hidden}
     const d=document.createElement('div'); d.id='paywall'; d.className='paywall'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','pwh');
     d.innerHTML=`<div class="pwcard member"><p class="eyebrow">${fromStart?'Welcome back':'Your 14 free days are over'}</p>
       <h2 id="pwh">Keep Feralina?</h2>
-      <p>${fromStart?'You\u2019ve already had your free days with this email.':'I hope she made your days lighter.'} Everything you added is safe, right here, waiting for you.</p>
+      <p>${fromStart?'You\u2019ve already had your free days with this email.':'We hope she made your days lighter.'} Everything you added is safe, right here, waiting for you.</p>
       <p class="price">$29 a month for our first 100 members, kept as long as you stay. Cancel anytime.</p>
       ${GUARANTEE_HTML()}
       <button class="btn solid big pwgo" type="button">Keep Feralina</button>
