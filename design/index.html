@@ -221,7 +221,7 @@ const VB=window.FeralinaVision; let vbPick={};
 function designYear(d){ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); }
 function yearBoard(srcs,year){ return `<figure class="ybfig"><img id="ybimg" alt="Your ${year} vision board" width="1080" height="1350"></figure>`; }
 function boardOpts(){ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1); return {images:boardSrcs(),year:D.year||designYear(),name:D.name,words:tierList().filter(x=>x.closeness===5).map(x=>cap(x.name)).slice(0,4),quote:D.northStar||''}; }
-function fillBoard(){ const im=$('#ybimg'); if(im&&window.drawYearBoard) drawYearBoard(boardOpts()).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
+function fillBoard(){ const im=$('#ybimg'); if(!VB.loaded){ document.addEventListener('feralina-vision',fillBoard,{once:true}); return; } if(im&&window.drawYearBoard) drawYearBoard(boardOpts()).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
 function boardSrcs(){ return (D.images||[]).concat((D.board||[]).map(k=>VB.src(k))); } // her own photos and screenshots first, then the pictures she chose here
 function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
