@@ -1485,9 +1485,7 @@
    "personal assistant",
    "ritz",
    "four seasons"
-  ],
-  "enabled": false,
-  "note": "off: shows a person (owner rule: objects and scenes, no people); replace with a new Heritage picture"
+  ]
  },
  {
   "id": "open-journal",
@@ -2239,9 +2237,7 @@
    "stretching",
    "meditate",
    "meditation"
-  ],
-  "enabled": false,
-  "note": "off: shows a person (owner rule: objects and scenes, no people); replace with a new Heritage picture"
+  ]
  },
  {
   "id": "horse",
