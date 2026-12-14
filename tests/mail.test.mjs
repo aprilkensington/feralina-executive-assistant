@@ -71,7 +71,10 @@ ok(r.status === 200 && r.json.google === false && r.json.connected.length === 0,
 r = await call({ task: 'google' }, A);
 ok(r.status === 503 && r.json.error === 'google_off', 'Google sign-in says it is off rather than failing');
 
-process.env.GOOGLE_CLIENT_ID = 'cid'; process.env.GOOGLE_CLIENT_SECRET = 'csec';
+process.env.GOOGLE_CLIENT_ID = 'project-id-not-a-client'; process.env.GOOGLE_CLIENT_SECRET = 'csec';
+r = await call({ task: 'google' }, A);
+ok(r.status === 503 && r.json.error === 'google_off', 'a mis-pasted Client ID keeps the Google button off instead of sending her to a Google error');
+process.env.GOOGLE_CLIENT_ID = ' 123-abc.apps.googleusercontent.com '; process.env.GOOGLE_CLIENT_SECRET = 'csec';
 r = await call({ task: 'google' }, A);
 const gurl = r.json && new URL(r.json.url);
 ok(r.status === 200 && gurl.hostname === 'accounts.google.com' && gurl.searchParams.get('scope').includes('gmail.readonly') && !gurl.searchParams.get('scope').includes('gmail.modify') && gurl.searchParams.get('access_type') === 'offline', 'Connect Gmail opens Google sign-in, read-only');

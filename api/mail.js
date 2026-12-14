@@ -18,7 +18,10 @@ const stillMember = m => m.startsWith('code:') ? codeOk(m.slice(5)) : isMember(m
 const VERDICTS = ['today', 'week', 'read', 'notyours', 'unsub'];
 const PER_SYNC = 15, BODY_CHARS = 1500, FIRST_DAYS = 3;
 const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000B-\u001F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const googleOn = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+// Google's keys, trimmed (a stray space breaks sign-in). A Client ID always ends in .apps.googleusercontent.com:
+// anything else is a mis-paste, so the Google button stays hidden and she connects with an app password instead.
+const GID = () => String(process.env.GOOGLE_CLIENT_ID || '').trim(), GSECRET = () => String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+const googleOn = () => /^[\w.-]+\.apps\.googleusercontent\.com$/.test(GID()) && !!GSECRET();
 const REDIRECT = () => `${APP}/api/mail`;
 const IMAP_HOSTS = { icloud: 'imap.mail.me.com', gmail: 'imap.gmail.com' };
 
@@ -96,13 +99,13 @@ function fromState(s, cookieNonce) {
 }
 const cookieOf = req => { const m = String((req.headers || {}).cookie || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([A-Za-z0-9_-]+)')); return m ? m[1] : ''; };
 const googleUrl = (member, nonce) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
-  client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: REDIRECT(), response_type: 'code', access_type: 'offline', prompt: 'consent',
+  client_id: GID(), redirect_uri: REDIRECT(), response_type: 'code', access_type: 'offline', prompt: 'consent',
   scope: 'openid email https://www.googleapis.com/auth/gmail.readonly', include_granted_scopes: 'true', state: stateFor(member, nonce),
   code_challenge: crypto.createHash('sha256').update(verifierOf(nonce)).digest('base64url'), code_challenge_method: 'S256'
 });
 async function googleToken(body) {
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET, ...body }) });
+    body: new URLSearchParams({ client_id: GID(), client_secret: GSECRET(), ...body }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error('google ' + (j.error || r.status)); e.code = j.error; throw e; }
   return j;
