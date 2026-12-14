@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Life Design · Feralina AI</title>
-<meta name="description" content="A free, quiet half hour to imagine the rich, beautiful life you actually want. Feralina draws your Galaxy at the end.">
+<meta name="description" content="A quiet half hour to imagine the rich, beautiful life you actually want. Feralina draws your Galaxy at the end.">
 <meta name="theme-color" content="#F4E6DC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -299,7 +299,7 @@ function shrink(file){ return new Promise(res=>{ const img=new Image(), url=URL.
 // ---------- screens ----------
 const S={
 cover(){ return `<div class="fade">${tile('letters',1)}
-  <p class="eyebrow">A free life design</p>
+  <p class="eyebrow">Your life design</p>
   <h1>Your world does revolve around you.</h1>
   <p class="lede">Tell me about the rich, beautiful life you want, and I'll draw it as a galaxy with you at the center.</p>
   <label class="field"><span>Let’s begin with your name</span><input class="in" id="nm" autocomplete="given-name" placeholder="Name" value="${esc(D.name)}"></label>
@@ -316,7 +316,7 @@ why(){ const row=(k,h,t)=>`<div class="why"><img src="${VB.src(k)}" alt=""><div>
   ${row('open-journal','Why design your life?','Most planners start with your to-do list, so you get very good at everyone else\u2019s priorities. We start with what you want. Then your days have something to live up to.')}
   ${row('cozy-blanket','Why are you at the center?','When everyone else comes first, you get whatever time is left over. From the center, you decide what comes close, what can wait, and what was never yours to carry.')}
   ${row('concierge-bell','How does this help your assistant?','A great executive assistant learns your life before she touches your day. Everything you share here teaches Feralina AI what to protect, what to put first, and what to take off your mind.')}
-  <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is free and yours to keep. The Feralina AI Executive Assistant is a separate membership.</p></div>`; },
+  <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is yours to keep.</p></div>`; },
 whyBar(){ return `<button class="btn" id="next" type="button">Design my life</button>`; },
 
 care(i){ const c=CARE[i]; return `<div class="fade"><p class="eyebrow">Meet your assistant</p><h2>${c.title}</h2><p class="lede">${c.lede}</p>
