@@ -3063,7 +3063,7 @@ body.locked{overflow:hidden}
     const dots=k=>{ const i=SETUP.indexOf(k); return i>0&&i<SETUP.length-1?`<div class="sudots" role="img" aria-label="Step ${i} of ${SETUP.length-2}">${SETUP.slice(1,-1).map((_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')}</div>`:''; };
     const steps={
       intro:()=>`<h2 class="greet" style="margin:14px 0 10px;text-align:center">Welcome in${S.name?', '+esc(S.name):''}.</h2>${orbitHTML('intro')}
-        ${S.trialEnd&&S.trialEnd>Date.now()?`<div class="done" style="justify-content:center;text-align:center">\u2713 Your 14 free days have started. Nothing charged today. First $29 on ${esc(new Date(S.trialEnd).toLocaleDateString(undefined,{month:'long',day:'numeric'}))}; cancel before then and you pay nothing.</div>`:''}
+        ${S.trialEnd&&S.trialEnd>Date.now()?`<div class="done" style="justify-content:center;text-align:center">\u2713 Your 14 free days have started. No card needed, so nothing is charged. On ${esc(new Date(S.trialEnd).toLocaleDateString(undefined,{month:'long',day:'numeric'}))}, Feralina asks if you’d like to keep her.</div>`:''}
         <p class="lede" style="text-align:center">Connect your email, your calendar and your reminders, once. Then she handles the noticing for you.</p>
         <button class="btn solid big" type="button" id="sustart" style="width:100%">Let’s begin</button><button class="link" type="button" id="sulater" style="display:block;margin:14px auto 0">Later, from Today</button>`,
       mail:()=>dots('mail')+orbitHTML('mail')+`<h2 class="greet" style="margin:0 0 6px">Let her read <em>your inbox.</em></h2>
