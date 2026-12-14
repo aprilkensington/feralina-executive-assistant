@@ -216,6 +216,10 @@ const tile=()=>'';
 // her vision board: her own uploads first, then the illustrations she chose to add
 const VB=window.FeralinaVision; let vbPick={};
 // Her vision board is the photos she shared. The etchings only stand in when she shared none.
+// Her year: from November she is designing the year ahead, so a Life Design made in December 2026 is her 2027
+function designYear(d){ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); }
+function yearBoard(srcs,year){ const im=srcs.slice(0,8), at=Math.min(4,Math.floor(im.length/2)); const cells=im.map(src=>`<img src="${src}" alt="">`); cells.splice(at,0,`<div class="yr" aria-label="${year}"><span>My year</span><b>${year}</b></div>`);
+  return `<div class="collage yearboard" aria-label="Your vision board for ${year}">${cells.join('')}</div>`; }
 function boardSrcs(){ const im=D.images||[]; return im.length?im.slice():(D.board||[]).map(k=>VB.src(k)); }
 function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
@@ -371,14 +375,16 @@ sortBar(){ if(!D.focuses) return ''; const t1=D.focuses.filter(f=>D.tiers[f.id]=
   return t1<3?`<button class="btn" type="button" disabled>Pick 3 to continue</button>`:`<button class="btn olive" id="next" type="button">Draw my Galaxy</button>`; },
 
 result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9A15A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#4A0F1C"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#B08A4A"/></g></svg><p>Drawing your Galaxy…</p></div>`;
-  return `<div class="fade"><section class="nightpanel"><p class="eyebrow" style="text-align:center">${D.name?esc(D.name)+'’s':'Your'} Galaxy</p>
+  if(!D.year){ D.year=designYear(); save(); }
+  const ny=designYear()>D.year?`<section class="newyear"><p class="eyebrow">A new year</p><h2>Ready to design ${designYear()}?</h2><p>Your ${D.year} Life Design stays saved. Begin again with everything you’ve learned this year.</p><button class="btn" id="newyear" type="button">Design my ${designYear()}</button></section>`:'';
+  return `<div class="fade">${ny}<section class="nightpanel"><p class="eyebrow" style="text-align:center">${D.name?esc(D.name)+'’s':'Your'} ${D.year||designYear()} Galaxy</p>
   <h1 style="text-align:center;font-size:38px">Your world does in fact revolve around you.</h1>
   <div class="galaxy">${galaxySvg()}</div>
   ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}</section>
-  ${boardSrcs().length?`<div class="collage">${boardSrcs().map(src=>`<img src="${src}" alt="">`).join('')}</div>`:''}
+  ${boardSrcs().length?yearBoard(boardSrcs(),D.year||designYear()):''}
   <div class="letter">${letterHtml()}</div>${productsHtml()}
   <div class="dl"><button class="btn ghost" id="dlp" type="button">Save my Life Design (PDF)</button></div>
-  <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>
+  <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>${boardSrcs().length?`<div class="dl"><button class="btn ghost" id="dlb" type="button">My ${D.year||designYear()} vision board</button></div>`:''}${isClient()?`<label class="wearin"><input type="checkbox" id="wearin" ${D.wearInApp!==false?'checked':''}> Wear ${esc((COLORS.find(c=>c[0]===D.color)||[,'my color'])[1])} in my Executive Assistant too</label>`:''}
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
   <div class="emailme"><input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="Email me my Life Design" value="${esc(D.email||'')}"><button class="btn ghost" id="emgo" type="button">Send</button></div>
   <p class="hint" id="emnote">Your letter, and a link that carries your Galaxy to any device. April receives your name and email, but not your answers.</p>
@@ -485,7 +491,7 @@ function handOff(){
   const sp=tierList(), sMap={5:'stays',3:'waits',1:'waits'}; // nothing she chose is something to let go
   const G={northStar:D.northStar||'', items:sp.map(x=>({t:x.name.charAt(0).toUpperCase()+x.name.slice(1),s:sMap[x.closeness],a:x.area})),
     ld:{name:D.name, spheres:sp.slice().sort((a,b)=>b.closeness-a.closeness).map(x=>({name:x.name,closeness:x.closeness,meaning:'',items:[],area:x.area})), stars:[], values:[]},
-    dream:answersForAI(), care:careForAssistant(), source:'life-design', updated:new Date().toISOString().slice(0,10)};
+    dream:answersForAI(), care:careForAssistant(), source:'life-design', updated:new Date().toISOString().slice(0,10), year:D.year||designYear(), color:D.wearInApp===false?'':(D.color||''), boardLib:(D.images||[]).length?[]:boardSrcs().filter(x=>x.startsWith('/design/vision-board/')).slice(0,8)};
   store.set(GKEY,G);
   const S0=store.get(SKEY)||{}; if(D.name&&!S0.name) S0.name=D.name; if(D.email&&!S0.email) S0.email=D.email; S0.galaxyAsked=true;
   const c=D.care||{}, F=(c.load||[]).filter(k=>['todos','inbox','meals','feelings','me'].includes(k)); if(F.length) S0.focus=F; if(c.age) S0.age=c.age;
@@ -514,6 +520,28 @@ async function makeCanvas(kind){
   g.fillStyle='#4A0F1C'; g.font=`600 ${lock?34:28}px 'Cormorant Garamond', Georgia, serif`; g.save(); g.letterSpacing='6px'; g.fillText('FERALINA AI',W/2,H-(lock?170:70)); g.restore();
   return c;
 }
+// Her vision board as one picture: eight of her images around her year, on cream, ready for a fridge or a phone
+async function boardCanvas(){
+  const year=D.year||designYear(), W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  try{ await document.fonts.load('600 120px "Cormorant Garamond"'); }catch(e){}
+  x.fillStyle='#F6EFE6'; x.fillRect(0,0,W,H);
+  x.fillStyle='#8A3B36'; x.font='600 26px Inter, system-ui, sans-serif'; x.textAlign='center'; x.letterSpacing='6px';
+  x.fillText(((D.name?D.name+'’s ':'MY ')+year+' VISION BOARD').toUpperCase(),W/2,96); x.letterSpacing='0px';
+  const srcs=boardSrcs().slice(0,8), M=60, gap=18, cw=(W-2*M-2*gap)/3, ch=(H-170-M-2*gap)/3, at=Math.min(4,Math.floor(srcs.length/2));
+  const cells=srcs.slice(); cells.splice(at,0,'YEAR');
+  for(let i=0;i<cells.length&&i<9;i++){ const cx=M+(i%3)*(cw+gap), cy=150+Math.floor(i/3)*(ch+gap);
+    x.save(); x.beginPath(); x.roundRect(cx,cy,cw,ch,22); x.clip();
+    if(cells[i]==='YEAR'){ const g=x.createRadialGradient(cx+cw/2,cy+ch*.45,10,cx+cw/2,cy+ch/2,cw*.8); g.addColorStop(0,'#34496B'); g.addColorStop(1,'#18212F'); x.fillStyle=g; x.fillRect(cx,cy,cw,ch);
+      for(let k=0;k<90;k++){ x.fillStyle=k%5===0?'rgba(235,210,154,.8)':'rgba(255,247,236,.6)'; x.beginPath(); x.arc(cx+Math.random()*cw,cy+Math.random()*ch,Math.random()*1.4+.3,0,7); x.fill(); }
+      x.fillStyle='#D8B978'; x.font='600 20px Inter, system-ui, sans-serif'; x.letterSpacing='5px'; x.fillText('MY YEAR',cx+cw/2,cy+ch/2-46); x.letterSpacing='0px';
+      x.fillStyle='#F7E6E4'; x.font='600 104px "Cormorant Garamond", Georgia, serif'; x.fillText(String(year),cx+cw/2,cy+ch/2+42); }
+    else { const im=await new Promise(r=>{ const m=new Image(); m.onload=()=>r(m); m.onerror=()=>r(null); m.src=cells[i]; });
+      if(im){ const sc=Math.max(cw/im.naturalWidth,ch/im.naturalHeight), w=im.naturalWidth*sc, h=im.naturalHeight*sc; x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); } else { x.fillStyle='#E8DED2'; x.fillRect(cx,cy,cw,ch); } }
+    x.restore(); }
+  x.fillStyle='#5E564B'; x.font='italic 500 30px "Cormorant Garamond", Georgia, serif'; x.fillText(D.northStar?'“'+D.northStar+'”':'Your world does revolve around you.',W/2,H-40);
+  return c;
+}
+async function downloadBoard(){ const c=await boardCanvas(); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(D.year||designYear())+'-vision-board.png'; a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 async function download(kind){ const c=await makeCanvas(kind); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(kind==='lock'?'galaxy-lock-screen.png':'galaxy.png'); a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 
 // ---------- the Life Design PDF (the Assistant reads the Galaxy hidden inside it) ----------
@@ -543,10 +571,8 @@ async function savePdf(btn){
     for(const p of paras.concat(['With you, always. Feralina'])){ const lines=doc.splitTextToSize(p,W-2*M); if(y+lines.length*16>H-M){ doc.addPage(); paper(); y=M; } doc.text(lines,M,y); y+=lines.length*16+10; }
     const srcs=boardSrcs();
     if(srcs.length){
-      doc.addPage(); paper(); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(122,90,58); doc.setCharSpace(2.5); doc.text('YOUR VISION BOARD',W/2,M,{align:'center'}); doc.setCharSpace(0);
-      const cols=3, gap=10, cw=(W-2*M-gap*(cols-1))/cols, ch=cw; let i=0;
-      for(const src of srcs.slice(0,12)){ const d=await toDataUrl(src); if(!d) continue; const r=Math.floor(i/cols), cI=i%cols, x=M+cI*(cw+gap), yy=M+20+r*(ch+gap); if(yy+ch>H-M) break;
-        try{ doc.addImage(d,d.startsWith('data:image/png')?'PNG':'JPEG',x,yy,cw,ch,undefined,'FAST'); }catch(e){} i++; }
+      doc.addPage(); paper(); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(122,90,58); doc.setCharSpace(2.5); doc.text('YOUR '+(D.year||designYear())+' VISION BOARD',W/2,M,{align:'center'}); doc.setCharSpace(0);
+      const bc=await boardCanvas(); const bw=W-2*M, bh=bw*1350/1080; doc.addImage(bc.toDataURL('image/jpeg',.9),'JPEG',M,M+16,bw,Math.min(bh,H-2*M-16),undefined,'FAST'); // the same year board she can save as a picture
     }
     doc.save((D.name?D.name+'-':'')+'life-design.pdf');
   }catch(e){ alert('The PDF could not be made just now. Try the Galaxy image instead.'); }
@@ -594,7 +620,9 @@ function wire(key){
       save(); render(); });
     if(next) next.onclick=()=>{ D.letter=null; save(); go(D.step+1); };
   }
-  if(key==='result'&&D.letter){ $('#dlg').onclick=()=>download('galaxy'); $('#dll').onclick=()=>download('lock'); $('#dlp').onclick=e=>savePdf(e.currentTarget);
+  if(key==='result'&&D.letter){ const dlb=$('#dlb'); if(dlb) dlb.onclick=()=>downloadBoard(); const wi=$('#wearin'); if(wi) wi.onchange=()=>{ D.wearInApp=wi.checked; save(); handOff(); };
+    const nyb=$('#newyear'); if(nyb) nyb.onclick=()=>{ const past=store.get('feralina.design.past')||[]; past.push(D); store.set('feralina.design.past',past.slice(-5)); D={flow:3,step:1,name:D.name,email:D.email,color:D.color,board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[],care:{}}; save(); render(); scrollTo(0,0); };
+    $('#dlg').onclick=()=>download('galaxy'); $('#dll').onclick=()=>download('lock'); $('#dlp').onclick=e=>savePdf(e.currentTarget);
     $('#em').oninput=e=>{ D.email=e.target.value.trim().slice(0,120); save(); };
     $('#emgo').onclick=async()=>{ const em=D.email, note=$('#emnote'); if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em||'')){ note.textContent='Add your email first.'; return; }
       note.textContent='Sending…'; const v=await api('lead',{email:em,name:D.name,northStar:D.northStar,top:tierList().filter(x=>x.closeness===5).map(x=>x.name),paras:(D.letter&&D.letter.paras)||[],seal:(D.letter&&D.letter.seal)||'',galaxy:galaxyCode(true)});

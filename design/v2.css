@@ -53,3 +53,12 @@ html.v2 .galaxy svg{display:block;width:100%;height:auto}
 html.v2 .nightpanel{background:radial-gradient(120% 80% at 50% 30%,#2E415A,#1C2738);margin:8px -20px 18px;padding:26px 20px 22px;border-radius:0 0 28px 28px}
 html.v2 .nightpanel .eyebrow{color:#D8B978!important}html.v2 .nightpanel h1{color:#F7E6E4!important}
 html.v2 .nightpanel .galaxy{box-shadow:none!important}html.v2 .nightpanel .northstar{color:#F4EBDD!important;margin:14px 0 0}
+/* her year vision board: up to eight of her pictures around her year, in a little night sky */
+html.v2 .yearboard{grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+html.v2 .yearboard img{aspect-ratio:4/5;border-radius:14px;box-shadow:none}
+html.v2 .yearboard .yr{aspect-ratio:4/5;border-radius:14px;background:radial-gradient(circle at 50% 45%,#34496B,#18212F);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F7E6E4;position:relative;overflow:hidden}
+html.v2 .yearboard .yr::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#FFF7EC,transparent),radial-gradient(1px 1px at 70% 20%,#EBD29A,transparent),radial-gradient(1.4px 1.4px at 80% 70%,#FFF7EC,transparent),radial-gradient(1px 1px at 35% 80%,#E4EAF6,transparent),radial-gradient(1px 1px at 55% 55%,#FFF7EC,transparent),radial-gradient(1px 1px at 12% 62%,#EBD29A,transparent);opacity:.9}
+html.v2 .yearboard .yr span{font:600 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#D8B978;position:relative}
+html.v2 .yearboard .yr b{font:600 34px/1.1 'Cormorant Garamond',Georgia,serif;position:relative;margin-top:4px}
+html.v2 .newyear{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px;padding:18px;margin:10px 0 16px;text-align:center}
+html.v2 .wearin{display:flex;gap:10px;align-items:center;justify-content:center;font:15px/1.4 var(--sans);color:var(--soft);margin:14px 0 4px}html.v2 .wearin input{width:22px;height:22px;accent-color:#561611}

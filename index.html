@@ -43,6 +43,12 @@ button{cursor:pointer}
 .blank.slim{padding:10px 12px}.blank.slim .note{margin:0 0 8px;font-size:15px}
 .blank.slim .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px}.blank.slim .chips::-webkit-scrollbar{display:none}
 .blank.slim .chip{flex:0 0 auto;padding:8px 12px;font-size:14px;min-height:40px}
+#yearbox .yearboard,#vboard .yearboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+#yearbox .yearboard img,#vboard .yearboard img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block}
+#yearbox .yr,#vboard .yr{aspect-ratio:4/5;border-radius:14px;background:radial-gradient(circle at 50% 45%,#34496B,#18212F);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F7E6E4;position:relative;overflow:hidden}
+#yearbox .yr::before,#vboard .yr::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#FFF7EC,transparent),radial-gradient(1px 1px at 70% 20%,#EBD29A,transparent),radial-gradient(1.4px 1.4px at 80% 70%,#FFF7EC,transparent),radial-gradient(1px 1px at 35% 80%,#E4EAF6,transparent),radial-gradient(1px 1px at 55% 55%,#FFF7EC,transparent),radial-gradient(1px 1px at 12% 62%,#EBD29A,transparent)}
+#yearbox .yr span,#vboard .yr span{font:600 10px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#D8B978;position:relative}#yearbox .yr b,#vboard .yr b{font:600 34px/1.1 var(--serif);position:relative;margin-top:4px}
+#yearbox .newyear{margin:16px 0 4px;text-align:center;border-top:3px solid var(--gold,#B08D57)}#yearbox .newyear .btn{background:#561611;color:#fff;border-color:#561611}#yearbox .nyh{font:600 26px/1.15 var(--serif);margin:4px 0 6px}#yearbox .wearrow{text-align:center;margin:10px 0 0}
 .shopcard{margin:16px 0 4px;background:#E5E8DF;border:1px solid #485131;border-radius:18px;overflow:hidden}
 .shophead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#485131;padding:10px 16px}
 .shophead .sec{color:#FBF6EC;margin:0}#meta-shop{color:#E5E8DF;font-size:13px}
@@ -1273,6 +1279,15 @@ body.locked{overflow:hidden}
     if(cur&&Array.isArray(cur.moves)){ const have=new Set(S.moves.map(m=>m.t)); cur.moves.forEach(m=>{ if(m&&m.t&&!have.has(m.t)&&!gone.has(m.t)){ S.moves.push(m); have.add(m.t); } }); }
     store.set(KEY,S); };
   const gsave=()=>{G.updated=iso(today);store.set(GKEY,G)};
+  // Her Life Designer year and color (owner, 2026-12-14): the board with her year at its heart sits under her Galaxy,
+  // her color can wash the app's background, and from November a new year invites her to design again.
+  const designYear=d=>{ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); };
+  const WASH={seaglass:'#E3EDEA',peony:'#F6E5E2',garden:'#E6EADB',golden:'#F5EAD6',lavender:'#ECE6F1',harbor:'#DCE3EC'}, CNAME={seaglass:'Sea Glass',peony:'Peony',garden:'Garden',golden:'Golden Hour',lavender:'Lavender Field',harbor:'Harbor at Night'};
+  function wearHerColor(){ const c=!S.blueBg&&G.color&&WASH[G.color]; document.documentElement.style.setProperty('--page',c||'#CAD6E6'); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=c||'#CAD6E6'; }
+  let VBMAP=null; function vbMap(){ if(VBMAP) return VBMAP; VBMAP={}; fetch('/design/vision-board/manifest.json').then(r=>r.ok?r.json():[]).then(m=>{ (m||[]).forEach(i=>{ if(i&&i.id&&i.path&&i.enabled!==false) VBMAP[i.id]='/design/vision-board/'+i.path; }); renderGalaxy(); }).catch(()=>{}); return VBMAP; } // her board's pictures as the current Heritage set
+  function herBoard(){ const D0=store.get(DKEY)||{}, own=(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return (own.length?own:lib.length?lib:ids).slice(0,8); }
+  setTimeout(wearHerColor,0);
+  function yearBoardHTML(){ const im=herBoard(); if(!im.length) return ''; const y=G.year||designYear(), at=Math.min(4,Math.floor(im.length/2)); const cells=im.map(src=>`<img src="${esc(src)}" alt="" loading="lazy">`); cells.splice(at,0,`<div class="yr"><span>My year</span><b>${y}</b></div>`); return `<div class="yearboard" aria-label="Your vision board for ${y}">${cells.join('')}</div>`; }
 
   if(S.movesDate!==iso(today)){ S.moves.filter(m=>m.d).forEach(m=>gone.add(m.t)); S.moves=S.moves.filter(m=>!m.d); S.movesDate=iso(today); }
   if(S.close&&typeof S.close==='object'){ S.closeness=Object.assign({},S.closeness||{},S.close); S.close=''; } // older saves kept closeness under the evening note's name
@@ -2263,14 +2278,17 @@ body.locked{overflow:hidden}
     svg+=lab('STAYS',orb.stays[0],'#C9D3B4')+lab('WAITS',orb.waits[0],'#E3CDA0')+lab('GOES',orb.goes[0],'#B9C2D2');
     svg+='</svg>';
     $('#galaxy').innerHTML=svg;
+    let yb=$('#yearbox'); if(!yb){ yb=document.createElement('div'); yb.id='yearbox'; $('#galaxy').after(yb); }
+    const ny=G.year&&designYear()>G.year, ld=(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now());
+    yb.innerHTML=(ny?`<div class="card newyear" style="padding:18px"><p class="eyebrow">A new year</p><p class="nyh">Ready to design ${designYear()}?</p><p>Your ${G.year} Galaxy stays saved. Begin again with everything you\u2019ve learned this year.</p><a class="btn" href="${ld?'/design/':'https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'}">Design my ${designYear()}</a></div>`:'')+(G.color&&WASH[G.color]?`<p class="wearrow"><button class="chip" type="button" id="wearbtn">${S.blueBg?`Wear ${CNAME[G.color]}`:'Back to FERALINA blue'}</button></p>`:'');
+    const wb=$('#wearbtn'); if(wb) wb.onclick=()=>{ S.blueBg=!S.blueBg; save(); wearHerColor(); renderGalaxy(); };
     let ach=$('#achips'); if(!ach){ ach=document.createElement('div'); ach.id='achips'; ach.className='chips'; ach.style.cssText='margin-top:14px;justify-content:center'; $('#galaxy').after(ach); }
     ach.innerHTML=AREAS.map(([k,,full])=>{ const n=cnt(k); return `<button class="chip" type="button" data-area="${k}" aria-pressed="${S.ga===k}">${esc(full)}${n?` · ${n}`:''}</button>`; }).join('');
     let gn=$('#gnote'); if(!gn){ gn=document.createElement('p'); gn.id='gnote'; gn.className='ldkey'; gn.style.margin='8px 0 0'; $('#galaxy').after(gn); }
     gn.textContent=hasLD?'Closer to you means more of your time and heart.':''; gn.hidden=!hasLD;
     let vb=$('#vboard'); if(!vb){ vb=document.createElement('div'); vb.id='vboard'; gn.after(vb); }
-    const DD=store.get('feralina.design.v1')||{}; const own=DD.images||[]; const srcs=(own.length?own:(DD.board||[]).map(k=>'/design/vision-board/images/'+k+'.webp')).slice(0,12); // her own photos; etchings only if she shared none
     const goal=G.dream&&G.dream.incomeGoal;
-    vb.innerHTML=(srcs.length?`<h2 class="sec" style="margin-top:22px">Your vision board</h2><div class="vgrid">${srcs.map(x=>`<img src="${esc(x)}" alt="">`).join('')}</div>`:'')+(goal?`<p class="ldkey" style="margin-top:12px">Income goal: <b>${esc(goal)}</b> a year${G.dream.money?` · ${esc(String(G.dream.money).replace(/\s*\(.*\)$/,''))}`:''}</p>`:'');
+    const ybh=yearBoardHTML(); vb.innerHTML=(ybh?`<h2 class="sec" style="margin-top:22px">Your ${G.year||designYear()} vision board</h2>${ybh}`:'')+(goal?`<p class="ldkey" style="margin-top:12px">Income goal: <b>${esc(goal)}</b> a year${G.dream.money?` · ${esc(String(G.dream.money).replace(/\s*\(.*\)$/,''))}`:''}</p>`:'');
     let lc=$('#ldcta'); if(!lc){ lc=document.createElement('div'); lc.id='ldcta'; gn.after(lc); }
     let why=$('#whycenter'); if(!why){ why=document.createElement('details'); why.id='whycenter'; why.className='card whyc'; lc.before(why);
       why.innerHTML=`<summary><span>Why you’re at the center</span><i aria-hidden="true">+</i></summary>
