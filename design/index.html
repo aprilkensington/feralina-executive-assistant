@@ -108,6 +108,7 @@ textarea{min-height:200px;resize:vertical}
 .invite .price{font-size:22px;font-style:italic;margin:0 0 4px}
 .invite .fine{font-size:15px;color:#DCC3B8;line-height:1.5;margin:0 0 18px}
 .invite .btn{background:linear-gradient(#FBF1EA,#EEDDD2);color:var(--ink);width:100%}
+.invite{text-align:center}.invite .ilede{line-height:1.55;color:#F2E6DC;margin:0 0 16px;font-size:19px}.invite .nocard{font-size:15px;color:#DCC3B8;margin:10px 0 6px}.cont{display:flex;align-items:center;justify-content:center;text-align:center;margin:22px 0;text-decoration:none}
 .invite .policies a,.invite .guarantee a{color:#F6E8DE}
 .ldfoot{text-align:center;font-size:14px;color:var(--wine);margin:28px 0 110px;line-height:1.7}
 .ldfoot a{color:var(--wine)}
@@ -365,22 +366,16 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
   <div class="emailme"><input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="Email me my Life Design" value="${esc(D.email||'')}"><button class="btn ghost" id="emgo" type="button">Send</button></div>
   <p class="hint" id="emnote">Your letter, and a link that carries your Galaxy to any device. April receives your name and email, but not your answers.</p>
-  <section class="invite" aria-labelledby="invh">
-    <p class="eyebrow">The next step</p>
-    <h2 id="invh">Let her carry it with you.</h2>
-    <p style="line-height:1.6;color:#F2E6DC;margin:0 0 12px">The Feralina AI Executive Assistant takes this Galaxy and works from it every day. Yap it all out. She carries the mental load.</p>
-    <ul>
-      <li>Every yap sorted into what matters today, what can wait, and what you can let go</li>
-      <li>Paste the emails weighing on you. She tells you which need you and drafts the replies</li>
-      <li>Daily priorities shaped by your top three and your own check-ins</li>
-      <li>Meal ideas and shopping lists from what you yap</li>
-    </ul>
-    <p class="price">${PRICE_LINE}</p>
+  ${isClient()?`<a class="btn olive cont" href="/">Continue to your Executive Assistant</a>`:`<section class="invite" aria-labelledby="invh">
+    <p class="eyebrow">Not a client yet</p>
+    <h2 id="invh">Want help making this real?</h2>
+    <p class="ilede">Hand FERALINA every to-do behind this vision. Say it once. It’s handled.</p>
+    <a class="btn" href="${JOIN_URL}" target="_blank" rel="noopener">Try FERALINA free for 14 days</a>
+    <p class="nocard">No card needed.</p>
     <p class="fine guarantee">${esc(GUARANTEE).replace('hello@aprilkensington.com','<a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a>')}</p>
     <p class="fine policies">${POLICIES}</p>
-    <a class="btn" href="${JOIN_URL}" target="_blank" rel="noopener">Start 14 days free</a>
-    <p class="signin"><a href="/#signin">Already a member? Sign in</a></p>
-  </section>
+    <p class="signin"><a href="/#signin">Already a client? Sign in</a></p>
+  </section>`}
   <p class="hint"><button class="skip" id="restart" type="button">Start over</button></p></div>`; },
 resultBar(){ return ''; }
 };
@@ -469,6 +464,7 @@ async function loadLetter(){
 }
 
 // ---------- hand her Galaxy to the Assistant (same site, so it is simply there) ----------
+function isClient(){ const S0=store.get(SKEY)||{}; return !!(S0.member&&S0.memberOk); }
 function handOff(){
   const sp=tierList(), sMap={5:'stays',3:'waits',1:'waits'}; // nothing she chose is something to let go
   const G={northStar:D.northStar||'', items:sp.map(x=>({t:x.name.charAt(0).toUpperCase()+x.name.slice(1),s:sMap[x.closeness],a:x.area})),
