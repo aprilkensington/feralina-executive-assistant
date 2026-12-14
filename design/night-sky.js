@@ -11,18 +11,15 @@ window.nightSky=function(W,H,opts){
   var cx=W/2, cy=H/2, ang=-28;
   s=s.replace('</defs>','<radialGradient id="'+id+'m"><stop offset="0" stop-color="#C9D4EA" stop-opacity=".17"/><stop offset=".45" stop-color="#C9D4EA" stop-opacity=".09"/><stop offset="1" stop-color="#C9D4EA" stop-opacity="0"/></radialGradient>'+
     '<radialGradient id="'+id+'w"><stop offset="0" stop-color="#F1E3CC" stop-opacity=".16"/><stop offset="1" stop-color="#F1E3CC" stop-opacity="0"/></radialGradient></defs>');
-  s+='<g transform="rotate('+ang+' '+cx+' '+cy+')">'+
-     '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(r*0.85)+'" ry="'+(r*0.2)+'" fill="url(#'+id+'m)"/>'+
-     '<ellipse cx="'+(cx+r*0.1)+'" cy="'+(cy-r*0.01)+'" rx="'+(r*0.42)+'" ry="'+(r*0.08)+'" fill="url(#'+id+'w)"/>'+
-     '<ellipse cx="'+(cx-r*0.28)+'" cy="'+(cy+r*0.03)+'" rx="'+(r*0.3)+'" ry="'+(r*0.07)+'" fill="url(#'+id+'m)"/></g>';
-  // stars: most gather along the band, a few scattered, a handful with a soft glow
-  var n=opts.stars||Math.round(W*H/520), t=ang*Math.PI/180, ca=Math.cos(t), sa=Math.sin(t);
+  // stars: a river of fine speckles along the Milky Way, a scatter across the sky, a few in soft gold.
+  // Kept tiny and pale so the planets' colors always read first.
+  var n=opts.stars||Math.round(W*H/140), t=ang*Math.PI/180, ca=Math.cos(t), sa=Math.sin(t), cols=['#FFF7EC','#FFF7EC','#E4EAF6','#EBD29A','#E3C27F'];
   for(var i=0;i<n;i++){
-    var x,y; if(i%5<3){ var u=(rnd()-0.5)*r*1.5, v=(rnd()+rnd()+rnd()-1.5)*r*0.12; x=cx+u*ca-v*sa; y=cy+u*sa+v*ca; } else { x=rnd()*W; y=rnd()*H; }
+    var x,y,band=i%10<7; if(band){ var u=(rnd()-0.5)*r*1.6, v=(rnd()+rnd()+rnd()+rnd()-2)*r*0.075; x=cx+u*ca-v*sa; y=cy+u*sa+v*ca; } else { x=rnd()*W; y=rnd()*H; }
     if(x<1||y<1||x>W-1||y>H-1) continue;
-    var big=rnd()<0.04, rad=big?0.8+rnd()*0.6:0.2+rnd()*0.45, op=(0.2+rnd()*0.55).toFixed(2);
-    if(big) s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(rad*4).toFixed(1)+'" fill="url(#'+id+'s)" opacity=".35"/>';
-    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(2)+'" fill="#FFF7EC" opacity="'+op+'"/>';
+    var k=rnd(), big=k<0.025, rad=big?0.75+rnd()*0.45:band?0.18+rnd()*0.38:0.22+rnd()*0.4, op=(band?0.3+rnd()*0.55:0.3+rnd()*0.5).toFixed(2), col=cols[Math.floor(rnd()*cols.length)];
+    if(big) s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(rad*3.2).toFixed(1)+'" fill="url(#'+id+'s)" opacity=".3"/>';
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(2)+'" fill="'+col+'" opacity="'+op+'"/>';
   }
   return s;
 };
