@@ -131,6 +131,11 @@ textarea{min-height:200px;resize:vertical}
 .emailme{display:flex;gap:8px;margin:16px 0 4px}
 .emailme .in{flex:1}
 .emailme .btn{flex:0 0 auto;min-height:56px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
+.sw{background:var(--c);border:1px solid rgba(74,15,28,.12);border-radius:18px;min-height:118px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.6)}
+.sw b{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--ink)}.sw span{font-family:Inter,system-ui,sans-serif;font-size:13.5px;color:#5E564B}
+.sw.dark b{color:#F7E6E4}.sw.dark span{color:#D9C7B3}
+.sw[aria-checked=true]{outline:3px solid var(--wine);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .fade{animation:fade .45s ease both}
@@ -238,7 +243,7 @@ function suggestHtml(list,head){ return list&&list.length?`<div class="vb-sugg">
 let vbShown='';
 function vbRefresh(force){ const sg=$('#sugg'), key=STEPS[D.step]; if(sg&&(key==='inspire'||key.startsWith('day'))){ const h=vbHtml(key); if(force||h!==vbShown){ const row=sg.querySelector('.vb-row'), x=row?row.scrollLeft:0; sg.innerHTML=h; vbShown=h; const r2=sg.querySelector('.vb-row'); if(r2&&force) r2.scrollLeft=x; } }
   const b=$('#vboard'); if(b) b.outerHTML=boardHtml(STEPS[D.step]==='inspire'); }
-document.addEventListener('feralina-vision',()=>vbRefresh(true));
+document.addEventListener('feralina-vision',()=>{ vbRefresh(true); document.querySelectorAll('img').forEach(im=>{ const m=(im.getAttribute('src')||'').match(/(?:vision-board\/images\/|\/design\/art\/)([a-z0-9-]+)\.(?:webp|jpg)$/); if(m&&VB.get(m[1])&&VB.src(m[1])!==im.getAttribute('src')) im.src=VB.src(m[1]); }); }); // swap any picture drawn before the list arrived
 
 // ---------- the journey ----------
 const MONEY=[
@@ -266,9 +271,13 @@ const TIME_AREA={self:'joy',love:'love',friends:'friends',family:'family',pets:'
 let D=Object.assign({step:0,name:'',email:'',board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[],care:{}},store.get(DKEY)||{});
 const save=()=>{ const copy=Object.assign({},D); store.set(DKEY,copy); };
 
-const STEPS=['cover','why','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','care0','care1','care2','sort','result'];
-if(!D.flow){ const was=['cover','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','sort','result']; D.step=Math.max(0,STEPS.indexOf(was[D.step]||'cover')); D.flow=2; } // keep anyone mid-journey on the same screen
+const STEPS=['cover','color','why','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','care0','care1','care2','sort','result'];
+if(!D.flow){ const was=['cover','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','sort','result']; D.step=Math.max(0,STEPS.indexOf(was[D.step]||'cover')); D.flow=3; } // keep anyone mid-journey on the same screen
 if(!D.care) D.care={};
+if(D.flow===2){ const was=['cover','why','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','care0','care1','care2','sort','result']; D.step=Math.max(0,STEPS.indexOf(was[D.step]||'cover')); D.flow=3; } // the color question joined the journey
+const COLORS=[['seaglass','Sea Glass','a quiet beach morning','#DDEAE6'],['peony','Peony','fresh flowers on the table','#F6E2E0'],['garden','Garden','hands in the soil','#E1E6D6'],['golden','Golden Hour','late sun on stone','#F3E3C7'],['lavender','Lavender Field','a slow summer walk','#E6DFEC'],['harbor','Harbor at Night','candles and the sea','#2E415A']];
+function wearColor(){ const c=COLORS.find(x=>x[0]===D.color); const w=c?{seaglass:'#E4F1EE',peony:'#FCEBE9',garden:'#EAF0E0',golden:'#FBEFD9',lavender:'#EFE9F5',harbor:'#E2E8F0'}[c[0]]:''; document.body.style.backgroundColor=w; document.body.style.backgroundBlendMode=w?'multiply':''; }
+
 function go(n){ D.step=Math.max(0,Math.min(STEPS.length-1,n)); save(); render(); window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
 
 // One progress system: "Step n of N" and a thin bar. The cover and the result stand on their own.
@@ -297,10 +306,15 @@ cover(){ return `<div class="fade">${tile('letters',1)}
   <div class="galaxy cover-galaxy" id="cgal">${galaxySvg({items:SAMPLE,fs:17})}</div></div>`; },
 coverBar(){ return `<button class="btn" id="next" type="button">Begin</button>`; },
 
+color(){ return `<div class="fade"><p class="eyebrow">Your color</p><h2>Which color makes you feel most alive?</h2>
+  <p class="lede ital">Not your favorite. The one that lifts you. Your Life Designer will wear it. Change it anytime.</p>
+  <div class="swatches" role="radiogroup" aria-label="Your color">${COLORS.map(([k,n,t,c])=>`<button type="button" class="sw${k==='harbor'?' dark':''}" role="radio" aria-checked="${D.color===k}" data-color="${k}" style="--c:${c}"><b>${n}</b><span>${t}</span></button>`).join('')}</div></div>`; },
+colorBar(){ return `<button class="btn" id="next" type="button"${D.color?'':' disabled'}>${D.color?'This one':'Choose a color'}</button>`; },
+
 why(){ const row=(k,h,t)=>`<div class="why"><img src="${VB.src(k)}" alt=""><div><h3>${h}</h3><p>${t}</p></div></div>`;
   return `<div class="fade"><p class="eyebrow">Before we begin</p><h2>${D.name?esc(D.name)+', here':'Here'}'s why this matters.</h2>
   ${row('open-journal','Why design your life?','Most planners start with your to-do list, so you get very good at everyone else\u2019s priorities. We start with what you want. Then your days have something to live up to.')}
-  ${row('quiet-window','Why are you at the center?','When everyone else comes first, you get whatever time is left over. From the center, you decide what comes close, what can wait, and what was never yours to carry.')}
+  ${row('cozy-blanket','Why are you at the center?','When everyone else comes first, you get whatever time is left over. From the center, you decide what comes close, what can wait, and what was never yours to carry.')}
   ${row('concierge-bell','How does this help your assistant?','A great executive assistant learns your life before she touches your day. Everything you share here teaches Feralina AI what to protect, what to put first, and what to take off your mind.')}
   <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is free and yours to keep. The Feralina AI Executive Assistant is a separate membership.</p></div>`; },
 whyBar(){ return `<button class="btn" id="next" type="button">Design my life</button>`; },
@@ -539,6 +553,7 @@ async function savePdf(btn){
 
 // ---------- render and wire ----------
 function render(){
+  wearColor();
   const key=STEPS[D.step]; dots(); $('#back').style.visibility=D.step?'visible':'hidden';
   let html, b;
   if(key.startsWith('day')){ const i=+key.slice(3); html=S.day(i); b=S.dayBar(i); } else if(key.startsWith('care')){ const i=+key.slice(4); html=S.care(i); b=S.careBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
@@ -549,6 +564,7 @@ function render(){
 function wire(key){
   const next=$('#next'), skip=$('#skip');
   if(key==='cover'){ const nm=$('#nm'); nm.oninput=()=>{ D.name=nm.value.trim().slice(0,30); save(); const g=$('#cgal .g-ini'), t=D.name?Array.from(D.name)[0].toUpperCase():'You'; if(g&&g.textContent!==t){ g.textContent=t; g.setAttribute('font-size',D.name?46:29); g.setAttribute('y',GCY+(D.name?16:10)); if(g.animate) g.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'}); } }; next.onclick=()=>go(D.step+1); }
+  if(key==='color'){ document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{ D.color=b.dataset.color; save(); wearColor(); render(); }); if(next&&D.color) next.onclick=()=>go(D.step+1); }
   if(key==='inspire'){
     const up=$('#up'); if(up) up.onchange=async e=>{ const files=[...e.target.files].slice(0,6-D.images.length); for(const f of files){ const s=await shrink(f); if(s) D.images.push(s); } save(); render(); };
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ D.images.splice(+b.dataset.rm,1); save(); render(); });

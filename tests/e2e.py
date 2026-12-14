@@ -676,12 +676,17 @@ with sync_playwright() as p:
         st = {'flow': 2, 'step': step, 'name': 'Ana', 'focuses': [{'id': 'f%d' % i, 'name': n, 'area': 'joy'} for i, n in enumerate(['morning pilates', 'a garden', 'my studio', 'Italy with Marco', 'friends'])], 'tiers': {}, 'letter': None, 'northStar': '', 'products': [], 'care': {}, 'day': {}, 'time': {}}
         st.update(kw); pg.evaluate("s=>{localStorage.clear();localStorage.setItem('feralina.design.v1',JSON.stringify(s))}", st); pg.reload(); fonts(pg); pg.wait_for_timeout(300)
     ld(5)
-    check(pg.inner_text('#prog p') == 'STEP 5 OF 15' or pg.inner_text('#prog p').lower() == 'step 5 of 15', 'LD: Step n of N')
+    check(pg.inner_text('#prog p').lower() == 'step 6 of 16', 'LD: Step n of N (saved progress moves past the new color question)')
     check(pg.locator('#prog [role=progressbar]').count() == 1 and pg.locator('.dots i').count() == 0 and not re.search(r'\d of \d', pg.inner_text('#screen')), 'LD: one progress system')
     pg.screenshot(path=f'{SHOTS2}/ld-step5-430.png', full_page=True)
     texts = []
     for step in range(1, 16): ld(step); texts.append(pg.inner_text('#screen'))
     check(not any(re.search(r'\b(where does she|does she go|with her\?)\b', x, re.I) for x in texts), 'LD: every step speaks to you')
+    ld(1, flow=3)
+    check(pg.locator('.sw[data-color]').count() == 6 and pg.locator('#bar button[disabled]').count() == 1, 'LD: color question, six colors, button waits for a choice')
+    pg.click('[data-color=peony]'); pg.wait_for_timeout(200)
+    check(pg.evaluate("JSON.parse(localStorage.getItem('feralina.design.v1')).color") == 'peony' and pg.evaluate("document.body.style.backgroundColor") != '' and pg.locator('[data-color=peony][aria-checked=true]').count() == 1, 'LD: her color is saved and the page wears it')
+    pg.click('#bar #next'); pg.wait_for_timeout(200); check('why this matters' in pg.inner_text('#screen'), 'LD: This one leads on')
     ld(14); check('Choose what matters most' in pg.inner_text('#bar'), 'LD: Choose what matters most')
     ld(15, tiers={'f0': 1})
     check(pg.locator('#bar button[disabled]').inner_text().strip() == 'Pick 3 to continue', 'LD: Pick 3 to continue, disabled')
