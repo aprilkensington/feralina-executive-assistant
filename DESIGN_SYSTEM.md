@@ -126,3 +126,6 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-12 | App icon: whispy blue square, white disc with a fine gold ring, and the original hare in blood red with its lines thickened for small sizes and its whiskers removed (app icon only; the logo everywhere else keeps its whiskers). The hare is optically centred (halfway between edge-centred and weight-centred) | Approved (owner, 2026-12-12; design team agreed) |
 | 2026-12-11 | Restored the calm stays / waits / goes Galaxy (owner's screenshot) in Coastal Heritage colours | Approved (owner, in chat) |
 | 2026-12-11 | Link-preview card: whispy blue, "Hand her the mental load.", 14 days free, the app's Today screen on a phone | Proposed |
+| 2026-12-13 | Today header, option C: the hare centred with FERALINA (no "AI") under it, letterspaced; no tagline or "Executive Assistant" in the daily header (the tagline stays on the membership sheet); the compact bar on other tabs reads FERALINA | Approved (owner, in chat; team recommended C) |
+| 2026-12-13 | The greeting carries the weekday and date as a small dateline above it ("MONDAY, DECEMBER 14") | Approved (owner, in chat) |
+| 2026-12-13 | Yap tab: her to-do list sits right under the yap box, so what she yapped shows on her checklist there too | Approved (owner, in chat) |

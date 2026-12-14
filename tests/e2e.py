@@ -650,7 +650,15 @@ with sync_playwright() as p:
 
     # B10. Copy.
     pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
-    check('Yap, sort, flow. She handles the mental overload.' in t and 'Hand it over' in pg.inner_text('#yapqgo'), 'tagline and Hand it over')
+    check('Yap, sort, flow.' not in pg.inner_text('#fullhead') and pg.inner_text('#fullhead').strip() == 'FERALINA' and 'Hand it over' in pg.inner_text('#yapqgo'), 'header C: hare and FERALINA only (owner, 2026-12-13)')
+    import datetime as _dt
+    check(_dt.date.today().strftime('%A').upper() in pg.inner_text('#gdate').upper() or (_dt.date.today()+_dt.timedelta(days=1)).strftime('%A').upper() in pg.inner_text('#gdate').upper(), 'greeting carries the weekday and date')
+    hb = pg.locator('#fullhead').bounding_box(); hx = pg.locator('#fullhead .hare').bounding_box()
+    check(hb['height'] <= 110 and abs((hx['x'] + hx['width'] / 2) - (hb['x'] + hb['width'] / 2)) < 3, f'hare centred, header {hb["height"]:.0f}px')
+    view(pg, 'yap')
+    check(pg.locator('#yaplist details[data-sec="list"]').count() == 1 and pg.locator('#newmove').is_visible(), 'Yap: her to-do list under the yap box')
+    view(pg, 'today')
+    check(pg.locator('#yaplist details').count() == 0 and pg.locator('[data-view="today"] details[data-sec="list"]').is_visible(), 'Today: the list is back in place')
     check(pg.get_attribute('#yapq', 'placeholder') == 'Drop in any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
     pg.click('#joingo'); t = pg.inner_text('.sheet')
     check('Yap it all out.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')

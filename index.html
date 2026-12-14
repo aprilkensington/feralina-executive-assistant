@@ -51,7 +51,6 @@ button{cursor:pointer}
   box-shadow:inset 0 -1px 0 rgba(255,252,245,.7),0 1px 0 var(--line),0 6px 14px -10px rgba(70,52,34,.35)}
 .paper-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .hare{width:132px;height:auto;display:block;margin:-2px 0 0 -4px;user-select:none}
-.datechip{font-size:13px;color:var(--ink-soft);text-align:right;padding-top:6px}
 .tagline{margin:12px 0 0;font-family:var(--serif);font-style:italic;font-size:clamp(16px,4.3vw,19px);line-height:1.25;color:var(--umber);text-wrap:balance}
 
 .main{flex:1;padding:8px var(--pad) calc(104px + var(--safe-b))}
@@ -223,9 +222,12 @@ details.wait[open] summary::before{content:"− ";}
 .upl{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--oxblood);background:var(--oxblood);color:var(--cream);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
 .welcomeg .lede{margin:0 0 12px}
 
-.brandlock{display:flex;align-items:center;gap:12px}
-.paper .datechip{white-space:nowrap}
-.paper .hare{width:96px;margin:-4px 0 -2px -6px}
+/* Header option C (owner, 2026-12-13): the hare centred, FERALINA under it, nothing else */
+#fullhead{padding-bottom:10px}
+.brandlock{display:flex;flex-direction:column;align-items:center;gap:6px}
+.paper .hare{width:74px;margin:0}
+.gdate{margin:16px 0 0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--umber)}
+.gdate+.greet{margin-top:6px}
 .eatitle{margin:0;font-family:var(--serif);font-style:italic;font-weight:500;font-size:24px;line-height:1.05;color:var(--oxblood);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .eatitle span{display:block;white-space:nowrap;margin-top:3px;font-family:var(--sans);font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--umber);text-shadow:none}
 
@@ -314,7 +316,7 @@ body.crisis-on .laugh{display:none!important}
 .joinbar{background:#561611!important;color:#F3ECE0!important}
 .joinbar .btn{background:#F3ECE0!important;color:#561611!important;border-color:#F3ECE0!important;font-weight:600}
 
-.eatitle{text-transform:uppercase;font-style:normal!important;font-weight:600!important;letter-spacing:.05em;font-size:27px!important;color:#561611!important;line-height:1!important}
+.eatitle{text-transform:uppercase;font-style:normal!important;font-weight:600!important;letter-spacing:.42em;padding-left:.42em;font-size:15px!important;color:#561611!important;line-height:1!important}
 .eatitle span{letter-spacing:.2em!important;color:#561611!important;margin-top:7px!important;font-size:10.5px!important}
 .twinkle>g{transform-box:fill-box;transform-origin:center;animation:twk 3.2s ease-in-out infinite}
 @keyframes twk{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
@@ -697,13 +699,9 @@ body.locked{overflow:hidden}
 <body class="v-today">
 <div class="app">
   <header class="paper" id="fullhead">
-    <div class="paper-row">
-      <div class="brandlock"><img class="hare" src="hare-red.png" alt="FERALINA hare mark" width="720" height="458"><p class="eatitle">Feralina AI<span>Executive Assistant</span></p></div>
-      <div class="datechip" id="datechip"></div>
-    </div>
-    <p class="tagline"><b>Yap, sort, flow.</b> She handles the mental overload.</p>
+    <div class="brandlock"><img class="hare" src="hare-red.png" alt="" width="720" height="458"><p class="eatitle">FERALINA</p></div>
   </header>
-  <header class="cbar" id="cbar"><img src="hare-red.png" alt=""><b>FERALINA AI</b><span class="ctitle" id="ctitle"></span></header>
+  <header class="cbar" id="cbar"><img src="hare-red.png" alt=""><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
   <div class="duebar" id="duebar" role="alert" hidden></div>
   <div class="joinbar" id="joinbar" hidden><p>14 days free. No card needed.</p><button class="btn small" id="joingo" type="button">Start free</button></div>
 
@@ -711,6 +709,7 @@ body.locked{overflow:hidden}
     <!-- TODAY -->
     <section data-view="today">
       <div class="gdivider" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none"><defs><linearGradient id="gdg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#C9A15A" stop-opacity="0"/><stop offset=".2" stop-color="#B8913F"/><stop offset=".5" stop-color="#D4A955"/><stop offset=".8" stop-color="#B8913F"/><stop offset="1" stop-color="#C9A15A" stop-opacity="0"/></linearGradient></defs><g transform="translate(0,1)"><path d="M146 8l4-4 4 4-4 4zM155 8l5-5 5 5-5 5zM166 8l4-4 4 4-4 4z" fill="#fff" fill-opacity=".6"/></g><path d="M0 8H136M184 8H320" stroke="url(#gdg)" stroke-width="1.6"/><path d="M146 8l4-4 4 4-4 4zM166 8l4-4 4 4-4 4z" fill="#C9A15A"/><path d="M155 8l5-5 5 5-5 5z" fill="#D9B46A"/></svg></div>
+      <p class="gdate" id="gdate"></p>
       <h1 class="greet" id="greet"></h1>
       <p class="lede" id="lede"></p>
 
@@ -730,6 +729,7 @@ body.locked{overflow:hidden}
 
 
 
+      <span id="listhome" hidden></span>
       <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec">Your to-dos</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
       <div class="todotabs" role="tablist" aria-label="Your to-dos" id="todotabs"></div>
       <div id="todaypane">
@@ -835,6 +835,7 @@ body.locked{overflow:hidden}
       <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
+      <div id="yaplist"></div>
       <div id="yapout"></div>
       <div class="card recall" id="recallcard">
         <h2>Ask what you told her</h2>
@@ -1946,7 +1947,7 @@ body.locked{overflow:hidden}
     $('#lede').textContent=assistantLine();
     { const rs=$('#rhythmsec'); if(rs) rs.hidden=!!S.noCycle; } // no cycle: no invented cycle card on Today
     { const ci=$('#cycleinvite'); if(ci) ci.hidden=!(S.noCycle&&!S.postpartum&&!S.cycleInviteOff); } // ...but she can always find where to turn it on
-    $('#datechip').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    $('#gdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
     $$('.state').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ns===S.ns)));
     const pr=$('#practice');
     if(S.ns){ const n=NS[S.ns]; pr.hidden=false;
@@ -2473,6 +2474,8 @@ body.locked{overflow:hidden}
   function go(v){
     $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v);
     document.body.classList.toggle('v-today',v==='today'); $('#ctitle').textContent=TITLES[v]||'';
+    // One to-do list: on Yap it sits right under the yap box, on Today in its usual place.
+    { const lb=$('details[data-sec="list"]'); if(lb){ if(v==='yap') $('#yaplist').appendChild(lb); else if(lb.parentNode.id==='yaplist') $('#listhome').after(lb); } }
     const tabv=v==='rhythm'?'today':v;
     $$('.tab').forEach(x=>{ if(x.dataset.go===tabv) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
     window.scrollTo(0,0);
