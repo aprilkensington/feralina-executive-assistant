@@ -192,7 +192,7 @@ with sync_playwright() as p:
     check(any(x in pg.inner_text('#recallout') for x in ['Nothing yapped yet', 'Yap it once']), 'when she has not told Feralina, Ask says so and what to do: ' + pg.inner_text('#recallout'))
     pg.close()
     # Direct email connection (owner, 2026-12-10): one card on Inbox, iCloud with an app password, sorted by priority with labels.
-    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False, 'mailLinks': []})
+    pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False, 'mailLinks': [], 'mailConsent': {'v': 1}})
     view(pg, 'inbox')
     check(pg.locator('#mailconnect [data-mcadd="gmail"]').is_visible() and pg.locator('#mailconnect [data-mcadd="icloud"]').is_visible(), 'Inbox shows Connect Gmail and Connect iCloud right at the top')
     pg.click('[data-mcadd="gmail"]'); pg.wait_for_timeout(500)

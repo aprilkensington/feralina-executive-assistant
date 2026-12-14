@@ -258,6 +258,7 @@ details.wait[open] summary::before{content:"− ";}
 .paper .hare{width:74px;margin:0}
 .gdate{margin:16px 0 0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--umber)}
 .gdate+.greet{margin-top:6px}
+.mconsent ul{margin:0 0 12px;padding-left:18px;font-size:15px;line-height:1.45}.mconsent li{margin:0 0 8px}.mcgnote{background:#F4EEE3;border:1px solid #E4DACA;border-radius:12px;padding:10px 12px;margin:0 0 12px}.mcok{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;margin:0 0 14px}.mcok input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--oxblood)}
 .askname{margin:4px 0 10px}.askname label{display:block;font-size:14px;color:var(--ink-soft);margin:0 0 6px}
 .eatitle{margin:0;font-family:var(--serif);font-style:italic;font-weight:500;font-size:24px;line-height:1.05;color:var(--oxblood);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .eatitle span{display:block;white-space:nowrap;margin-top:3px;font-family:var(--sans);font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--umber);text-shadow:none}
@@ -1013,7 +1014,7 @@ body.locked{overflow:hidden}
         <p><b>Questions?</b> <a href="mailto:hello@aprilkensington.com">hello@aprilkensington.com</a></p>
         <p><b>Manage or cancel membership.</b> Tap Manage membership above to cancel or change your card, or email us and we'll cancel it for you. <a href="mailto:hello@aprilkensington.com?subject=Cancel%20my%20membership">Email to cancel</a></p>
         <p><b>Delete my data.</b> Clear this phone with Start fresh above, and email us to delete your member record. <a href="mailto:hello@aprilkensington.com?subject=Delete%20my%20data">Email to delete my data</a></p>
-        <p class="fine" style="margin:0"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
+        <p class="fine" style="margin:0"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
       </div>
       <p class="fine" id="advicenote">Feralina is a planning assistant. She doesn't give medical, mental health, legal or financial advice.</p>
       <p class="fine">If you're struggling, talking with a licensed therapist can help: <a href="https://www.betterhelp.com" target="_blank" rel="noopener">BetterHelp</a>. If you might be in danger, in the US call or text 988, in the UK and Ireland call Samaritans on 116 123, or call your local emergency number.</p>
@@ -1794,8 +1795,30 @@ body.locked{overflow:hidden}
     box.innerHTML=`<h2>Let Feralina read your inbox</h2><p>Connect once. She reads new email as it comes in and puts bills, family, work, legal and money first. Only a short note is kept; your email stays where it is.</p>
       <div class="two"><button class="btn solid" type="button" data-mcadd="gmail">Connect Gmail</button><button class="btn solid" type="button" data-mcadd="icloud">Connect iCloud</button></div>`;
   }
+  // Before Feralina reads her email: what happens, in plain words, and her clear yes (Legal, 2026-12-14).
+  const MAILCONSENT_V=1;
+  function mailConsent(k){ return new Promise(done=>{
+    const gm=k==='gmail';
+    const bg=sheetShell('Before Feralina reads your email',`<div class="mconsent"><h2 class="greet" style="margin-top:14px;font-size:30px">Before she reads <em>your email.</em></h2>
+      <ul>
+        <li><b>Read only.</b> Feralina can read your email. She can never send, move, delete or mark anything as read.</li>
+        <li><b>Only what's new.</b> Each new email in your inbox is read once, to write a short note and a suggested reply. We don't store the email itself.</li>
+        <li><b>How the AI is used.</b> For that one task, the email's text goes to our AI provider, OpenAI. It isn't used to train AI models, and no person reads your email unless you ask us for help.</li>
+        <li><b>Yours to end.</b> Disconnect anytime in Inbox${gm?' or in your Google Account':''}. Your connection is then deleted.</li>
+      </ul>
+      ${gm?`<p class="fine mcgnote">Google will ask you to allow <b>aprilkensington.com</b>. That's us: FERALINA is made by Kensington House AI at aprilkensington.com, and Google shows our web address until it finishes reviewing the app.</p>`:''}
+      <label class="mcok"><input type="checkbox" id="mcok"> <span>I understand, and I agree to the <a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/legal/terms.html" target="_blank" rel="noopener">Terms</a>.</span></label>
+      <button class="btn solid" type="button" id="mcyes" disabled style="width:100%">${gm?'Continue to Google':'Continue'}</button>
+      <button class="link" type="button" id="mcno" style="display:block;margin:12px auto 0">Not now</button></div>`);
+    const ok=bg.querySelector('#mcok'), yes=bg.querySelector('#mcyes');
+    ok.onchange=()=>{ yes.disabled=!ok.checked; };
+    const end=v=>{ closeSheet(); done(v); };
+    yes.onclick=()=>{ S.mailConsent={v:MAILCONSENT_V,at:new Date().toISOString()}; save(); end(true); };
+    bg.querySelector('#mcno').onclick=()=>end(false); bg.querySelector('#sheetX').onclick=()=>end(false);
+  }); }
   async function startConnect(k){
     if(!isMember()){ toast('Connecting your email comes with membership.'); openSheet(); return; }
+    if(!(S.mailConsent&&S.mailConsent.v>=MAILCONSENT_V)&&!(await mailConsent(k))) return;
     if(k==='gmail'){
       if(mailUI.google===null){ const st=await mailCall('status'); mailUI.google=!!(st.ok&&st.v.google); }
       if(mailUI.google){ const r=await mailCall('google'); if(r.ok&&r.v.url){ location.href=r.v.url; return; } }

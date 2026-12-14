@@ -316,7 +316,7 @@ with sync_playwright() as p:
     pg.click('#sufinish'); pg.wait_for_timeout(500)
     check(pg.locator('.sheet-bg').count() == 0 and stored(pg)['setup']['done'], 'setup: All set hands her straight to the yap box')
     pg.close()
-    pg = open_ea(ctx, {**M2, 'memberSetup': False, 'setup': {'at': 1, 'done': False, 'offered': True, 'away': ''}})
+    pg = open_ea(ctx, {**M2, 'memberSetup': False, 'mailConsent': {'v': 1}, 'setup': {'at': 1, 'done': False, 'offered': True, 'away': ''}})
     pg.click('#setupgo'); pg.wait_for_timeout(300); pg.click('[data-sumail="icloud"]'); pg.wait_for_timeout(400)
     check(pg.locator('#mcaddr').count() == 1 and stored(pg)['setup']['away'] == 'mail', 'setup: email connects in Inbox, and setup waits for her')
     pg.fill('#mcaddr', 'maya@icloud.com'); pg.fill('#mcpass', 'abcd-efgh-ijkl-mnop'); pg.click('#mcgo'); pg.wait_for_timeout(2600)

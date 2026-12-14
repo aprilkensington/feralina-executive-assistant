@@ -131,7 +131,11 @@ async function readGmail(link, deadline) {
   let ids = [], page = '';
   for (let i = 0; i < 4; i++) {
     const l = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=50&q=${encodeURIComponent(q)}${page ? '&pageToken=' + page : ''}`, { headers: H, signal: AbortSignal.timeout(Math.max(2000, deadline - Date.now() - 30000)) });
-    if (l.status === 401 || l.status === 403) throw Object.assign(new Error('reconnect'), { reconnect: true });
+    if (l.status === 403) { const t = await l.text().catch(() => '');
+      // The Gmail API switched off in Google Cloud is a setup problem for the owner, not something she can fix by reconnecting.
+      if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(t)) { console.error('mail: gmail api is not enabled in Google Cloud'); throw Object.assign(new Error('gmail_api_off'), { setup: true }); }
+      console.error('mail: gmail 403', t.slice(0, 160)); throw Object.assign(new Error('reconnect'), { reconnect: true }); }
+    if (l.status === 401) throw Object.assign(new Error('reconnect'), { reconnect: true });
     const j = await l.json().catch(() => ({}));
     ids.push(...(j.messages || []).map(m => m.id));
     if (!j.nextPageToken) break; page = j.nextPageToken;
