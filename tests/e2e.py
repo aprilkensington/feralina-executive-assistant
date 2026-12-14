@@ -72,7 +72,7 @@ with sync_playwright() as p:
     check(pg.locator('#joinbar').is_visible(), 'non-member sees the join bar')
     pg.click('#joingo'); pg.wait_for_timeout(300)
     check(pg.locator('.wsign .wemail').is_visible(), 'Start free opens the one email box (owner, 2026-12-13)')
-    pg.locator('.wsign #sheetX').click(); view(pg, 'me'); pg.wait_for_timeout(200)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(150); view(pg, 'me'); pg.wait_for_timeout(200)
     t = pg.inner_text('#memberCard')
     check(not re.search(r'trial|3 days|3-day|free for', t, re.I), 'EA offer has no trial wording')
     check(GUARANTEE in t, 'EA offer shows the guarantee wording')
@@ -186,7 +186,7 @@ with sync_playwright() as p:
     # 4. Fresh install, skip onboarding: no cycle, phase or season words anywhere.
     pg = ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); fonts(pg)
-    pg.wait_for_selector('.sheet #sheetX', timeout=4000); pg.click('.sheet #sheetX'); pg.wait_for_timeout(200)
+    pg.wait_for_selector('.wsign .wlook', timeout=4000); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     found = []
     for v in ['today', 'yap', 'inbox', 'galaxy', 'me', 'rhythm']:
         view(pg, v)
