@@ -50,5 +50,15 @@ with sync_playwright() as p:
         check(any('NIAGEN' in x['t'] for x in st.get('list') or []), f'{mode}: it lands on the shopping list')
         check(pg.locator('#listwrap .shophead').count() == 1 and pg.locator('#listwrap').is_visible(), f'{mode}: shopping list shows under the to-dos')
         check(errs == [], f'{mode}: no page errors {errs}')
+    # the Galaxy moves gently (orbit in the app), and stays still when she has asked for reduced motion
+    for rm in ['no-preference', 'reduce']:
+        c2 = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion=rm); pg = c2.new_page()
+        pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(Object.assign({}, s, {closeness:{home:5,love:3,joy:1}})));}", MEMBER); pg.reload()
+        pg.click('.tab[data-go=galaxy]'); pg.wait_for_timeout(400)
+        t1 = pg.evaluate("[...document.querySelectorAll('#galaxy g[data-area]')].map(g=>g.getAttribute('transform'))"); pg.wait_for_timeout(700)
+        t2 = pg.evaluate("[...document.querySelectorAll('#galaxy g[data-area]')].map(g=>g.getAttribute('transform'))")
+        if rm == 'reduce': check(all(x is None for x in t2), 'galaxy is still with reduced motion')
+        else: check(len(t2) > 0 and t1 != t2 and pg.locator('#galaxy .nstw').count() > 10, 'galaxy planets orbit and stars twinkle')
+        c2.close()
     b.close()
 print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)

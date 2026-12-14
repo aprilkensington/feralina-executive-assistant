@@ -2244,7 +2244,7 @@ body.locked{overflow:hidden}
     const W=420,H=400,cx=210,cy=208,ry=1;
     const orb={stays:[78,'#C3CF98','#F4EBDD',10],waits:[128,'#E6C47E','#F4EBDD',8],goes:[178,'#B9C2D2','#E3DCD0',5.5]}; // night sky colors, the same as the Life Designer's Galaxy
     const ringOf=c=>c>=4?'stays':c===3?'waits':'goes';
-    let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Your Galaxy">${window.nightSky?nightSky(W,H,{rx:22}):''}`;
+    let svg=`<svg viewBox="0 0 ${W} ${H}" class="gmotion" data-mode="orbit" data-cx="${cx}" data-cy="${cy}" role="group" aria-label="Your Galaxy">${window.nightSky?nightSky(W,H,{rx:22}):''}`;
     svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.stays[0]}" fill="none" stroke="#AEBB98" stroke-opacity=".6" stroke-width="1.2"/>`;
     svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.waits[0]}" fill="none" stroke="#D4B375" stroke-opacity=".6" stroke-width="1.2"/>`;
     svg+=`<circle cx="${cx}" cy="${cy}" r="${orb.goes[0]}" fill="none" stroke="#93A0B6" stroke-opacity=".55" stroke-width="1.1" stroke-dasharray="4 6"/>`;
