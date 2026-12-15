@@ -415,6 +415,10 @@ body.pwopen{overflow:hidden}
 .lastsort{margin:26px 0 10px}
 #yapqgo,#yapgo{min-height:44px}
 .links a{min-height:40px;display:inline-flex;align-items:center}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.swatch{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border:1px solid #DDD4C4;border-radius:14px;background:#FFFCF6;text-align:left;font:500 14px/1.2 Inter,system-ui,sans-serif;color:#2A211C;cursor:pointer}
+.swatch i{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid rgba(42,33,28,.18)}.swatch small{display:block;font-size:12px;color:#6b5d55;margin-top:2px}
+.swatch.on{border:2px solid #561611;background:#FBF3EC}.swatch.locked{opacity:.72}.swatch.locked i{background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45%,rgba(255,255,255,.7) 55%,transparent 55%)}
 .move.leaving{animation:leave .38s ease forwards}@keyframes leave{to{opacity:0;transform:translateX(18px);max-height:0;padding-top:0;padding-bottom:0;margin:0}}
 .donebox,.repbox{background:#EEF0E6;border:1px solid rgba(72,81,49,.55);border-radius:18px;padding:12px 16px;margin:12px 0}
 .repbox{background:#FFFCF6;border-color:rgba(176,141,87,.5)}
@@ -1391,7 +1395,16 @@ body.locked{overflow:hidden}
   // her color can wash the app's background, and from November a new year invites her to design again.
   const designYear=d=>{ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); };
   const WASH={seaglass:'#E3EDEA',peony:'#F6E5E2',garden:'#E6EADB',golden:'#F5EAD6',lavender:'#ECE6F1',harbor:'#DCE3EC'}, CNAME={seaglass:'Sea Glass',peony:'Peony',garden:'Garden',golden:'Golden Hour',lavender:'Lavender Field',harbor:'Harbor at Night'};
-  function wearHerColor(){ const c=!S.blueBg&&G.color&&WASH[G.color]; document.documentElement.style.setProperty('--page',c||'#CAD6E6'); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=c||'#CAD6E6'; }
+  // Themes: FERALINA blue and the six Life Designer colors, all one brand. On the free trial she has blue and her own Life Designer color; members have all seven.
+  const THEMES=[['blue','FERALINA blue','#CAD6E6']].concat(Object.keys(WASH).map(k=>[k,CNAME[k],WASH[k]]));
+  const onTrial=()=>!!(S.trialEnd&&S.trialEnd>Date.now());
+  const themeOpen=k=>!onTrial()||k==='blue'||k===G.color;
+  function curTheme(){ const t=S.theme; if(t&&(t==='blue'||WASH[t])&&themeOpen(t)) return t; return !S.blueBg&&G.color&&WASH[G.color]?G.color:'blue'; }
+  function wearHerColor(){ const k=curTheme(), c=k==='blue'?'#CAD6E6':WASH[k]; document.documentElement.style.setProperty('--page',c); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=c; }
+  function themeHTML(){ const cur=curTheme(); return `<div class="swatches" role="radiogroup" aria-label="Theme">${THEMES.map(([k,n,c])=>{ const ok=themeOpen(k); return `<button type="button" class="swatch${cur===k?' on':''}${ok?'':' locked'}" role="radio" aria-checked="${cur===k}" data-theme="${k}" aria-label="${esc(n)}${ok?'':', for members'}"><i style="background:${c}"></i><span>${esc(n)}${k===G.color&&k!=='blue'?'<small>Your color</small>':''}${ok?'':'<small>For members</small>'}</span></button>`; }).join('')}</div>`; }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-theme]'); if(!b) return; const k=b.dataset.theme;
+    if(!themeOpen(k)){ toast('All seven themes come with membership. FERALINA blue and your Life Designer color are yours now.'); return; }
+    S.theme=k; S.blueBg=k==='blue'; save(); wearHerColor(); document.querySelectorAll('[data-theme]').forEach(x=>{ x.classList.toggle('on',x.dataset.theme===k); x.setAttribute('aria-checked',x.dataset.theme===k); }); renderGalaxy(); });
   let VBMAP=null; function vbMap(){ if(VBMAP) return VBMAP; VBMAP={}; fetch('/design/vision-board/manifest.json').then(r=>r.ok?r.json():[]).then(m=>{ (m||[]).forEach(i=>{ if(i&&i.id&&i.path&&i.enabled!==false) VBMAP[i.id]='/design/vision-board/'+i.path; }); renderGalaxy(); }).catch(()=>{}); return VBMAP; } // her board's pictures as the current Heritage set
   function herBoard(){ const D0=store.get(DKEY)||{}, own=(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return own.concat(lib.length?lib:ids).slice(0,8); } // her own photos first, then her chosen pictures
   setTimeout(wearHerColor,0);
@@ -2602,7 +2615,7 @@ body.locked{overflow:hidden}
     let yb=$('#yearbox'); if(!yb){ yb=document.createElement('div'); yb.id='yearbox'; $('#galaxy').after(yb); }
     const ny=G.year&&designYear()>G.year, ld=(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now());
     yb.innerHTML=(ny?`<div class="card newyear" style="padding:18px"><p class="eyebrow">A new year</p><p class="nyh">Ready to design ${designYear()}?</p><p>Your ${G.year} Galaxy stays saved. Begin again with everything you\u2019ve learned this year.</p><a class="btn" href="${ld?'/design/':'https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'}">Design my ${designYear()}</a></div>`:'')+(G.color&&WASH[G.color]?`<p class="wearrow"><button class="chip" type="button" id="wearbtn">${S.blueBg?`Wear ${CNAME[G.color]}`:'Back to FERALINA blue'}</button></p>`:'');
-    const wb=$('#wearbtn'); if(wb) wb.onclick=()=>{ S.blueBg=!S.blueBg; save(); wearHerColor(); renderGalaxy(); };
+    const wb=$('#wearbtn'); if(wb) wb.onclick=()=>{ const blue=curTheme()!=='blue'; S.theme=blue?'blue':G.color; S.blueBg=blue; save(); wearHerColor(); renderGalaxy(); };
     let ach=$('#achips'); if(!ach){ ach=document.createElement('div'); ach.id='achips'; ach.className='chips'; ach.style.cssText='margin-top:14px;justify-content:center'; $('#galaxy').after(ach); }
     ach.innerHTML=AREAS.map(([k,,full])=>{ const n=cnt(k); return `<button class="chip" type="button" data-area="${k}" aria-pressed="${S.ga===k}">${esc(full)}${n?` · ${n}`:''}</button>`; }).join('');
     let gn=$('#gnote'); if(!gn){ gn=document.createElement('p'); gn.id='gnote'; gn.className='ldkey'; gn.style.margin='8px 0 0'; $('#galaxy').after(gn); }
@@ -2660,6 +2673,7 @@ body.locked{overflow:hidden}
     const fit=S.fit||{}, st=S.stress||{}, sh=S.shareHealth;
     k.innerHTML=[
       row('Name','name',`<input id="name" data-kf="name" maxlength="40" autocomplete="given-name" aria-labelledby="kh-name" value="${esc(S.name||'')}">`,!!S.name),
+      row('Theme','theme',themeHTML(),false),
       row('Tonight\u2019s card','eve',chips('eve',[['18:00','6 pm'],['19:00','7 pm'],['20:00','8 pm'],['21:00','9 pm'],['off','Off']],[S.eveAt==null?'20:00':(S.eveAt||'off')]),false),
       row('Groceries from','grocer',chips('grocer',Object.entries(GROCERS).map(([k,v])=>[k,v[0]]),[S.grocer||'walmart']),false),
       row('Email','email',`<input data-kf="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-labelledby="kh-email" value="${esc(S.email||'')}">`,!!S.email),
