@@ -437,6 +437,45 @@ body.pwopen{overflow:hidden}
 .reppanel h3{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;color:#561611;margin:0 0 4px}
 .replab{font:600 12px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#56613A;margin:16px 0 8px}
 .reppanel .chip{min-height:44px}.reppanel .chip.on{background:#561611;color:#F7EFE3;border-color:#561611}.timechip input{border:0;background:transparent;font:inherit;min-height:30px}
+/* Her life design wears moss (#485131): her photo and north star, For your life this week, the balance line, On the horizon */
+.lifehero{position:relative;margin:4px calc(-1*var(--pad)) 6px;border-radius:0 0 26px 26px;overflow:hidden;aspect-ratio:4/3;max-height:340px;background:#485131}
+.lifehero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.lifehero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,28,16,0) 40%,rgba(36,42,24,.78) 100%);pointer-events:none}
+.lifehero .ns{position:absolute;left:var(--pad);right:var(--pad);bottom:18px;z-index:1;margin:0;color:#FBF6EC}
+.lifehero .nsk{display:block;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#E3D9A8;margin-bottom:4px}
+.lifehero .nst{display:block;font-family:var(--serif);font-style:italic;font-size:26px;line-height:1.2;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.lifehero .chg{position:absolute;top:12px;right:12px;z-index:1;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(251,246,236,.88);color:#2E3420;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.lifehero.noimg{aspect-ratio:auto;max-height:none;background:#485131;padding:22px var(--pad) 18px}
+.lifehero.noimg::after{display:none}
+.lifehero.noimg .ns{position:static}
+.lifehero.noimg .chg{position:static;margin-top:12px;background:#FBF6EC}
+.heropick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.heropick button{aspect-ratio:1;border:2px solid transparent;border-radius:12px;padding:0;overflow:hidden;background:#E5E8DF;cursor:pointer}
+.heropick button[aria-pressed=true]{border-color:#485131}
+.heropick img{width:100%;height:100%;object-fit:cover;display:block}
+.lifewk{background:#E5E8DF;border-radius:18px;overflow:hidden;margin:14px 0;box-shadow:inset 0 0 0 1px rgba(72,81,49,.22)}
+.lifewk .lwh{background:#485131;color:#FBF6EC;margin:0;padding:10px 16px;font:600 12.5px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.lifewk .lwb{padding:14px 16px 12px}
+.lifewk h3{font-family:var(--serif);font-weight:600;font-size:23px;line-height:1.2;color:#2E3420;margin:0 0 6px}
+.lifewk p{margin:0 0 10px;font-size:15.5px;color:#3B4229}
+.lifewk .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lifewk .btn.moss{background:#485131;color:#FBF6EC;border-color:#485131}
+.lifewk .links a{background:#FBF6EC}
+.lifewk .later{min-height:44px;border:0;background:none;color:#485131;font:500 15px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 6px}
+.balline{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#E5E8DF;border-left:3px solid #485131;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15.5px;color:#2E3420}
+.balline p{margin:0;flex:1 1 100%}
+.balline .btn.moss{background:#485131;color:#FBF6EC;border-color:#485131}
+.balline .later{min-height:44px;border:0;background:none;color:#485131;font:500 15px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.horizon{margin:20px 0 6px}
+.horizon .hzk{display:inline-block;margin:0;padding:7px 14px 6px;background:#485131;color:#FBF6EC;border-radius:10px 10px 0 0;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.horizon .hz{background:#E5E8DF;border-radius:0 14px 14px 14px;padding:12px 14px;box-shadow:inset 0 0 0 1px rgba(72,81,49,.22)}
+.horizon .hz+.hz{margin-top:8px;border-radius:14px}
+.horizon .hz b{display:block;font-family:var(--serif);font-size:20px;font-weight:600;color:#2E3420}
+.horizon .hz .cd{display:block;font-size:15px;color:#485131;font-weight:600;margin-top:2px}
+.horizon .hz small{display:block;font-size:14px;color:#3B4229;margin-top:2px}
+.horizon .hz .calto a{color:#485131;font-weight:600;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.horizon .hz .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:#3B4229;float:right;margin:-10px -10px 0 0;cursor:pointer}
+.recap .rgal{position:relative;margin:10px 0 0;font-size:15px;color:#E3D9A8}
 .recap{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px;background:radial-gradient(circle at 30% 20%,#34496B,#26354F 55%,#18212F);color:#F4EDE0;margin:10px 0}
 .recap i{position:absolute;width:2px;height:2px;border-radius:50%;background:#FFF7EC;pointer-events:none}
 .recap .rk{font:600 12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#E3C27F;margin:0 0 6px;position:relative}
@@ -806,6 +845,7 @@ body.locked{overflow:hidden}
   <main class="main" id="main">
     <!-- TODAY -->
     <section data-view="today">
+      <div id="lifehero"></div>
       <div class="gdivider" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none"><defs><linearGradient id="gdg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#C9A15A" stop-opacity="0"/><stop offset=".2" stop-color="#B8913F"/><stop offset=".5" stop-color="#D4A955"/><stop offset=".8" stop-color="#B8913F"/><stop offset="1" stop-color="#C9A15A" stop-opacity="0"/></linearGradient></defs><g transform="translate(0,1)"><path d="M146 8l4-4 4 4-4 4zM155 8l5-5 5 5-5 5zM166 8l4-4 4 4-4 4z" fill="#fff" fill-opacity=".6"/></g><path d="M0 8H136M184 8H320" stroke="url(#gdg)" stroke-width="1.6"/><path d="M146 8l4-4 4 4-4 4zM166 8l4-4 4 4-4 4z" fill="#C9A15A"/><path d="M155 8l5-5 5 5-5 5z" fill="#D9B46A"/></svg></div>
       <p class="gdate" id="gdate"></p>
       <h1 class="greet" id="greet"></h1>
@@ -825,6 +865,7 @@ body.locked{overflow:hidden}
       </div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqtop"></div>
+      <div id="lifeweek"></div><div id="balance"></div>
 
 
 
@@ -2085,6 +2126,7 @@ body.locked{overflow:hidden}
     setTimeout(()=>{ go('inbox'); if(msg) toast(msg); if(m==='gmail'){ S.mailLinks=[]; syncMail(true); setupBack('mail'); } },0); })();
   // ---------- Appointments: her own calendar (Google or Apple link) plus ones she adds here ----------
   S.appts=Array.isArray(S.appts)?S.appts:[];
+  const HORIZON=60; // days: past this, an event shows On the horizon with a countdown, however many years away
   const apptTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
   // the same day tones as the Yap sort: today, tomorrow, this week, later
   function toneOf(d){ const k=iso(d), t0=new Date(); t0.setHours(0,0,0,0); const days=Math.round((new Date(k+'T00:00')-t0)/DAY); return days<=0?'tone-today':days===1?'tone-tomorrow':days<=7?'tone-week':'tone-later'; }
@@ -2097,12 +2139,18 @@ body.locked{overflow:hidden}
         for(let k=0;k<n&&k<14;k++){ const day=new Date(st.getUTCFullYear(),st.getUTCMonth(),st.getUTCDate()+k); if(day.getTime()+DAY<now.getTime()||day>end) continue; out.push({t:e.title,where:e.where,day,time:'',cal:true}); }
         continue; }
       if(en.getTime()<now.getTime()||st>end) continue; out.push({t:e.title,where:e.where,day:st,time:apptTime(st),cal:true}); }
-    const later=new Date(now.getTime()+366*DAY); // ones she added, or that came from a document, show further ahead
+    const later=new Date(now.getTime()+HORIZON*DAY); // ones she added show up to two months ahead here; anything further waits On the horizon
     (S.appts||[]).forEach((a,i)=>{ const d=new Date(a.date+'T'+(a.time||'00:00')); if(isNaN(d)) return; const keep=new Date(d); keep.setHours(23,59,59);
       if(keep<now||d>later) return; out.push({t:a.t,where:a.where||'',doc:a.doc||'',day:d,time:a.time?apptTime(d):'',i}); });
     for(const b of (S.bdays||[])){ const [mm,dd]=String(b.md||'').split('-').map(Number); if(!mm||!dd) continue; let d=new Date(now.getFullYear(),mm-1,dd); if(d.getTime()+DAY<now.getTime()) d=new Date(now.getFullYear()+1,mm-1,dd);
       if(d<=end) out.push({t:`${b.who||'Someone'}\u2019s birthday`,where:'',day:d,time:'',bday:true}); }
     return out.sort((a,b)=>a.day-b.day); }
+  function horizonList(){ const cut=new Date(Date.now()+HORIZON*DAY); return (S.appts||[]).map((a,i)=>({...a,i,day:new Date(a.date+'T'+(a.time||'00:00'))})).filter(a=>!isNaN(a.day)&&a.day>cut).sort((a,b)=>a.day-b.day); }
+  function untilText(d){ const n=new Date(); n.setHours(0,0,0,0); let m=(d.getFullYear()-n.getFullYear())*12+(d.getMonth()-n.getMonth()); if(d.getDate()<n.getDate()) m--; const y=Math.floor(m/12), mo=m%12;
+    if(m<3){ const w=Math.max(1,Math.round((d-n)/(7*DAY))); return `In ${w} weeks`; }
+    return y?`${y} ${y===1?'year':'years'}${mo?`, ${mo} ${mo===1?'month':'months'}`:''} away`:`${m} months away`; }
+  function horizonHTML(){ const L=horizonList(); if(!L.length) return '';
+    return `<div class="horizon"><p class="hzk">On the horizon</p>${L.map(a=>`<div class="hz"><button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button><b>${esc(a.t)}</b><span class="cd">${esc(untilText(a.day))}</span><small>${esc(a.day.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}${a.time?' · '+esc(apptTime(a.day)):''}</small>${a.where?`<small>${esc(a.where)}</small>`:''}${calLinks(S.appts[a.i])}</div>`).join('')}</div>`; }
   function apptsToday(){ const k=iso(today); return apptList().filter(a=>iso(a.day)===k); }
   // Put one of her appointments into the calendar she already uses, with alerts the day before and an hour before.
   function calLinks(a){ if(!a||!a.date) return ''; const q=new URLSearchParams({ics:'1',t:a.t||'',d:a.date}); if(a.time) q.set('h',a.time); if(a.where) q.set('w',a.where);
@@ -2121,11 +2169,12 @@ body.locked{overflow:hidden}
     if(last) h+='</div>';
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar under You.'}</div>`;
     h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment or event</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
+    h+=horizonHTML();
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
     el.innerHTML=h; }
   document.addEventListener('submit',e=>{ if(e.target.id!=='apptadd') return; e.preventDefault(); const f=new FormData(e.target), t=String(f.get('t')||'').trim(), date=String(f.get('date')||'');
     if(!t){ toast('Add what the appointment is.'); return; } if(!date){ toast('Add the date.'); return; }
-    S.appts=Array.isArray(S.appts)?S.appts:[]; S.appts.push({t:t.slice(0,80),date,time:String(f.get('time')||'')}); S.appts=S.appts.slice(-60); save(); renderAppts(); renderToday(); toast('Added to your appointments.'); });
+    S.appts=Array.isArray(S.appts)?S.appts:[]; S.appts.push({t:t.slice(0,80),date,time:String(f.get('time')||'')}); { const k0=iso(today); S.appts=S.appts.filter(a=>a.date>=k0).concat(S.appts.filter(a=>a.date<k0)).slice(0,60); } save(); renderAppts(); renderToday(); toast('Added to your appointments.'); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-apptx]'); if(!t) return; const i=+t.dataset.apptx; S.appts=Array.isArray(S.appts)?S.appts:[]; const prev=S.appts.slice(); S.appts.splice(i,1); save(); renderAppts(); renderToday();
     undoToast('Appointment removed.',()=>{ S.appts=prev; save(); renderAppts(); renderToday(); }); });
   const CAL_ERR={bad_link:'That link isn\u2019t a Google or Apple calendar link. Check it under You.',link_not_found:'Your calendar link no longer works. Paste a fresh one under You.',not_a_calendar:'That link didn\u2019t return a calendar. Check it under You.'};
@@ -2212,7 +2261,7 @@ body.locked{overflow:hidden}
     $('#capnote').innerHTML=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':shown.length?`<span class="todaybar"><span class="meter" aria-hidden="true"><i style="width:${Math.round(100*nDone/shown.length)}%"></i></span><b>${nDone} of ${shown.length} done</b></span>${startNote?`<span>${startNote.trim()}</span>`:''}`:'';
     const li=m=>`<li class="move ${m.d?'done':''}${startNote&&firstOpen.has(m.i)?' first':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${startNote&&firstOpen.has(m.i)?'<b class="st">Start</b>':''}${esc(m.t)}${m.rid&&reps().find(r=>r.id===m.rid)?`<span class="reptag">\u21bb ${esc(ruleLabel(reps().find(r=>r.id===m.rid)))}</span>`:''}${linksHTML(m.f)}${stepsHTML(m,`m:${m.i}`)}</span>${m.d?'':`<button class="repbtn${m.rid?' on':''}" data-rep="${m.i}" type="button" aria-label="Repeat ${esc(m.t)}">\u21bb</button>`}${m.d?'':`<button class="brkbtn" data-break="m:${m.i}" type="button" aria-label="${m.steps?'Break it down again':'Break it down'}: ${esc(m.t)}" title="Break it down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h9M8 12h9M11 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/></svg></button>`}<button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
     { const open=shown.filter(m=>!m.d); $('#moves').innerHTML=open.length?open.map(li).join(''):shown.length?`<li class="empty">${crisisOn()?'All done.':'All done. Look what you handled.'}</li>`:`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`; }
-    renderDoneToday(); renderRepeatList(); renderEvening(); renderRecap();
+    renderDoneToday(); renderRepeatList(); renderEvening(); renderRecap(); renderHero(); renderLifeWeek(); renderBalance();
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
     const tm=S.mails.filter(m=>m.verdict==='today');
     $('#todaymail').innerHTML=tm.length?tm.slice(0,3).map(m=>`<div class="item"><div><b>${esc(m.from)}</b><span>${esc(m.subject)}</span></div><button class="act" data-go="inbox" type="button">Open</button></div>`).join(''):'<p class="empty">Nothing needs you today.</p>';
@@ -2419,17 +2468,79 @@ body.locked{overflow:hidden}
     o.repeatsMade=made; if(made.length) rollRepeats(); }
   const repMadeHTML=o=>o&&(o.repeatsMade||[]).length?`<p class="repmade">↻ ${o.repeatsMade.map(x=>`${esc(x.t)}: ${esc(x.label.replace(/^Every/,'every').replace(/^Weekdays/,'weekdays'))}`).join(' · ')}</p>`:'';
 
+
+  /* ---------- Her life design at the center: photo and north star, For your life this week, the balance line ---------- */
+  function heroImg(){ if(S.heroOff) return ''; if(S.hero&&/^data:image\/(jpeg|png|webp);base64,/.test(S.hero)) return S.hero; const b=herBoard(); return b[S.heroPick|0]||b[0]||''; }
+  function renderHero(){ const el=$('#lifehero'); if(!el) return; const img=heroImg(), ns=G.source==='sample'?'':(G.northStar||'');
+    if(crisisOn()||(!img&&!ns)){ el.innerHTML=''; return; }
+    const nsH=ns?`<p class="ns"><span class="nsk">Your north star</span><span class="nst">${esc(ns)}</span></p>`:'';
+    el.innerHTML=img?`<div class="lifehero"><img src="${esc(img)}" alt="Your photo"><button class="chg" type="button" data-hero>Change photo</button>${nsH}</div>`
+      :`<div class="lifehero noimg">${nsH}<button class="chg" type="button" data-hero>Add a photo of your life</button></div>`; }
+  function shrinkPhoto(file){ return new Promise((ok,no)=>{ const r=new FileReader(); r.onerror=no; r.onload=()=>{ const im=new Image(); im.onerror=no; im.onload=()=>{ const k=Math.min(1,1200/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); ok(c.toDataURL('image/jpeg',.82)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+  function heroSheet(){ closeSheet(true); const b=herBoard(), cur=heroImg();
+    const bg=sheetShell('Your photo',`<div class="confirm"><h2 class="greet" style="margin-top:14px;font-size:30px">Your photo, <em>at the top.</em></h2><p class="lede">You, your family, your love, your future home, your logo, or a picture from your vision board. It stays on this phone.</p>
+      <label class="btn solid" style="width:100%;text-align:center;display:flex;align-items:center;justify-content:center">Choose a photo<input type="file" id="heroin" accept="image/*" hidden></label>
+      ${b.length?`<p class="fine" style="margin:14px 0 0">From your vision board</p><div class="heropick">${b.map((u,i)=>`<button type="button" data-heropick="${i}" aria-pressed="${!S.hero&&!S.heroOff&&u===cur}" aria-label="Vision board picture ${i+1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}
+      <div class="btnrow"><button class="btn" type="button" data-heronone>No photo</button><button class="btn" type="button" data-heroclose>Done</button></div></div>`);
+    const fin=()=>{ save(); closeSheet(); renderHero(); };
+    bg.querySelector('#sheetX').onclick=()=>closeSheet(); bg.onclick=e=>{ if(e.target===bg) closeSheet(); };
+    bg.querySelector('#heroin').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; try{ S.hero=await shrinkPhoto(f); S.heroOff=false; fin(); toast('Your photo is at the top of Today.'); }catch(err){ toast('That photo didn’t open. Try another.'); } };
+    bg.querySelectorAll('[data-heropick]').forEach(x=>x.onclick=()=>{ S.hero=''; S.heroOff=false; S.heroPick=+x.dataset.heropick; fin(); });
+    bg.querySelector('[data-heronone]').onclick=()=>{ S.heroOff=true; fin(); };
+    bg.querySelector('[data-heroclose]').onclick=()=>closeSheet(); }
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-hero]')) heroSheet(); });
+
+  const LSTOP=new Set(['more','time','with','your','that','this','have','into','from','every','week','weekly','each','some','about','again','being','life','dream','really','just','make','want','would','like','less','start','still','them','they','their','there','where','when','than']);
+  const lifeWords=t=>(String(t).toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!LSTOP.has(w));
+  const lifeHit=(t,words)=>{ const l=String(t).toLowerCase(); return words.some(w=>l.includes(w.slice(0,Math.max(4,w.length-2)))); };
+  function galCounts(L){ const out=[]; for(const x of (G.source==='sample'?[]:(G.items||[])).filter(x=>x.s==='stays')){ const w=lifeWords(x.t); if(!w.length) continue; const n=L.filter(d=>lifeHit(d.t,w)).length; if(n) out.push({t:x.t,n}); } return out.sort((a,b)=>b.n-a.n).slice(0,3); }
+  function lastDoneFor(t){ const w=lifeWords(t); if(!w.length) return null; const L=dlog(); for(let i=L.length-1;i>=0;i--) if(lifeHit(L[i].t,w)) return L[i].d; return null; }
+  const lifeLow=()=>S.ns==='heavy'||S.ns==='frayed'||crisisOn();
+  const weekKey=()=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return iso(d); };
+  const onLists=t=>{ const w=lifeWords(t); return !!w.length&&[...(S.moves||[]),...(S.later||[])].some(m=>!m.d&&lifeHit(m.t,w)); };
+  // Two a week at most, one at a time, one a day; none on a low or heavy day. Closest things in her Galaxy first, then what waits.
+  function lifeWeek(){ if(G.source==='sample') return null; const wk=weekKey(); let W=S.lifeWk;
+    if(!W||W.wk!==wk){ const pool=(G.items||[]).filter(x=>x.s==='stays'||x.s==='waits'), age=x=>{ const d=lastDoneFor(x.t); return d?Date.parse(d):0; };
+      const picks=pool.filter(x=>!onLists(x.t)).sort((a,b)=>(a.s==='stays'?0:1)-(b.s==='stays'?0:1)||age(a)-age(b));
+      const two=[picks.find(x=>x.s==='stays'),picks.find(x=>x.s==='waits')].filter(Boolean); for(const x of picks){ if(two.length>=2) break; if(!two.includes(x)) two.push(x); }
+      W=S.lifeWk={wk,picks:two.slice(0,2).map(x=>({t:x.t,s:x.s})),state:{}}; }
+    return W; }
+  function lifeNow(){ if(lifeLow()) return null; const W=lifeWeek(); if(!W) return null; const k=iso(today);
+    if(Object.values(W.state).some(v=>v&&v.d===k)) return null; // she already answered one today
+    return W.picks.find(p=>!W.state[p.t])||null; }
+  function lifeCard(p){ const stays=p.s==='stays', last=stays?lastDoneFor(p.t):null, days=last?Math.round((Date.parse(iso(today))-Date.parse(last))/DAY):0;
+    const t=p.t.replace(/[.!]+$/,''), lc=t.charAt(0).toLowerCase()+t.slice(1);
+    const title=stays?`Make time for ${lc} this week?`:`Ten minutes with ${lc}?`;
+    const why=stays?`It sits at the center of your Galaxy.${days>=7?` It hasn’t been on your list in ${days} days.`:''}`:`It’s waiting in your Galaxy. A little look keeps it close.`;
+    const f=(localFind(t)||[]).slice(0,1); const links=f.length?f:[{type:'inspo',label:'Look for ideas',q:t}];
+    return `<div class="lifewk" role="group" aria-label="For your life this week"><p class="lwh">For your life this week</p><div class="lwb"><h3>${esc(title)}</h3><p>${esc(why)}</p><div class="chips"><button class="btn moss small" type="button" data-lifeadd="${esc(p.t)}">Add to this week</button>${linksHTML(links)}<button class="later" type="button" data-lifeskip="${esc(p.t)}">Not this week</button></div></div></div>`; }
+  function renderLifeWeek(){ const el=$('#lifeweek'); if(!el) return; const p=lifeNow(); el.innerHTML=p?lifeCard(p):''; }
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-lifeadd],[data-lifeskip]'); if(!a) return; const W=lifeWeek(); if(!W) return; const t=a.dataset.lifeadd||a.dataset.lifeskip, k=iso(today);
+    if(a.dataset.lifeadd!=null){ const p=W.picks.find(x=>x.t===t)||{s:'stays'}, tt=t.replace(/[.!]+$/,''), task=p.s==='stays'?tt:`Ten minutes with ${tt.charAt(0).toLowerCase()+tt.slice(1)}`;
+      S.later=Array.isArray(S.later)?S.later:[]; S.later.push({id:'l'+Date.now().toString(36),t:task,when:'week',f:(localFind(tt)||[]).slice(0,2),d:false,life:1}); W.state[t]={v:'added',d:k}; save(); renderToday(); toast('On this week’s list. That’s your life, on purpose.'); }
+    else { W.state[t]={v:'skip',d:k}; save(); renderToday(); toast('Not this week. It stays in your Galaxy.'); } });
+  // After a sort: when today is all work and nothing for her, one quiet line offers twenty minutes of something from her Galaxy.
+  function balanceNow(){ if(lifeLow()||G.source==='sample'||S.balOff===iso(today)) return null; const open=(S.moves||[]).filter(m=>!m.d); if(open.length<4) return null;
+    const by={}; open.forEach(m=>{ const a=lifeOf(m.t,m.area); by[a]=(by[a]||0)+1; }); const work=by.work||0;
+    if(work<3||by.self||by.partner||by.friends) return null; if((G.items||[]).some(x=>x.s==='stays'&&onLists(x.t))) return null;
+    const lw=lifeNow(), pick=(G.items||[]).find(x=>x.s==='stays'&&!(lw&&lw.t===x.t)); return pick?{work,t:pick.t}:null; }
+  function renderBalance(){ const el=$('#balance'); if(!el) return; const b=balanceNow(); if(!b){ el.innerHTML=''; return; } const lc=b.t.replace(/[.!]+$/,'').replace(/^./,c=>c.toLowerCase());
+    el.innerHTML=`<div class="balline" role="note"><p>Today has ${b.work} things for work and none for you. Twenty minutes of ${esc(lc)}?</p><button class="btn moss small" type="button" data-baladd="${esc(b.t)}">Add it to today</button><button class="later" type="button" data-baloff>Not today</button></div>`; }
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-baladd],[data-baloff]'); if(!a) return; S.balOff=iso(today);
+    if(a.dataset.baladd!=null){ const t=a.dataset.baladd.replace(/[.!]+$/,''); S.moves.push({t:`20 minutes of ${t.charAt(0).toLowerCase()+t.slice(1)}`,d:false,area:'joy'}); toast('Added. Twenty minutes that are yours.'); }
+    save(); renderToday(); });
+
   /* the month, handled: counted from what she ticked off, private unless she shares it */
   function monthStats(ym){ const L=dlog().filter(x=>x.d.startsWith(ym)); if(!L.length) return null;
     const by=Object.fromEntries(areaCounts(L)); const norm=t=>String(t).toLowerCase().replace(/[^a-z ]+/g,'').replace(/\b(the|a|an|my|our|to|for|with)\b/g,'').replace(/\s+/g,' ').trim();
     const rep={}; L.forEach(x=>{ const k=norm(x.t); if(k) (rep[k]=rep[k]||{n:0,t:x.t}).n++; }); const top=Object.values(rep).sort((a,b)=>b.n-a.n)[0];
     const wk={}; L.forEach(x=>{ const d=new Date(x.d+'T12:00:00'); d.setDate(d.getDate()-((d.getDay()+6)%7)); const k=iso(d); wk[k]=(wk[k]||0)+1; }); const bw=Object.entries(wk).sort((a,b)=>b[1]-a[1])[0];
-    return {n:L.length,by,top:top&&top.n>=3?top:null,busy:bw&&Object.keys(wk).length>1?bw[0]:''}; }
+    return {n:L.length,by,top:top&&top.n>=3?top:null,busy:bw&&Object.keys(wk).length>1?bw[0]:'',gal:galCounts(L)}; }
   const ymOf=d=>iso(d).slice(0,7);
   function recapHTML(ym,share){ const st=monthStats(ym); if(!st) return ''; const [Y,M]=ym.split('-').map(Number); const mn=new Date(Y,M-1,1).toLocaleDateString(undefined,{month:'long'});
     const rows=[[st.n,'things handled, without holding them in your head']].concat(['kids','self','partner','friends','work','home'].filter(a=>st.by[a]).map(a=>[st.by[a],AREA_SAY[a][1]]));
     const stars=Array.from({length:46},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%100}%;opacity:${.25+((i*7)%10)/16}${i%6===0?';background:#E3C27F':''}"></i>`).join('');
-    return `<div class="recap" role="group" aria-label="Your ${esc(mn)}, handled">${stars}<p class="rk">Your ${esc(mn)}, handled</p><h3>${S.name?esc(S.name)+', you':'You'} did a lot this month.</h3>${rows.map(([n,l])=>`<div class="rstat"><b>${n}</b><span>${esc(l)}</span></div>`).join('')}${st.top?`<p class="rtop">Your most repeated: ${esc(st.top.t.toLowerCase())}, ${st.top.n} times.</p>`:''}${st.busy?`<p class="rbusy">Your busiest week started ${esc(new Date(st.busy+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'}))}.</p>`:''}</div>
+    return `<div class="recap" role="group" aria-label="Your ${esc(mn)}, handled">${stars}<p class="rk">Your ${esc(mn)}, handled</p><h3>${S.name?esc(S.name)+', you':'You'} did a lot this month.</h3>${rows.map(([n,l])=>`<div class="rstat"><b>${n}</b><span>${esc(l)}</span></div>`).join('')}${st.top?`<p class="rtop">Your most repeated: ${esc(st.top.t.toLowerCase())}, ${st.top.n} times.</p>`:''}${(st.gal||[]).length?`<p class="rgal">For your Galaxy: ${st.gal.map(g=>`${esc(g.t)}, ${g.n} ${g.n===1?'time':'times'}`).join(' · ')}.</p>`:''}${st.busy?`<p class="rbusy">Your busiest week started ${esc(new Date(st.busy+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'}))}.</p>`:''}</div>
       ${share?`<div class="addrow" style="margin-top:12px"><button class="btn solid" type="button" data-recapshare="${ym}">Share my month</button><button class="link" type="button" data-recapclose="${ym}">Close</button></div><p class="fine">Counted from what you ticked off. It stays on your phone unless you share it.</p>`:''}`; }
   // on the 1st to the 7th, last month's card waits at the top of Today until she closes it
   function renderRecap(){ const el=$('#recapcard'); if(!el) return; const d=new Date(), prev=new Date(d.getFullYear(),d.getMonth()-1,15), ym=ymOf(prev);

@@ -145,6 +145,28 @@ with sync_playwright() as p:
     check('membership' in pg.inner_text('#toast').lower(), 'themes: tapping a locked theme says it comes with membership, with no charge')
     check(errs == [], f'themes: no page errors {errs}')
     pg.close()
+    # her life design at the center: photo and north star on Today, For your life this week, the balance line, On the horizon (2026-12-15)
+    import datetime as _dt
+    far = (_dt.date.today() + _dt.timedelta(days=1080)).isoformat()
+    LG = {"northStar": "A soft, free life with my art at the center.", "items": [{"t": "Painting", "s": "stays", "a": "joy"}, {"t": "Long morning walks", "s": "stays", "a": "body"}, {"t": "A villa in Italy", "s": "waits", "a": "travel"}], "source": "life-design", "boardLib": ["/design/vision-board/images/amalfi-coast.webp", "/design/vision-board/images/art-easel.webp"]}
+    LS = dict(MEMBER, moves=[{"t": "Send client proposal", "d": False}, {"t": "Invoice the bakery order", "d": False}, {"t": "Answer client emails", "d": False}, {"t": "Post the launch reel", "d": False}], appts=[{"t": "Italy trip with the girls", "date": far}])
+    pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '/'); pg.evaluate("([s,g])=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s)); localStorage.setItem('feralina.galaxy.v1', JSON.stringify(g));}", [LS, LG]); pg.reload(); pg.wait_for_timeout(600)
+    check(pg.locator('.lifehero img').count() == 1 and 'art at the center' in pg.inner_text('.lifehero'), 'life: her vision board picture and north star sit at the top of Today')
+    check(pg.locator('.lifewk').count() == 1, 'life: one For your life this week card at a time')
+    first = pg.locator('.lifewk h3').inner_text()
+    check('balance' and pg.locator('.balline').count() == 1 and 'none for you' in pg.inner_text('.balline'), 'life: an all-work day offers twenty minutes of something from her Galaxy')
+    check(pg.locator('.lifewk h3').inner_text().split()[-3:] != pg.inner_text('.balline').split()[-2:], 'life: the balance line never repeats the life card')
+    pg.locator('[data-lifeadd]').click(); pg.wait_for_timeout(200)
+    check(pg.locator('.lifewk').count() == 0, 'life: after she answers one, no second card the same day')
+    check(pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2')).later.some(x=>x.when==='week'&&x.life)"), 'life: Add to this week puts it on this week')
+    check('Italy trip' in pg.inner_text('.horizon') and 'years' in pg.inner_text('.horizon'), 'horizon: a trip three years away is kept and counts down On the horizon')
+    pg.evaluate("()=>{ const s=JSON.parse(localStorage.getItem('feralina.dash.v2')); s.ns='heavy'; s.nsDate=new Date().toLocaleDateString('en-CA'); s.lifeWk=null; localStorage.setItem('feralina.dash.v2', JSON.stringify(s)); }"); pg.reload(); pg.wait_for_timeout(400)
+    check(pg.locator('.lifewk').count() == 0 and pg.locator('.balline').count() == 0, 'life: no nudges on a heavy day')
+    pg.locator('[data-hero]').click(); pg.wait_for_timeout(300); pg.locator('[data-heronone]').click(); pg.wait_for_timeout(200)
+    check(pg.locator('.lifehero img').count() == 0 and pg.locator('.lifehero.noimg').count() == 1, 'life: No photo leaves her north star on moss')
+    check(errs == [], f'life: no page errors {errs}')
+    pg.close()
     # the Galaxy moves gently (orbit in the app), and stays still when she has asked for reduced motion
     for rm in ['no-preference', 'reduce']:
         c2 = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion=rm); pg = c2.new_page()
