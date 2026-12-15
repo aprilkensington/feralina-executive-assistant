@@ -415,11 +415,15 @@ body.pwopen{overflow:hidden}
 .lastsort{margin:26px 0 10px}
 #yapqgo,#yapgo{min-height:44px}
 /* the paper plane: an outline in a fine blood-red ring, 44px to tap */
-.sendgo{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#561611;box-shadow:inset 0 0 0 1.6px #561611;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex:none}
-.sendgo .plane{width:21px;height:21px;margin:1px 2px 0 0}
+.sendgo{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#485131;box-shadow:inset 0 0 0 1.6px #485131;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex:none}
+.sendgo .plane{width:22px;height:22px;margin:2px 2px 0 0}
+.sendgo .lock{background:#561611}
+.sendrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px}
+.sendnote{font-size:14px;color:#485131}
+.btn .plane{width:16px;height:16px;vertical-align:-3px;margin-right:6px;color:#485131}
 .sendgo:disabled{opacity:.55}
 .sendgo .lock{position:absolute;top:2px;right:2px;margin:0}
-.sendgo:focus-visible{outline:2px solid #561611;outline-offset:3px}
+.sendgo:focus-visible{outline:2px solid #485131;outline-offset:3px}
 textarea.lifting{animation:yaplift .38s ease-in forwards}
 @keyframes yaplift{to{opacity:0;transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){textarea.lifting{animation:none}}
@@ -880,7 +884,7 @@ body.locked{overflow:hidden}
         <div class="bbar">
           <button class="mic" id="micq" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
-          <button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.8 2.6 10.4l7.7 3.1 3.3 7.4Zm0 0-10.9 9.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+          <button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         </div>
       </div>
       <div class="handling" id="handq" role="status" aria-live="polite"></div>
@@ -997,7 +1001,7 @@ body.locked{overflow:hidden}
           <button class="mic" id="mic" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
           <button class="btn small" id="yapclear" type="button">Clear</button>
-          <button class="sendgo" id="yapgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.8 2.6 10.4l7.7 3.1 3.3 7.4Zm0 0-10.9 9.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+          <button class="sendgo" id="yapgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         </div>
       </div>
       <div class="handling" id="handy" role="status" aria-live="polite"></div>
@@ -1010,7 +1014,7 @@ body.locked{overflow:hidden}
       <div class="card recall" id="recallcard">
         <h2>Ask what you told her</h2>
         <p class="fine" style="margin:0 0 10px">Birthdays, appointments, names and numbers you yapped. Feralina remembers them on this phone.</p>
-        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mom’s birthday?" aria-label="Ask Feralina what you told her"><button class="btn solid small" type="submit">Ask</button></form>
+        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mom’s birthday?" aria-label="Ask Feralina what you told her"><button class="sendgo" type="submit" aria-label="Ask"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button></form>
         <div id="recallout" role="status" aria-live="polite"></div>
       </div>
       <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
@@ -1209,6 +1213,7 @@ body.locked{overflow:hidden}
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today=new Date(); today.setHours(0,0,0,0);
+  const PLANE_SVG='<svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const DAY=864e5;
   const DKEY='feralina.design.v1', ALLKEYS=[KEY,GKEY,DKEY];
@@ -1788,9 +1793,9 @@ body.locked{overflow:hidden}
     undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
   // photos with nothing to act on: ask what she'd like, right there, and keep the photos so she needn't pick them again
   function askPhotoNote(){ const box=(docNoteFrom&&docNoteFrom.closest('section')||document).querySelector('.docadd'); if(!box) return; box.querySelector('.docask')?.remove();
-    const d=document.createElement('div'); d.className='docask'; d.innerHTML='<label for="docasknote">What would you like done with these photos?</label><input id="docasknote" maxlength="200" placeholder="Like: make an album"><button class="btn solid small" type="button">Send</button><button class="link" type="button">Not now</button>';
+    const d=document.createElement('div'); d.className='docask'; d.innerHTML='<label for="docasknote">What would you like done with these photos?</label><input id="docasknote" maxlength="200" placeholder="Like: make an album"><button class="sendgo" type="button" aria-label="Send">'+PLANE_SVG+'</button><button class="link" type="button">Not now</button>';
     box.after(d); const inp=d.querySelector('input'); inp.focus();
-    d.querySelector('.btn').onclick=()=>{ const t=inp.value.trim(); if(!t){ inp.focus(); return; } const f=docPending; d.remove(); if(f) addDocument(f,t); };
+    d.querySelector('.sendgo').onclick=()=>{ const t=inp.value.trim(); if(!t){ inp.focus(); return; } const f=docPending; d.remove(); if(f) addDocument(f,t); };
     d.querySelector('.link').onclick=()=>{ docPending=null; d.remove(); }; }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-yx]'); if(!t||!S.yapOut) return; const [k,i]=t.dataset.yx.split(':'); const arr=S.yapOut[k]; if(!arr||!arr[+i]) return;
     const prev=JSON.stringify(S.yapOut); arr.splice(+i,1); save(); renderYap(); renderToday(); undoToast('Removed from your sort.',()=>{ S.yapOut=JSON.parse(prev); save(); renderYap(); renderToday(); }); });
@@ -2594,7 +2599,7 @@ body.locked{overflow:hidden}
     return `<div class="qcard" role="group" aria-labelledby="qq${qi}">${said?`<p class="qsaid">${esc(said)}</p>`:''}<div class="qtop"><span class="qn">Feralina asks${qs.length>1?` · ${qi+1} of ${qs.length}`:''}</span><button class="link qskip" type="button" data-qskip="${qi}">Skip</button></div>
       <p class="qq" id="qq${qi}">${esc(qq.q)}</p>
       <div class="qopts">${(qq.options||[]).map((op,oi)=>`<button class="qopt" type="button" data-qa="${qi}:${oi}"><span>${esc(op.label)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>
-      <form class="qown" data-qown="${qi}"><input class="qtext" maxlength="300" placeholder="Or type your own answer" aria-label="Your own answer"><button class="qsend" type="submit" aria-label="Send your answer">↑</button></form></div>`; }
+      <form class="qown" data-qown="${qi}"><input class="qtext" maxlength="300" placeholder="Or type your own answer" aria-label="Your own answer"><button class="sendgo" type="submit" aria-label="Send your answer">${PLANE_SVG}</button></form></div>`; }
   async function qAdvance(){ const o=S.yapOut; if(!o) return; if(qOpen(o)>=0){ save(); renderYap(); const c=document.querySelector('.qcard .qopt,.qcard .qtext'); if(c&&c.focus) c.focus({preventScroll:true}); return; }
     const qa=(o.questions||[]).map((q,qi)=>{ const ch=S.answers[qi]!=null&&q.options[S.answers[qi]]?q.options[S.answers[qi]].label:''; const tx=(S.qtext||{})[qi]||''; const ans=[ch,tx].filter(Boolean).join('. '); return ans?`Q: ${q.q}\nA: ${ans}`:''; }).filter(Boolean);
     if(!qa.length){ save(); renderYap(); return; }
@@ -2651,7 +2656,7 @@ body.locked{overflow:hidden}
       if(amzn) h+=AMZ_NOTE();
       // Follow up, after the sort: her questions, the feeling card and Stuck on a choice?
       let fu='';
-      fu+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
+      fu+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><div class="sendrow"><button class="sendgo" type="button" data-decide="box" aria-label="Help me decide">${PLANE_SVG}</button></div>${decideHTML(S.decOut,'box')}</div>`;
       const feelPart=o.feeling&&FEEL[o.feeling]?`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`:''; fu+=feelPart;
       if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
@@ -2697,7 +2702,7 @@ body.locked{overflow:hidden}
     const replyURL=m=>{ const su=/^re:/i.test(m.subject||'')?String(m.subject):'Re: '+String(m.subject||''), body=String(m.reply||'');
       return m.src==='gmail'||/@gmail\.com$/i.test(m.acct||'')?'https://mail.google.com/mail/?'+new URLSearchParams({view:'cm',fs:'1',to:m.email,su,body,...(m.acct?{authuser:m.acct}:{})}):'mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body); };
     const gmailURL=m=>'https://mail.google.com/mail/'+(m.acct?'?authuser='+enc(m.acct):'u/0/')+'#search/'+enc(`subject:"${String(m.subject||'').slice(0,80)}"`);
-    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${cat(m)}${esc(m.subject)}</div>${m.why?`<div class="why">${esc(m.why)}</div>`:''}${m.needs?`<div class="needs"><b>You need to:</b> ${esc(m.needs.replace(/^./,c=>c.toLowerCase()))}</div>`:''}${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2">${m.email?`<a class="btn solid small" href="${esc(replyURL(m))}" target="_blank" rel="noopener" data-replyopen="${m.i}">Reply in ${m.src==='gmail'||/@gmail\.com$/i.test(m.acct||'')?'Gmail':'Mail'}</a><button class="btn small" type="button" data-copy="${m.i}">Copy</button>`:`<button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>`}${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${m.src==='gmail'||m.src==='icloud'?`${openURL(m)?`<a class="btn small" href="${esc(openURL(m))}" target="_blank" rel="noopener">Open in ${MAILPROV[m.src]||'your email'}</a>`:''}`:''}${done(m)}</div>`}</div>`).join(''):`<p class="empty">${S.mails.length?'Nothing here. Breathe.':(S.mailLinks||[]).length?'No new email needs you yet.':'Connect your email above and your sorted mail appears here.'}</p>`;
+    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${cat(m)}${esc(m.subject)}</div>${m.why?`<div class="why">${esc(m.why)}</div>`:''}${m.needs?`<div class="needs"><b>You need to:</b> ${esc(m.needs.replace(/^./,c=>c.toLowerCase()))}</div>`:''}${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2">${m.email?`<a class="btn solid small" href="${esc(replyURL(m))}" target="_blank" rel="noopener" data-replyopen="${m.i}">Reply in ${m.src==='gmail'||/@gmail\.com$/i.test(m.acct||'')?'Gmail':'Mail'}</a><button class="btn small" type="button" data-copy="${m.i}">Copy</button>`:`<button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>`}${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${PLANE_SVG}${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${m.src==='gmail'||m.src==='icloud'?`${openURL(m)?`<a class="btn small" href="${esc(openURL(m))}" target="_blank" rel="noopener">Open in ${MAILPROV[m.src]||'your email'}</a>`:''}`:''}${done(m)}</div>`}</div>`).join(''):`<p class="empty">${S.mails.length?'Nothing here. Breathe.':(S.mailLinks||[]).length?'No new email needs you yet.':'Connect your email above and your sorted mail appears here.'}</p>`;
     $('#mailsample').textContent=S.mailSample?'These are sample emails. Connect your email above to replace them.':'';
     renderConnect();
   }
@@ -3081,7 +3086,8 @@ body.locked{overflow:hidden}
 
   function itemByKey(key){ const a=key.split(':'); if(a[0]==='m') return S.moves[+a[1]]; if(a[0]==='y') return ((S.yapOut||{})[a[1]]||[])[+a[2]]; if(a[0]==='w') return ((S.yapOut||{}).worries||[])[+a[1]]; return null; }
   const rerender=()=>{ renderYap(); renderToday(); renderInbox&&renderInbox(); };
-  async function busy(b,label,fn){ const old=b.textContent; b.disabled=true; b.textContent=label; try{ await fn(); } finally{ if(document.body.contains(b)){ b.disabled=false; b.textContent=old; } } }
+  async function busy(b,label,fn){ if(b.classList.contains('sendgo')){ b.disabled=true; b.setAttribute('aria-busy','true'); const n=document.createElement('span'); n.className='sendnote'; n.setAttribute('role','status'); n.textContent=label; b.before(n); try{ await fn(); } finally{ n.remove(); if(document.body.contains(b)){ b.disabled=false; b.removeAttribute('aria-busy'); } } return; }
+    const old=b.innerHTML; b.disabled=true; b.textContent=label; try{ await fn(); } finally{ if(document.body.contains(b)){ b.disabled=false; b.innerHTML=old; } } }
   document.addEventListener('change',e=>{ const t=e.target; if(!t.matches||!t.matches('[data-step]')) return; const key=t.dataset.step, ix=+key.split(':').pop(), it=itemByKey(key.split(':').slice(0,-1).join(':')); if(!it||!it.steps||!it.steps[ix]) return; it.steps[ix].d=t.checked; save(); if(t.checked) toast(it.steps.every(x=>x.d)?'Every step done. Look at you.':'One step done.'); rerender(); });
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-rwundo]'); if(!b) return; const m=S.mails[+b.dataset.rwundo]; if(!m||!m.prev) return; m.reply=m.prev; delete m.prev; save(); renderInbox(); });
   document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains("decq")){ S.decQ=e.target.value; save(); } });
@@ -3107,7 +3113,6 @@ body.locked{overflow:hidden}
 
   /* The paper plane: her words lift away, "Handling it…", then "Handled. See your updates." which stays until she taps it.
      Her words are never lost: if the sort doesn't finish, they come back into the box. */
-  const PLANE_SVG='<svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.8 2.6 10.4l7.7 3.1 3.3 7.4Zm0 0-10.9 9.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   const stillCalm=()=>S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setHandling(which,html){ const el=$(which==='today'?'#handq':'#handy'); if(!el) return; el.innerHTML=html||''; el.classList.toggle('on',!!html); }
   async function sendYap(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;

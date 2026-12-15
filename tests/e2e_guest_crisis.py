@@ -325,7 +325,7 @@ with sync_playwright() as p:
     fc.value.set_files(['/tmp/feralina_doc_test_g.jpg']); pg.wait_for_timeout(1200)
     check(pg.locator('.docask input').count() == 1, 'photos with no note ask what she would like done, right there')
     pg.unroute('**/api/document'); pg.route('**/api/document', lambda route: fake(route))
-    pg.fill('.docask input', 'remind me to make an album'); pg.click('.docask .btn'); pg.wait_for_timeout(1500)
+    pg.fill('.docask input', 'remind me to make an album'); pg.click('.docask .sendgo'); pg.wait_for_timeout(1500)
     check(sent[-1] == 'remind me to make an album' and pg.locator('.docask').count() == 0, 'she answers once and the same photos are read again, no re-picking')
     pg.close()
     b.close()
