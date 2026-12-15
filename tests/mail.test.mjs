@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 process.env.SESSION_SECRET = 's'.repeat(40);
 process.env.OPENAI_API_KEY = 'sk-test';
-process.env.MEMBER_CODES = 'CODEA,CODEB';
+process.env.MEMBER_CODES = 'CODEA,CODEB,CODEC,CODED';
 process.env.ALLOW_MEMBER_CODES = '1';
 process.env.AI_DAILY_LIMIT = '50';
 process.env.MAIL_SYNC_GAP_MS = '0';
@@ -58,7 +58,7 @@ let passed = 0, failed = 0;
 const ok = (c, n) => { if (c) { passed++; console.log('ok   ', n); } else { failed++; console.log('FAIL ', n); } };
 const call = async (body, headers = {}, method = 'POST', url = '/api/mail') => { let status = 0, json = null, loc = '', cookie = ''; const res = { statusCode: 0, status(c) { status = c; return res; }, json(j) { json = j; return res; }, setHeader(k, v) { if (k === 'Location') loc = v; if (k === 'Set-Cookie') cookie = v; }, end() { status = res.statusCode; } };
   await handler({ method, body: JSON.stringify(body), headers, url }, res); return { status, json, loc, cookie }; };
-const A = { 'x-member-code': 'CODEA' }, B = { 'x-member-code': 'CODEB' };
+const A = { 'x-member-code': 'CODEA' }, B = { 'x-member-code': 'CODEB' }, C = { 'x-member-code': 'CODEC' }, D = { 'x-member-code': 'CODED' };
 
 let r = await call({ task: 'status' }, A);
 ok(r.status === 503, 'without a database it says so');
@@ -152,6 +152,27 @@ ok(r.json.connected.length === 1 && r.json.connected[0].provider === 'icloud' &&
 r = await call({ task: 'disconnect', provider: 'icloud' }, A);
 ok(r.json.connected.length === 0, 'disconnecting iCloud removes it');
 
+// several accounts: two iCloud addresses and a Yahoo one sit side by side, and each can be removed on its own
+process.env.MAIL_SYNC_GAP_MS = '0';
+await call({ task: 'imap', provider: 'icloud', address: 'one@icloud.com', password: 'abcd-efgh-ijkl-mnop' }, C);
+await call({ task: 'imap', provider: 'icloud', address: 'two@icloud.com', password: 'abcd-efgh-ijkl-mnop' }, C);
+r = await call({ task: 'imap', provider: 'yahoo', address: 'me@yahoo.com', password: 'abcd-efgh-ijkl-mnop' }, C);
+ok(r.status === 200 && r.json.connected.length === 3, 'three accounts connect side by side, two of them iCloud');
+ok(new Set(r.json.connected.map(l => l.slot)).size === 3, 'each account has its own place');
+r = await call({ task: 'sync' }, C);
+ok(r.status === 200 && r.json.items.every(x => x.acct), 'each note says which account it came from');
+r = await call({ task: 'disconnect', slot: 'icloud:one@icloud.com' }, C);
+ok(r.json.connected.length === 2 && !r.json.connected.some(l => l.addr === 'one@icloud.com'), 'removing one iCloud account keeps the other');
+r = await call({ task: 'imap', provider: 'other', address: 'me@shop.com', password: 'abcd-efgh-ijkl-mnop', host: '127.0.0.1' }, D);
+ok(r.status === 400 && r.json.error === 'bad_host', 'other email never connects to an IP address');
+r = await call({ task: 'imap', provider: 'other', address: 'me@shop.com', password: 'abcd-efgh-ijkl-mnop', host: 'localhost' }, D);
+ok(r.status === 400 && r.json.error === 'bad_host', 'or to a local server name');
+r = await call({ task: 'imap', provider: 'other', address: 'me@shop.com', password: 'abcd-efgh-ijkl-mnop', host: 'imap.shop.com' }, D);
+ok(r.status === 200 && r.json.connected.some(l => l.provider === 'other'), 'other email connects through her provider\'s IMAP server');
+for (const a of ['x1@aol.com', 'x2@aol.com', 'x3@aol.com', 'x4@aol.com']) r = await call({ task: 'imap', provider: 'aol', address: a, password: 'abcd-efgh-ijkl-mnop' }, D);
+ok(r.status === 200 && r.json.connected.length === 5, 'up to five accounts');
+r = await call({ task: 'imap', provider: 'aol', address: 'x5@aol.com', password: 'abcd-efgh-ijkl-mnop' }, D);
+ok(r.status === 400 && r.json.error === 'too_many_accounts', 'five accounts at most');
 // throttle, backup codes, membership ending, the daily sweep
 process.env.MAIL_SYNC_GAP_MS = '60000';
 await call({ task: 'imap', provider: 'icloud', address: 'april@icloud.com', password: 'abcd-efgh-ijkl-mnop' }, A);

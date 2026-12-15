@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>document.querySelector(\".tab[data-go='inbox']\").click()"); pg.wait_for_timeout(300)
     pg.locator('[data-mcadd="gmail"]').first.click(); pg.wait_for_timeout(400)
     c = pg.locator('.mconsent')
-    check(c.is_visible() and 'Read only' in c.inner_text() and 'aprilkensington.com' in c.inner_text() and 'train' in c.inner_text(), 'Connect Gmail first explains, in plain words, what she is agreeing to')
+    check(c.is_visible() and 'Read only' in c.inner_text() and 'train' in c.inner_text() and ('aprilkensington.com' in c.inner_text() or 'Continue to Google' not in c.inner_text()), 'Connect Gmail first explains, in plain words, what she is agreeing to (and names Google only when Google sign-in is on)')
     check(pg.locator('#mcyes').is_disabled(), 'Continue stays off until she ticks the box')
     pg.locator('#mcok').check(); check(pg.locator('#mcyes').is_enabled(), 'ticking the box turns Continue on')
     pg.screenshot(path='/tmp/consent.png')

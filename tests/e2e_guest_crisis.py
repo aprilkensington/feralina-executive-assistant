@@ -209,7 +209,7 @@ with sync_playwright() as p:
     pg.click('[data-mf="rest"]'); check('Anthropologie' in pg.inner_text('#mails'), 'newsletters wait under Can wait')
     pg.reload(); pg.wait_for_timeout(800); view(pg, 'inbox'); pg.wait_for_timeout(800)
     check(pg.locator('#mails .mail').count() >= 1 and pg.locator('#mailconnect .on').count() == 1, 'stays connected after a reload, with no duplicates')
-    pg.click('#mcmanage'); pg.click('[data-mdis="icloud"]'); check('Tap again' in pg.inner_text('#mailconnect') and pg.locator('#mailconnect .on').count() == 1, 'Remove asks once more first'); pg.click('[data-mdis="icloud"]'); pg.wait_for_timeout(600)
+    pg.click('#mcmanage'); pg.click('[data-mdis^="icloud"]'); check('Tap again' in pg.inner_text('#mailconnect') and pg.locator('#mailconnect .on').count() == 1, 'Remove asks once more first'); pg.click('[data-mdis^="icloud"]'); pg.wait_for_timeout(600)
     check(pg.locator('#mailconnect [data-mcadd="icloud"]').count() == 1, 'Remove disconnects iCloud')
     pg.close()
     # Pre-launch review B1: a member at her daily limit, or whose sign-in ended, still gets the support card.
@@ -229,8 +229,8 @@ with sync_playwright() as p:
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'shareHealth': False})
     bodies = capture(pg, 'sort')
     pg.fill('#yapq', 'Order a present for Mum, book the dentist, buy nappies and wipes, call the bank about the card'); pg.click('#yapqgo'); pg.wait_for_timeout(2000)
-    check(bodies and bodies[-1].get('guest') is True and pg.locator('#yapqout .receipt').count() == 1 and pg.locator('#yapqout .receipt .links a').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor sees Feralina\'s sort as a receipt, with links on her to-dos, and no pop-up')
-    check(pg.locator('#yapqout .guestjoin [data-joinnow]').count() == 1, 'under her sort, a calm Join Feralina card')
+    check(bodies and bodies[-1].get('guest') is True and pg.locator(':is(#yapqtop,#yapqout) .receipt').count() == 1 and pg.locator(':is(#yapqtop,#yapqout) .receipt .links a').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor sees Feralina\'s sort as a receipt, with links on her to-dos, and no pop-up')
+    check(pg.locator(':is(#yapqtop,#yapqout) .guestjoin [data-joinnow]').count() == 1, 'under her sort, a calm Join Feralina card')
     pg.close()
 
     # From April's live sort (2026-12-09): flight rebooking, guest supplies, whole-word labels.

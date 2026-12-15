@@ -405,6 +405,29 @@ body.pwopen{overflow:hidden}
 .mtile .msend{width:100%;border-radius:999px;min-height:46px}
 .mtile .mnote:empty{display:none}
 .mtile .mnote{margin:10px 0 0}
+.person{margin:0 0 10px;padding:14px 16px}.person .phead{display:flex;justify-content:space-between;align-items:center}.person .phead b{font:600 20px/1.2 'Cormorant Garamond',Georgia,serif;color:#561611}
+.person .phead .link{min-height:44px}.paddr{margin:2px 0 4px;font-size:16px}.pmeta{margin:0 0 4px;font-size:14px;color:var(--ink-soft,#6b5d55)}
+.pbtns{flex-wrap:wrap}.pbtns .plink{display:inline-flex;align-items:center;font-size:12.5px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--moss-ink);background:transparent;cursor:pointer;min-height:40px}
+.pnew{background:#F6EFE3;border-radius:12px;padding:10px 12px;margin:8px 0}.pnew p{margin:0 0 6px;font-size:15px}
+.pform{display:grid;gap:8px}.pform label{display:grid;gap:4px;font-size:14px;color:var(--ink-soft,#6b5d55)}.pform input{min-height:44px;font-size:16px;border:1px solid #DDD4C4;border-radius:12px;padding:8px 12px;background:#fff}
+.pdel{color:#8A3B36;margin-left:auto}
+.subsec{font:600 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#56613A;margin:18px 4px 8px}
+.lastsort{margin:26px 0 10px}
+#yapqgo,#yapgo{min-height:44px}
+.links a{min-height:40px;display:inline-flex;align-items:center}
+.mchoose{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mchoose .btn{min-height:48px}
+.qcard{background:#FFFCF6;border:1.5px solid #B08D57;border-radius:20px;padding:16px 16px 14px;margin:14px 0 12px;box-shadow:0 10px 24px rgba(52,40,30,.10)}
+.qcard .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qcard .qn{font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#56613A}
+.qcard .qskip{min-height:44px;padding:0 4px;font-size:15px;color:var(--ink-soft,#6b5d55)}
+.qcard .qq{font:500 22px/1.3 'Cormorant Garamond',Georgia,serif;color:#561611;margin:2px 0 12px}
+.qcard .qsaid{margin:0 0 8px;font-size:15px;font-style:italic;color:var(--ink-soft,#6b5d55)}
+.qcard .qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;background:#fff;border:1px solid #DDD4C4;border-radius:14px;padding:12px 14px;font:500 16px/1.3 Inter,system-ui,sans-serif;color:#2A211C;cursor:pointer}
+.qopt:active,.qopt:hover{border-color:#561611;background:#FBF3EC}.qopt i{font-style:normal;font-size:22px;color:#7A5A2B}
+.qown{display:flex;gap:8px;margin-top:10px}.qown .qtext{margin-top:0;min-height:48px}
+.qsend{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#561611;color:#F7EFE3;font-size:20px;cursor:pointer}
+.qbusy{font-size:18px;margin:0}.qdonecard .qq{font-size:19px;margin:0}
 .qbox{background:var(--card,#FFFCF6);border:1px solid #B08D57;border-radius:18px;padding:14px 14px 16px;margin:14px 0}
 .qbox .q{margin-bottom:12px}.qtext{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line,#DDD4C4);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff}
 .todaysort{margin-top:14px}
@@ -773,7 +796,7 @@ body.locked{overflow:hidden}
         </div>
       </div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
-      <div id="yapqout"></div>
+      <div id="yapqtop"></div>
 
 
 
@@ -796,13 +819,15 @@ body.locked{overflow:hidden}
       <section id="listwrap" class="shopcard" aria-labelledby="shoph"><div class="shophead"><h2 class="sec" id="shoph">Shopping list</h2><span id="meta-shop"></span></div><div id="shoplist"></div></section>
       </details>
 
+      <div id="yapqout"></div>
+
       <details class="secbox" data-sec="coming"><summary class="sechead"><h2 class="sec">Coming up</h2><span class="secmeta" id="meta-coming"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-coming"></span></summary>
       <div id="appts"></div>
-      </details>
-
-      <details class="secbox" data-sec="rem"><summary class="sechead"><h2 class="sec">Reminders</h2><span class="secmeta" id="meta-rem"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-rem"></span></summary>
+      <h3 class="subsec">Reminders</h3>
       <div id="reminders"></div>
       </details>
+
+      <span id="meta-rem" hidden></span><span id="peek-rem" hidden></span>
 
 
       <details class="secbox" data-sec="mail"><summary class="sechead"><h2 class="sec">Needs your reply</h2><span class="secmeta" id="meta-mail"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-mail"></span></summary>
@@ -820,6 +845,7 @@ body.locked{overflow:hidden}
       </div>
       <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
 
+      <details class="secbox moresec" data-sec="more"><summary class="sechead"><h2 class="sec">More for you</h2><i class="chev" aria-hidden="true"></i><span class="secpeek"><b>Check in, north star, rhythm and wins</b></span></summary>
       <details class="secbox" data-sec="checkin"><summary class="sechead"><h2 class="sec">Check in</h2><span class="secmeta" id="meta-checkin"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-checkin"></span></summary>
       <p class="subhead">How does your body feel?</p>
       <div class="states" role="group" aria-label="How does your body feel">
@@ -863,6 +889,7 @@ body.locked{overflow:hidden}
         <div class="cheer" id="cheer" role="status" aria-live="polite" hidden></div>
         <div id="winlist"></div>
       </div>
+      </details>
       </details>
     </section>
 
@@ -952,6 +979,9 @@ body.locked{overflow:hidden}
     <!-- YOU -->
     <section data-view="me" hidden>
       <h1 class="sr">You</h1>
+      <h2 class="sec" style="margin-top:22px" id="peopleh">Your people</h2>
+      <p class="fine" style="margin:0 0 10px">Say “remember Sarah’s address is…” when you yap, or add someone here. Addresses stay on this phone.</p>
+      <div id="people"></div>
       <h2 class="sec" style="margin-top:22px">What Feralina knows about you</h2>
       <div class="card knows" id="knows"></div>
       <div class="card" style="margin-top:12px">
@@ -987,7 +1017,7 @@ body.locked{overflow:hidden}
       </div>
 
       <h2 class="sec">Email</h2>
-      <div class="card" id="youmail"><p style="margin:0 0 12px;font-size:15px" id="youmailtext">Connect Gmail or iCloud Mail and Feralina sorts new email for you by what needs you.</p><button class="btn solid small" type="button" data-go="inbox">Go to Inbox</button></div>
+      <div class="card" id="youmail"><p style="margin:0 0 12px;font-size:15px" id="youmailtext">Connect Gmail, iCloud, Yahoo or other email and Feralina sorts new email for you by what needs you.</p><button class="btn solid small" type="button" data-go="inbox">Go to Inbox</button></div>
 
       <div id="zapwrap" hidden>
       <h2 class="sec">Send replies from Gmail</h2>
@@ -1148,18 +1178,36 @@ body.locked{overflow:hidden}
     inspo:[q=>'https://www.pinterest.com/search/pins/?q='+enc(q),'Pinterest'],
     read:[q=>'https://www.google.com/search?q='+enc(q),'Look up'],
     call:[q=>'https://www.google.com/search?q='+enc(/phone|number/i.test(q)?q:q+' phone number'),'Find the number'],
-    tel:[q=>'tel:'+String(q).replace(/[^\d+]/g,''),'Call']
+    tel:[q=>'tel:'+String(q).replace(/[^\d+]/g,''),'Call'],
+    sms:[q=>'sms:'+String(q).replace(/[^\d+]/g,''),'Text'],
+    dir:[q=>'https://www.google.com/maps/dir/?api=1&destination='+enc(q),'Directions'],
+    grocery:[q=>grocerUrl(q),'Groceries'],
+    flight:[q=>'https://www.google.com/travel/flights?q='+enc('flights '+q),'Flights'],
+    hotel:[q=>'https://www.google.com/travel/hotels?q='+enc(q),'Hotels']
   };
+  // where groceries go: Walmart until she picks her store on You
+  const GROCERS={walmart:['Walmart',q=>'https://www.walmart.com/search?q='+enc(q)],target:['Target',q=>'https://www.target.com/s?searchTerm='+enc(q)],amazonfresh:['Amazon Fresh',q=>'https://www.amazon.com/s?k='+enc(q)+'&i=amazonfresh'+(AMAZON_TAG?'&tag='+enc(AMAZON_TAG):'')]};
+  const grocer=()=>GROCERS[S.grocer]||GROCERS.walmart;
+  function grocerUrl(q){ return grocer()[1](q); }
+  // food she'd buy at a grocery store, not on Amazon
+  const FOOD_RX=/\b(groceries|grocery|chicken|beef|ground beef|turkey|pork|bacon|sausage|ham|salmon|fish|shrimp|tuna|eggs?|milk|butter|cheese|yogh?urt|cream|bread|bagels?|tortillas?|pasta|rice|noodles|flour|sugar|oats|oatmeal|cereal|granola|beans|lentils|tofu|apples?|bananas?|berries|strawberries|blueberries|grapes|oranges?|lemons?|limes?|avocados?|tomato(es)?|potato(es)?|onions?|garlic|carrots?|celery|broccoli|spinach|lettuce|salad|kale|peppers?|cucumbers?|zucchini|mushrooms?|corn|peas|fruit|veg|vegetables|produce|herbs|olive oil|coffee|tea|juice|snacks?|crackers|chips|nuts|almonds|peanut butter|jam|honey|soup|stock|broth|frozen|ice cream|wine|sparkling water|formula|baby food|diapers?|wipes)\b/i;
+  const isFood=t=>FOOD_RX.test(String(t||''))&&!/\b(recipe|cook|bake|meal prep|plan)\b/i.test(String(t||''));
   const ageWords=()=>S.age?(S.age==='60s+'?'for women over 60':`for women in their ${S.age}`):'for women';
   const wordCut=(x,n)=>{ x=String(x||'').trim(); if(x.length<=n) return x; const c=x.slice(0,n+1); const i=c.lastIndexOf(' '); return (i>8?c.slice(0,i):x.slice(0,n)).replace(/[\s,.;:-]+$/,''); };
   function localFind(t){
-    const pf=productFind(t); if(pf) return pf;
+    const it=intentFind(t); if(it) return it;
+    { const l0=String(t||'');
+      const best=l0.match(/^\s*(what'?s|what is|which is)\s+the\s+(best|top|safest|softest|quietest|cheapest)\s+(.{3,60}?)\??$/i); if(best){ const n=best[3].replace(/\s+(for|to)\s+.*$/,'').trim(); return [{type:'read',label:'Compare the best ones',q:`best ${best[3]} reviews`},{type:'amazon',label:clip(`Shop ${n}`,28),q:n}]; }
+      if(isFood(l0)&&!/\b(cook|recipe|bake|meal|plan|eat out|restaurant)\b/i.test(l0)&&/\b(need|out of|ran out|run out|grab|pick up|get|buy|order|more)\b/i.test(l0)){ const n=l0.replace(/^\s*(i\s+)?(need( to)?( get| buy| grab| order)?|we'?re out of|out of|ran out of|run out of|grab|pick up|get|buy|order|more)\s+/i,'').replace(/^groceries\b.*$/i,'groceries').replace(/[.!]+$/,'').trim(); return [{type:'grocery',label:clip(`${grocer()[0]}: ${n}`,30),q:clip(n,60)}]; }
+      const g=l0.match(/\b(?:christmas |birthday |holiday |hostess |teacher )?(?:gifts?|presents?)\b(?:\s+(?:for|to)\s+(.{2,40}))?/i); if(g&&!/\b(card|wrap|thank)\b/i.test(l0)){ const who=(g[1]||'').replace(/\b(who|that)\b.*$/i,'').replace(/^(my|the|our)\s+/i,'').trim(); const kind=(l0.match(/\b(christmas|birthday|holiday|hostess|teacher)\b/i)||[''])[0].toLowerCase(); const q=`${kind?kind+' ':''}gift ideas${who?' for '+who:''}`; return [{type:'amazon',label:clip(who?`Gifts for ${who}`:'Gift ideas',28),q},{type:'inspo',label:'Pinterest ideas',q}]; }
+      const nw=l0.match(/\b(?:get|grab|need|needs)\s+(?:\w+\s+)?(?:new|more|extra)\s+([a-z][a-z\s-]{2,30})/i)||l0.match(/\b(?:get|order)\s+(?:a\s+|an\s+|the\s+)?([a-z][a-z\s-]{2,30}?)\s+delivered\b/i); if(nw){ const n=nw[1].replace(/\s+(for|to)\s+.*$/,'').trim(); if(n.length>2) return [{type:'amazon',label:clip(`Shop ${n}`,28),q:n},{type:'read',label:'Find it online',q:n}]; } }
+    const pf=productFind(t); if(pf) return isFood(productName(t))?[{type:'grocery',label:clip(`${grocer()[0]}: ${productName(t)}`,30),q:productName(t)}]:pf;
     const l=String(t||'').toLowerCase(), f=[], aw=ageWords();
     const meal=(l.match(/\b(breakfast|lunch|lunches|dinner|dinners|snack|snacks|meal prep|meals?)\b/)||[])[1];
     if(meal||/\b(protein|recipe|cook|cooking)\b/.test(l)){ const m=({lunches:'lunch',dinners:'dinner',snacks:'snack',meals:'meal'})[meal]||meal||'meal'; const base=/protein/.test(l)?`high protein ${m}`:`easy healthy ${m}`;
       f.push({type:'recipe',label:base.replace(/^./,c=>c.toUpperCase()),q:`${base} ideas ${aw}`},{type:'inspo',label:'Pinterest ideas',q:`${base} ideas`}); }
     else if(/\b(groceries|grocery|food shop|food shopping)\b/.test(l)) f.push({type:'recipe',label:'Easy weekly meal plan',q:`easy high protein weekly meal plan ${aw}`},{type:'amazon',label:'Pantry staples',q:'healthy pantry staples'});
-    if(/\b(buy|order|shop|shopping|get a new|need a new|gift|present|replace)\b/.test(l)){ const what=(l.match(/\b(?:buy|order|shop for|get a new|need a new|replace)\s+(?:a |an |some |new |the |more |extra )?([a-z][a-z\s-]{2,30})/)||[])[1]; const q=(what||(/gift|present/.test(l)?'gift ideas':t)).trim().split(/\s+/).slice(0,5).join(' ');
+    if(/\b(buy|reorder|shop|shopping|get a new|need a new|need new|gifts?|presents?|replace)\b|(^|\b(?:to|please|and|then))\s*order\s+(?!form|book)|^\s*order\b/.test(l)&&!/\b(finish|deliver|pack|bake|decorate|confirm|invoice|ship)\b[^.]*\border\b/.test(l)){ const what=(l.match(/\b(?:buy|reorder|order|shop for|get a new|need a new|need new|replace)\s+(?:a |an |some |new |the |more |extra )?([a-z][a-z\s-]{2,30})/)||[])[1]; const q=(what||(/gift|present/.test(l)?'gift ideas':t)).trim().split(/\s+/).slice(0,5).join(' ');
       f.push({type:'amazon',label:wordCut(`Shop ${q.replace(/\s+for\s+.*$/,'')}`,28),q}); }
     if(/\b(workout|work out|gym|pilates|yoga|stretch|strength|fitness|exercise|walk|run)\b/.test(l)){ const k=(l.match(/\b(pilates|yoga|strength|stretch|walking|running|hiit)\b/)||['','workout'])[1]; f.push({type:'video',label:`${k.replace(/^./,c=>c.toUpperCase())} ${aw.replace('for women ','')}`.trim(),q:`20 minute ${k} workout ${aw}`}); }
     if(/\b(rebook|re-book|change|cancel|reschedule|check in|check-in|delayed|refund|confirm)\b[^.]*\b(flight|booking|reservation|hotel|train|ticket)\b|\b(flight|booking|reservation)\b[^.]*\b(rebook|change|cancel|refund)\b/.test(l)){
@@ -1176,8 +1224,38 @@ body.locked{overflow:hidden}
     else { const m=x.match(/\b(?:find me|help me find|can you find|find|i'?m looking for|looking for|need to buy|want to buy|want to purchase|need to purchase|need to order|where (?:can|do) i (?:buy|get|find)|told me about|recommended)\s+(.{3,})$/i); if(m) x=m[1]; }
     x=x.replace(/\b(?:on|from|at) amazon\b/ig,'').replace(/^(?:it|this|that|me|for me)\b[\s,:-]*/i,'').replace(/^(?:a|an|the|some|this|that)\s+/i,'').replace(/\b(?:for me|please|thanks|thank you)\b/ig,'').replace(/[.?!]+$/,'').replace(/\s+/g,' ').trim();
     return x.slice(0,90); }
-  function productFind(t){ if(!FIND_RX.test(String(t||''))) return null; const n=productName(t); if(n.length<3||/^(it|this|that|one|something)$/i.test(n)) return null;
+  // What does she mean? A place or a person who does a job goes to a map, never to Amazon.
+  const SERVICE_RX=/\b(plumber|electrician|handyman|handy man|contractor|roofer|painter|landscaper|lawn (care|service)|pest control|exterminator|locksmith|movers?|moving company|hvac|appliance repair|someone to (fix|repair|clean|watch|help)|babysitter|baby sitter|sitter|nanny|au pair|night nurse|doula|lactation consultant|midwife|house ?cleaners?|cleaning (lady|service|company)|maid|tutor|music teacher|piano teacher|swim (lessons|teacher)|dog walker|pet sitter|dog groomer|groomer|accountant|bookkeeper|cpa|tax (preparer|person)|lawyer|attorney|notary|therapist|counsell?or|life coach|personal trainer|photographer|caterer|florist|dj|party planner|seamstress|tailor|mechanic|oil change|car wash|tire shop|dry cleaners?|dentist|orthodontist|pediatrician|paediatrician|doctor|gp|ob ?gyn|dermatologist|optometrist|eye doctor|chiropractor|physio(therapist)?|physical therapist|massage( therapist)?|vet|veterinarian|hair ?(salon|cut|cuts|stylist|dresser)|haircuts?|barber|nail (salon|tech)|nails|facial|esthetician|wax(ing)?|lash(es)?|brows?)\b/i;
+  const PLACE_RX2=/\b(near me|nearby|near here|closest|nearest|open now|open late|open on|24 ?hour|24\/7|around here|in town|urgent care|pharmacy|drugstore|hospital|clinic|er|emergency room|post office|ups store|fedex|bank|atm|gas station|park|playground|library|gym|yoga studio|pilates studio|daycare|preschool|kids'? (party|birthday) (place|venue)|party venue|venue|somewhere for|bowling|trampoline park|zoo|museum|airport|train station|target|walmart|costco|trader joe'?s|whole foods|kroger|publix|aldi|cvs|walgreens|rite aid|home depot|lowe'?s|ikea|best buy|michaels|hobby lobby|tj ?maxx|marshalls|homegoods|starbucks)\b/i;
+  const EAT_RX=/\b(restaurants?|brunch|dinner (reservation|out|spot)|table for|reservation for|book a table|takeout|take-out|take out|delivery from|caf[eé]s?|coffee shop|pizza|sushi|thai|italian|mexican|indian|chinese|steakhouse|bistro|bar for|wine bar|somewhere to eat)\b/i;
+  const TRIP_RX=/\b(flights?|fly) to\s+([a-z][a-z .'-]{2,30})|\b(hotels?|airbnb|places? to stay|where to stay)\s+(in|near)\s+([a-z][a-z .'-]{2,30})|\bthings to do in\s+([a-z][a-z .'-]{2,30})/i;
+  const AIRPORT_RX=/\b(airport|pick(ing)? (up|them up)[^.]*\b[A-Z]{3}\b|\b(land|lands|landing|arrive|arrives|arriving)\b[^.]*\b(flight|[A-Z]{2}\s?\d{2,4})\b)/;
+  const FLIGHTNO_RX=/\b([A-Z]{2})\s?(\d{2,4})\b/;
+  const clip=(x,n)=>wordCut(String(x||'').replace(/\s+/g,' ').trim(),n);
+  function serviceQ(t){ const l=String(t||'').toLowerCase(); const m=l.match(SERVICE_RX)||l.match(PLACE_RX2)||l.match(EAT_RX); let q=String(t).replace(/^\s*(please\s+)?(can you\s+)?(help me\s+)?(find|find me|look for|i'?m looking for|looking for|i need|need|get|book|schedule|make|where'?s|where is|where are|is there|are there|recommend|who can)\s+(me\s+)?(someone to|somewhere (?:for|to)|an?|the|some|any|a good|a great)?\s*/i,'').replace(/[?.!]+$/,'').replace(/\b(for (me|us)|please|asap|today|tomorrow|tonight|this week|next week)\b/ig,'').replace(/\b(for|on|by|before|after|this|next)\s+(mon|tues|wednes|thurs|fri|satur|sun)day(\s+(night|morning|afternoon|evening))?\b/ig,'').replace(/\b(appointment|appt|visit)\b.*$/i,'').replace(/\s+/g,' ').trim();
+    q=q.replace(/^(?:fix|repair)\s+(?:the\s+|my\s+|our\s+)?([a-z][a-z ]{2,25}?)(\s+near me)?$/i,'$1 repair$2');
+    if(/^somewhere\b|\bsomewhere (for|to)\b/i.test(t)&&!/\b(venue|place|spot)\b/i.test(q)) q+=' venue';
+    if(q.length<3&&m) q=m[0]; if(!/\b(near me|nearby|closest|nearest|(in|near) [A-Z][a-z]*|around)\b/.test(q)&&!/\b(near me|nearby|closest|nearest)\b/i.test(q)) q+=' near me'; return clip(q,90); }
+  function intentFind(t){ const x=String(t||''), l=x.toLowerCase();
+    if(/^\s*(text|message|send (a )?text to|send (a )?message to)\b/i.test(x)) return null;
+    if(/^\s*(call|ring|phone)\s+/i.test(x)) return [{type:'call',label:'Find the number',q:x.replace(/^\s*(call|ring|phone)\s+(the\s+)?/i,'').replace(/\b(about|to|re|regarding)\b.*$/i,'').trim()+' phone number'}]; // a text goes to a person, handled by withCall
+    const tr=x.match(TRIP_RX); if(tr){ const dest=clip(tr[2]||tr[5]||tr[6]||'',40).replace(/\b(on|for|in|next|this)\b.*$/i,'').trim();
+      if(tr[1]) return [{type:'flight',label:clip(`Flights to ${dest}`,28),q:dest},{type:'hotel',label:'Hotels there',q:dest}];
+      if(tr[3]) return [{type:'hotel',label:clip(`Hotels in ${dest}`,28),q:dest},{type:'place',label:'See it on a map',q:dest}];
+      return [{type:'read',label:clip(`Things to do in ${dest}`,28),q:`things to do in ${dest}`},{type:'place',label:'See it on a map',q:dest}]; }
+    if(AIRPORT_RX.test(x)){ const code=(x.match(/\b(?:at|to|from)\s+([A-Z]{3})\b/)||[])[1]; const fn=x.match(FLIGHTNO_RX); const f=[{type:'place',label:code?`${code} airport`:'Airport on a map',q:code?`${code} airport`:'airport near me'}]; if(fn) f.push({type:'read',label:clip(`${fn[1]}${fn[2]} flight status`,28),q:`${fn[1]}${fn[2]} flight status`}); return f; }
+    if(EAT_RX.test(l)&&!/\b(cook|recipe|make|bake|order (form|book))\b/.test(l)) return [{type:'place',label:'See them on a map',q:serviceQ(x)},{type:'read',label:'Book a table',q:serviceQ(x).replace(/ near me$/,'')+' reservations'}];
+    if(SERVICE_RX.test(l)){ const q=serviceQ(x); return [{type:'place',label:'See them on a map',q},{type:'call',label:'Find the number',q:q.replace(/ near me$/,'')+' near me phone number'}]; }
+    if(PLACE_RX2.test(l)) return [{type:'place',label:'See it on a map',q:serviceQ(x)}];
+    return null; }
+  function productFind(t){ if(intentFind(t)) return null; if(!FIND_RX.test(String(t||''))) return null; const n=productName(t); if(n.length<3||/^(it|this|that|one|something)$/i.test(n)) return null;
     return [{type:'amazon',label:'Find it on Amazon',q:n},{type:'read',label:'Find it online',q:n}]; }
+  // the AI's links stand unless they send a place or a provider to Amazon; a product with no Amazon link gets one
+  const MAPTYPES=['place','call','dir','flight','hotel','tel','sms'];
+  function pickFind(t,f){ f=f||[]; const it=intentFind(t);
+    if(it) return f.some(y=>MAPTYPES.includes(y.type))&&!f.some(y=>y.type==='amazon'||y.type==='shop')?f:it;
+    const pf=productFind(t); if(pf){ const n=productName(t); if(isFood(n)) return [{type:'grocery',label:clip(`${grocer()[0]}: ${n}`,30),q:n}]; return f.some(y=>y.type==='amazon')?f:pf; }
+    return f.length?f:localFind(t); }
   function cleanFind(arr){ return (Array.isArray(arr)?arr:[]).filter(x=>x&&LINK[x.type]&&x.q).slice(0,2).map(x=>({type:x.type,label:wordCut(x.label||LINK[x.type][1],32),q:String(x.q).slice(0,120)})); }
   const linksHTML=f=>(f&&f.length)?`<div class="links">${f.map(x=>`<a href="${esc(LINK[x.type][0](x.q))}"${x.type==='tel'?'':' target="_blank" rel="noopener"'}>${esc(x.label)}</a>`).join('')}</div>`:'';
   // a number she told Feralina before turns "call the dentist" into a Call button
@@ -1185,16 +1263,16 @@ body.locked{overflow:hidden}
   const rxEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   function phoneFor(t){ for(const m of (S.memory||[])) if(m.phone&&m.who&&m.who.length>2&&new RegExp('\\b'+rxEsc(m.who)+'\\b','i').test(String(t||''))) return m; return null; }
   // Her questions ("is there a dog park with a coffee shop near ...") get an answer card with search links, never a task.
-  const ASK_RX=/^(is there|are there|where (can|do|is|are|should)|what(?:'s| is| are) (a |the )?(best|good|nearest|closest)|any (good|recommendations?)|can you find|find me|recommend|who (can|does|sells))\b|\?\s*$/i;
+  const ASK_RX=/^(is there|are there|where'?s|where (can|do|is|are|should)|what(?:'s| is| are) (a |the )?(best|good|nearest|closest)|any (good|recommendations?)|can you find|find me|recommend|who (can|does|sells))\b|\?\s*$/i;
   const STOP=new Set('a an the is are there that also has have in on at of for to and or with near me my any some can you find where what who does do i'.split(' '));
   function overlap(a,b){ const w=x=>new Set(x.replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(t=>t.length>2&&!STOP.has(t))); const A=w(a),B=w(b); let n=0; A.forEach(t=>{ if(B.has(t)) n++; }); return n; }
-  function askFind(q){ const pf=/\b(park|cafe|café|coffee shop|restaurant|salon|spa|gym|studio|clinic|vet|school|bar|bakery|beach|trail|hotel|near)\b/i.test(q)?null:productFind(q); if(pf) return pf; const words=String(q).toLowerCase().replace(/[?]/g,'').replace(/^(is there|are there|can you find|find me|where can i (find|get|go)|where is|where are|any good|what's the best|what is the best)\s+(an?|any|some|the)?\s*/,'').replace(/\b(that|which|who)\s+(also\s+)?(has|have|offers?)\b/g,'with').replace(/\b(in|around|near) the\b/g,'').replace(/\barea\b/g,'').replace(/\s+/g,' ').trim().slice(0,110);
-    const f=[]; if(/\b(park|cafe|café|coffee|shop|store|restaurant|salon|spa|gym|studio|clinic|vet|school|place|bar|bakery|market|beach|trail|hotel)\b/.test(words)) f.push({type:'place',label:'See them on a map',q:words});
+  function askFind(q){ const it=intentFind(q); if(it&&(it[0].type!=='place'||SERVICE_RX.test(q))) return it; const pf=/\b(park|cafe|café|coffee shop|restaurant|salon|spa|gym|studio|clinic|vet|school|bar|bakery|beach|trail|hotel|near)\b/i.test(q)?null:productFind(q); if(pf) return pf; const words=String(q).toLowerCase().replace(/[?]/g,'').replace(/^(is there|are there|can you find|find me|where can i (find|get|go)|where is|where are|any good|what's the best|what is the best)\s+(an?|any|some|the)?\s*/,'').replace(/\b(that|which|who)\s+(also\s+)?(has|have|offers?)\b/g,'with').replace(/\b(in|around|near) the\b/g,'').replace(/\barea\b/g,'').replace(/\s+/g,' ').trim().slice(0,110);
+    const f=[]; if(/\b(park|cafe|café|coffee|shop|store|restaurant|salon|spa|gym|studio|clinic|vet|school|place|bar|bakery|market|beach|trail|hotel)\b/.test(words)||PLACE_RX2.test(words)) f.push({type:'place',label:'See them on a map',q:words});
     if(/\b(meet ?ups?|group|club|class|event|sunday|saturday|weekly|tonight)\b/.test(words)||!f.length) f.push({type:'read',label:/\b(meet ?ups?|group|club|event)\b/.test(words)?'Find meetups':'Look it up',q:words});
     return f.slice(0,2); }
   function localAnswers(text){ return String(text||'').split(/\n+|(?<=[?])\s+/).map(x=>x.trim()).filter(x=>x.length>8&&ASK_RX.test(x)).slice(0,3).map(q=>({q:q.charAt(0).toUpperCase()+q.slice(1),a:'Here is where to look. Check the details before you go.',find:askFind(q)})); }
   function answersHTML(o){ const a=(o&&o.answers)||[]; return a.length?`<div class="answercard" role="status"><p class="rh">${a.length>1?'Your answers':'Your answer'}</p>${a.map(x=>`<div class="ans"><p class="ansq">${esc(x.q)}</p>${x.a?`<p class="ansa">${esc(x.a)}</p>`:''}${linksHTML(x.find)}</div>`).join('')}</div>`:''; }
-  function withCall(t,f){ f=f||[]; if(f.some(x=>x.type==='tel')) return f; const m=phoneFor(t); if(m) return [{type:'tel',label:wordCut('Call '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2);
+  function withCall(t,f){ f=f||[]; if(f.some(x=>x.type==='tel'||x.type==='sms')) return f; { const p=personFor(t); if(p&&p.addr&&/\b(go(ing)? to|over to|drive to|drop (off|it|the)?|deliver|pick (up|them up)|at [a-z]+(’|')s|visit|house|place|send|mail|ship|gift|card|letter)\b/i.test(t)){ const gifty=/\b(send|mail|ship|gift|card|letter|present)\b/i.test(t); return gifty?[{type:'amazon',label:wordCut(`Gifts for ${p.name}`,28),q:`gift ideas for ${p.name}`},{type:'dir',label:'Their address',q:p.addr}]:[{type:'dir',label:wordCut(`Directions to ${p.name}`,28),q:p.addr}].concat(f.filter(x=>x.type!=='place')).slice(0,2); } } const m=phoneFor(t); if(m&&/\b(text|message|msg|sms|send .{0,30}\btext)\b/i.test(t)) return [{type:'sms',label:wordCut('Text '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2); if(m) return [{type:'tel',label:wordCut('Call '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2);
     if(CALL_RX.test(t)&&PLACE_RX.test(t)&&!f.some(x=>x.type==='call')) return [{type:'call',label:'Find the number',q:String(t).replace(/^\s*(call|ring|phone)\s+/i,'')+' phone number'}].concat(f).slice(0,2);
     return f; }
 
@@ -1218,7 +1296,7 @@ body.locked{overflow:hidden}
   }
   function listHTML(){
     const L=S.list||[];
-    const rows=L.length?`<ul class="moves shopul">${L.map((x,i)=>`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links"><a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a><a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>${L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''}${AMZ_NOTE()}`:`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here with links.</p>`;
+    const rows=L.length?`<ul class="moves shopul">${L.map((x,i)=>`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links">${isFood(x.t)?`<a href="${esc(grocerUrl(x.q||x.t))}" target="_blank" rel="noopener">${esc(grocer()[0])}</a>`:`<a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a>`}<a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>${L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''}${AMZ_NOTE()}`:`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here with links.</p>`;
     return rows+`<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add to your shopping list" aria-label="Add to your shopping list" maxlength="90" autocomplete="off"><button class="btn" type="submit">Add</button></form>`;
   }
 
@@ -1589,7 +1667,7 @@ body.locked{overflow:hidden}
     const have=new Set(['today','tomorrow','week','month'].flatMap(k=>(o[k]||[]).map(x=>(x.t||'').toLowerCase().trim())));
     for(const x of (v.tasks||[])){ const key=String(x.t).toLowerCase().trim(); if(have.has(key)){ dup++; continue; }
       const k=['today','tomorrow','week','month'].includes(x.when)?x.when:'week'; o[k]=Array.isArray(o[k])?o[k]:[];
-      const it={t:x.t,why:x.why||'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',area:AK.includes(x.area)?x.area:'family',find:productFind(x.t)||(cleanFind(x.find).length?cleanFind(x.find):localFind(x.t)),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,docSteps:(x.steps||[]).length>0,first:'',doc:src};
+      const it={t:x.t,why:x.why||'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',area:AK.includes(x.area)?x.area:'family',find:pickFind(x.t,cleanFind(x.find)),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,docSteps:(x.steps||[]).length>0,first:'',doc:src};
       // due today or overdue: straight onto her moves, as a sort does
       if(k==='today'&&!(o.crisis&&!o.showAnyway)){ S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.t===it.t)) S.moves.push({t:it.t,d:false,f:it.find,steps:it.steps,first:''}); it.added=true; onToday++; }
       o[k].push(it); have.add(key); nt++; }
@@ -1603,7 +1681,7 @@ body.locked{overflow:hidden}
     o.docNotes=(Array.isArray(o.docNotes)?o.docNotes:[]).concat(`From ${src}: ${what||'nothing new'}${dup?', the rest was already here':''}.${v.summary?' '+v.summary:''}`).slice(-4);
     { const here=($('section[data-view]:not([hidden])')||{dataset:{}}).dataset.view; S.sortedFrom=here==='yap'?'yap':'today'; } // the result shows where she added it
     save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&here.view==='yap'&&!nt){ S.sortedFrom='today'; save(); go('today'); renderYap(); }
-    setTimeout(()=>{ const box=(S.sortedFrom==='today'?$('#yapqout'):$('#yapout')); const d=box&&box.querySelector('.docadded'); if(d) d.scrollIntoView({behavior:S.calm?'auto':'smooth',block:'center'}); },250);
+    setTimeout(()=>{ const box=(S.sortedFrom==='today'?$('#yapqtop'):$('#yapout')); const d=box&&box.querySelector('.docadded'); if(d) d.scrollIntoView({behavior:S.calm?'auto':'smooth',block:'center'}); },250);
     undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
   // photos with nothing to act on: ask what she'd like, right there, and keep the photos so she needn't pick them again
   function askPhotoNote(){ const box=(docNoteFrom&&docNoteFrom.closest('section')||document).querySelector('.docadd'); if(!box) return; box.querySelector('.docask')?.remove();
@@ -1644,17 +1722,54 @@ body.locked{overflow:hidden}
   // ---------- Her running memory: what she yapped, kept on this phone ----------
   // Birthdays and appointments she mentions are remembered; she can ask "when is Mum's birthday?" later.
   const MD_RX=/^\d{2}-\d{2}$/, YMD_RX=/^\d{4}-\d{2}-\d{2}$/, HM_RX=/^\d{2}:\d{2}$/;
+  /* ---------- Your people: addresses, numbers and birthdays, one card each ---------- */
+  const REL_ALIAS={mom:['mom','mum','mother','mama','my mom'],dad:['dad','father','papa'],grandma:['grandma','granny','nana'],grandpa:['grandpa','granddad'],'the kids\u2019 dad':['the kids dad',"the kids' dad",'kids dad','my ex','their dad'],'in-laws':['in-laws','in laws','inlaws'],parents:['parents','my parents']};
+  const pnorm=t=>String(t||'').toLowerCase().replace(/[\u2019']s\b/g,'').replace(/^(my|our)\s+/,'').replace(/[^a-z0-9 -]+/g,' ').replace(/\s+/g,' ').trim();
+  function people(){ S.people=Array.isArray(S.people)?S.people:[]; return S.people; }
+  function personByName(n){ const k=pnorm(n); if(!k) return null; return people().find(p=>pnorm(p.name)===k||(REL_ALIAS[pnorm(p.name)]||[]).includes(k)||Object.entries(REL_ALIAS).some(([a,al])=>al.includes(k)&&pnorm(p.name)===a))||null; }
+  function upsertPerson(name,f){ name=String(name||'').replace(/[\u2019']s$/,'').trim().slice(0,40); if(!name||/^(me|i|you|her|him|them|someone)$/i.test(name)) return null; f=f||{};
+    let p=personByName(name); if(!p){ p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name.replace(/^./,c=>c.toUpperCase()),addr:'',phone:'',bday:'',added:iso(today)}; people().unshift(p); }
+    if(f.addr){ if(!p.addr) p.addr=f.addr; else if(pnorm(p.addr)!==pnorm(f.addr)) p.newAddr=f.addr; }
+    if(f.phone&&!p.phone) p.phone=f.phone; if(f.bday&&!p.bday) p.bday=f.bday;
+    S.people=people().slice(0,200); return p; }
+  // Offline and as a safety net: "remember Sarah's address is 12 Oak Lane, Cary" / "Mom's new address is ..."
+  function peopleFromText(text){ const out=[]; const rx=/(?:remember\s+(?:that\s+)?)?\b((?:my\s+)?[A-Za-z][A-Za-z-]{1,20}(?:\s[A-Z][a-z]+)?)(?:[\u2019']s)\s+(?:new\s+)?(?:home\s+)?address\s+is\s*:?\s*([^\n]{6,140}?)(?=\s*(?:[.;!]\s|[.;!]?$|\n|,\s*(?:and|also|then|remember)\b))/gi; let m;
+    while((m=rx.exec(String(text||'')))) { const p=upsertPerson(m[1].replace(/^my\s+/i,''),{addr:m[2].replace(/[.,;]+$/,'').trim()}); if(p) out.push(p.name); } return out; }
+  function personFor(t){ const l=' '+String(t||'').toLowerCase()+' '; for(const p of people()){ const keys=[pnorm(p.name),...(REL_ALIAS[pnorm(p.name)]||[])].filter(k=>k&&k.length>1); if(keys.some(k=>new RegExp('\\b'+rxEsc(k)+'(?:[\u2019\']s)?\\b','i').test(l))) return p; } return null; }
+  const mapsDir=a=>LINK.dir[0](a);
+  function personBtns(p){ const b=[]; if(p.addr) b.push(`<a href="${esc(mapsDir(p.addr))}" target="_blank" rel="noopener">Directions</a>`); if(p.phone){ b.push(`<a href="${esc(LINK.tel[0](p.phone))}">Call</a>`); b.push(`<a href="${esc(LINK.sms[0](p.phone))}">Text</a>`); }
+    if(p.addr) b.push(`<button type="button" class="plink" data-pcopy="${esc(p.id)}">Copy address</button>`);
+    b.push(`<a href="${esc(amz('gift ideas for '+p.name))}" target="_blank" rel="noopener" data-pgift="${esc(p.id)}">Send a gift</a>`); return `<div class="links pbtns">${b.join('')}</div>`; }
+  function renderPeople(){ const el=$('#people'); if(!el) return; const ae=document.activeElement; if(el.contains(ae)&&ae.matches('input,textarea')) return;
+    const L=people(); const md=x=>{ if(!x) return ''; const [M,D]=x.split('-').map(Number); return new Date(2000,M-1,D).toLocaleDateString(undefined,{month:'long',day:'numeric'}); };
+    el.innerHTML=(L.length?L.map(p=>`<div class="card person" data-pid="${esc(p.id)}">${S.pEdit===p.id?`<form class="pform" data-pform="${esc(p.id)}" autocomplete="off"><label>Name<input name="name" maxlength="40" value="${esc(p.name)}"></label><label>Address<input name="addr" maxlength="160" value="${esc(p.addr||'')}" autocomplete="street-address"></label><label>Phone<input name="phone" type="tel" maxlength="24" value="${esc(p.phone||'')}"></label><label>Birthday<input name="bday" placeholder="MM-DD" maxlength="5" value="${esc(p.bday||'')}"></label><div class="addrow"><button class="btn solid small" type="submit">Save</button><button class="link" type="button" data-pcancel>Cancel</button><button class="link pdel" type="button" data-pdel="${esc(p.id)}">Remove</button></div></form>`
+      :`<div class="phead"><b>${esc(p.name)}</b><button class="link" type="button" data-pedit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button></div>${p.addr?`<p class="paddr">${esc(p.addr)}</p>`:''}${p.phone||p.bday?`<p class="pmeta">${[p.phone,p.bday?'Birthday '+md(p.bday):''].filter(Boolean).map(esc).join(' \u00b7 ')}</p>`:''}${p.newAddr?`<div class="pnew"><p>New address from your yap: <b>${esc(p.newAddr)}</b></p><div class="addrow"><button class="btn small" type="button" data-puse="${esc(p.id)}">Use the new one</button><button class="link" type="button" data-pkeep="${esc(p.id)}">Keep the old one</button></div></div>`:''}${personBtns(p)}`}</div>`).join(''):'<div class="aempty">No one saved yet.</div>')
+      +`<details class="addmore"${S.pAdd?' open':''} id="paddw"><summary>Add someone</summary><form class="pform" data-pform="new" autocomplete="off"><label>Name<input name="name" maxlength="40" placeholder="Sarah, Mom, the kids\u2019 dad"></label><label>Address<input name="addr" maxlength="160" autocomplete="off"></label><label>Phone<input name="phone" type="tel" maxlength="24"></label><label>Birthday<input name="bday" placeholder="MM-DD" maxlength="5"></label><button class="btn solid small" type="submit">Save</button></form></details>`; }
+  document.addEventListener('submit',e=>{ const f=e.target.closest&&e.target.closest('form[data-pform]'); if(!f) return; e.preventDefault(); const d=new FormData(f), v=k=>String(d.get(k)||'').replace(/\s+/g,' ').trim();
+    if(!v('name')){ toast('Add a name first.'); return; } const bd=/^\d{2}-\d{2}$/.test(v('bday'))?v('bday'):'';
+    if(f.dataset.pform==='new'){ const p=upsertPerson(v('name'),{}); if(p){ if(v('addr')) p.addr=v('addr'); if(v('phone')) p.phone=v('phone'); if(bd) p.bday=bd; } S.pAdd=false; }
+    else { const p=people().find(x=>x.id===f.dataset.pform); if(p){ p.name=v('name').slice(0,40); p.addr=v('addr'); p.phone=v('phone'); p.bday=bd; delete p.newAddr; } S.pEdit=''; }
+    save(); renderPeople(); toast('Saved.'); });
+  document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-pedit],[data-pcancel],[data-pdel],[data-puse],[data-pkeep],[data-pcopy]'); if(!t) return; const ds=t.dataset, P=id=>people().find(x=>x.id===id);
+    if(ds.pedit){ S.pEdit=ds.pedit; renderPeople(); const i=document.querySelector(`form[data-pform="${ds.pedit}"] input[name=addr]`); if(i) i.focus(); return; }
+    if(ds.pcancel!=null&&!ds.pdel){ S.pEdit=''; renderPeople(); return; }
+    if(ds.pdel){ const idx=people().findIndex(x=>x.id===ds.pdel); if(idx<0) return; const [gone]=S.people.splice(idx,1); S.pEdit=''; save(); renderPeople(); undoToast(`${gone.name} removed.`,()=>{ S.people.splice(idx,0,gone); save(); renderPeople(); }); return; }
+    if(ds.puse){ const p=P(ds.puse); if(p){ p.addr=p.newAddr; delete p.newAddr; save(); renderPeople(); } return; }
+    if(ds.pkeep){ const p=P(ds.pkeep); if(p){ delete p.newAddr; save(); renderPeople(); } return; }
+    if(ds.pcopy){ const p=P(ds.pcopy); if(!p) return; try{ await navigator.clipboard.writeText(p.addr); toast('Address copied.'); }catch(_){ toast(p.addr); } } });
+  document.addEventListener('toggle',e=>{ if(e.target.id==='paddw') S.pAdd=e.target.open; },true);
   function learn(list){
     S.memory=Array.isArray(S.memory)?S.memory:[]; S.bdays=Array.isArray(S.bdays)?S.bdays:[]; S.appts=Array.isArray(S.appts)?S.appts:[];
     const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(), names=[];
     for(const x of list.slice(0,12)){ if(!x||!x.t) continue;
-      const m={kind:['birthday','appointment','contact','date','fact'].includes(x.kind)?x.kind:'fact',t:String(x.t).slice(0,160),who:String(x.who||'').slice(0,60),date:String(x.date||''),time:HM_RX.test(x.time||'')?x.time:'',phone:/^[+\d][\d\s().-]{5,20}$/.test(x.phone||'')?String(x.phone).trim():'',k:iso(today)};
+      const m={kind:['birthday','appointment','contact','address','date','fact'].includes(x.kind)?x.kind:'fact',t:String(x.t).slice(0,160),who:String(x.who||'').slice(0,60),date:String(x.date||''),time:HM_RX.test(x.time||'')?x.time:'',phone:/^[+\d][\d\s().-]{5,20}$/.test(x.phone||'')?String(x.phone).trim():'',address:String(x.address||'').replace(/\s+/g,' ').trim().slice(0,160),where:String(x.where||'').replace(/\s+/g,' ').trim().slice(0,120),k:iso(today)};
+      if(m.who&&(m.address||m.phone||(m.kind==='birthday'&&m.date))) upsertPerson(m.who,{addr:m.address,phone:m.phone,bday:m.kind==='birthday'?m.date.slice(-5):''});
       if(!YMD_RX.test(m.date)&&!MD_RX.test(m.date)) m.date='';
       if(S.memory.some(y=>norm(y.t)===norm(m.t)&&y.date===m.date)) continue;
       S.memory.unshift(m); names.push(m.who||m.t.split(/\s+/).slice(0,4).join(' '));
       if(m.kind==='birthday'&&m.date){ const md=m.date.slice(-5); if(!S.bdays.some(b=>b.md===md&&norm(b.who)===norm(m.who))) S.bdays.push({who:m.who||'Someone',md}); }
       if(m.kind==='appointment'&&YMD_RX.test(m.date)&&m.date>=iso(today)&&!S.appts.some(a=>a.date===m.date&&(norm(a.t)===norm(m.t)||(m.time&&a.time===m.time))))
-        S.appts.push({t:m.t.slice(0,80),date:m.date,time:m.time,where:m.phone?'Phone '+m.phone:'',doc:'your yap'}); }
+        S.appts.push({t:m.t.slice(0,80),date:m.date,time:m.time,where:m.where||(m.phone?'Phone '+m.phone:''),doc:'your yap'}); }
     S.memory=S.memory.slice(0,400); S.bdays=S.bdays.slice(0,200);
     return names; }
   // Guests and quick sorts: "remind me to X at 3pm (tomorrow)"
@@ -1697,7 +1812,7 @@ body.locked{overflow:hidden}
       if(r.mode==='limit'||r.mode==='auth'){ out.innerHTML=''; return; }
       if(r.mode==='ai'&&r.v){ ans=r.v.found&&r.v.answer?{a:String(r.v.answer),said:String(r.v.said||'')}:{none:true}; } }
     if(!ans||ans.none){ const l=localRecall(q); if(l) ans=l; } // the phone's own search needs every word she asked about, so a near-miss never shows
-    out.innerHTML=ans&&!ans.none?`<p class="ans">${esc(ans.a)}${ans.said?`<small>You told her ${esc(saidWhen(ans.said))}.</small>`:''}</p>`:'<p class="ans">She doesn’t have that yet. Yap it once and she’ll remember.</p>'; });
+    const pp=personFor(q); out.innerHTML=ans&&!ans.none?`<p class="ans">${esc(ans.a)}${ans.said?`<small>You told her ${esc(saidWhen(ans.said))}.</small>`:''}</p>${pp?personBtns(pp):''}`:'<p class="ans">She doesn’t have that yet. Yap it once and she’ll remember.</p>'; });
 
   // ---------- Reminders, with a notification on her phone ----------
   const remWhen=at=>{ const d=new Date(at); if(isNaN(d)) return at; const k=iso(d), t=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); return k===iso(new Date())?t:k===iso(new Date(Date.now()+DAY))?'tomorrow '+t:d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' '+t; };
@@ -1805,41 +1920,48 @@ body.locked{overflow:hidden}
 
   // ---------- Connect email directly: Gmail with Google sign-in, iCloud Mail with an app password ----------
   // Feralina reads new mail when Inbox opens and sends back only a short note per email. The email stays where it is.
-  const MAILPROV={gmail:'Gmail',icloud:'iCloud Mail'};
+  const MAILPROV={gmail:'Gmail',icloud:'iCloud Mail',yahoo:'Yahoo Mail',aol:'AOL Mail',other:'Other email'};
+  const acctName=l=>(MAILPROV[l.provider]||l.provider)+(l.addr?' ('+l.addr+')':'');
   const MAILHELP={icloud:{form:'icloud',name:'iCloud Mail',where:'https://account.apple.com/account/manage',label:'Make my Apple app password',ph:'you@icloud.com',steps:['Tap the button below and sign in to Apple.','Choose <b>Sign-In and Security</b>, then <b>App-Specific Passwords</b>. Name it Feralina and copy the password.','Come back here and paste it with your iCloud email.']},
-    gmail:{form:'gmail',name:'Gmail',where:'https://myaccount.google.com/apppasswords',label:'Make my Google app password',ph:'you@gmail.com',steps:['Tap the button below and sign in to Google.','Name it Feralina, tap Create, and copy the password. If Google asks, turn on 2-Step Verification first.','Come back here and paste it with your Gmail address.']}};
+    gmail:{form:'gmail',name:'Gmail',where:'https://myaccount.google.com/apppasswords',label:'Make my Google app password',ph:'you@gmail.com',steps:['Tap the button below and sign in to Google.','Name it Feralina, tap Create, and copy the password. If Google asks, turn on 2-Step Verification first.','Come back here and paste it with your Gmail address.']},
+    yahoo:{form:'yahoo',name:'Yahoo Mail',where:'https://login.yahoo.com/account/security',label:'Make my Yahoo app password',ph:'you@yahoo.com',steps:['Tap the button below and sign in to Yahoo.','Choose <b>Generate app password</b>, name it Feralina and copy the password.','Come back here and paste it with your Yahoo email.']},
+    aol:{form:'aol',name:'AOL Mail',where:'https://login.aol.com/account/security',label:'Make my AOL app password',ph:'you@aol.com',steps:['Tap the button below and sign in to AOL.','Choose <b>Generate app password</b>, name it Feralina and copy the password.','Come back here and paste it with your AOL email.']},
+    other:{form:'other',name:'your email',where:'',label:'',ph:'you@yourbusiness.com',steps:['Ask your email provider for its <b>IMAP server</b> name (it often starts with imap.) and an <b>app password</b> for Feralina.','Paste both below with your email address.','For a work address on Google Workspace, choose Gmail instead.']}};
+  MAILHELP.gmailpw=Object.assign({},MAILHELP.gmail,{form:'gmailpw'});
   S.mailLinks=Array.isArray(S.mailLinks)?S.mailLinks:[];
   const mailUI={google:null,form:'',manage:false,busy:false,checked:0,sure:''};
   async function mailCall(task,extra){ try{ const r=await fetch('/api/mail',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); if(r.status===402) showPaywall(); else if(r.status===401&&isMember()) signinEnded(); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
   const ago=t=>{ const m=Math.round((Date.now()-t)/60000); return m<1?'just now':m<60?`${m} min ago`:`${Math.round(m/60)} h ago`; };
+  function mailChooser(){ return `<div class="mchoose"><button class="btn solid" type="button" data-mcadd="gmail">Gmail</button><button class="btn solid" type="button" data-mcadd="icloud">iCloud</button><button class="btn" type="button" data-mcadd="yahoo">Yahoo</button><button class="btn" type="button" data-mcadd="aol">AOL</button><button class="btn" type="button" data-mcadd="other">Other email</button></div>${mailUI.google?`<p class="fine" style="margin:8px 0 0"><button class="link" type="button" data-mcadd="gmailpw">Use a Gmail app password instead</button></p>`:''}<p class="fine" style="margin:8px 0 0">Outlook and Hotmail need Microsoft sign-in, which is coming soon.</p>`; }
   function renderConnect(){
-    { const L=S.mailLinks||[], yt=$('#youmailtext'); if(yt) yt.textContent=L.length?`${L.map(l=>MAILPROV[l.provider]||l.provider).join(' and ')} connected. New email is sorted for you in Inbox.`:'Connect Gmail or iCloud Mail and Feralina sorts new email for you by what needs you.'; }
+    { const L=S.mailLinks||[], yt=$('#youmailtext'); if(yt) yt.textContent=L.length?`${L.length>2?L.length+' accounts':L.map(l=>MAILPROV[l.provider]||l.provider).join(' and ')} connected. New email is sorted for you in Inbox.`:'Connect Gmail, iCloud, Yahoo or other email and Feralina sorts new email for you by what needs you.'; }
     const box=$('#mailconnect'); if(!box) return;
     const L=S.mailLinks=Array.isArray(S.mailLinks)?S.mailLinks:[];
     if(mailUI.form){ const h=MAILHELP[mailUI.form];
       if(box.dataset.form===mailUI.form&&$('#mcaddr')) return; // never wipe what she's typing
       box.dataset.form=mailUI.form;
-      box.innerHTML=`<h2>Connect ${h.name}</h2>${mailUI.form==='gmail'&&!mailUI.google?'<p><b>Your usual Google password won\u2019t work here.</b> Until one-tap Google sign-in is switched on, Gmail connects with an <b>app password</b>: 16 letters Google makes just for Feralina.</p>':''}<ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
-        <p><a class="btn small" href="${h.where}" target="_blank" rel="noopener">${h.label}</a></p>
-        <div class="field"><label for="mcaddr">Your ${h.form==="icloud"?"iCloud email":"Gmail address"}</label><input id="mcaddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="${h.ph}"></div>
+      box.innerHTML=`<h2>Connect ${h.name}</h2>${(mailUI.form==='gmail'&&!mailUI.google)||mailUI.form==='gmailpw'?'<p><b>Your usual Google password won\u2019t work here.</b> Until one-tap Google sign-in is switched on, Gmail connects with an <b>app password</b>: 16 letters Google makes just for Feralina.</p>':''}<ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+        ${h.where?`<p><a class="btn small" href="${h.where}" target="_blank" rel="noopener">${h.label}</a></p>`:''}
+        ${h.form==='other'?`<div class="field"><label for="mchost">IMAP server</label><input id="mchost" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="imap.yourprovider.com"></div>`:''}
+        <div class="field"><label for="mcaddr">Your ${({icloud:'iCloud email',gmail:'Gmail address',gmailpw:'Gmail address',yahoo:'Yahoo email',aol:'AOL email',other:'email address'})[h.form]}</label><input id="mcaddr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="${h.ph}"></div>
         <div class="field"><label for="mcpass">App password</label><span class="pwrow"><input id="mcpass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="mcerr"><button class="link" type="button" id="mcshow" aria-pressed="false">Show</button></span><p class="mcerr" id="mcerr" role="alert"></p></div>
         <div class="addrow"><button class="btn solid" id="mcgo" type="button">Connect</button><button class="link" id="mccancel" type="button">Cancel</button></div>
-        <p class="fine" style="margin-top:10px">This isn\u2019t your ${mailUI.form==='icloud'?'Apple':'Google'} password. It lets Feralina reach your mail, and she only reads new email: she never sends, moves or deletes anything. Remove her here anytime, and delete the app password in your ${mailUI.form==='icloud'?'Apple':'Google'} account.</p>`;
+        <p class="fine" style="margin-top:10px">This isn\u2019t your usual password. It lets Feralina reach your mail, and she only reads new email: she never sends, moves or deletes anything. Remove her here anytime, and delete the app password in your email account.</p>`;
       $('#mcshow').onclick=()=>{ const i=$('#mcpass'), sh=i.type==='password'; i.type=sh?'text':'password'; $('#mcshow').textContent=sh?'Hide':'Show'; $('#mcshow').setAttribute('aria-pressed',String(sh)); };
       $('#mcgo').onclick=connectImap; $('#mccancel').onclick=()=>{ mailUI.form=''; renderConnect(); }; return; }
     box.dataset.form='';
     if(L.length){
-      const lines=L.map(l=>`<div class="on"><span class="dot" aria-hidden="true"></span><span class="grow"><b>${MAILPROV[l.provider]||esc(l.provider)}</b> ${esc(l.addr||'')}<br><span class="fine">${mailUI.busy?'Reading your new mail…':mailUI.checked?'Checked '+ago(mailUI.checked):'Connected'}</span></span>${mailUI.manage?`<button class="link" type="button" data-mdis="${esc(l.provider)}">${mailUI.sure===l.provider?'Tap again to remove':'Remove'}</button>`:''}</div>`).join('');
-      const more=Object.keys(MAILPROV).filter(k=>!L.some(l=>l.provider===k));
-      box.innerHTML=`${lines}<div class="addrow" style="margin-top:12px"><button class="btn small" id="mccheck" type="button" ${mailUI.busy?'disabled':''}>Check now</button><button class="link" id="mcmanage" type="button" aria-expanded="${mailUI.manage}">${mailUI.manage?'Close':'Manage'}</button></div><p class="fine" style="margin:10px 0 0">Notes about your email stay on this phone.</p>${mailUI.manage&&more.length?`<p style="margin:12px 0 0">${more.map(k=>`<button class="btn small" type="button" data-mcadd="${k}">Add ${MAILPROV[k]}</button>`).join(' ')}</p>`:''}`;
+      const slotOf=l=>l.slot||(l.provider+':'+String(l.addr||'').toLowerCase());
+      const lines=L.map(l=>`<div class="on"><span class="dot" aria-hidden="true"></span><span class="grow"><b>${esc(MAILPROV[l.provider]||l.provider)}</b> ${esc(l.addr||'')}<br><span class="fine">${mailUI.busy?'Reading your new mail…':mailUI.checked?'Checked '+ago(mailUI.checked):'Connected'}</span></span>${mailUI.manage?`<button class="link" type="button" data-mdis="${esc(slotOf(l))}">${mailUI.sure===slotOf(l)?'Tap again to remove':'Remove'}</button>`:''}</div>`).join('');
+      box.innerHTML=`${lines}<div class="addrow" style="margin-top:12px"><button class="btn small" id="mccheck" type="button" ${mailUI.busy?'disabled':''}>Check now</button><button class="link" id="mcmanage" type="button" aria-expanded="${mailUI.manage}">${mailUI.manage?'Close':'Manage'}</button></div><p class="fine" style="margin:10px 0 0">Notes about your email stay on this phone.</p>${mailUI.manage?(L.length<5?`<p class="fine" style="margin:14px 0 6px">Add another account</p>${mailChooser()}`:'<p class="fine">Five accounts is the most for now.</p>'):`<button class="link" type="button" id="mcanother" style="margin-top:8px">+ Add another account</button>`}`;
+      { const an=$('#mcanother'); if(an) an.onclick=()=>{ mailUI.manage=true; renderConnect(); }; }
       $('#mccheck').onclick=()=>syncMail(true); $('#mcmanage').onclick=()=>{ mailUI.manage=!mailUI.manage; mailUI.sure=''; renderConnect(); }; return; }
-    box.innerHTML=`<h2>Let Feralina read your inbox</h2><p>Connect once. She reads new email as it comes in and puts bills, family, work, legal and money first. Only a short note is kept; your email stays where it is.</p>
-      <div class="two"><button class="btn solid" type="button" data-mcadd="gmail">Connect Gmail</button><button class="btn solid" type="button" data-mcadd="icloud">Connect iCloud</button></div>`;
+    box.innerHTML=`<h2>Let Feralina read your inbox</h2><p>Connect once, for as many as five accounts. She reads new email as it comes in and puts bills, family, work, legal and money first. Only a short note is kept; your email stays where it is.</p>${mailChooser()}`;
   }
   // Before Feralina reads her email: what happens, in plain words, and her clear yes (Legal, 2026-12-14).
   const MAILCONSENT_V=1;
   function mailConsent(k){ return new Promise(done=>{
-    const gm=k==='gmail';
+    const gm=k==='gmail'&&mailUI.google!==false;
     const bg=sheetShell('Before Feralina reads your email',`<div class="mconsent"><h2 class="greet" style="margin-top:14px;font-size:30px">Before she reads <em>your email.</em></h2>
       <ul>
         <li><b>Read only.</b> Feralina can read your email. She can never send, move, delete or mark anything as read.</li>
@@ -1860,7 +1982,7 @@ body.locked{overflow:hidden}
   async function startConnect(k){
     if(!isMember()){ toast('Connecting your email comes with membership.'); openSheet(); return; }
     if(!(S.mailConsent&&S.mailConsent.v>=MAILCONSENT_V)&&!(await mailConsent(k))) return;
-    if(k==='gmail'){
+    if(k==='gmail'&&mailUI.google!==false){
       if(mailUI.google===null){ const st=await mailCall('status'); mailUI.google=!!(st.ok&&st.v.google); }
       if(mailUI.google){ const r=await mailCall('google'); if(r.ok&&r.v.url){ location.href=r.v.url; return; } }
     }
@@ -1872,11 +1994,12 @@ body.locked{overflow:hidden}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){ err('Add your email address.'); $('#mcaddr').focus(); return; }
     if(pw.replace(/[\s-]/g,'').length<8){ err('Paste the app password.'); $('#mcpass').focus(); return; }
     b.disabled=true; b.textContent='Connecting…';
-    const r=await mailCall('imap',{provider:mailUI.form,address:addr,password:pw});
+    const hostEl=$('#mchost'), host=hostEl?hostEl.value.trim():''; if(mailUI.form==='other'&&!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host.replace(/^imaps?:\/\//i,'').replace(/[:/].*$/,''))){ err('Add your IMAP server, like imap.yourprovider.com.'); hostEl.focus(); return; }
+    const r=await mailCall('imap',{provider:mailUI.form==='gmailpw'?'gmail':mailUI.form,address:addr,password:pw,host});
     b.disabled=false; b.textContent='Connect';
     if(r.ok){ S.mailLinks=r.v.connected||[]; mailUI.form=''; save(); renderConnect(); toast('Connected. Reading your new mail.'); syncMail(true); setupBack('mail'); return; }
-    err(r.v.error==='login_failed'&&mailUI.form==='gmail'?'Gmail won\u2019t accept your usual Google password here. It needs an app password: 16 letters you make on Google\u2019s App passwords page (tap the button above). If Google says the page isn\u2019t available, turn on 2-Step Verification first. Work or school accounts may have it switched off by the admin.'
-      :r.v.error==='login_failed'&&r.v.reason==='app_password_needed'?'Apple needs an app password here, not your usual one. Tap the button above to make one.'
+    err(r.v.error==='too_many_accounts'?'Five accounts is the most for now. Remove one to add this one.':r.v.error==='bad_host'?'That server name doesn\u2019t look right. It usually starts with imap. and ends with your provider\u2019s domain.':r.v.error==='login_failed'&&(mailUI.form==='gmail'||mailUI.form==='gmailpw')?'Gmail won\u2019t accept your usual Google password here. It needs an app password: 16 letters you make on Google\u2019s App passwords page (tap the button above). If Google says the page isn\u2019t available, turn on 2-Step Verification first. Work or school accounts may have it switched off by the admin.'
+      :r.v.error==='login_failed'&&r.v.reason==='app_password_needed'?'Your email needs an app password here, not your usual one. Tap the button above to make one.'
       :r.v.error==='login_failed'?'That didn\u2019t sign in. Check the address, and that you pasted the app password, not your usual one.'
       :r.v.error==='too_many_tries'?'A few tries didn\u2019t work, so Feralina is pausing for 15 minutes to keep your account safe.'
       :r.v.error==='sign_in_with_email'?'Sign in with your email link first, then connect your mail.'
@@ -1885,9 +2008,9 @@ body.locked{overflow:hidden}
   const CATW=['legal','bill','money','family','health','school','work','home','travel','shopping','other','newsletter'];
   function addMailNotes(items){
     S.mailSeen=Array.isArray(S.mailSeen)?S.mailSeen:[]; let n=0;
-    for(const x of items.slice().sort((a,b)=>(a.when||0)-(b.when||0))){ const id=x.src+':'+x.id; if(S.mailSeen.includes(id)) continue; S.mailSeen.push(id); n++;
+    for(const x of items.slice().sort((a,b)=>(a.when||0)-(b.when||0))){ const id=x.src+(x.acct?':'+x.acct:'')+':'+x.id; if(S.mailSeen.includes(id)) continue; S.mailSeen.push(id); n++;
       if(S.mailSample){ S.mails=[]; S.mailSample=false; }
-      const acct=((S.mailLinks||[]).find(l=>l.provider===x.src)||{}).addr||'';
+      const acct=x.acct||((S.mailLinks||[]).find(l=>l.provider===x.src)||{}).addr||'';
       S.mails.unshift({from:x.from||'',email:x.email||'',subject:x.subject||'',verdict:x.verdict||'read',category:x.category||'other',why:x.gist||(x.unsorted?'Not sorted yet. Open it to see what it needs.':''),needs:x.needs||'',reply:x.reply||'',src:x.src,acct,when:x.when||Date.now()}); }
     S.mailSeen=S.mailSeen.slice(-500); S.mails=S.mails.slice(0,120); return n;
   }
@@ -1901,9 +2024,9 @@ body.locked{overflow:hidden}
     if(!r.ok){ renderConnect(); if(force) toast(r.status===503?'Email connection isn\u2019t switched on yet. It\u2019s coming soon.':'Couldn\u2019t check your mail just now. Try again in a moment.'); return; }
     mailUI.checked=Date.now(); S.mailLinks=r.v.connected||S.mailLinks;
     const n=addMailNotes(r.v.items||[]);
-    const re=(r.v.problems||[]).filter(p=>p.reconnect).map(p=>MAILPROV[p.provider]||p.provider);
+    const re=(r.v.problems||[]).filter(p=>p.reconnect).map(acctName);
     const P=r.v.problems||[];
-    const bad=P.filter(p=>p.failed&&!p.reconnect).map(p=>MAILPROV[p.provider]||p.provider);
+    const bad=P.filter(p=>p.failed&&!p.reconnect).map(acctName);
     $('#mailmode').textContent=re.length?`${re.join(' and ')} needs connecting again. Tap Manage, remove it, then add it back.`:bad.length?`Feralina couldn\u2019t read ${bad.join(' and ')} just now. We\u2019ve been told and are fixing it, so nothing is missed.`:P.some(p=>p.limit)?'Today\u2019s sorting allowance is used, so new emails show by subject under This week until tomorrow.':P.some(p=>p.ai)?'Feralina couldn\u2019t read everything just now. She\u2019ll try again next time you open Inbox.':r.v.more?'More new email is waiting. Tap Check now in a minute and she\u2019ll read the rest.':'';
     if(n){ const v=S.mails.slice(0,n); S.mf=pickFilter(v); }
     save(); renderConnect(); renderInbox(); renderToday();
@@ -1912,9 +2035,9 @@ body.locked{overflow:hidden}
   // the first tab that actually has something in it, so she never lands on an empty one
   function pickFilter(v){ return v.some(m=>m.verdict==='today')?'today':v.some(m=>m.verdict==='week')?'week':v.length?'rest':S.mf; }
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-mcadd]'); if(a){ startConnect(a.dataset.mcadd); return; }
-    const d=e.target.closest&&e.target.closest('[data-mdis]'); if(!d) return; const k=d.dataset.mdis;
+    const d=e.target.closest&&e.target.closest('[data-mdis]'); if(!d) return; const k=d.dataset.mdis, prov=k.split(':')[0];
     if(mailUI.sure!==k){ mailUI.sure=k; renderConnect(); return; } mailUI.sure='';
-    mailCall('disconnect',{provider:k}).then(r=>{ if(r.ok){ S.mailLinks=r.v.connected||[]; if(!(S.mailLinks||[]).length) mailUI.manage=false; save(); renderConnect(); renderInbox(); toast(`${MAILPROV[k]||'Email'} removed.`); } else toast('Couldn\u2019t remove it just now. Try again in a moment.'); }); });
+    mailCall('disconnect',{slot:k,provider:prov}).then(r=>{ if(r.ok){ S.mailLinks=r.v.connected||[]; if(!(S.mailLinks||[]).length) mailUI.manage=false; save(); renderConnect(); renderInbox(); toast(`${MAILPROV[prov]||'Email'} removed.`); } else toast('Couldn\u2019t remove it just now. Try again in a moment.'); }); });
   // back from Google sign-in
   (()=>{ const q=new URLSearchParams(location.search); const m=q.get('mail'); if(!m) return; q.delete('mail'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     const msg={gmail:'Gmail connected. Reading your new mail.',cancelled:'Gmail wasn\u2019t connected. You can try again anytime.',noaccess:'Feralina needs permission to read your mail. Try again and tick the Gmail box.',failed:'Gmail didn\u2019t connect. Try again in a moment.'}[m];
@@ -1953,7 +2076,7 @@ body.locked{overflow:hidden}
     let h='', last='';
     // Each day is one block: a date tab joined to its cards, so she never wonders which day a card belongs to.
     for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`${last?'</div>':''}<div class="dayblock ${tn}"><p class="aday ${tn}">${esc(l)}</p>`; last=l; }
-      h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+      h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.where&&!/^Phone /.test(a.where)?`<span class="links"><a href="${esc(mapsDir(a.where))}" target="_blank" rel="noopener">Directions</a></span>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(last) h+='</div>';
     if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar under You.'}</div>`;
     h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment or event</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
@@ -1983,7 +2106,7 @@ body.locked{overflow:hidden}
     if(open) return `Your day is ready. ${lead}${done?`${done} of ${open+done} done, ${open} to go.`:`${open} thing${open>1?'s':''} on today\u2019s list.`}`;
     return (S.moves||[]).length?'Everything on today\u2019s list is done. The rest can wait.':'Everything is in hand. Tell me what\u2019s on your mind and I\u2019ll sort it.'; }
   // Today's sections open and close like drawers, and stay the way she left them.
-  var SEC_DEFAULT={list:true,coming:false,rem:false,mail:false,checkin:false,rhythm:false,north:false,wins:false};
+  var SEC_DEFAULT={list:true,more:false,coming:true,rem:false,mail:false,checkin:false,rhythm:false,north:false,wins:false};
   function secState(){ S.secOpen=S.secOpen&&typeof S.secOpen==='object'?S.secOpen:{}; return S.secOpen; }
   function applySecs(){ const st=secState(); $$('details.secbox').forEach(d=>{ const k=d.dataset.sec, want=k==='list'||(st.all?true:k in st?!!st[k]:!!SEC_DEFAULT[k]); if(d.open!==want){ d.dataset.sync='1'; d.open=want; } }); }
   document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sortfold')){ S.sortOpen=d.open; save(); return; } if(!d.matches||!d.matches('details.secbox')) return; if(d.classList.contains('fixed')){ if(!d.open) d.open=true; return; } if(d.dataset.sync){ delete d.dataset.sync; return; } const st=secState(); delete st.all; st[d.dataset.sec]=d.open; save(); },true);
@@ -2006,7 +2129,9 @@ body.locked{overflow:hidden}
     const rl=(S.reminders||[]).filter(r=>Date.parse(r.at)>Date.now()-36e5).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
     pk('rem',rl[0]?rl[0].t:'',rl.length>1?`Tap to see all ${rl.length}`:rl.length?'Tap to see it':'Tap to add a reminder');
     const ml=(S.mails||[]).filter(x=>x.verdict==='today'&&!x.done&&!x.sent);
-    pk('mail',ml[0]?(ml[0].from||'')+(ml[0].subject?': '+ml[0].subject:''):'',ml.length>1?`Tap to see all ${ml.length}`:ml.length?'Tap to reply':'Tap to see your inbox');
+    { const el=$('#peek-mail'), lab=x=>(x.from||'')+(x.subject?': '+x.subject:''), linked=(S.mailLinks||[]).length||S.mailSample;
+      if(el) el.innerHTML=ml.slice(0,2).map(x=>`<b>${esc(lab(x))}</b>`).join('')+`<em>${esc(ml.length>2?`Tap to see all ${ml.length}`:ml.length?'Tap to reply':linked?'Nothing needs you. Tap to see your inbox':'Connect your email so nothing slips')}</em>`;
+      if(!linked) m('mail','Not connected'); }
     pk('checkin','',S.ns?'Tap to see what helps':'Tap to tell me how you feel');
     pk('rhythm','','Tap to see today\u2019s energy'); pk('north','','Tap to see your north star');
     pk('wins',(S.wins||[])[0]?S.wins[0].t:'',wn>1?`Tap to see all ${wn}`:wn?'Tap to see it':'Tap to see your wins'); }
@@ -2111,7 +2236,6 @@ body.locked{overflow:hidden}
     save(); return to; }
   // Says exactly what is inside "You, at the center" for this yap, so the button never feels like an upsell.
   function insideLine(o){ const parts=[]; const nq=o.local!=='guest'?(o.questions||[]).length:0;
-    if(nq) parts.push('Feralina follow-up');
     if((o.shopping||[]).length) parts.push('your shopping list');
     if((o.meals||[]).length) parts.push('meal ideas');
     if((o.ideas||[]).length) parts.push('Galaxy ideas');
@@ -2139,24 +2263,48 @@ body.locked{overflow:hidden}
       if(room>0){ S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); gone.delete(x.t); have.add(k); x.added=true; room--; added++; keep.push(x); }
       else extra.push({...x,added:false,bumped:true}); });
     o.today=keep; o.tomorrow=extra.concat(o.tomorrow||[]); o.addedN=added; o.bumpedN=extra.length; o.autoAdded=true; fileLater(o); }
+  // Her follow-up questions, one at a time, right under where she yapped: tap an answer or say it in her own words.
+  function qOpen(o){ const qs=(o&&o.questions)||[]; if(!qs.length||o.local==='guest'||o.crisis) return -1; const sk=S.qskip||{}; for(let i=0;i<qs.length;i++) if(S.answers[i]==null&&!(S.qtext||{})[i]&&!sk[i]) return i; return -1; }
+  function qcardHTML(o){ const qs=(o&&o.questions)||[]; if(o&&o.qdone&&!qs.length) return `<div class="qcard qdonecard" role="status"><p class="qq">Thank you. Your sort is updated with your answers.</p></div>`; if(!qs.length||o.local==='guest'||o.crisis) return '';
+    if(o.qbusy) return `<div class="qcard" role="status"><p class="qq qbusy">Updating your sort with your answers…</p></div>`;
+    const qi=qOpen(o); const last=[...qs.keys()].reverse().find(i=>i!==qi&&(S.answers[i]!=null||(S.qtext||{})[i]));
+    const said=last!=null&&qi>=0?(S.answers[last]!=null&&qs[last].options[S.answers[last]]?qs[last].options[S.answers[last]].reply:'Got it.'):'';
+    if(qi<0) return o.qdone?`<div class="qcard qdonecard" role="status"><p class="qq">Thank you. Your sort is updated with your answers.</p></div>`:'';
+    const qq=qs[qi];
+    return `<div class="qcard" role="group" aria-labelledby="qq${qi}">${said?`<p class="qsaid">${esc(said)}</p>`:''}<div class="qtop"><span class="qn">Feralina asks${qs.length>1?` · ${qi+1} of ${qs.length}`:''}</span><button class="link qskip" type="button" data-qskip="${qi}">Skip</button></div>
+      <p class="qq" id="qq${qi}">${esc(qq.q)}</p>
+      <div class="qopts">${(qq.options||[]).map((op,oi)=>`<button class="qopt" type="button" data-qa="${qi}:${oi}"><span>${esc(op.label)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>
+      <form class="qown" data-qown="${qi}"><input class="qtext" maxlength="300" placeholder="Or type your own answer" aria-label="Your own answer"><button class="qsend" type="submit" aria-label="Send your answer">↑</button></form></div>`; }
+  async function qAdvance(){ const o=S.yapOut; if(!o) return; if(qOpen(o)>=0){ save(); renderYap(); const c=document.querySelector('.qcard .qopt,.qcard .qtext'); if(c&&c.focus) c.focus({preventScroll:true}); return; }
+    const qa=(o.questions||[]).map((q,qi)=>{ const ch=S.answers[qi]!=null&&q.options[S.answers[qi]]?q.options[S.answers[qi]].label:''; const tx=(S.qtext||{})[qi]||''; const ans=[ch,tx].filter(Boolean).join('. '); return ans?`Q: ${q.q}\nA: ${ans}`:''; }).filter(Boolean);
+    if(!qa.length){ save(); renderYap(); return; }
+    o.qbusy=true; save(); renderYap();
+    const b=S.sortedFrom==='today'?$('#yapqgo'):$('#yapgo');
+    const ok=await sortYap(b,`\n\nHer answers to your questions:\n${qa.join('\n')}`);
+    if(S.yapOut){ delete S.yapOut.qbusy; S.yapOut.qdone=true; S.yapOut.questions=[]; } save(); renderYap(); }
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-qa],[data-qskip]'); if(!a||!S.yapOut) return;
+    if(a.dataset.qa){ const [qi,oi]=a.dataset.qa.split(':').map(Number); S.answers[qi]=oi; }
+    else { S.qskip=S.qskip||{}; S.qskip[+a.dataset.qskip]=1; }
+    qAdvance(); });
+  document.addEventListener('submit',e=>{ const f=e.target.closest&&e.target.closest('form[data-qown]'); if(!f) return; e.preventDefault(); const v=f.querySelector('input').value.trim(); if(!v){ f.querySelector('input').focus(); return; } S.qtext=S.qtext||{}; S.qtext[+f.dataset.qown]=v.slice(0,300); qAdvance(); });
   function renderYap(){
     if(document.activeElement!==$('#yap')) $('#yap').value=S.yap;
-    const o=S.yapOut, out=$('#yapout'), q=$('#yapqout'), fromToday=S.sortedFrom==='today';
+    const o=S.yapOut, out=$('#yapout'), q=$('#yapqout'), qt=$('#yapqtop'), fromToday=S.sortedFrom==='today';
     if(o&&o.autoAdded&&!o.filed){ fileLater(o); save(); } // a sort from before to-dos had tabs
-    if(!o){ out.innerHTML=''; q.innerHTML=''; }
+    if(!o){ out.innerHTML=''; q.innerHTML=''; qt.innerHTML=''; }
     else if(o.feelOnly){
       const h=`<div class="blank feelonly"><p class="note" style="margin:0 0 8px">That sounds like a feeling, not a to-do list. Here\u2019s something for it.</p>${feelHTML(o.feelOnly)}<p class="fine" style="margin-top:10px">When you\u2019re ready, yap the tasks too and I\u2019ll sort them.</p></div>`;
-      out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
+      out.innerHTML=fromToday?'':h; qt.innerHTML=fromToday?h:''; q.innerHTML='';
     }
     else if(o.blank){
       const h=`<div class="blank slim"><p class="note">Quiet in there? Tap one to start a sentence.</p><div class="chips">${STEMS.map((x,i)=>`<button class="chip" data-stem="${i}" type="button">${esc(x.trim())}…</button>`).join('')}</div></div>`;
-      out.innerHTML=fromToday?'':h; q.innerHTML=fromToday?h:'';
+      out.innerHTML=fromToday?'':h; qt.innerHTML=fromToday?h:''; q.innerHTML='';
     }
     else if(o.crisis&&!o.showAnyway){
       // She may be unsafe: only the support card, nothing else, until she asks for her sort.
       const card=CRISIS_CARD(true);
       out.innerHTML=card;
-      q.innerHTML=fromToday?`<div class="todaysort">${card}</div>`:'';
+      qt.innerHTML=fromToday?`<div class="todaysort">${card}</div>`:''; q.innerHTML='';
       return renderYapHist();
     }
     else{
@@ -2183,18 +2331,12 @@ body.locked{overflow:hidden}
       if(amzn) h+=AMZ_NOTE();
       // Follow up, after the sort: her questions, the feeling card and Stuck on a choice?
       let fu='';
-      if((o.questions||[]).length&&o.local!=='guest'){
-        fu+=`<div class="qbox"><h2 class="sec" style="margin-top:6px">Feralina has ${o.questions.length>1?'a few questions':'a question'}</h2>`+o.questions.map((qq,qi)=>{
-          const a=S.answers[qi];
-          return `<div class="q"><p>${esc(qq.q)}</p><div class="chips">${(qq.options||[]).map((op,oi)=>`<button class="chip" data-q="${qi}:${oi}" aria-pressed="${a===oi}">${esc(op.label)}</button>`).join('')}</div>${a!=null&&qq.options[a]?`<p class="qreply">${esc(qq.options[a].reply)}</p>`:''}<input class="qtext" data-qt="${qi}" placeholder="Or tell her in your own words" value="${esc((S.qtext||{})[qi]||'')}" aria-label="Your answer"></div>`;
-        }).join('')+`<button class="btn solid small" id="resort" type="button" style="width:100%;margin-top:6px">Update my sort</button></div>`;
-      }
       fu+=`<div class="qbox decidebox"><h2 class="sec" style="margin-top:6px">Stuck on a choice?</h2><textarea class="decq" rows="2" placeholder="Tell her what you are weighing, like: keep the studio or move it home" aria-label="What you are deciding">${esc(S.decQ||'')}</textarea><button class="btn solid small" type="button" data-decide="box" style="width:100%;margin-top:8px">Help me decide</button>${decideHTML(S.decOut,'box')}</div>`;
       const feelPart=o.feeling&&FEEL[o.feeling]?`<h2 class="sec" style="margin-top:18px">You sound ${esc(FEEL[o.feeling].l.toLowerCase())}</h2>${feelHTML(o.feeling)}`:''; fu+=feelPart;
       if(fu) h+=`<h2 class="sec followup" style="margin-top:26px">Follow up</h2>`+fu;
       h+=`<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>`;
       // the full sort shows right where she yapped: under the paperclip and photo on Today, or on Yap
-      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:(memoHTML(o)?`<div class="sortsum">${memoHTML(o)}</div>`:'')+h+guestHTML(o);
+      out.innerHTML=fromToday?`<div class="sortsum"><p>Your sort is on Today, right under where you yapped.</p><button class="link" data-go="today" type="button">See it</button></div>`:(()=>{ const lead=(o.crisis?CRISIS_MINI:'')+banner; const rest=h.startsWith(lead)?h.slice(lead.length):h; return lead+qcardHTML(o)+(memoHTML(o)?`<div class="sortsum">${memoHTML(o)}</div>`:'')+rest; })()+guestHTML(o);
       // On Today the full sort folds away under a one-line summary, so Today's list sits right below the yap box.
       // Anything she must see (a safety note, a booking added) stays outside the fold.
       const keep=(o.crisis?CRISIS_MINI:'')+banner+docAddedHTML(o)+answersHTML(o);
@@ -2207,7 +2349,7 @@ body.locked{overflow:hidden}
       const ak=o.ask, askHTML=ak&&!ak.done&&findTask(ak.t)?`<div class="askcard"><p class="askq">When do you need this by?</p><p class="askt">${esc(ak.t)}</p><div class="chips"><button class="chip" type="button" data-askw="today">Today</button><button class="chip" type="button" data-askw="week">This week</button><button class="chip" type="button" data-askdate>Pick a date</button></div><input type="date" id="askdate" min="${isoDay(0)}" hidden aria-label="Pick a date"></div>`:'';
       const fh=o.feeling&&FEEL[o.feeling]?(FEELHEAD[o.feeling]||['You sound '+FEEL[o.feeling].l.toLowerCase()+'.',FEEL[o.feeling].what]):null, P=POS[o.feeling];
       const feelMini=fh?`<details class="feelfold"><summary><span class="fm1">${esc(fh[0])}</span><span class="fm2">${esc(fh[1])}</span></summary>${feelHTML(o.feeling,true)}</details>`:P?`<div class="feelfold posfeel"><div class="fsum"><span class="fm1">${esc(P.h)}</span>${o.winSaved?`<span class="fm2 saved">Saved to your wins \u2713</span>`:`<button class="fm2 fmbtn" type="button" data-savewin>${esc(P.c)}</button>`}</div></div>`:'';
-      q.innerHTML=fromToday?`<div class="todaysort fullsort">${keep}${askHTML}${receipt}${feelMini}${body.trim()?`<details class="sortfold"${S.sortOpen?' open':''}><summary><span class="orbitc" aria-hidden="true"><span class="ring"></span><span class="spin"><span class="moon"></span></span><span class="her">${initial(true)}</span></span><span class="oct"><b>You, at the center</b><small>${esc(insideLine(o))}</small></span></summary>${body}</details>`:''}${guestHTML(o)}<button class="link clearsort" type="button" data-clearsort="1">Clear this sort</button></div>`:'';
+      qt.innerHTML=fromToday?`<div class="todaysort">${(o.crisis?CRISIS_MINI:'')+banner}${qcardHTML(o)}${docAddedHTML(o)+answersHTML(o)}${askHTML}</div>`:''; q.innerHTML=fromToday?`<div class="todaysort fullsort"><h2 class="sec lastsort">Your last sort</h2>${receipt}${feelMini}${body.trim()?`<details class="sortfold"${S.sortOpen?' open':''}><summary><span class="orbitc" aria-hidden="true"><span class="ring"></span><span class="spin"><span class="moon"></span></span><span class="her">${initial(true)}</span></span><span class="oct"><b>You, at the center</b><small>${esc(insideLine(o))}</small></span></summary>${body}</details>`:''}${guestHTML(o)}<button class="link clearsort" type="button" data-clearsort="1">Clear this sort</button></div>`:'';
       return renderYapHist();
     }
     renderYapHist();
@@ -2227,7 +2369,7 @@ body.locked{overflow:hidden}
     const list=S.mails.map((m,i)=>({...m,i})).filter(m=>want.includes(m.verdict)).sort((a,b)=>CW(a)-CW(b)||a.i-b.i);
     const CATL={bill:'Bill',family:'Family',work:'Work',legal:'Legal',money:'Money',health:'Health',school:'School',travel:'Travel',home:'Home',shopping:'Shopping',newsletter:'Newsletter'};
     const cat=m=>CATL[m.category]?`<span class="cat c-${esc(m.category)}">${CATL[m.category]}</span>`:'';
-    const openURL=m=>m.src==='icloud'?'https://www.icloud.com/mail/':gmailURL(m);
+    const openURL=m=>m.src==='icloud'?'https://www.icloud.com/mail/':m.src==='yahoo'?'https://mail.yahoo.com/':m.src==='aol'?'https://mail.aol.com/':m.src==='other'?'':gmailURL(m);
     const RWS=[['no','Say no kindly'],['short','Shorter'],['warm','Warmer'],['sure','Firmer'],['nudge','Follow-up nudge']];
     const tag=m=>S.mf===m.verdict?'':`<span class="tag t-${esc(m.verdict)}">${lbl[m.verdict]||esc(m.verdict)}</span>`; // the filter already says it
     const done=m=>`<button class="link done" type="button" data-mdone="${m.i}">Done</button>`;
@@ -2235,7 +2377,7 @@ body.locked{overflow:hidden}
     const replyURL=m=>{ const su=/^re:/i.test(m.subject||'')?String(m.subject):'Re: '+String(m.subject||''), body=String(m.reply||'');
       return m.src==='gmail'||/@gmail\.com$/i.test(m.acct||'')?'https://mail.google.com/mail/?'+new URLSearchParams({view:'cm',fs:'1',to:m.email,su,body,...(m.acct?{authuser:m.acct}:{})}):'mailto:'+encodeURIComponent(m.email)+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body); };
     const gmailURL=m=>'https://mail.google.com/mail/'+(m.acct?'?authuser='+enc(m.acct):'u/0/')+'#search/'+enc(`subject:"${String(m.subject||'').slice(0,80)}"`);
-    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${cat(m)}${esc(m.subject)}</div>${m.why?`<div class="why">${esc(m.why)}</div>`:''}${m.needs?`<div class="needs"><b>You need to:</b> ${esc(m.needs.replace(/^./,c=>c.toLowerCase()))}</div>`:''}${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2">${m.email?`<a class="btn solid small" href="${esc(replyURL(m))}" target="_blank" rel="noopener" data-replyopen="${m.i}">Reply in ${m.src==='gmail'||/@gmail\.com$/i.test(m.acct||'')?'Gmail':'Mail'}</a><button class="btn small" type="button" data-copy="${m.i}">Copy</button>`:`<button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>`}${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${m.src==='gmail'||m.src==='icloud'?`<a class="btn small" href="${esc(openURL(m))}" target="_blank" rel="noopener">Open in ${m.src==='icloud'?'iCloud Mail':'Gmail'}</a>`:''}${done(m)}</div>`}</div>`).join(''):`<p class="empty">${S.mails.length?'Nothing here. Breathe.':(S.mailLinks||[]).length?'No new email needs you yet.':'Connect your email above and your sorted mail appears here.'}</p>`;
+    $('#mails').innerHTML=list.length?list.map(m=>`<div class="mail"><div class="top"><span class="from">${esc(m.from)}</span>${tag(m)}</div><div class="sub">${cat(m)}${esc(m.subject)}</div>${m.why?`<div class="why">${esc(m.why)}</div>`:''}${m.needs?`<div class="needs"><b>You need to:</b> ${esc(m.needs.replace(/^./,c=>c.toLowerCase()))}</div>`:''}${m.reply?`<textarea class="draft" data-dr="${m.i}" aria-label="Reply to ${esc(m.from)}">${esc(m.reply)}</textarea>${S.zap?`<label class="fine" for="to${m.i}" style="display:block;margin:8px 2px 0">Send to</label><input class="to" id="to${m.i}" data-to="${m.i}" value="${esc(m.email||'')}" placeholder="Their email address" inputmode="email">`:''}<div class="tools2">${m.email?`<a class="btn solid small" href="${esc(replyURL(m))}" target="_blank" rel="noopener" data-replyopen="${m.i}">Reply in ${m.src==='gmail'||/@gmail\.com$/i.test(m.acct||'')?'Gmail':'Mail'}</a><button class="btn small" type="button" data-copy="${m.i}">Copy</button>`:`<button class="btn solid small" type="button" data-copy="${m.i}">Copy reply</button>`}${S.zap?`<button class="btn small" type="button" data-zsend="${m.i}">${m.sent?'Send again':'Send from Gmail'}</button>`:''}${done(m)}</div><div class="rwrow"><span class="rwl" id="rwl${m.i}">Rewrite</span><div class="rw" role="group" aria-labelledby="rwl${m.i}">${RWS.map(([k,l])=>`<button class="chip" type="button" data-rw="${m.i}:${k}">${l}</button>`).join('')}${m.prev?`<button class="chip" type="button" data-rwundo="${m.i}">Undo</button>`:''}</div></div>${m.sent?`<p class="sent">Sent to Zapier ${esc(m.sent)}. Check your Gmail Sent folder to be sure.</p>`:''}`:`<div class="tools2">${m.src==='gmail'||m.src==='icloud'?`${openURL(m)?`<a class="btn small" href="${esc(openURL(m))}" target="_blank" rel="noopener">Open in ${MAILPROV[m.src]||'your email'}</a>`:''}`:''}${done(m)}</div>`}</div>`).join(''):`<p class="empty">${S.mails.length?'Nothing here. Breathe.':(S.mailLinks||[]).length?'No new email needs you yet.':'Connect your email above and your sorted mail appears here.'}</p>`;
     $('#mailsample').textContent=S.mailSample?'These are sample emails. Connect your email above to replace them.':'';
     renderConnect();
   }
@@ -2326,8 +2468,8 @@ body.locked{overflow:hidden}
     $('#startlbl').textContent=S.noCycle?'Start of your rhythm':'First day of your last period';
   }
   function renderMe(){
-    $('#zapwrap').hidden=!S.zap; { const L=S.mailLinks||[]; $('#youmailtext').textContent=L.length?`${L.map(l=>({gmail:'Gmail',icloud:'iCloud Mail'})[l.provider]||l.provider).join(' and ')} connected. New email is sorted for you in Inbox.`:'Connect Gmail or iCloud Mail and Feralina sorts new email for you by what needs you.'; }
-    renderKnows(); if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; if(document.activeElement!==$('#calurl')) $('#calurl').value=S.calUrl||''; $('#caloff').hidden=!S.calUrl; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
+    $('#zapwrap').hidden=!S.zap; { const L=S.mailLinks||[]; $('#youmailtext').textContent=L.length?`${L.map(l=>({gmail:'Gmail',icloud:'iCloud Mail'})[l.provider]||l.provider).join(' and ')} connected. New email is sorted for you in Inbox.`:'Connect Gmail, iCloud, Yahoo or other email and Feralina sorts new email for you by what needs you.'; }
+    renderPeople(); renderKnows(); if(document.activeElement!==$('#zap')) $('#zap').value=S.zap||''; if(document.activeElement!==$('#calurl')) $('#calurl').value=S.calUrl||''; $('#caloff').hidden=!S.calUrl; $('#calm').checked=S.calm; document.body.classList.toggle('calm',S.calm);
     ['rev','goal','sales','aud','leads'].forEach(k=>{ if(document.activeElement!==$('#'+k)) $('#'+k).value=S.biz[k]; });
     const pct=S.biz.goal>0?Math.min(100,Math.round(S.biz.rev/S.biz.goal*100)):0;
     $('#revbar').style.width=pct+'%'; $('#revnote').textContent=`${pct}% of your monthly goal`; $('#brave').value=S.brave;
@@ -2343,6 +2485,7 @@ body.locked{overflow:hidden}
     const fit=S.fit||{}, st=S.stress||{}, sh=S.shareHealth;
     k.innerHTML=[
       row('Name','name',`<input id="name" data-kf="name" maxlength="40" autocomplete="given-name" aria-labelledby="kh-name" value="${esc(S.name||'')}">`,!!S.name),
+      row('Groceries from','grocer',chips('grocer',Object.entries(GROCERS).map(([k,v])=>[k,v[0]]),[S.grocer||'walmart']),false),
       row('Email','email',`<input data-kf="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-labelledby="kh-email" value="${esc(S.email||'')}">`,!!S.email),
       row('Age group','age',`<select id="age" data-kf="age" aria-labelledby="kh-age"><option value="">Prefer not to say</option>${['20s','30s','40s','50s','60s+'].map(o=>`<option ${S.age===o?'selected':''}>${o}</option>`).join('')}</select>`,!!S.age),
       row('What would lighten you most','focus',chips('focus',FOCUS,S.focus||[]),!!(S.focus||[]).length),
@@ -2370,6 +2513,7 @@ body.locked{overflow:hidden}
     const key=c.dataset.kc, v=c.dataset.v;
     if(key==='fitWant'){ S.fit=Object.assign({goals:[]},S.fit); S.fit.want=S.fit.want===v?'':v; }
     else if(key==='share'){ S.shareHealth=v==='yes'; }
+    else if(key==='grocer'){ S.grocer=v; }
     else { const max={focus:5,diet:10,fitGoals:7,stress:10}[key]; let arr;
       if(key==='fitGoals'){ S.fit=Object.assign({want:'yes',goals:[]},S.fit); arr=S.fit.goals; } else if(key==='stress'){ S.stress=Object.assign({areas:[],text:''},S.stress); arr=S.stress.areas; } else { S[key]=S[key]||[]; arr=S[key]; }
       const j=arr.indexOf(v); if(j>=0) arr.splice(j,1); else if(arr.length<max) arr.push(v); else { toast(`Up to ${max}.`); return; }
@@ -2545,7 +2689,7 @@ body.locked{overflow:hidden}
   /* ---------- Navigation ---------- */
   const TITLES={today:'Today',yap:'Yap',inbox:'Inbox',galaxy:'Galaxy',me:'You',rhythm:'Your rhythm'};
   function go(v){
-    $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v);
+    $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v); if(v==='me') renderPeople();
     document.body.classList.toggle('v-today',v==='today'); $('#ctitle').textContent=TITLES[v]||'';
     // One to-do list: on Yap it sits right under the yap box, on Today in its usual place.
     { const lb=$('details[data-sec="list"]'); if(lb){ if(v==='yap') $('#yaplist').appendChild(lb); else if(lb.parentNode.id==='yaplist') $('#listhome').after(lb); } }
@@ -2662,7 +2806,8 @@ body.locked{overflow:hidden}
     // what to remember comes first, so a number she just gave turns "call Dr Lee" into a Call button
     const memIn=Array.isArray(o.remember)?o.remember:[], remIn=Array.isArray(o.remind)?o.remind:localRemind(text); delete o.remember; delete o.remind;
     const learned=!crisis&&!resort&&!retry?learn(memIn):[];
-    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); if(k==='worries'||k==='letgo') return f; const pf=productFind(x.t); return withCall(x.t,pf&&!f.some(y=>y.type==='amazon')?pf:(f.length?f:localFind(x.t))); })()}));
+    if(!crisis&&!resort&&!retry) peopleFromText(text).forEach(n=>{ if(!learned.includes(n)) learned.push(n+'’s address'); });
+    for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); if(k==='worries'||k==='letgo') return f; return withCall(x.t,pickFind(x.t,f)); })()}));
     // "Add it to my calendar" is done, not a to-do: the event went into her appointments (with its calendar links).
     if(memIn.some(m=>m&&m.kind==='appointment'&&YMD_RX.test(m.date||''))) for(const k of BUCKETS) o[k]=o[k].filter(x=>!/\b(add|put|pop|block|schedule|save)\b.{0,60}\b(calendar|diary|calender)\b/i.test(x.t));
     o.answers=(Array.isArray(o.answers)?o.answers:[]).filter(x=>x&&x.q).slice(0,3).map(x=>{ const q=String(x.q).slice(0,200); const f=cleanFind(x.find); return {q,a:String(x.a||'').slice(0,400),find:f.length?f:askFind(q)}; });
@@ -2682,7 +2827,7 @@ body.locked{overflow:hidden}
     if(o.feeling&&!S.feel&&!crisis){ S.feel=o.feeling; S.feelDate=iso(today); }
     if(!crisis) addToday(o); // with the support card up, nothing is added until she asks for her sort
     if(!crisis&&!resort&&!retry) o.reminded=await setReminders(remIn);
-    o.learned=learned; S.yapOut=o; S.answers={}; S.qtext={};
+    o.learned=learned; S.yapOut=o; S.answers={}; S.qtext={}; S.qskip={};
     if(!crisis){ S.list=S.list||[]; const have=t=>S.list.some(y=>y.t.toLowerCase()===t.toLowerCase()); (o.shopping||[]).forEach(x=>{ if(x&&x.item&&!have(x.item)) S.list.push({t:x.item,q:x.q||x.item,d:false}); }); BUCKETS.forEach(k=>(o[k]||[]).forEach(x=>{ if(productFind(x.t)){ const n=productName(x.t); if(n.length>2&&!have(n)) S.list.push({t:n,q:n,d:false}); } })); (o.answers||[]).forEach(x=>{ if((x.find||[]).some(f=>f.type==='amazon')&&productFind(text)){ const n=(x.find.find(f=>f.type==='amazon')||{}).q; if(n&&!have(n)) S.list.push({t:n,q:n,d:false}); } }); o.listAdded=true; } // what she needs to buy goes straight onto her shopping list
     if(!resort&&!retry){ S.lastYap=text; S.yapHist=Array.isArray(S.yapHist)?S.yapHist:[]; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),k:iso(today),t:text.slice(0,2000)}); S.yapHist=S.yapHist.slice(0,150); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
@@ -2693,7 +2838,7 @@ body.locked{overflow:hidden}
   document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-retry]'); if(!t) return; const b=S.sortedFrom==='today'?$('#yapqgo'):$('#yapgo'); t.disabled=true; t.textContent='Trying again…'; await sortYap(b,'',true); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-join]'); if(t) openSheet(); });
   $('#yapgo').onclick=async()=>{ S.sortedFrom='yap'; if(await sortYap($('#yapgo'))) $('#yapout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
-  $('#yapqgo').onclick=async()=>{ S.sortedFrom='today'; if(await sortYap($('#yapqgo'))) $('#yapqout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
+  $('#yapqgo').onclick=async()=>{ S.sortedFrom='today'; if(await sortYap($('#yapqgo'))){ const t=$('#yapqtop'); (t&&t.textContent.trim()?t:$('[data-sec="list"]')).scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); } };
   // answering her questions refines the sort
   document.addEventListener('input',e=>{ const t=e.target; if(t.dataset&&t.dataset.qt!=null){ S.qtext=S.qtext||{}; S.qtext[t.dataset.qt]=t.value.slice(0,300); save(); } });
   document.addEventListener('click',async e=>{
@@ -2703,7 +2848,7 @@ body.locked{overflow:hidden}
     const o=S.yapOut||{}; const qa=(o.questions||[]).map((q,qi)=>{ const ch=S.answers[qi]!=null&&q.options[S.answers[qi]]?q.options[S.answers[qi]].label:''; const tx=(S.qtext||{})[qi]||''; const ans=[ch,tx].filter(Boolean).join('. '); return ans?`Q: ${q.q}\nA: ${ans}`:''; }).filter(Boolean);
     if(!qa.length){ toast('Answer one first, by tapping or typing.'); return; }
     await sortYap(t,`\n\nHer answers to your questions:\n${qa.join('\n')}`);
-    (S.sortedFrom==='today'?$('#yapqout'):$('#yapout')).scrollIntoView({behavior:'auto',block:'start'});
+    (S.sortedFrom==='today'?$('#yapqtop'):$('#yapout')).scrollIntoView({behavior:'auto',block:'start'});
   });
   $('#yapclear').onclick=()=>{ const prev={y:S.yap,o:S.yapOut}; if(!prev.y&&!prev.o) return; S.yap=''; S.yapOut=null; save(); renderYap(); renderToday(); renderGalaxy();
     undoToast('Yap cleared.',()=>{ S.yap=prev.y; S.yapOut=prev.o; save(); $('#yap').value=S.yap; $('#yapq').value=S.yap; renderYap(); renderToday(); renderGalaxy(); }); };
@@ -2755,7 +2900,7 @@ body.locked{overflow:hidden}
   };
 
   document.addEventListener('submit',e=>{ if(e.target.id!=='addshop') return; e.preventDefault(); const v=$('#newshop').value.trim().slice(0,90); if(!v) return; S.list=S.list||[]; if(!S.list.some(y=>y.t.toLowerCase()===v.toLowerCase())) S.list.push({t:v,q:v,d:false}); save(); renderToday(); const n=$('#newshop'); if(n) n.focus(); });
-  $('#addmove').onsubmit=e=>{ e.preventDefault(); const v=$('#newmove').value.trim(); if(!v) return; const tab=window.__todoTab||'today'; if(tab==='today') S.moves.push({t:v,d:false}); else moveTask(v,tab); $('#newmove').value=''; save(); renderToday(); };
+  $('#addmove').onsubmit=e=>{ e.preventDefault(); const v=$('#newmove').value.trim(); if(!v) return; const tab=window.__todoTab||'today'; const fd=withCall(v,intentFind(v)||(personFor(v)?[]:productFind(v))||[]); if(tab==='today') S.moves.push({t:v,d:false,f:fd}); else moveTask(v,tab); $('#newmove').value=''; save(); renderToday(); };
   // Your to-dos: tabs, ticking and moving her later to-dos; the receipt and the one timing question under the yap box.
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tab],[data-totoday],[data-ldel],[data-askw],[data-askdate],[data-savewin]'); if(!t) return;
     if(t.dataset.savewin!=null){ const o=S.yapOut; if(!o||!POS[o.feeling]||o.winSaved) return; S.wins=Array.isArray(S.wins)?S.wins:[]; S.wins.unshift({id:'w'+Date.now().toString(36),t:(o.feelText||POS[o.feeling].w).slice(0,280),d:iso(new Date())}); o.winSaved=true; save(); renderYap(); renderToday(); toast('Saved to your wins.'); return; }

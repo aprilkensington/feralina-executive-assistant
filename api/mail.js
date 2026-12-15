@@ -23,7 +23,11 @@ const clip = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000B-\u001F]/g, 
 const GID = () => String(process.env.GOOGLE_CLIENT_ID || '').trim(), GSECRET = () => String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
 const googleOn = () => /^[\w.-]+\.apps\.googleusercontent\.com$/.test(GID()) && !!GSECRET();
 const REDIRECT = () => `${APP}/api/mail`;
-const IMAP_HOSTS = { icloud: 'imap.mail.me.com', gmail: 'imap.gmail.com' };
+const IMAP_HOSTS = { icloud: 'imap.mail.me.com', gmail: 'imap.gmail.com', yahoo: 'imap.mail.yahoo.com', aol: 'imap.aol.com' };
+const PROVIDERS = ['gmail', 'icloud', 'yahoo', 'aol', 'other'];
+// "Other email": her own provider's IMAP server, by name only (never an IP address or a local name), always port 993 with TLS.
+const hostOk = h => /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i.test(h) && !/^(\d+\.){3}\d+$/.test(h) && !/(^|\.)(localhost|local|internal|lan|home|corp)$/i.test(h);
+const slotOf = (provider, addr) => `${provider}:${String(addr || '').toLowerCase()}`;
 
 /* ---------- storage: her connection, encrypted, and where she left off ---------- */
 const MEM = new Map(); // INBOX_MEMORY=1 (local tests only)
@@ -33,23 +37,33 @@ let ready = false;
 async function db() {
   const url = dbUrl(); if (!url) return null;
   const sql = neon(url);
-  if (!ready) { await sql.query('CREATE TABLE IF NOT EXISTS mail_links (member text NOT NULL, provider text NOT NULL, addr text, secret text NOT NULL, cursor text, PRIMARY KEY (member, provider))'); await sql.query('ALTER TABLE mail_links ADD COLUMN IF NOT EXISTS synced timestamptz'); ready = true; }
+  if (!ready) {
+    await sql.query('CREATE TABLE IF NOT EXISTS mail_links (member text NOT NULL, provider text NOT NULL, addr text, secret text NOT NULL, cursor text, slot text)');
+    await sql.query('ALTER TABLE mail_links ADD COLUMN IF NOT EXISTS synced timestamptz');
+    await sql.query('ALTER TABLE mail_links ADD COLUMN IF NOT EXISTS host text');
+    // several accounts each: one row per provider and address (the old key allowed one per provider)
+    await sql.query('ALTER TABLE mail_links ADD COLUMN IF NOT EXISTS slot text');
+    await sql.query("UPDATE mail_links SET slot = provider || ':' || lower(coalesce(addr, '')) WHERE slot IS NULL");
+    await sql.query('ALTER TABLE mail_links DROP CONSTRAINT IF EXISTS mail_links_pkey');
+    await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS mail_links_member_slot ON mail_links (member, slot)');
+    ready = true; }
   return sql;
 }
 async function links(member) {
   const sql = await db();
-  if (sql) return (await sql.query('SELECT provider, addr, secret, cursor FROM mail_links WHERE member = $1', [member]));
+  if (sql) return (await sql.query('SELECT provider, addr, secret, cursor, host, slot FROM mail_links WHERE member = $1 ORDER BY slot', [member])).map(l => ({ ...l, slot: l.slot || slotOf(l.provider, l.addr) }));
   return [...(MEM.get(member) || new Map()).values()];
 }
 async function saveLink(member, l) {
   const sql = await db();
-  if (sql) await sql.query('INSERT INTO mail_links (member, provider, addr, secret, cursor) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (member, provider) DO UPDATE SET addr = $3, secret = $4, cursor = $5', [member, l.provider, l.addr, l.secret, l.cursor || '']);
-  else { const m = MEM.get(member) || new Map(); m.set(l.provider, { ...l }); MEM.set(member, m); }
+  const slot = slotOf(l.provider, l.addr);
+  if (sql) await sql.query('INSERT INTO mail_links (member, provider, addr, secret, cursor, host, slot) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (member, slot) DO UPDATE SET secret = $4, cursor = $5, host = $6', [member, l.provider, l.addr, l.secret, l.cursor || '', l.host || null, slot]);
+  else { const m = MEM.get(member) || new Map(); m.set(slot, { ...l, slot }); MEM.set(member, m); }
 }
-async function setCursor(member, provider, cursor) {
+async function setCursor(member, slot, cursor) {
   const sql = await db();
-  if (sql) await sql.query('UPDATE mail_links SET cursor = $3 WHERE member = $1 AND provider = $2', [member, provider, cursor]);
-  else { const l = (MEM.get(member) || new Map()).get(provider); if (l) l.cursor = cursor; }
+  if (sql) await sql.query('UPDATE mail_links SET cursor = $3 WHERE member = $1 AND slot = $2', [member, slot, cursor]);
+  else { const l = (MEM.get(member) || new Map()).get(slot); if (l) l.cursor = cursor; }
 }
 async function lastSynced(member) {
   const sql = await db();
@@ -71,11 +85,11 @@ async function revokeGoogle(l) {
   if (s && s.refresh) { try { await fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(s.refresh), { method: 'POST', signal: AbortSignal.timeout(5000) }); } catch (e) { console.error('mail: revoke', e.message); } }
 }
 // When her membership ends, her connection goes too: the Google access is given back and the password deleted.
-async function dropAll(member) { for (const l of await links(member)) { await revokeGoogle(l); await dropLink(member, l.provider); } }
-async function dropLink(member, provider) {
+async function dropAll(member) { for (const l of await links(member)) { await revokeGoogle(l); await dropLink(member, l.slot); } }
+async function dropLink(member, slot) {
   const sql = await db();
-  if (sql) await sql.query('DELETE FROM mail_links WHERE member = $1 AND provider = $2', [member, provider]);
-  else (MEM.get(member) || new Map()).delete(provider);
+  if (sql) await sql.query('DELETE FROM mail_links WHERE member = $1 AND slot = $2', [member, slot]);
+  else (MEM.get(member) || new Map()).delete(slot);
 }
 
 // AES-256-GCM, key derived from SESSION_SECRET: a stolen database alone can't open her mail.
@@ -150,15 +164,17 @@ async function readGmail(link, deadline) {
 /* ---------- iCloud Mail (or Gmail) over IMAP, with an app password ---------- */
 let imapFactory = async (o) => { const { ImapFlow } = await import('imapflow'); return new ImapFlow(o); };
 export const _setImap = f => { imapFactory = f; }; // tests only
-async function imapClient(provider, addr, pass) {
-  const c = await imapFactory({ host: IMAP_HOSTS[provider], port: 993, secure: true, auth: { user: addr, pass }, logger: false, socketTimeout: 15000, connectionTimeout: 10000, greetingTimeout: 8000 });
+async function imapClient(provider, addr, pass, host) {
+  const h = provider === 'other' ? host : IMAP_HOSTS[provider];
+  if (!h || (provider === 'other' && !hostOk(h))) throw Object.assign(new Error('bad host'), { badHost: true });
+  const c = await imapFactory({ host: h, port: 993, secure: true, auth: { user: addr, pass }, logger: false, socketTimeout: 15000, connectionTimeout: 10000, greetingTimeout: 8000 });
   await c.connect();
   return c;
 }
 async function readImap(link) {
   const sec = open(link.secret); if (!sec || !sec.pass) throw Object.assign(new Error('reconnect'), { reconnect: true });
   let c;
-  try { c = await imapClient(link.provider, link.addr, sec.pass); }
+  try { c = await imapClient(link.provider, link.addr, sec.pass, link.host); }
   catch (e) { if (e.authenticationFailed || /auth/i.test(String(e.responseText || e.message))) throw Object.assign(new Error('reconnect'), { reconnect: true }); throw e; }
   const out = []; let more = false;
   let cur = {}; try { cur = JSON.parse(link.cursor || '{}'); } catch (e) { cur = {}; }
@@ -212,7 +228,7 @@ function cleanNotes(v, mails) {
 const parse = req => typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch (e) { return {}; } })() : (req.body || {});
 const qs = req => { try { return new URL(req.url || '', 'https://x').searchParams; } catch (e) { return new URLSearchParams(); } };
 const back = (res, what) => { res.statusCode = 302; res.setHeader('Location', `${APP}/?mail=${what}`); res.end(); return res; };
-const view = l => ({ provider: l.provider, addr: l.addr || '' });
+const view = l => ({ provider: l.provider, addr: l.addr || '', slot: l.slot || slotOf(l.provider, l.addr) });
 
 const SYNC_GAP = () => +(process.env.MAIL_SYNC_GAP_MS ?? 60e3), IMAP_TRIES = 5;
 export default async function handler(req, res) {
@@ -258,12 +274,15 @@ export default async function handler(req, res) {
   }
 
   if (body.task === 'imap') {
-    const provider = body.provider === 'gmail' ? 'gmail' : 'icloud';
+    const provider = PROVIDERS.includes(body.provider) ? body.provider : 'icloud';
     const addr = clip(body.address, 200).toLowerCase(), pass = String(body.password || '').replace(/\s+/g, '').slice(0, 64);
+    const host = provider === 'other' ? clip(body.host, 253).toLowerCase().replace(/^imaps?:\/\//, '').replace(/[:/].*$/, '') : '';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr) || pass.length < 8) return res.status(400).json({ error: 'missing' });
+    if (provider === 'other' && !hostOk(host)) return res.status(400).json({ error: 'bad_host' });
+    if ((await links(member)).length >= 5 && !(await links(member)).some(l => l.slot === slotOf(provider, addr))) return res.status(400).json({ error: 'too_many_accounts' });
     // a few tries per quarter hour, so Apple or Google never lock her account for too many sign-ins
     if (await countUse(`imaplogin:${member}:${Math.floor(Date.now() / 900e3)}`) > IMAP_TRIES) return res.status(429).json({ error: 'too_many_tries' });
-    try { const c = await imapClient(provider, addr, pass); try { await c.logout(); } catch (e) { /* closing */ } }
+    try { const c = await imapClient(provider, addr, pass, host); try { await c.logout(); } catch (e) { /* closing */ } }
     catch (e) {
       const why = String(e.responseText || e.serverResponseCode || e.message || '');
       console.error('mail: imap login', provider, e.message, why.slice(0, 160));
@@ -271,15 +290,15 @@ export default async function handler(req, res) {
       const appPw = /application-specific|app password|webloginrequired|2-step|InvalidSecondFactor/i.test(why) || (provider === 'gmail' && pass.length !== 16);
       return res.status(400).json({ error: 'login_failed', reason: appPw ? 'app_password_needed' : /AUTHENTICATIONFAILED|Invalid credentials/i.test(why) ? 'wrong_password' : 'other' });
     }
-    await saveLink(member, { provider, addr, secret: seal({ pass }), cursor: '' });
+    await saveLink(member, { provider, addr, host, secret: seal({ pass }), cursor: '' });
     return res.status(200).json({ ok: true, connected: (await links(member)).map(view) });
   }
 
   if (body.task === 'disconnect') {
-    const provider = String(body.provider || '');
-    const l = (await links(member)).find(x => x.provider === provider);
-    if (l) await revokeGoogle(l);
-    await dropLink(member, provider);
+    const all = await links(member);
+    // by account; an older app sends only the provider, which removes that provider's accounts
+    const gone = body.slot ? all.filter(x => x.slot === String(body.slot)) : all.filter(x => x.provider === String(body.provider || ''));
+    for (const l of gone) { await revokeGoogle(l); await dropLink(member, l.slot); }
     return res.status(200).json({ ok: true, connected: (await links(member)).map(view) });
   }
 
@@ -293,22 +312,22 @@ export default async function handler(req, res) {
       if (deadline - Date.now() < 25e3) { more = true; break; } // the rest next time, rather than running out of time
       let got;
       try { got = l.provider === 'gmail' && open(l.secret)?.refresh ? await readGmail(l, deadline) : await readImap(l); }
-      catch (e) { console.error('mail: read', l.provider, e.message); problems.push({ provider: l.provider, reconnect: !!e.reconnect, setup: !!e.setup, failed: !e.reconnect }); continue; }
+      catch (e) { console.error('mail: read', l.provider, e.message); problems.push({ provider: l.provider, addr: l.addr || '', slot: l.slot, reconnect: !!e.reconnect, setup: !!e.setup, failed: !e.reconnect }); continue; }
       more = more || !!got.more;
       if (got.mails.length) {
         let notes, allowed = true;
         for (let i = 0; i < got.mails.length; i++) if (await countUse('inbox:' + member) > inboxLimit()) { allowed = false; break; }
-        if (!allowed) problems.push({ provider: l.provider, limit: true });
+        if (!allowed) problems.push({ provider: l.provider, addr: l.addr || '', slot: l.slot, limit: true });
         try { notes = allowed ? cleanNotes(await ask(sortPrompt(got.mails), { maxTokens: 5000, temperature: 0.3, timeoutMs: Math.max(5e3, Math.min(40e3, deadline - Date.now() - 8e3)) }), got.mails) : cleanNotes(null, got.mails); }
         catch (e) {
           console.error('mail: ai', e.message);
           // the same emails failing again and again (one odd email, say) are shown by subject so the rest aren't held up
-          if (await countUse(`mailfail:${member}:${l.provider}:${l.cursor || ''}`) < 3) { problems.push({ provider: l.provider, ai: true }); continue; }
+          if (await countUse(`mailfail:${member}:${l.slot}:${l.cursor || ''}`) < 3) { problems.push({ provider: l.provider, addr: l.addr || '', slot: l.slot, ai: true }); continue; }
           notes = cleanNotes(null, got.mails);
         }
-        items.push(...notes.map(n => ({ ...n, src: l.provider })));
+        items.push(...notes.map(n => ({ ...n, src: l.provider, acct: l.addr || '' })));
       }
-      await setCursor(member, l.provider, got.cursor);
+      await setCursor(member, l.slot, got.cursor);
     }
     return res.status(200).json({ items, problems, more, connected: all.map(view) });
   }
