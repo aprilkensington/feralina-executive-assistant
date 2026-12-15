@@ -652,7 +652,7 @@ with sync_playwright() as p:
 
     # B10. Copy.
     pg = open_ea(ctx, {'galaxyAsked': True}); t = pg.evaluate("()=>document.body.innerText")
-    check('Yap, sort, flow.' not in pg.inner_text('#fullhead') and pg.inner_text('#fullhead').strip() == 'FERALINA' and 'Hand it over' in pg.inner_text('#yapqgo'), 'header C: hare and FERALINA only (owner, 2026-12-13)')
+    check('Yap, sort, flow.' not in pg.inner_text('#fullhead') and pg.inner_text('#fullhead').strip() == 'FERALINA' and pg.get_attribute('#yapqgo','aria-label') == 'Take it off my plate', 'header C: hare and FERALINA only (owner, 2026-12-13)')
     import datetime as _dt
     check(_dt.date.today().strftime('%A').upper() in pg.inner_text('#gdate').upper() or (_dt.date.today()+_dt.timedelta(days=1)).strftime('%A').upper() in pg.inner_text('#gdate').upper(), 'greeting carries the weekday and date')
     hb = pg.locator('#fullhead').bounding_box(); hx = pg.locator('#fullhead .hare').bounding_box()

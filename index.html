@@ -414,6 +414,26 @@ body.pwopen{overflow:hidden}
 .subsec{font:600 13px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#56613A;margin:18px 4px 8px}
 .lastsort{margin:26px 0 10px}
 #yapqgo,#yapgo{min-height:44px}
+/* the paper plane: an outline in a fine blood-red ring, 44px to tap */
+.sendgo{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#561611;box-shadow:inset 0 0 0 1.6px #561611;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex:none}
+.sendgo .plane{width:21px;height:21px;margin:1px 2px 0 0}
+.sendgo:disabled{opacity:.55}
+.sendgo .lock{position:absolute;top:2px;right:2px;margin:0}
+.sendgo:focus-visible{outline:2px solid #561611;outline-offset:3px}
+textarea.lifting{animation:yaplift .38s ease-in forwards}
+@keyframes yaplift{to{opacity:0;transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){textarea.lifting{animation:none}}
+.handling{display:none;margin:8px 4px 0}
+.handling.on{display:block}
+.handling .hm{margin:0;font-size:15px;color:#561611;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:24px}
+.handling .hm.done{font-weight:600}
+.handling .seeup{min-height:44px;color:#561611;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+.handling .dots{display:inline-flex;gap:4px}
+.handling .dots i{width:6px;height:6px;border-radius:50%;background:#561611;opacity:.3;animation:hdot 1.2s infinite}
+.handling .dots i:nth-child(2){animation-delay:.2s}.handling .dots i:nth-child(3){animation-delay:.4s}
+@keyframes hdot{50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.handling .dots i{animation:none;opacity:.7}}
+
 .links a{min-height:40px;display:inline-flex;align-items:center}
 .swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .swatch{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border:1px solid #DDD4C4;border-radius:14px;background:#FFFCF6;text-align:left;font:500 14px/1.2 Inter,system-ui,sans-serif;color:#2A211C;cursor:pointer}
@@ -860,9 +880,10 @@ body.locked{overflow:hidden}
         <div class="bbar">
           <button class="mic" id="micq" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
-          <button class="btn solid small" id="yapqgo" type="button">Hand it over</button>
+          <button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.8 2.6 10.4l7.7 3.1 3.3 7.4Zm0 0-10.9 9.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
         </div>
       </div>
+      <div class="handling" id="handq" role="status" aria-live="polite"></div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqtop"></div>
       <div id="lifeweek"></div><div id="balance"></div>
@@ -976,9 +997,10 @@ body.locked{overflow:hidden}
           <button class="mic" id="mic" type="button" aria-label="Speak your yap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
           <button class="btn small" id="yapclear" type="button">Clear</button>
-          <button class="btn solid small" id="yapgo" type="button">Hand it over</button>
+          <button class="sendgo" id="yapgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.8 2.6 10.4l7.7 3.1 3.3 7.4Zm0 0-10.9 9.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
         </div>
       </div>
+      <div class="handling" id="handy" role="status" aria-live="polite"></div>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
@@ -1617,8 +1639,7 @@ body.locked{overflow:hidden}
   function renderModes(){
     const t=isMember()?'':freeLeft()?'Writing here is always free, and today\u2019s sort is on us: Feralina\u2019s full sort, so you can see her work.':'Writing here is always free. Today\u2019s free sort is used; every sort, every day, is part of membership.';
     $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Sorting your inbox is part of membership.';
-    $('#yapgo').innerHTML=isMember()||freeLeft()?'Hand it over':'<span class="lock"></span>Hand it over';
-    $('#yapqgo').innerHTML=isMember()||freeLeft()?'Hand it over':'<span class="lock"></span>Hand it over';
+    { const lk=isMember()||freeLeft()?'':'<span class="lock" aria-hidden="true"></span>'; $$('#yapgo,#yapqgo').forEach(b=>{ b.innerHTML=PLANE_SVG+lk; b.setAttribute('aria-label',lk?'Take it off my plate (membership)':'Take it off my plate'); }); }
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
@@ -3083,6 +3104,26 @@ body.locked{overflow:hidden}
         if(key==='box') S.decOut=v; else itemByKey(key).think=v; save(); renderYap(); }); }
     else if(b.dataset.decnext){ const key=b.dataset.decnext; const d=key==='box'?S.decOut:(itemByKey(key)||{}).think; if(!d||!d.next) return; S.moves.push({t:d.next,d:false,f:[]}); d.added=true; save(); rerender(); toast('Added to today.'); }
   });
+
+  /* The paper plane: her words lift away, "Handling it…", then "Handled. See your updates." which stays until she taps it.
+     Her words are never lost: if the sort doesn't finish, they come back into the box. */
+  const PLANE_SVG='<svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.2 3.8 2.6 10.4l7.7 3.1 3.3 7.4Zm0 0-10.9 9.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const stillCalm=()=>S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setHandling(which,html){ const el=$(which==='today'?'#handq':'#handy'); if(!el) return; el.innerHTML=html||''; el.classList.toggle('on',!!html); }
+  async function sendYap(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
+    S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Yap first. Anything at all.'); return; }
+    const member=isMember(); if(!member&&!freeLeft()&&!CRISIS.test(words)) return sortYap(b); // the free-sort sheet; her words stay put
+    setHandling(which,''); box.classList.add('lifting'); setTimeout(()=>{ if(box.classList.contains('lifting')){ box.value=''; box.classList.remove('lifting'); } },stillCalm()?0:380);
+    setHandling(which,'<p class="hm"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Handling it…</p>');
+    const slow=setTimeout(()=>setHandling(which,'<p class="hm"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Still sorting. Long ones take a moment.</p>'),4000);
+    let ok=false; try{ ok=await sortYap(b); }catch(err){ ok=false; } clearTimeout(slow); box.classList.remove('lifting');
+    const o=S.yapOut;
+    if(!ok||(S.yap||'').trim()){ box.value=S.yap||words; S.yap=box.value; save(); setHandling(which,(S.yap||'').trim()?'<p class="hm">Your words are back in the box. Tap the plane when you’re ready.</p>':''); return; }
+    if(!o||o.crisis||o.blank){ setHandling(which,''); const t=$(today?'#yapqtop':'#yapout'); if(t&&t.textContent.trim()) t.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); return; }
+    setHandling(which,`<p class="hm done">${o.local==='fallback'?'Sorted on your phone for now.':'Handled.'} <button class="link seeup" type="button" data-seeup="${which}">See your updates</button></p>`); }
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-seeup]'); if(!a) return; const today=a.dataset.seeup==='today', t=$(today?'#yapqtop':'#yapout');
+    setHandling(a.dataset.seeup,''); (t&&t.textContent.trim()?t:$(today?'[data-sec="list"]':'#yapout')).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); });
+  document.addEventListener('input',e=>{ if(e.target.id==='yapq') setHandling('today',''); if(e.target.id==='yap') setHandling('yap',''); });
   async function sortYap(b,resort,retry){
     const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Yap first. Anything at all.'); return false; }
     const member=isMember();
@@ -3096,14 +3137,14 @@ body.locked{overflow:hidden}
     // Her words sound unsafe: the support card comes first, for everyone, whatever the AI, her limit or her sign-in would say.
     if(member&&!CRISIS.test(text)){
       await askShare(); // without a yes, health context stays home
-      b.disabled=true; b.textContent='Sorting…';
+      b.disabled=true;
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
-      if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } return false; }
+      if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; } return false; }
     } else if(!member&&!CRISIS.test(text)){
       // her free sort is the real one: Feralina's full sort, links and all
-      await askShare(); b.disabled=true; b.textContent='Sorting…';
+      await askShare(); b.disabled=true;
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx(),guest:true});
-      if(r.reason==='guest_used'){ S.freeSortDate=iso(today); save(); b.disabled=false; b.textContent=label; openSheet('Today\u2019s free sort is used. Your yap is saved.'); return false; }
+      if(r.reason==='guest_used'){ S.freeSortDate=iso(today); save(); b.disabled=false; openSheet('Today\u2019s free sort is used. Your yap is saved.'); return false; }
       if(r.mode==='ai'){ S.freeSortDate=iso(today); S.guestSorted=(+S.guestSorted||0)+1; }
     }
     else r={mode:'local',reason:member?'crisis':'guest',v:null}; // the AI was skipped on purpose for the support card
@@ -3122,7 +3163,7 @@ body.locked{overflow:hidden}
     if(r.mode!=='ai'&&!o.answers.length) o.answers=localAnswers(text);
     if(!BUCKETS.some(k=>o[k].length)&&!o.answers.length){ const pf=productFind(text); if(pf) o.answers=[{q:productName(text),a:'Here it is. If Amazon doesn\u2019t have it, Find it online shows where else to buy it.',find:pf}]; } // "find me..." never comes back empty
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
-    const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; b.textContent=label; } };
+    const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; } };
     if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!o.answers.length&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
@@ -3145,8 +3186,8 @@ body.locked{overflow:hidden}
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; addToday(S.yapOut); save(); renderYap(); renderToday(); });
   document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-retry]'); if(!t) return; const b=S.sortedFrom==='today'?$('#yapqgo'):$('#yapgo'); t.disabled=true; t.textContent='Trying again…'; await sortYap(b,'',true); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-join]'); if(t) openSheet(); });
-  $('#yapgo').onclick=async()=>{ S.sortedFrom='yap'; if(await sortYap($('#yapgo'))) $('#yapout').scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); };
-  $('#yapqgo').onclick=async()=>{ S.sortedFrom='today'; if(await sortYap($('#yapqgo'))){ const t=$('#yapqtop'); (t&&t.textContent.trim()?t:$('[data-sec="list"]')).scrollIntoView({behavior:S.calm?'auto':'smooth',block:'start'}); } };
+  $('#yapgo').onclick=()=>sendYap('yap');
+  $('#yapqgo').onclick=()=>sendYap('today');
   // answering her questions refines the sort
   document.addEventListener('input',e=>{ const t=e.target; if(t.dataset&&t.dataset.qt!=null){ S.qtext=S.qtext||{}; S.qtext[t.dataset.qt]=t.value.slice(0,300); save(); } });
   document.addEventListener('click',async e=>{
@@ -3188,7 +3229,7 @@ body.locked{overflow:hidden}
   $('#mailgo').onclick=async()=>{
     const text=$('#mailin').value.trim(); if(!text){ toast('Paste an email first.'); return; }
     if(!isMember()){ openSheet(); return; }
-    const b=$('#mailgo'); b.disabled=true; b.textContent='Sorting…';
+    const b=$('#mailgo'); b.disabled=true;
     const slow=setTimeout(()=>{ $('#mailmode').textContent='A big inbox takes her a moment. Still reading…'; },8000);
     const r=await askAI('inbox',{text:text.slice(0,20000)});
     if(r.mode==='limit'||r.mode==='auth'){ clearTimeout(slow); b.disabled=false; b.textContent='Sort my inbox'; renderModes(); return; }
