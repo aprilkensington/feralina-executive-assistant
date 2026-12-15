@@ -65,4 +65,9 @@ ok(!e.some(x=>x.title==='Old thing'),'past events dropped');
   ok(a.includes('DTSTART;VALUE=DATE:20261231') && a.includes('DTEND;VALUE=DATE:20270101') && !a.includes('-PT1H'), 'event file: no time means all day');
   ok(icsFor({ t: 'x', d: 'soon' }) === '' && icsFor({ t: '', d: '2026-12-31' }) === '' && icsFor({ t: 'x', d: '2026-12-31', h: '25:00' }) === '', 'event file: bad input makes nothing');
   ok(!icsFor({ t: 'a\r\nATTENDEE:evil', d: '2026-12-31' }).includes('\r\nATTENDEE'), 'event file: no line can be slipped in');
+  const w = icsFor({ t: 'Take out the trash', d: '2026-12-21', h: '19:00', r: 'FREQ=WEEKLY;BYDAY=MO' });
+  ok(w.includes('\r\nRRULE:FREQ=WEEKLY;BYDAY=MO\r\n') && !w.includes('-P1D'), 'repeat file: every Monday, one alert at its time, no day-before alert every week');
+  ok(icsFor({ t: 'Soccer', d: '2026-12-19', r: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=SA' }).includes('RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=SA'), 'repeat file: every other Saturday');
+  ok(icsFor({ t: 'Rent', d: '2027-01-01', r: 'FREQ=MONTHLY;BYMONTHDAY=1' }).includes('RRULE:FREQ=MONTHLY;BYMONTHDAY=1'), 'repeat file: monthly on the 1st');
+  ok(icsFor({ t: 'x', d: '2026-12-21', r: 'FREQ=SECONDLY' }) === '' && icsFor({ t: 'x', d: '2026-12-21', r: 'FREQ=DAILY\r\nATTENDEE:evil' }) === '', 'repeat file: any other rule makes nothing');
 }

@@ -131,6 +131,10 @@ export function icsFor(q) {
   const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
   const esc = v => v.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,');
   const t = clean(q.t, 120), d = String(q.d || ''), h = String(q.h || ''), w = clean(q.w, 160);
+  // a repeat, only in the few shapes the app makes: daily, weekdays, every week or every other week on named days, monthly on a date
+  const r = String(q.r || ''), DAYS = '(SU|MO|TU|WE|TH|FR|SA)';
+  const RRULE_OK = new RegExp(`^(FREQ=DAILY|FREQ=WEEKLY(;INTERVAL=2)?;BYDAY=${DAYS}(,${DAYS}){0,6}|FREQ=MONTHLY;BYMONTHDAY=([1-9]|[12]\\d|3[01]))$`);
+  if (r && !RRULE_OK.test(r)) return '';
   if (!t || !/^\d{4}-\d{2}-\d{2}$/.test(d) || (h && !/^([01]\d|2[0-3]):[0-5]\d$/.test(h))) return '';
   const ymd = d.replace(/-/g, ''), pad = n => String(n).padStart(2, '0');
   let start, end;
@@ -140,8 +144,10 @@ export function icsFor(q) {
   const uid = `${ymd}-${Buffer.from(t).toString('hex').slice(0, 24)}@feralina`;
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const alarm = (trig, what) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(what)}`, `TRIGGER:${trig}`, 'END:VALARM'];
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FERALINA AI//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`, start, end, `SUMMARY:${esc(t)}`,
-    ...(w ? [`LOCATION:${esc(w)}`] : []), ...alarm('-P1D', 'Tomorrow: ' + t), ...(h ? alarm('-PT1H', 'In an hour: ' + t) : []), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  // a repeat gets one gentle alert at its time, not a day-before alert every single time
+  const alarms = r ? (h ? alarm('PT0M', t) : []) : [...alarm('-P1D', 'Tomorrow: ' + t), ...(h ? alarm('-PT1H', 'In an hour: ' + t) : [])];
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FERALINA AI//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`, start, end, ...(r ? [`RRULE:${r}`] : []), `SUMMARY:${esc(t)}`,
+    ...(w ? [`LOCATION:${esc(w)}`] : []), ...alarms, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 
 export default async function handler(req, res) {
