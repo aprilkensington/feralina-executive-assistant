@@ -1188,7 +1188,7 @@ body.locked{overflow:hidden}
   const JOIN_URL='https://stan.store/aprilkensington/p/become-a-founding-member--6fpz9lb5';
   const TRIAL_ON=true; // 14 free days from name and email, then the paywall's Stripe checkout (false: the Stan page)
   const PRICE_LINE=TRIAL_ON?'14 days free with just your name and email. No card, nothing to cancel. Then $29 a month for our first 100 members, kept as long as you stay (then $39).':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
-  const LD_STAN='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; const ldIn=()=>(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now()); const ldUrl=()=>(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now())?'/design/':LD_STAN; // included for clients and trials; $12 on Stan for anyone else
+  const LD_STAN='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; const ldIn=()=>!!S.memberOk||!!(S.trialEnd&&S.trialEnd>Date.now()); const ldUrl=()=>ldIn()?'/design/':LD_STAN; // included for every signed-in client (trial or paying, however she signed in); $12 on Stan for anyone else
   // Workout ideas by focus: free video searches, gentler on low days
   const MOVE_VIDEOS={
     mobility:{full:['20 minute full body mobility routine','hip and back mobility flow'],gentle:['10 minute gentle stretch before bed']},

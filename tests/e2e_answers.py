@@ -196,6 +196,15 @@ with sync_playwright() as p:
     check(pg.locator('.shopul li.move').count() == 1 and 'Undo' in pg.inner_text('#toast'), 'shopping: a ticked item leaves the list, with Undo')
     check(errs == [], f'done: no page errors {errs}')
     pg.close()
+    # the Life Designer is included for every signed-in client, also after her 14 days when she has subscribed by email sign-in (2026-12-16)
+    import time as _t
+    PAID = {"memberOk": True, "session": "s.x", "memberEmail": "paid@x.com", "known": True, "galaxyAsked": True, "welcomeSeen": True, "setup": {"done": True, "offered": True}, "trialEnd": int(_t.time() * 1000) - 5 * 864e5}
+    pg = b.new_page(viewport={'width': 390, 'height': 844})
+    pg.route('**/api/ai', lambda r: r.fulfill(status=200, content_type='application/json', body='{"ok":true}') if 'renew' in (r.request.post_data or '') else r.continue_())
+    pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s)); localStorage.setItem('feralina.galaxy.v1', JSON.stringify({northStar:'',items:[],source:''}));}", PAID); pg.reload(); pg.wait_for_timeout(500)
+    pg.click('.tab[data-go=galaxy]'); pg.wait_for_timeout(400); gt = pg.inner_text('[data-view=galaxy]')
+    check('$12' not in gt and 'included' in gt.lower() and pg.locator('[data-view=galaxy] a.upl[href="/design/"]').count() >= 1, 'life designer: a subscribed client after her trial gets it included, never $12')
+    pg.close()
     # the Galaxy moves gently (orbit in the app), and stays still when she has asked for reduced motion
     for rm in ['no-preference', 'reduce']:
         c2 = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion=rm); pg = c2.new_page()
