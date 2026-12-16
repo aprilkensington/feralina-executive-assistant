@@ -106,7 +106,8 @@ async function dropMember(m) {
 let pushLib = null;
 export const _setPush = f => { pushLib = f; }; // tests only
 async function push() {
-  if (!pushLib) { const w = (await import('web-push')).default; w.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:hello@aprilkensington.com', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY); pushLib = w; }
+  // web-push 4 is ESM with named exports only; older versions put them on .default
+  if (!pushLib) { const m = await import('web-push'); const w = typeof m.setVapidDetails === 'function' ? m : m.default; w.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:hello@aprilkensington.com', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY); pushLib = w; }
   return pushLib;
 }
 async function notify(member, payload) {
