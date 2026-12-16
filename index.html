@@ -449,6 +449,7 @@ textarea.lifting{animation:yaplift .38s ease-in forwards}
 .donebox summary,.repbox summary{display:flex;justify-content:space-between;align-items:center;min-height:32px;cursor:pointer;font-weight:600;color:#3D4529;list-style:none}
 .repbox summary{color:#561611}.donebox summary::-webkit-details-marker,.repbox summary::-webkit-details-marker{display:none}
 .donebox ul,.repbox ul{list-style:none;margin:8px 0 0;padding:0}.donebox li,.repbox li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(72,81,49,.15);font-size:15px}
+.donebox .link.addback{font-size:13.5px;color:#485131;text-underline-offset:3px}
 .donebox li span::before{content:"\2713";color:#485131;font-weight:700;margin-right:8px}.donebox .link,.repbox .link{min-height:44px;flex:none}
 .repbox li b{display:block;font-weight:500}.repbox small{display:block;color:#56613A;font-size:13.5px;margin-top:2px}
 .repbox .calto{display:block;font-size:13.5px;margin-top:4px;color:#6b5d55}.repbox .calto a{color:#561611;font-weight:600}
@@ -1396,7 +1397,7 @@ body.locked{overflow:hidden}
   }
   function listHTML(){
     const L=S.list||[];
-    const rows=L.length?`<ul class="moves shopul">${L.map((x,i)=>`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links">${isFood(x.t)?`<a href="${esc(grocerUrl(x.q||x.t))}" target="_blank" rel="noopener">${esc(grocer()[0])}</a>`:`<a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a>`}<a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>${L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''}${AMZ_NOTE()}`:`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here with links.</p>`;
+    const rows=L.length?`<ul class="moves shopul">${L.map((x,i)=>x.d?'':`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links">${isFood(x.t)?`<a href="${esc(grocerUrl(x.q||x.t))}" target="_blank" rel="noopener">${esc(grocer()[0])}</a>`:`<a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a>`}<a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>${L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''}${AMZ_NOTE()}`:`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here with links.</p>`;
     return rows+`<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add to your shopping list" aria-label="Add to your shopping list" maxlength="90" autocomplete="off"><button class="btn" type="submit">Add</button></form>`;
   }
 
@@ -2280,7 +2281,7 @@ body.locked{overflow:hidden}
       $('#newmove').placeholder='Add to '+(tab==='week'?'this week':tab==='later'?'later':tab);
       if(tab!=='today'){ const items=L.map((x,i)=>({...x,i})).filter(x=>x.when===tab);
         const dueTxt=x=>x.due?`<small class="due">Due ${esc(new Date(x.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small>`:'';
-        $('#latermoves').innerHTML=items.length?items.map(x=>`<li class="move ${x.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(x.t)}" data-li="${x.i}" ${x.d?'checked':''}><span>${esc(x.t)}${dueTxt(x)}${linksHTML(x.f)}${x.d?'':`<button class="moveto" type="button" data-totoday="${x.i}">Move to today</button>`}</span><button class="x" data-ldel="${x.i}" type="button" aria-label="Remove ${esc(x.t)}">×</button></li>`).join(''):`<li class="empty">Nothing for ${tab==='week'?'this week':tab==='later'?'later':tab} yet.</li>`; } }
+        $('#latermoves').innerHTML=items.filter(x=>!x.d).length?items.filter(x=>!x.d).map(x=>`<li class="move ${x.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(x.t)}" data-lt="${x.i}" ${x.d?'checked':''}><span>${esc(x.t)}${dueTxt(x)}${linksHTML(x.f)}${x.d?'':`<button class="moveto" type="button" data-totoday="${x.i}">Move to today</button>`}</span><button class="x" data-ldel="${x.i}" type="button" aria-label="Remove ${esc(x.t)}">×</button></li>`).join(''):`<li class="empty">Nothing for ${tab==='week'?'this week':tab==='later'?'later':tab} yet.</li>`; } }
     const cap=capacity(), shown=S.moves.map((m,i)=>({...m,i})), rest=[];
     const exm=new Set(defaults().moves.map(m=>m.t)), nDone=shown.filter(m=>m.d).length, firstOpen=new Set(shown.filter(m=>!m.d).slice(0,cap).map(m=>m.i));
     const startNote=S.ns&&shown.length-nDone>cap?` Your check-in says start with the first ${cap===1?'one':cap===2?'two':'three'}.`:'';
@@ -2400,7 +2401,7 @@ body.locked{overflow:hidden}
   function areaCounts(L){ const c={}; L.forEach(x=>c[x.a]=(c[x.a]||0)+1); return Object.entries(c).sort((a,b)=>b[1]-a[1]); }
   function areaSentence(L){ const parts=areaCounts(L).filter(([a])=>a!=='other').map(([a,n])=>`${n} ${AREA_SAY[a][0]}`); return parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]||''; }
   function renderDoneToday(){ const el=$('#donetoday'); if(!el) return; const L=doneOn(iso(new Date())); const open=S.doneOpen!==false;
-    el.innerHTML=L.length?`<details class="donebox" id="donebox"${open?' open':''}><summary><span>Done today · ${L.length}</span><i class="chev" aria-hidden="true"></i></summary><ul>${L.slice().reverse().map(x=>{ const mi=S.moves.findIndex(m=>m.t===x.t&&m.d); return `<li><span>${esc(x.t)}</span>${mi>=0?`<button class="link" type="button" data-undone="${mi}" aria-label="Not done yet: ${esc(x.t)}">Undo</button>`:''}</li>`; }).join('')}</ul></details>`:''; }
+    el.innerHTML=L.length?`<details class="donebox" id="donebox"${open?' open':''}><summary><span>Done today · ${L.length}</span><i class="chev" aria-hidden="true"></i></summary><ul>${L.slice().reverse().map(x=>{ const mi=S.moves.findIndex(m=>m.t===x.t&&m.d), li=mi<0?(S.later||[]).findIndex(m=>m.t===x.t&&m.d):-1; return `<li><span>${esc(x.t)}</span>${mi>=0?`<button class="link addback" type="button" data-undone="${mi}" aria-label="Add back: ${esc(x.t)}">Add back</button>`:li>=0?`<button class="link addback" type="button" data-undonel="${li}" aria-label="Add back: ${esc(x.t)}">Add back</button>`:''}</li>`; }).join('')}</ul></details>`:''; }
   document.addEventListener('toggle',e=>{ if(e.target.id==='donebox') S.doneOpen=e.target.open; },true);
   // tonight's card: at the time she chose (8 pm unless she changed it), once a day, only if she ticked something off
   function renderEvening(){ const el=$('#evecard'); if(!el) return; const k=iso(new Date()), L=doneOn(k), at=S.eveAt==null?'20:00':S.eveAt;
@@ -2408,8 +2409,9 @@ body.locked{overflow:hidden}
     if(!at||!L.length||S.eveSeen===k||hm<at||crisisOn()){ el.innerHTML=''; return; }
     const sent=areaSentence(L);
     el.innerHTML=`<div class="card evecard" role="status"><p class="evehead">Look what you handled today.</p><p>${L.length} ${L.length===1?'thing':'things'} done${sent?': '+esc(sent):''}. Your mind can rest now.</p><div class="chips"><button class="chip" type="button" data-evewin>Save to my wins</button><button class="chip" type="button" data-eveclose>Close</button></div></div>`; }
-  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-evewin],[data-eveclose],[data-undone]'); if(!t) return; const k=iso(new Date());
-    if(t.dataset.undone!=null){ const m=S.moves[+t.dataset.undone]; if(m){ m.d=false; unlogDone(m.t); } save(); renderToday(); return; }
+  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-evewin],[data-eveclose],[data-undone],[data-undonel]'); if(!t) return; const k=iso(new Date());
+    if(t.dataset.undonel!=null){ const x=(S.later||[])[+t.dataset.undonel]; if(x){ x.d=false; unlogDone(x.t); } save(); renderToday(); toast('Added back.'); return; }
+    if(t.dataset.undone!=null){ const m=S.moves[+t.dataset.undone]; if(m){ m.d=false; unlogDone(m.t); } save(); renderToday(); toast('Added back.'); return; }
     if(t.dataset.evewin!=null){ const L=doneOn(k); S.wins=Array.isArray(S.wins)?S.wins:[]; S.wins.unshift({id:'w'+Date.now().toString(36),t:`Handled ${L.length} ${L.length===1?'thing':'things'} today: ${L.map(x=>x.t).slice(0,6).join(', ')}${L.length>6?' and more':''}.`.slice(0,280),d:k}); toast('Saved to your wins.'); }
     S.eveSeen=k; save(); renderToday(); });
 
@@ -3074,7 +3076,9 @@ body.locked{overflow:hidden}
     if(t.dataset&&t.dataset.dr!=null){ S.mails[+t.dataset.dr].reply=t.value; save(); }
     if(t.dataset&&t.dataset.to!=null){ S.mails[+t.dataset.to].email=t.value.trim(); save(); } });
   document.addEventListener('change',e=>{ const t=e.target;
-    if(t.dataset&&t.dataset.li!=null){ S.list[+t.dataset.li].d=t.checked; save(); renderToday(); return; }
+    if(t.dataset&&t.dataset.li!=null&&t.closest('.shopul')){ const i=+t.dataset.li, x=(S.list||[])[i]; if(!x) return; const row=t.closest('.move');
+      const finish=()=>{ S.list.splice(i,1); save(); renderToday(); undoToast('Got it. Off your list.',()=>{ x.d=false; S.list.splice(Math.min(i,S.list.length),0,x); save(); renderToday(); }); };
+      if(row&&!stillCalm()){ row.classList.add('leaving'); setTimeout(finish,380); } else finish(); return; }
     if(t.dataset&&t.dataset.ga2!=null){ G.items[+t.dataset.ga2].a=t.value; gsave(); renderGalaxy(); toast('Moved to '+AREA[t.value].f+'.'); return; }
     if(t.matches('.move input[data-i]')){ const i=+t.dataset.i, m=S.moves[i]; if(!m) return;
       if(!t.checked){ m.d=false; unlogDone(m.t); save(); renderToday(); return; }
@@ -3082,7 +3086,9 @@ body.locked{overflow:hidden}
         const n=doneOn(iso(new Date())).length, all=S.moves.length, left=S.moves.filter(x=>!x.d).length;
         undoToast(handledLine(n,left?n+left:n),()=>{ m.d=false; unlogDone(m.t); save(); renderToday(); }); };
       if(row&&!S.calm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ row.classList.add('leaving'); setTimeout(finish,380); } else finish(); return; }
-    if(t.matches('.move input[data-li]')){ const x=(S.later||[])[+t.dataset.li]; if(x){ if(t.checked) logDone(x.t,x.area); else unlogDone(x.t); save(); } } });
+    if(t.matches('.move input[data-lt]')){ const x=(S.later||[])[+t.dataset.lt]; if(!x) return; const row=t.closest('.move');
+      const finish=()=>{ x.d=true; logDone(x.t,x.area); save(); renderToday(); undoToast(handledLine(doneOn(iso(new Date())).length,0)+' It\u2019s in Done today.',()=>{ x.d=false; unlogDone(x.t); save(); renderToday(); }); };
+      if(row&&!stillCalm()){ row.classList.add('leaving'); setTimeout(finish,380); } else finish(); return; } });
 
   function itemByKey(key){ const a=key.split(':'); if(a[0]==='m') return S.moves[+a[1]]; if(a[0]==='y') return ((S.yapOut||{})[a[1]]||[])[+a[2]]; if(a[0]==='w') return ((S.yapOut||{}).worries||[])[+a[1]]; return null; }
   const rerender=()=>{ renderYap(); renderToday(); renderInbox&&renderInbox(); };
@@ -3265,7 +3271,6 @@ body.locked{overflow:hidden}
     if(t.dataset.askdate!=null){ const d=$('#askdate'); if(d){ d.hidden=false; d.focus(); try{ d.showPicker&&d.showPicker(); }catch(err){} } }
   });
   document.addEventListener('change',e=>{ const t=e.target;
-    if(t.matches&&t.matches('#latermoves input[data-li]')){ const x=(S.later||[])[+t.dataset.li]; if(x){ x.d=t.checked; save(); renderToday(); if(t.checked) toast('Done. One less thing.'); } return; }
     if(t.matches&&t.matches('select.rwhere')){ moveTask(t.dataset.t,t.value); const o=S.yapOut; if(o&&o.ask&&o.ask.t===t.dataset.t) o.ask.done=t.value; save(); renderToday(); renderYap(); toast('Moved to '+WHEN[t.value].toLowerCase()+'.'); return; }
     if(t.id==='askdate'&&t.value){ const o=S.yapOut; if(!o||!o.ask) return; const to=moveTask(o.ask.t,null,t.value); o.ask.done=to; o.ask.due=t.value; save(); renderYap(); renderToday(); }
   });

@@ -96,7 +96,7 @@ with sync_playwright() as p:
     # 3. The owner's dashboard: today's sign-ups, where everyone stands, the list and the opted-in download.
     import time
     now = int(time.time() * 1000); D = 864e5
-    people = [{'email': 'a@x.com', 'name': 'Ana Ruiz', 'status': 'free_trial', 'source': 'stan', 'optin': True, 'created': now - 3600e3, 'trial_end': now + 13 * D},
+    people = [{'email': 'a@x.com', 'name': 'Ana Ruiz', 'status': 'free_trial', 'source': 'stan', 'optin': True, 'created': now - 60e3, 'trial_end': now + 13 * D},
               {'email': 'b@x.com', 'name': 'Bea', 'status': 'free_trial', 'source': 'app', 'optin': False, 'created': now - 12 * D, 'trial_end': now + 2 * D},
               {'email': 'c@x.com', 'name': 'Cara', 'status': 'active', 'source': 'stripe', 'optin': True, 'created': now - 20 * D, 'trial_end': 0},
               {'email': 'd@x.com', 'name': 'Dee', 'status': 'free_trial', 'source': 'app', 'optin': True, 'created': now - 16 * D, 'trial_end': now - 2 * D}]
