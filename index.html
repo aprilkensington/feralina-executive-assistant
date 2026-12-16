@@ -53,7 +53,13 @@ button{cursor:pointer}
 .shopcard{margin:16px 0 4px;background:#E5E8DF;border:1px solid #485131;border-radius:18px;overflow:hidden}
 .shophead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#485131;padding:10px 16px}
 .shophead .sec{color:#FBF6EC;margin:0}#meta-shop{color:#E5E8DF;font-size:13px}
-#shoplist{padding:6px 14px 14px}.shopul .move{background:#FFFCF6}.shopul .links a{color:#485131}
+#shoplist{padding:6px 10px 14px}.shopul .links{gap:5px}.shopul .links a{padding:4px 9px}.shopul .move{padding-left:10px;padding-right:6px}.shopul .move{background:#FFFCF6}.shopul .links a{color:#485131}
+.shopcat{display:flex;align-items:baseline;justify-content:space-between;margin:14px 4px 4px;font:600 12.5px/1.2 var(--sans,inherit);letter-spacing:.12em;text-transform:uppercase;color:#485131}.shopcat span{letter-spacing:0;font-weight:500;color:#6B7360}
+.shopmv.pill{display:inline-block;margin:0;min-height:28px;padding:3px 8px;font-size:12.5px;border-radius:999px;border-color:#485131;background:#F2F4EC}
+.shopmv{display:block;margin-top:6px;font:inherit;font-size:13px;color:#485131;background:#FFFCF6;border:1px solid #B9BFAE;border-radius:10px;padding:4px 8px;max-width:100%}
+.shopadd .shopmv{display:inline-block;margin:0;flex:0 0 auto;padding:10px 8px;font-size:14px}
+[data-view="body"] details.fixed>summary .chev,[data-view="galaxy"] details.fixed>summary .chev{display:none}
+.affnote{position:sticky;bottom:calc(64px + var(--safe-b,0px));z-index:5;margin:14px -4px 0;padding:8px 12px;background:color-mix(in srgb,var(--page,#F4F1E8) 94%,transparent);font-size:12px;line-height:1.35;color:#4A4339;border-top:1px solid rgba(72,81,49,.25);text-align:center}
 .shopempty{margin:8px 2px 4px;color:#485131;font-size:15px;line-height:1.4}
 .shopadd{margin-top:10px}.shopadd .btn{background:#485131;background-image:none;color:#FBF6EC}
 :focus-visible{outline:2px solid var(--moss);outline-offset:2px;border-radius:8px}
@@ -524,7 +530,7 @@ textarea.lifting{animation:yaplift .38s ease-in forwards}
 .qbox .q{margin-bottom:12px}.qtext{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--line,#DDD4C4);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff}
 .todaysort{margin-top:14px}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
-#movecard a.chip{text-decoration:none;color:inherit}
+#movecard a.chip,#mealcard a.chip{text-decoration:none;color:inherit}
 
 /* v30: break it down, rewrite chips, help me decide */
 .item>div:first-child{flex:1;min-width:0}
@@ -853,7 +859,7 @@ body.locked{overflow:hidden}
 .docadd.busy .docgo{opacity:.55;pointer-events:none}
 .bucket .due{display:block;font-size:13.5px;font-weight:600;margin-top:3px;color:var(--acc,#561611)}
 .bucket .yx{display:block;font-size:13.5px;min-height:44px;padding:0;margin-top:2px;color:var(--ink-soft)}
-.bucket .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
+.bucket .fromdoc,.rrow .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
 </style>
 <script src="/design/night-sky.js"></script>
 <script src="/design/year-board.js"></script>
@@ -889,6 +895,7 @@ body.locked{overflow:hidden}
         </div>
       </div>
       <div class="handling" id="handq" role="status" aria-live="polite"></div>
+
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
       <div id="yapqtop"></div>
       <div id="lifeweek"></div><div id="balance"></div>
@@ -914,7 +921,7 @@ body.locked{overflow:hidden}
       </form>
       <div id="donetoday"></div>
       <div id="repeatlist"></div>
-      <section id="listwrap" class="shopcard" aria-labelledby="shoph"><div class="shophead"><h2 class="sec" id="shoph">Shopping list</h2><span id="meta-shop"></span></div><div id="shoplist"></div></section>
+      
       </details>
 
       <div id="yapqout"></div>
@@ -943,53 +950,14 @@ body.locked{overflow:hidden}
       </div>
       <div class="homepoint" id="homepoint" hidden aria-hidden="true">Safari’s buttons are down here<span>↓</span></div>
 
-      <details class="secbox moresec" data-sec="more"><summary class="sechead"><h2 class="sec">More for you</h2><i class="chev" aria-hidden="true"></i><span class="secpeek"><b>Check in, north star, rhythm and wins</b></span></summary>
-      <details class="secbox" data-sec="checkin"><summary class="sechead"><h2 class="sec">Check in</h2><span class="secmeta" id="meta-checkin"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-checkin"></span></summary>
-      <p class="subhead">How does your body feel?</p>
-      <div class="states" role="group" aria-label="How does your body feel">
-        <button class="state" data-ns="settled" aria-pressed="false"><i style="background:var(--moss)"></i>Settled</button>
-        <button class="state" data-ns="buzzing" aria-pressed="false"><i style="background:var(--ochre)"></i>Buzzing</button>
-        <button class="state" data-ns="heavy" aria-pressed="false"><i style="background:var(--umber)"></i>Heavy</button>
-        <button class="state" data-ns="frayed" aria-pressed="false"><i style="background:var(--clay)"></i>Frayed</button>
+
+      <div class="card recall" id="recallcard">
+        <h2>Ask what you told her</h2>
+        <p class="fine" style="margin:0 0 10px">Birthdays, appointments, names and numbers you yapped. Feralina remembers them on this phone.</p>
+        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mom’s birthday?" aria-label="Ask Feralina what you told her"><button class="sendgo" type="submit" aria-label="Ask"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button></form>
+        <div id="recallout" role="status" aria-live="polite"></div>
       </div>
-      <div class="card" id="practice" style="margin-top:10px" hidden></div>
-
-      <p class="subhead">How are you, really?</p>
-      <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
-      <div id="feelcard"></div>
-      </details>
-
-      <details class="secbox" data-sec="north"><summary class="sechead"><h2 class="sec">Your north star</h2><span class="secmeta" id="meta-north"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-north"></span></summary>
-      <p class="fine exnote" id="northex" hidden>An example, so you can look around. Add your own in Galaxy.</p>
-      <div class="frame small"><p class="north" id="todaynorth" style="margin:0"></p></div>
-      <div id="movecard"></div>
-      </details>
-
-      <div id="rhythmsec"><details class="secbox" data-sec="rhythm"><summary class="sechead"><h2 class="sec">Your rhythm</h2><span class="secmeta" id="meta-rhythm"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-rhythm"></span></summary>
-      <div class="card" id="energy"></div>
-      <button class="link" data-go="rhythm" type="button">See your whole rhythm</button></details></div>
-      <div id="cycleinvite" hidden><details class="secbox" data-sec="rhythm"><summary class="sechead"><h2 class="sec">Your rhythm</h2><i class="chev" aria-hidden="true"></i><span class="secpeek"><b>Plan around your energy?</b><em>Tap to see how</em></span></summary>
-      <div class="card cycleinv">
-        <p class="cyh">Plan around your energy?</p>
-        <p class="fine" style="margin:0 0 12px">Feralina can shape each week around your monthly rhythm: when to push, when to go easy. It stays on this phone.</p>
-        <div class="addrow"><button class="btn solid small" type="button" data-go="rhythm" id="cygo">Set up my rhythm</button><button class="link" type="button" id="cyno">Not for me</button></div>
-      </div></details></div>
-
-
-      <details class="secbox" data-sec="wins"><summary class="sechead"><h2 class="sec">Your wins</h2><span class="secmeta" id="meta-wins"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-wins"></span></summary>
-      <div class="card wins" id="wins">
-        <p style="margin:0 0 12px"><button class="btn small" type="button" data-recapopen>See your month, handled</button></p><div id="recapmine"></div>
-        <form id="winform" autocomplete="off">
-          <label for="close" class="winlabel">Document your wins</label>
-          <p class="fine" style="margin:0 0 10px">Big or small, write it down. Feralina keeps every one, so you can watch them stack up.</p>
-          <textarea id="close" rows="2" maxlength="280" placeholder="Today I…" enterkeyhint="done"></textarea>
-          <div class="winbar"><span class="wincount" id="wincount"></span><button class="btn solid small" type="submit" id="wingo">Save my win</button></div>
-        </form>
-        <div class="cheer" id="cheer" role="status" aria-live="polite" hidden></div>
-        <div id="winlist"></div>
-      </div>
-      </details>
-      </details>
+      <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
     </section>
 
     <!-- YAP -->
@@ -1012,13 +980,49 @@ body.locked{overflow:hidden}
       <p class="mode" id="yapmode"></p>
       <div id="yaplist"></div>
       <div id="yapout"></div>
-      <div class="card recall" id="recallcard">
-        <h2>Ask what you told her</h2>
-        <p class="fine" style="margin:0 0 10px">Birthdays, appointments, names and numbers you yapped. Feralina remembers them on this phone.</p>
-        <form id="recallform" class="addrow" autocomplete="off"><input id="recallq" maxlength="200" placeholder="When is Mom’s birthday?" aria-label="Ask Feralina what you told her"><button class="sendgo" type="submit" aria-label="Ask"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button></form>
-        <div id="recallout" role="status" aria-live="polite"></div>
+      
+      
+    </section>
+
+
+    <!-- BODY -->
+    <section data-view="body" hidden>
+      <div class="frame"><h1 class="title">Body</h1>
+      <p class="lede">Your rhythm, how you feel, how you move and what you eat, in one place.</p></div>
+      <div id="rhythmsec"><details class="secbox fixed" open data-sec="rhythm"><summary class="sechead"><h2 class="sec">Your rhythm</h2><span class="secmeta" id="meta-rhythm"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-rhythm"></span></summary>
+      <div class="card" id="energy"></div>
+      <button class="link" data-go="rhythm" type="button">See your whole rhythm</button></details></div>
+      <div id="cycleinvite" hidden><details class="secbox" data-sec="rhythm"><summary class="sechead"><h2 class="sec">Your rhythm</h2><i class="chev" aria-hidden="true"></i><span class="secpeek"><b>Plan around your energy?</b><em>Tap to see how</em></span></summary>
+      <div class="card cycleinv">
+        <p class="cyh">Plan around your energy?</p>
+        <p class="fine" style="margin:0 0 12px">Feralina can shape each week around your monthly rhythm: when to push, when to go easy. It stays on this phone.</p>
+        <div class="addrow"><button class="btn solid small" type="button" data-go="rhythm" id="cygo">Set up my rhythm</button><button class="link" type="button" id="cyno">Not for me</button></div>
+      </div></details></div>
+      <details class="secbox fixed" open data-sec="checkin"><summary class="sechead"><h2 class="sec">Check in</h2><span class="secmeta" id="meta-checkin"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-checkin"></span></summary>
+      <p class="subhead">How does your body feel?</p>
+      <div class="states" role="group" aria-label="How does your body feel">
+        <button class="state" data-ns="settled" aria-pressed="false"><i style="background:var(--moss)"></i>Settled</button>
+        <button class="state" data-ns="buzzing" aria-pressed="false"><i style="background:var(--ochre)"></i>Buzzing</button>
+        <button class="state" data-ns="heavy" aria-pressed="false"><i style="background:var(--umber)"></i>Heavy</button>
+        <button class="state" data-ns="frayed" aria-pressed="false"><i style="background:var(--clay)"></i>Frayed</button>
       </div>
-      <details class="hist" id="yaphist" hidden><summary>Earlier yaps</summary><div id="yaphistlist"></div></details>
+      <div class="card" id="practice" style="margin-top:10px" hidden></div>
+
+      <p class="subhead">How are you, really?</p>
+      <div class="chips" id="feels" role="group" aria-label="How are you, really"></div>
+      <div id="feelcard"></div>
+      </details>
+      <div id="movecard"></div>
+      <div id="mealcard"></div>
+      <p class="fine rdisc">General information, not medical advice.</p>
+    </section>
+
+    <!-- SHOPPING -->
+    <section data-view="shop" hidden>
+      <div class="frame"><h1 class="title">Shopping</h1>
+      <p class="lede">Say “I need…” or “find me…” and it lands here, sorted, with links.</p></div>
+      <section id="listwrap" class="shopcard" aria-labelledby="shoph"><div class="shophead"><h2 class="sec" id="shoph">Your list</h2><span id="meta-shop"></span></div><div id="shoplist"></div></section>
+      <p class="affnote" id="affnote">As an Amazon Associate, Feralina earns from qualifying purchases. Some links here are affiliate links.</p>
     </section>
 
     <!-- INBOX -->
@@ -1042,14 +1046,28 @@ body.locked{overflow:hidden}
 
     <!-- GALAXY -->
     <section data-view="galaxy" hidden>
-      <div class="frame"><h1 class="title">Your Galaxy</h1>
-      <p class="lede">You at the center, your whole life around you. Tap any part to see what's there. Everything you yap lands in its place.</p></div>
+      <div class="frame"><h1 class="title">My world</h1>
+      <p class="lede">Your Galaxy, your projects and desires, your wins and your vision. Tap any part of your Galaxy to see what's there.</p>
+      <button class="btn small setgo" type="button" data-go="me">Settings and account</button></div>
       <div id="ldwrap"></div>
       <div class="galaxy" id="galaxy"></div>
       <div class="frame small northbox"><p class="north" id="north" style="margin:0"></p>
         <div class="field" id="northedit" hidden style="margin:0"><label for="northin">Your north star, in one line</label><input id="northin" maxlength="140"></div>
         <button class="link" id="northgo" type="button">Edit</button></div>
       <div id="area"></div>
+      <details class="secbox fixed" open data-sec="wins"><summary class="sechead"><h2 class="sec">Your wins</h2><span class="secmeta" id="meta-wins"></span><i class="chev" aria-hidden="true"></i><span class="secpeek" id="peek-wins"></span></summary>
+      <div class="card wins" id="wins">
+        <p style="margin:0 0 12px"><button class="btn small" type="button" data-recapopen>See your month, handled</button></p><div id="recapmine"></div>
+        <form id="winform" autocomplete="off">
+          <label for="close" class="winlabel">Document your wins</label>
+          <p class="fine" style="margin:0 0 10px">Big or small, write it down. Feralina keeps every one, so you can watch them stack up.</p>
+          <textarea id="close" rows="2" maxlength="280" placeholder="Today I…" enterkeyhint="done"></textarea>
+          <div class="winbar"><span class="wincount" id="wincount"></span><button class="btn solid small" type="submit" id="wingo">Save my win</button></div>
+        </form>
+        <div class="cheer" id="cheer" role="status" aria-live="polite" hidden></div>
+        <div id="winlist"></div>
+      </div>
+      </details>
       <h2 class="sec">From Life Design</h2>
       <div class="card">
         <p style="margin:0 0 10px;font-size:14.5px">Did your Life Design on another phone or computer? Upload its PDF and Feralina sets everything up for you.</p>
@@ -1061,7 +1079,7 @@ body.locked{overflow:hidden}
 
     <!-- RHYTHM (opened from Today and You) -->
     <section data-view="rhythm" hidden>
-      <button class="back" data-go="today" type="button">← Today</button>
+      <button class="back" data-go="body" type="button">← Body</button>
       <div class="frame"><h1 class="title">Your rhythm</h1>
       <p class="lede" id="rlede"></p></div>
       <div class="wheelwrap" id="wheel"></div>
@@ -1078,7 +1096,8 @@ body.locked{overflow:hidden}
 
     <!-- YOU -->
     <section data-view="me" hidden>
-      <h1 class="sr">You</h1>
+      <button class="back" data-go="galaxy" type="button">← My world</button>
+      <div class="frame"><h1 class="title">Settings and account</h1></div>
       <h2 class="sec" style="margin-top:22px" id="peopleh">Your people</h2>
       <p class="fine" style="margin:0 0 10px">Say “remember Sarah’s address is…” when you yap, or add someone here. Addresses stay on this phone.</p>
       <div id="people"></div>
@@ -1173,10 +1192,11 @@ body.locked{overflow:hidden}
 
   <nav class="tabs" aria-label="Sections"><div class="tabs-in">
     <button class="tab" data-go="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M5.6 18.4l1-1M17.4 6.6l1-1"/></svg>Today</button>
-    <button class="tab" data-go="yap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Yap</button>
+    <button class="tab" data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5h13.6l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>Shopping</button>
     <button class="tab" data-go="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Inbox</button>
-    <button class="tab" data-go="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3.5" r="1.25"/><circle cx="18" cy="6" r="1.25"/><circle cx="20.5" cy="12" r="1.25"/><circle cx="18" cy="18" r="1.25"/><circle cx="12" cy="20.5" r="1.25"/><circle cx="6" cy="18" r="1.25"/><circle cx="3.5" cy="12" r="1.25"/><circle cx="6" cy="6" r="1.25"/></g></svg>Galaxy</button>
-    <button class="tab" data-go="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 7.4 C9.6 5 14 4.6 15.4 7.6 C16.6 10 16.4 13.4 17.6 15.4"/><path d="M8.6 7.4 C7.6 9.6 7.8 13 6.6 15.4"/><circle cx="12" cy="9.4" r="3"/><path d="M5.5 21 C6.2 17.8 8.8 16.2 12 16.2 C15.2 16.2 17.8 17.8 18.5 21"/></svg>You</button>
+    <button class="tab" data-go="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.2" r="2.4"/><path d="M12 9.2c-2 0-3.2 1.5-3.6 3.2L7.2 18h3.1l.5 3.2h2.4l.5-3.2h3.1l-1.2-5.6c-.4-1.7-1.6-3.2-3.6-3.2z"/></svg>Body</button>
+    <button class="tab" data-go="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3.5" r="1.25"/><circle cx="18" cy="6" r="1.25"/><circle cx="20.5" cy="12" r="1.25"/><circle cx="18" cy="18" r="1.25"/><circle cx="12" cy="20.5" r="1.25"/><circle cx="6" cy="18" r="1.25"/><circle cx="3.5" cy="12" r="1.25"/><circle cx="6" cy="6" r="1.25"/></g></svg>My world</button>
+
   </div></nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1268,7 +1288,7 @@ body.locked{overflow:hidden}
   /* ---------- Links agent ---------- */
   const enc=encodeURIComponent;
   const amz=q=>'https://www.amazon.com/s?k='+enc(q)+(AMAZON_TAG?'&tag='+enc(AMAZON_TAG):'');
-  const AMZ_LINE='Some links are Amazon links. Feralina may earn a small commission.';
+  const AMZ_LINE='As an Amazon Associate, Feralina earns from qualifying purchases. Some links here are affiliate links.';
   const AMZ_NOTE=()=>`<p class="fine amznote" style="margin:8px 2px 0">${AMZ_LINE}</p>`;
   const LINK={
     recipe:[q=>'https://www.google.com/search?q='+enc(q+' recipes'),'Recipes'],
@@ -1291,7 +1311,7 @@ body.locked{overflow:hidden}
   const grocer=()=>GROCERS[S.grocer]||GROCERS.walmart;
   function grocerUrl(q){ return grocer()[1](q); }
   // food she'd buy at a grocery store, not on Amazon
-  const FOOD_RX=/\b(groceries|grocery|chicken|beef|ground beef|turkey|pork|bacon|sausage|ham|salmon|fish|shrimp|tuna|eggs?|milk|butter|cheese|yogh?urt|cream|bread|bagels?|tortillas?|pasta|rice|noodles|flour|sugar|oats|oatmeal|cereal|granola|beans|lentils|tofu|apples?|bananas?|berries|strawberries|blueberries|grapes|oranges?|lemons?|limes?|avocados?|tomato(es)?|potato(es)?|onions?|garlic|carrots?|celery|broccoli|spinach|lettuce|salad|kale|peppers?|cucumbers?|zucchini|mushrooms?|corn|peas|fruit|veg|vegetables|produce|herbs|olive oil|coffee|tea|juice|snacks?|crackers|chips|nuts|almonds|peanut butter|jam|honey|soup|stock|broth|frozen|ice cream|wine|sparkling water|formula|baby food|diapers?|wipes)\b/i;
+  const FOOD_RX=/\b(groceries|grocery|lemonade|juice|sparkling water|kombucha|chicken|beef|ground beef|turkey|pork|bacon|sausage|ham|salmon|fish|shrimp|tuna|eggs?|milk|butter|cheese|yogh?urt|cream|bread|bagels?|tortillas?|pasta|rice|noodles|flour|sugar|oats|oatmeal|cereal|granola|beans|lentils|tofu|apples?|bananas?|berries|strawberries|blueberries|grapes|oranges?|lemons?|limes?|avocados?|tomato(es)?|potato(es)?|onions?|garlic|carrots?|celery|broccoli|spinach|lettuce|salad|kale|peppers?|cucumbers?|zucchini|mushrooms?|corn|peas|fruit|veg|vegetables|produce|herbs|olive oil|coffee|tea|juice|snacks?|crackers|chips|nuts|almonds|peanut butter|jam|honey|soup|stock|broth|frozen|ice cream|wine|sparkling water|formula|baby food|diapers?|wipes)\b/i;
   const isFood=t=>FOOD_RX.test(String(t||''))&&!/\b(recipe|cook|bake|meal prep|plan)\b/i.test(String(t||''));
   const ageWords=()=>S.age?(S.age==='60s+'?'for women over 60':`for women in their ${S.age}`):'for women';
   const wordCut=(x,n)=>{ x=String(x||'').trim(); if(x.length<=n) return x; const c=x.slice(0,n+1); const i=c.lastIndexOf(' '); return (i>8?c.slice(0,i):x.slice(0,n)).replace(/[\s,.;:-]+$/,''); };
@@ -1395,11 +1415,22 @@ body.locked{overflow:hidden}
     if((o.shopping||[]).length) h+=`<div class="bucket bk-buy"><h3><i style="background:var(--ochre)"></i>To buy</h3>${o.shopping.map(x=>`<div class="item"><div><b>${esc(x.item)}</b><div class="links"><a href="${esc(amz(x.q))}" target="_blank" rel="noopener">Amazon</a></div></div></div>`).join('')}<div style="margin-top:8px"><button class="chip" data-listall type="button" ${o.listAdded?'disabled':''}>${o.listAdded?'On your list':'Add all to my list'}</button></div>${AMZ_NOTE()}</div>`;
     return h;
   }
+  // Shopping, sorted the way she thinks about buying
+  const SHOPCATS=[['need','Need'],['want','Want'],['grocery','Groceries'],['consider','Considering'],['gift','Gifts'],['big','Big purchases']];
+  const GIFT_RX=/\b(gift|gifts|present|presents|stocking stuffer|for (my )?(mom|mum|dad|sister|brother|husband|wife|partner|boyfriend|girlfriend|friend|teacher|daughter|son|niece|nephew|grandma|grandpa)|christmas for|birthday for)\b/i;
+  const BIG_RX=/\b(sofa|couch|sectional|mattress|bed frame|car|suv|laptop|macbook|computer|iphone|ipad|tv|television|fridge|refrigerator|washer|dryer|dishwasher|stroller|camera|furniture|dining table|treadmill|peloton|engagement ring)\b/i;
+  const CONSIDER_RX=/\b(maybe|thinking about|considering|look(ing)? (at|into)|compare|research|which)\b/i;
+  const WANT_RX=/\b(want|wish|would love|treat myself|splurge|dream)\b/i;
+  const shopCat=(t,said)=>{ const x=String(t||''), y=x+' '+String(said||''); if(isFood(x)) return 'grocery'; if(GIFT_RX.test(y)) return 'gift'; if(BIG_RX.test(x)) return 'big'; if(CONSIDER_RX.test(y)) return 'consider'; if(WANT_RX.test(y)) return 'want'; return 'need'; };
+  const catOf=x=>{ if(!x.c||!SHOPCATS.some(c=>c[0]===x.c)) x.c=shopCat(x.t,x.q); return x.c; };
   function listHTML(){
-    const L=S.list||[];
-    const rows=L.length?`<ul class="moves shopul">${L.map((x,i)=>x.d?'':`<li class="move ${x.d?'done':''}"><input type="checkbox" data-li="${i}" ${x.d?'checked':''} aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links">${isFood(x.t)?`<a href="${esc(grocerUrl(x.q||x.t))}" target="_blank" rel="noopener">${esc(grocer()[0])}</a>`:`<a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a>`}<a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`).join('')}</ul>${L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''}${AMZ_NOTE()}`:`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here with links.</p>`;
-    return rows+`<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add to your shopping list" aria-label="Add to your shopping list" maxlength="90" autocomplete="off"><button class="btn" type="submit">Add</button></form>`;
+    const L=S.list||[]; const open=L.map((x,i)=>[x,i]).filter(([x])=>!x.d);
+    const item=([x,i])=>`<li class="move"><input type="checkbox" data-li="${i}" aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links">${isFood(x.t)?`<a href="${esc(grocerUrl(x.q||x.t))}" target="_blank" rel="noopener">${esc(grocer()[0])}</a>`:`<a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a>`}<a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a><select class="shopmv pill" id="lc${i}" data-lcat="${i}" aria-label="Move ${esc(x.t)} to">${SHOPCATS.map(([k,l])=>`<option value="${k}"${catOf(x)===k?' selected':''}>${l}</option>`).join('')}</select></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`;
+    const groups=SHOPCATS.map(([k,l])=>{ const g=open.filter(([x])=>catOf(x)===k); return g.length?`<h3 class="shopcat">${l}<span>${g.length}</span></h3><ul class="moves shopul">${g.map(item).join('')}</ul>`:''; }).join('');
+    const rows=open.length?groups+(L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''):`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here, sorted, with links.</p>`;
+    return rows+`<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add something to buy" aria-label="Add something to buy" maxlength="90" autocomplete="off"><label class="sr" for="newcat">Category</label><select id="newcat" class="shopmv"><option value="">Sort it for me</option>${SHOPCATS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" type="submit">Add</button></form>`;
   }
+
 
 
   /* ---------- Feelings check-in ---------- */
@@ -1666,7 +1697,7 @@ body.locked{overflow:hidden}
     return new Promise(done=>{ closeSheet();
       const bg=sheetShell('Share your context?',`<h2 class="greet" style="margin-top:14px">Share your <em>context?</em></h2>
         <p class="lede">When Feralina sorts, breaks down or helps you decide, your words go to OpenAI to be processed. She can also include your check-ins (how your body feels and how you are), your stress notes, your allergies and your rhythm dates, so the sort fits your day.</p>
-        <p class="fine">Include it, and those go along with each request. Keep it out, and they stay on this device. Either way, nothing is sold or used for ads, and you can change this any time under You. <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>
+        <p class="fine">Include it, and those go along with each request. Keep it out, and they stay on this device. Either way, nothing is sold or used for ads, and you can change this any time in Settings. <a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p>
         <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" type="button" id="shareno" style="flex:1">Keep it out</button><button class="btn solid" type="button" id="shareyes" style="flex:1">Include it</button></div>`);
       const pick=v=>{ S.shareHealth=v; save(); closeSheet(); renderMe(); done(); };
       bg.querySelector('#shareyes').onclick=()=>pick(true); bg.querySelector('#shareno').onclick=()=>pick(false);
@@ -1767,7 +1798,7 @@ body.locked{overflow:hidden}
     if(v&&v.nothing_yet&&docPending){ askPhotoNote(); return; }
     if(v&&v.nothing_yet){ toast(v.kind==='other'?'Nothing to do in that yet. If it\u2019s a photo, type what you\u2019d like done with it, like \u201cremind me to make an album\u201d, then add it again.':'Nothing to do in that one yet. Add it again when the date arrives.'); return; }
     if(!v||v.unreadable){ toast('I couldn’t read that one. Try a clearer photo or the PDF.'); return; }
-    const src=(/^your\b/i.test(v.title||'')?v.title.replace(/^Your/,'your'):v.title)||'your document', before=JSON.stringify(S.yapOut||null), beforeA=JSON.stringify(S.appts||[]), beforeM=JSON.stringify(S.moves||[]);
+    const src=(/^your\b/i.test(v.title||'')?v.title.replace(/^Your/,'your'):v.title)||'your document', before=JSON.stringify(S.yapOut||null), beforeA=JSON.stringify(S.appts||[]), beforeM=JSON.stringify(S.moves||[]), beforeL=JSON.stringify(S.later||[]);
     // a showing support card stays: the document's tasks wait underneath until she asks for her sort
     if(!S.yapOut||S.yapOut.blank||S.yapOut.feelOnly) S.yapOut={note:'',today:[],tomorrow:[],week:[],month:[]};
     const o=S.yapOut; let nt=0, dup=0, onToday=0;
@@ -1779,6 +1810,8 @@ body.locked{overflow:hidden}
       const it={t:x.t,why:x.why||'',due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',area:AK.includes(x.area)?x.area:'family',find:pickFind(x.t,cleanFind(x.find)),steps:(x.steps||[]).length?x.steps.map(t=>({t,min:0,d:false})):undefined,docSteps:(x.steps||[]).length>0,first:'',doc:src};
       // due today or overdue: straight onto her moves, as a sort does
       if(k==='today'&&!(o.crisis&&!o.showAnyway)){ S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.t===it.t)) S.moves.push({t:it.t,d:false,f:it.find,steps:it.steps,first:''}); it.added=true; onToday++; }
+      // later ones go straight onto her later lists, so nothing from a document is lost
+      else if(k!=='today'&&!(o.crisis&&!o.showAnyway)&&!findTask(it.t)){ S.later=Array.isArray(S.later)?S.later:[]; S.later.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:it.t,when:it.due?whenForDate(it.due):(BK2WHEN[k]||'week'),day:k==='tomorrow'?isoDay(1):undefined,due:it.due,f:it.find||[],steps:it.steps,d:false,doc:src}); it.added=true; }
       o[k].push(it); have.add(key); nt++; }
     for(const k of ['today','tomorrow','week','month']) if(Array.isArray(o[k])) o[k].sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0);
     S.appts=Array.isArray(S.appts)?S.appts:[]; let na=0; const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -1791,7 +1824,7 @@ body.locked{overflow:hidden}
     { const here=($('section[data-view]:not([hidden])')||{dataset:{}}).dataset.view; S.sortedFrom=here==='yap'?'yap':'today'; } // the result shows where she added it
     save(); renderAll(); const here=($('section[data-view]:not([hidden])')||{}).dataset; if(here&&here.view==='yap'&&!nt){ S.sortedFrom='today'; save(); go('today'); renderYap(); }
     setTimeout(()=>{ const box=(S.sortedFrom==='today'?$('#yapqtop'):$('#yapout')); const d=box&&box.querySelector('.docadded'); if(d) d.scrollIntoView({behavior:S.calm?'auto':'smooth',block:'center'}); },250);
-    undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
+    undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); S.later=JSON.parse(beforeL); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
   // photos with nothing to act on: ask what she'd like, right there, and keep the photos so she needn't pick them again
   function askPhotoNote(){ const box=(docNoteFrom&&docNoteFrom.closest('section')||document).querySelector('.docadd'); if(!box) return; box.querySelector('.docask')?.remove();
     const d=document.createElement('div'); d.className='docask'; d.innerHTML='<label for="docasknote">What would you like done with these photos?</label><input id="docasknote" maxlength="200" placeholder="Like: make an album"><button class="sendgo" type="button" aria-label="Send">'+PLANE_SVG+'</button><button class="link" type="button">Not now</button>';
@@ -2194,7 +2227,7 @@ body.locked{overflow:hidden}
     for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`${last?'</div>':''}<div class="dayblock ${tn}"><p class="aday ${tn}">${esc(l)}</p>`; last=l; }
       h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.where&&!/^Phone /.test(a.where)?`<span class="links"><a href="${esc(mapsDir(a.where))}" target="_blank" rel="noopener">Directions</a></span>`:''}${a.doc?`<small><i>From ${esc(a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
     if(last) h+='</div>';
-    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar under You.'}</div>`;
+    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar in Settings.'}</div>`;
     h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment or event</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     h+=horizonHTML();
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
@@ -2204,7 +2237,7 @@ body.locked{overflow:hidden}
     S.appts=Array.isArray(S.appts)?S.appts:[]; S.appts.push({t:t.slice(0,80),date,time:String(f.get('time')||'')}); { const k0=iso(today); S.appts=S.appts.filter(a=>a.date>=k0).concat(S.appts.filter(a=>a.date<k0)).slice(0,60); } save(); renderAppts(); renderToday(); toast('Added to your appointments.'); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-apptx]'); if(!t) return; const i=+t.dataset.apptx; S.appts=Array.isArray(S.appts)?S.appts:[]; const prev=S.appts.slice(); S.appts.splice(i,1); save(); renderAppts(); renderToday();
     undoToast('Appointment removed.',()=>{ S.appts=prev; save(); renderAppts(); renderToday(); }); });
-  const CAL_ERR={bad_link:'That link isn\u2019t a Google or Apple calendar link. Check it under You.',link_not_found:'Your calendar link no longer works. Paste a fresh one under You.',not_a_calendar:'That link didn\u2019t return a calendar. Check it under You.'};
+  const CAL_ERR={bad_link:'That link isn\u2019t a Google or Apple calendar link. Check it in Settings.',link_not_found:'Your calendar link no longer works. Paste a fresh one in Settings.',not_a_calendar:'That link didn\u2019t return a calendar. Check it in Settings.'};
   async function syncCal(force){
     if(!S.calUrl||!isMember()) return; if(!force&&S.calAt&&Date.now()-S.calAt<30*60000) return;
     try{ const r=await fetch('/api/calendar',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify({url:S.calUrl})});
@@ -2292,7 +2325,7 @@ body.locked{overflow:hidden}
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
     const tm=S.mails.filter(m=>m.verdict==='today');
     $('#todaymail').innerHTML=tm.length?tm.slice(0,3).map(m=>`<div class="item"><div><b>${esc(m.from)}</b><span>${esc(m.subject)}</span></div><button class="act" data-go="inbox" type="button">Open</button></div>`).join(''):'<p class="empty">Nothing needs you today.</p>';
-    $('#todaynorth').textContent=G.northStar||'Add your north star in Galaxy.';
+    { const tn=$('#todaynorth'); if(tn) tn.textContent=G.northStar||'Add your north star in My world.'; }
     const mc=$('#movecard'); const fit=S.fit||{};
     if(fit.want&&fit.want!=='no'){
       const goals=(fit.goals&&fit.goals.length?fit.goals:['walking']), g=goals[today.getDate()%goals.length];
@@ -2300,6 +2333,10 @@ body.locked{overflow:hidden}
       const pick=low?vids.gentle:vids.full; const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
       mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
     } else mc.innerHTML='';
+    { const el=$('#mealcard'); if(el){ const d=(S.diet||[]).filter(x=>x!=='No restrictions'), words=d.slice(0,2).join(' ').toLowerCase(), low=S.ns==='heavy'||S.ns==='frayed';
+      const q=m=>`${words?words+' ':''}${low?'easy ':''}${m}`;
+      const meals=[['Breakfast','breakfast'],['Lunch','lunch'],['Dinner','dinner'],['A week of dinners','weekly dinner meal plan']];
+      el.innerHTML=`<h2 class="sec">Menus and recipes</h2><div class="card"><p style="margin:0 0 8px">${d.length?esc('Matched to how you eat: '+d.join(', ').toLowerCase()+'.'):'Tell Feralina how you like to eat in Settings, and these match it.'}</p><div class="chips">${meals.map(([l,m])=>`<a class="chip" href="${esc(LINK.recipe[0](q(m)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`; } }
     $('#close').value=S.close; renderWins(); secMeta();
   }
 
@@ -2670,9 +2707,9 @@ body.locked{overflow:hidden}
       const body=(hx+h.slice(h1)).replace(feelPart,'').replace('<button class="btn small" type="button" data-clearsort="1" style="margin-top:12px">Clear this sort</button>','');
       // The receipt: every task she handed over, and the list it is on now. She can move any of them with one tap.
       const rows=[]; const seen=new Set();
-      for(const k of ['today','tomorrow','week','month']) (o[k]||[]).forEach(x=>{ const key=x.t.toLowerCase().trim(); if(seen.has(key)) return; seen.add(key); const f=findTask(x.t); if(!f) return; rows.push({t:x.t,w:f.where,f:(x.find||[]).slice(0,1)}); });
+      for(const k of ['today','tomorrow','week','month']) (o[k]||[]).forEach(x=>{ const key=x.t.toLowerCase().trim(); if(seen.has(key)) return; seen.add(key); const f=findTask(x.t); if(!f) return; rows.push({t:x.t,w:f.where,f:(x.find||[]).slice(0,1),doc:x.doc||''}); });
       const sel=r=>`<select class="rwhere" data-t="${esc(r.t)}" aria-label="Move ${esc(r.t)}">${Object.entries(WHEN).map(([w,l])=>`<option value="${w}"${w===r.w?' selected':''}>${l}</option>`).join('')}</select>`;
-      const receipt=rows.length?`<div class="receipt sortsum" role="status"><p class="rh">Handled. Here\u2019s where everything went:</p>${rows.map(r=>`<div class="rrow"><span class="rt">${esc(r.t)}${linksHTML(r.f)}</span>${sel(r)}</div>`).join('')}${memoHTML(o)}</div>`:`<div class="sortsum"><p>${(o.today||[]).length?'Today\u2019s were already on your list.':(o.answers||[]).length?'Nothing added to your to-dos, just your answer.':'Nothing to add to your to-dos.'}</p>${memoHTML(o)}</div>`;
+      const receipt=rows.length?`<div class="receipt sortsum" role="status"><p class="rh">Handled. Here\u2019s where everything went:</p>${rows.map(r=>`<div class="rrow"><span class="rt">${esc(r.t)}${r.doc?`<small class="fromdoc">From ${esc(r.doc)}</small>`:''}${linksHTML(r.f)}</span>${sel(r)}</div>`).join('')}${memoHTML(o)}</div>`:`<div class="sortsum"><p>${(o.today||[]).length?'Today\u2019s were already on your list.':(o.answers||[]).length?'Nothing added to your to-dos, just your answer.':'Nothing to add to your to-dos.'}</p>${memoHTML(o)}</div>`;
       const ak=o.ask, askHTML=ak&&!ak.done&&findTask(ak.t)?`<div class="askcard"><p class="askq">When do you need this by?</p><p class="askt">${esc(ak.t)}</p><div class="chips"><button class="chip" type="button" data-askw="today">Today</button><button class="chip" type="button" data-askw="week">This week</button><button class="chip" type="button" data-askdate>Pick a date</button></div><input type="date" id="askdate" min="${isoDay(0)}" hidden aria-label="Pick a date"></div>`:'';
       const fh=o.feeling&&FEEL[o.feeling]?(FEELHEAD[o.feeling]||['You sound '+FEEL[o.feeling].l.toLowerCase()+'.',FEEL[o.feeling].what]):null, P=POS[o.feeling];
       const feelMini=fh?`<details class="feelfold"><summary><span class="fm1">${esc(fh[0])}</span><span class="fm2">${esc(fh[1])}</span></summary>${feelHTML(o.feeling,true)}</details>`:P?`<div class="feelfold posfeel"><div class="fsum"><span class="fm1">${esc(P.h)}</span>${o.winSaved?`<span class="fm2 saved">Saved to your wins \u2713</span>`:`<button class="fm2 fmbtn" type="button" data-savewin>${esc(P.c)}</button>`}</div></div>`:'';
@@ -2848,7 +2885,7 @@ body.locked{overflow:hidden}
       if(key==='fitGoals'){ S.fit=Object.assign({want:'yes',goals:[]},S.fit); arr=S.fit.goals; } else if(key==='stress'){ S.stress=Object.assign({areas:[],text:''},S.stress); arr=S.stress.areas; } else { S[key]=S[key]||[]; arr=S[key]; }
       const j=arr.indexOf(v); if(j>=0) arr.splice(j,1); else if(arr.length<max) arr.push(v); else { toast(`Up to ${max}.`); return; }
       if(key==='diet'&&v==='No restrictions') S.diet=S.diet.includes(v)?[v]:[]; else if(key==='diet') S.diet=S.diet.filter(x=>x!=='No restrictions'); }
-    save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); });
+    save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); toast('Saved. Feralina will use this.'); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
   const passThrough=t=>t.closest('[data-joinnow],#cycleinvite,#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
@@ -3017,16 +3054,16 @@ body.locked{overflow:hidden}
   }
 
   /* ---------- Navigation ---------- */
-  const TITLES={today:'Today',yap:'Yap',inbox:'Inbox',galaxy:'Galaxy',me:'You',rhythm:'Your rhythm'};
+  const TITLES={today:'Today',yap:'Yap',shop:'Shopping',inbox:'Inbox',body:'Body',galaxy:'My world',me:'Settings',rhythm:'Your rhythm'};
   function go(v){
     $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v); if(v==='me') renderPeople();
     document.body.classList.toggle('v-today',v==='today'); $('#ctitle').textContent=TITLES[v]||'';
     // One to-do list: on Yap it sits right under the yap box, on Today in its usual place.
     { const lb=$('details[data-sec="list"]'); if(lb){ if(v==='yap') $('#yaplist').appendChild(lb); else if(lb.parentNode.id==='yaplist') $('#listhome').after(lb); } }
-    const tabv=v==='rhythm'?'today':v;
+    const tabv=({rhythm:'body',me:'galaxy',yap:'today'})[v]||v;
     $$('.tab').forEach(x=>{ if(x.dataset.go===tabv) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
     window.scrollTo(0,0);
-    if(v==='inbox') syncMail(false);
+    if(v==='inbox') syncMail(false); if(v==='shop'||v==='body') renderToday();
   }
 
   /* ---------- Events ---------- */
@@ -3050,7 +3087,7 @@ body.locked{overflow:hidden}
       const ok=await zapPost({to,subject,body:m.reply,from_name:S.name||''});
       // The webhook can't tell us it arrived, so never say it did.
       if(ok){ m.sent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); save(); renderInbox(); toast('Sent to Zapier. Check your Gmail Sent folder to be sure.'); }
-      else toast('Couldn\u2019t reach Zapier. Check the webhook URL under You.');
+      else toast('Couldn\u2019t reach Zapier. Check the webhook URL in Settings.');
       return; }
     if(t.dataset.ns){ S.ns=S.ns===t.dataset.ns?null:t.dataset.ns; S.nsDate=iso(today); save(); renderToday(); return; }
     if(t.dataset.del!=null){ const i=+t.dataset.del, m=S.moves[i]; if(!m) return; S.moves.splice(i,1); gone.add(m.t); save(); renderToday();
@@ -3259,7 +3296,8 @@ body.locked{overflow:hidden}
     toast(`${fresh.length} sorted.`);
   };
 
-  document.addEventListener('submit',e=>{ if(e.target.id!=='addshop') return; e.preventDefault(); const v=$('#newshop').value.trim().slice(0,90); if(!v) return; S.list=S.list||[]; if(!S.list.some(y=>y.t.toLowerCase()===v.toLowerCase())) S.list.push({t:v,q:v,d:false}); save(); renderToday(); const n=$('#newshop'); if(n) n.focus(); });
+  document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||t.dataset.lcat==null) return; const x=(S.list||[])[+t.dataset.lcat]; if(!x) return; x.c=t.value; save(); renderToday(); toast('Moved to '+(SHOPCATS.find(c=>c[0]===t.value)||['',''])[1]+'.'); });
+  document.addEventListener('submit',e=>{ if(e.target.id!=='addshop') return; e.preventDefault(); const v=$('#newshop').value.trim().slice(0,90); if(!v) return; S.list=S.list||[]; const nc=($('#newcat')||{}).value; if(!S.list.some(y=>y.t.toLowerCase()===v.toLowerCase())) S.list.push({t:v,q:v,d:false,c:nc||shopCat(v)}); save(); renderToday(); const n=$('#newshop'); if(n) n.focus(); });
   $('#addmove').onsubmit=e=>{ e.preventDefault(); const v=$('#newmove').value.trim(); if(!v) return; const tab=window.__todoTab||'today'; const fd=withCall(v,intentFind(v)||(personFor(v)?[]:productFind(v))||[]); { const rule=parseRepeat(v); if(rule){ const vt=stripRepeat(v,rule); const r=addRepeat(vt,rule,withCall(vt,intentFind(vt)||(personFor(vt)?[]:productFind(vt))||[])); r.last=null; $('#newmove').value=''; rollRepeats(); save(); renderToday(); toast(`Repeats ${ruleLabel(r).replace(/^Every/,'every').replace(/^Weekdays/,'on weekdays')}. It shows up on its day.`); return; } } if(tab==='today') S.moves.push({t:v,d:false,f:fd}); else moveTask(v,tab); $('#newmove').value=''; save(); renderToday(); };
   // Your to-dos: tabs, ticking and moving her later to-dos; the receipt and the one timing question under the yap box.
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-tab],[data-totoday],[data-ldel],[data-askw],[data-askdate],[data-savewin]'); if(!t) return;
@@ -3283,7 +3321,7 @@ body.locked{overflow:hidden}
     }catch(err){ toast('That code didn’t read. Copy it again from Life Design.'); }
   };
   $('#close').oninput=e=>{ S.close=e.target.value; save(); };
-  $('#cyno').onclick=()=>{ S.cycleInviteOff=true; save(); renderAll(); toast('Okay. You can turn it on any time under You, Rhythm settings.'); };
+  $('#cyno').onclick=()=>{ S.cycleInviteOff=true; save(); renderAll(); toast('Okay. You can turn it on any time in Body, under Your rhythm.'); };
   // ---------- Her wins: a running list, kept on this phone, with a cheer each time ----------
   // Calm and specific: her own words said back, a nod to the follow-through, and a fact from her stack. No gushing.
   const NODS=['On the record.','Noted. That one took real effort.','On the record. You followed through.','That counts. Let it land for a second.','Saved. Future you will be glad you wrote this down.','Done is done. Well handled.','Written down, so it can’t be forgotten.','That’s real progress.'];
@@ -3535,7 +3573,7 @@ body.locked{overflow:hidden}
     const all=[
       ['name',()=>H(fromLD?`Welcome${ans.name?', '+esc(ans.name):''}. <em>Let’s set her up.</em>`:'First, <em>your name.</em>',fromLD?'Your Galaxy is already here. A few quick questions so Feralina can run your days, about two minutes.':'')+`<div class="field"><label for="kname">What should Feralina call you?</label><input id="kname" maxlength="40" autocomplete="given-name" value="${esc(ans.name)}"></div>${mode==='guest'?'':`<div class="field"><label for="kemail">Your email</label><input id="kemail" type="email" inputmode="email" autocomplete="email" maxlength="120" value="${esc(ans.email)}"></div>`}`],
       ['age',()=>H('Your <em>age group.</em>','So meals, workouts and shopping fit you.')+`<div class="chips">${['20s','30s','40s','50s','60s+','Rather not say'].map(x=>chip('age',x,x,!!ans.age&&ans.age===x)).join('')}</div>`],
-      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}${chip('cycle','baby','Just had a baby or breastfeeding',ans.cycle==='baby')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='baby'?`<p class="fine">Thank you for telling me. She\u2019ll plan by the week, keep your days light and never mention cycles. You can change this under You whenever you like.</p>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
+      ['rhythm',()=>H('Your <em>rhythm.</em>','Feralina can plan around your cycle, or simply around your week.')+`<div class="chips">${chip('cycle','yes','I track my cycle',ans.cycle==='yes')}${chip('cycle','no','I don’t track my cycles',ans.cycle==='no')}${chip('cycle','baby','Just had a baby or breastfeeding',ans.cycle==='baby')}</div>`+(ans.cycle==='yes'?`<div class="field" style="margin-top:12px"><label for="kend">When did your last period end?</label><input id="kend" type="date" value="${esc(ans.ended)}" max="${iso(today)}"></div>`:ans.cycle==='baby'?`<p class="fine">Thank you for telling me. She\u2019ll plan by the week, keep your days light and never mention cycles. You can change this in Settings whenever you like.</p>`:ans.cycle==='no'?`<p class="fine">No problem. Birth control, menopause, or simply not wanting to: she’ll use a gentle weekly rhythm instead and never mention cycles.</p>`:'')],
       ['diet',()=>H('How do you <em>like to eat?</em>','Pick any. Her meal ideas and shopping lists will follow it.')+`<div class="chips">${DIETS.map(x=>chip('diet',x,x,ans.diet.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kall">Any allergies or foods you avoid?</label><input id="kall" maxlength="160" placeholder="Shellfish, peanuts, cilantro..." value="${esc(ans.allergies)}"></div>`],
       ['fit',()=>H('Would you like <em>workout encouragement?</em>')+`<div class="chips">${chip('fitWant','yes','Yes, keep me moving',ans.fitWant==='yes')}${chip('fitWant','gentle','Gently, now and then',ans.fitWant==='gentle')}${chip('fitWant','no','Not right now',ans.fitWant==='no')}</div>`+(ans.fitWant&&ans.fitWant!=='no'?`<p class="lede" style="margin-top:14px">What are you focusing on?</p><div class="chips">${MOVES.map(([k,l])=>chip('fitGoals',k,l,ans.fitGoals.includes(k))).join('')}</div>`:'')],
       ['stress',()=>H('Where do you feel <em>most overwhelmed?</em>','Pick any. This is where she’ll lift first.')+`<div class="chips">${STRESS.map(x=>chip('stress',x,x,ans.stress.includes(x))).join('')}</div><div class="field" style="margin-top:12px"><label for="kstress">What stresses you most right now? (optional)</label><textarea id="kstress" rows="3" maxlength="400">${esc(ans.stressText)}</textarea></div>`],

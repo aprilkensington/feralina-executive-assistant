@@ -118,7 +118,7 @@ with sync_playwright() as p:
         if i == 2: st['shareHealth'] = False
         pg = open_ea(ctx, st)
         if where == 'yap':
-            view(pg, 'yap'); pg.fill('#yap', text); pg.click('#yapgo'); out = '#yapout'
+            view(pg, 'today'); pg.fill('#yapq', text); pg.click('#yapqgo'); out = ':is(#yapqtop,#yapqout)'
         else:
             pg.fill('#yapq', text); pg.click('#yapqgo'); out = ':is(#yapqtop,#yapqout)'
         pg.wait_for_selector(f'{out} .crisis', timeout=5000)
@@ -146,11 +146,11 @@ with sync_playwright() as p:
     # 2b. On-device fallback (server unreachable) still leads with the support card.
     pg = open_ea(ctx, MEMBER)
     pg.route('**/api/ai', lambda r: r.abort())
-    view(pg, 'yap'); pg.fill('#yap', "I can't go on like this. Also book the dentist."); pg.click('#yapgo')
-    pg.wait_for_selector('#yapout .crisis', timeout=5000)
-    check(pg.locator('#yapout .bucket').count() == 0 and '988' in pg.inner_text('#yapout'), 'on-device fallback: support card only')
-    pg.click('#yapout [data-showsort]'); pg.wait_for_timeout(200)
-    check(pg.locator('#yapout .bucket').count() > 0, 'on-device fallback: sort revealed on request')
+    view(pg, 'today'); pg.fill('#yapq', "I can't go on like this. Also book the dentist."); pg.click('#yapqgo')
+    pg.wait_for_selector(':is(#yapqtop,#yapqout) .crisis', timeout=5000)
+    check(pg.locator(':is(#yapqtop,#yapqout) .bucket').count() == 0 and '988' in pg.inner_text(':is(#yapqtop,#yapqout)'), 'on-device fallback: support card only')
+    pg.click(':is(#yapqtop,#yapqout) [data-showsort]'); pg.wait_for_timeout(200)
+    check(pg.locator(':is(#yapqtop,#yapqout) .rrow').count() > 0 and pg.locator(':is(#yapqtop,#yapqout) .crisis').count() == 1, 'on-device fallback: sort revealed on request, support card stays')
     pg.close()
 
     # 3. Consent before the first AI sort with health context; "Keep it out" removes those fields.
@@ -188,7 +188,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); fonts(pg)
     pg.wait_for_selector('.wsign .wlook', timeout=4000); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     found = []
-    for v in ['today', 'yap', 'inbox', 'galaxy', 'me', 'rhythm']:
+    for v in ['today', 'shop', 'inbox', 'body', 'galaxy', 'me', 'rhythm']:
         view(pg, v)
         m = CYCLE_WORDS.findall(main_text(pg))
         if m: found.append((v, m))
@@ -261,31 +261,31 @@ with sync_playwright() as p:
     # B1. Honest failure: fallback banner and Retry; offline; 401 ends the sign-in.
     pg = open_ea(ctx, M2)
     route_task(pg, 'sort', 500)
-    view(pg, 'yap'); pg.fill('#yap', 'pay the electric bill today and book pilates'); pg.click('#yapgo')
-    pg.wait_for_selector('#yapout .fallback', timeout=5000)
-    check(FALLBACK in pg.inner_text('#yapout .fallback') and pg.locator('#yapout [data-retry]').count() == 1, 'fallback: calm line at the top with Retry')
-    check(pg.evaluate("()=>document.querySelector('#yapout').firstElementChild.classList.contains('fallback')"), 'fallback: banner is first')
-    pg.locator('#yapout .fallback').screenshot(path=f'{SHOTS2}/fallback-banner.png')
+    view(pg, 'today'); pg.fill('#yapq', 'pay the electric bill today and book pilates'); pg.click('#yapqgo')
+    pg.wait_for_selector(':is(#yapqtop,#yapqout) .fallback', timeout=5000)
+    check(FALLBACK in pg.inner_text(':is(#yapqtop,#yapqout) .fallback') and pg.locator(':is(#yapqtop,#yapqout) [data-retry]').count() == 1, 'fallback: calm line at the top with Retry')
+    check(pg.evaluate("()=>document.querySelector('#yapqtop .todaysort').firstElementChild.classList.contains('fallback')"), 'fallback: banner is first')
+    pg.locator(':is(#yapqtop,#yapqout) .fallback').screenshot(path=f'{SHOTS2}/fallback-banner.png')
     pg.unroute('**/api/ai')
-    pg.click('#yapout [data-retry]'); pg.wait_for_timeout(1200)
-    check(pg.locator('#yapout .fallback').count() == 0 and 'Here it is, sorted.' in pg.inner_text('#yapout .note'), 'Retry brings the full sort')
+    pg.click(':is(#yapqtop,#yapqout) [data-retry]'); pg.wait_for_timeout(1200)
+    check(pg.locator(':is(#yapqtop,#yapqout) .fallback').count() == 0 and pg.locator(':is(#yapqtop,#yapqout) :is(.receipt,.sortsum,.qcard)').count() > 0, 'Retry brings the full sort')
     ctx.set_offline(True)
-    pg.fill('#yap', 'call the bank today'); pg.click('#yapgo'); pg.wait_for_timeout(600)
-    check(pg.locator('#yapout .fallback').count() == 1 and stored(pg)['yapOut'].get('reason') == 'offline', 'offline: quick sort with reason offline')
+    pg.fill('#yapq', 'call the bank today'); pg.click('#yapqgo'); pg.wait_for_timeout(600)
+    check(pg.locator(':is(#yapqtop,#yapqout) .fallback').count() == 1 and stored(pg)['yapOut'].get('reason') == 'offline', 'offline: quick sort with reason offline')
     ctx.set_offline(False)
     route_task(pg, 'sort', 401, '{"error":"not a member"}')
-    pg.fill('#yap', 'reply to Dana'); pg.click('#yapgo'); pg.wait_for_timeout(700)
+    pg.fill('#yapq', 'reply to Dana'); pg.click('#yapqgo'); pg.wait_for_timeout(700)
     st = stored(pg)
     check(ENDED in toast_text(pg), '401: she sees the sign-in has ended')
     check(st.get('memberOk') is False and not st.get('session') and pg.locator('#joinbar').is_visible(), '401: membership cleared on this phone')
     view(pg, 'me')
     check(ENDED in pg.inner_text('#memberCard .mnote') and pg.locator('#memberCard .mtile').is_visible(), '401: sign-in tile open with the fresh-link note')
-    check(pg.input_value('#yap') == 'reply to Dana', '401: her words are kept')
+    check(pg.input_value('#yapq') == 'reply to Dana', '401: her words are kept')
     pg.unroute('**/api/ai'); pg.close()
 
     # B1c. "Add it to my calendar" becomes an appointment with calendar links, never a Today to-do.
     pg = open_ea(ctx, M2)
-    view(pg, 'yap'); pg.fill('#yap', "add Ava's party on Sunday at 2pm to my calendar"); pg.click('#yapgo'); pg.wait_for_timeout(1500)
+    view(pg, 'today'); pg.fill('#yapq', "add Ava's party on Sunday at 2pm to my calendar"); pg.click('#yapqgo'); pg.wait_for_timeout(1500)
     st = stored(pg); o = st.get('yapOut') or {}
     check(not any('calendar' in x.get('t', '').lower() for k in ['today', 'tomorrow', 'week'] for x in o.get(k, [])), 'calendar: "add to calendar" is not left as a to-do')
     check(any('party' in a.get('t', '') and a.get('time') == '14:00' for a in st.get('appts', [])), 'calendar: the party is in her appointments at 2pm')
@@ -326,14 +326,14 @@ with sync_playwright() as p:
 
     # B1e. New-mum review (2026-12-11): a comma list that ends "I'm so tired" is still a list, and her words are never wiped.
     pg = open_ea(ctx, M2)
-    view(pg, 'yap'); pg.fill('#yap', "baby has 8 week jabs tuesday 10am, pick up formula, call mum back, laundry, pay nursery invoice, I'm so tired"); pg.click('#yapgo'); pg.wait_for_timeout(1500)
+    view(pg, 'today'); pg.fill('#yapq', "baby has 8 week jabs tuesday 10am, pick up formula, call mum back, laundry, pay nursery invoice, I'm so tired"); pg.click('#yapqgo'); pg.wait_for_timeout(1500)
     o = stored(pg).get('yapOut') or {}
     check(not o.get('feelOnly'), 'mum review: a task list with "so tired" in it is sorted, not swapped for a feelings card')
     check(not any(x.get('item') in ('call mum back', 'laundry', 'pay nursery invoice') for x in o.get('shopping', [])), 'mum review: "call mum back" never becomes something to buy')
     pg.close()
     pg = open_ea(ctx, {**M2, 'postpartum': True})
-    view(pg, 'yap'); pg.fill('#yap', "I'm so tired"); pg.click('#yapgo'); pg.wait_for_timeout(800)
-    t = pg.inner_text('#yapout') if pg.locator('#yapout').count() else pg.inner_text('body')
+    view(pg, 'today'); pg.fill('#yapq', "I'm so tired"); pg.click('#yapqgo'); pg.wait_for_timeout(800)
+    t = pg.inner_text(':is(#yapqtop,#yapqout)') if pg.locator(':is(#yapqtop,#yapqout)').count() else pg.inner_text('body')
     check('BetterHelp' not in t and 'houseplant' not in t.lower() and 'OB, midwife or doctor' in t, 'mom review: after a baby, the feelings card points to her OB, midwife or doctor, with no joke or paid link')
     pg.close()
 
@@ -394,14 +394,14 @@ with sync_playwright() as p:
     # B1h. Today's sections are drawers: list and Coming up open, check-ins folded, and they stay as she leaves them.
     pg = open_ea(ctx, {**M2, 'secOpen': {}})
     o_ = pg.evaluate("Object.fromEntries([...document.querySelectorAll('details.secbox')].map(d=>[d.dataset.sec,d.open]))")
-    check(o_.get('list') and o_.get('coming') and not o_.get('more') and not o_.get('checkin') and not o_.get('wins'), 'drawers: to-dos and Coming up show; the rest start folded under More for you')
+    check(o_.get('list') and o_.get('coming') and 'more' not in o_ and pg.evaluate("!!document.querySelector('[data-view=body] details[data-sec=checkin][open]') && !!document.querySelector('[data-view=galaxy] details[data-sec=wins][open]')"), 'drawers: to-dos and Coming up show on Today; check-in lives open in Body and wins in My world')
     pg.click('[data-sec="list"] summary', force=True); pg.wait_for_timeout(150)
     check(pg.evaluate("document.querySelector('[data-sec=list]').open"), 'drawers: Today\'s list can never be folded away')
     pk = pg.inner_text('#peek-mail').lower()
     check('tap to' in pk or 'connect your email' in pk, 'drawers: each folded tile shows one item and says a tap opens the rest')
     check('coming up' in pg.inner_text('[data-sec="coming"] summary').lower() and pg.locator('#meta-coming').text_content() != '', 'drawers: Appointments is now Coming up, and each drawer shows a one-line summary')
-    pg.click('[data-sec="more"] summary'); pg.wait_for_timeout(150); pg.click('[data-sec="wins"] summary'); pg.wait_for_timeout(200); pg.reload(); pg.wait_for_timeout(700)
-    check(pg.evaluate("document.querySelector('details[data-sec=wins]').open") is True, 'drawers: a drawer she opens stays open next time')
+    was = pg.evaluate("document.querySelector('details[data-sec=mail]').open"); pg.click('[data-sec="mail"] summary'); pg.wait_for_timeout(200); pg.reload(); pg.wait_for_timeout(700)
+    check(pg.evaluate("document.querySelector('details[data-sec=mail]').open") is (not was), 'drawers: a drawer she opens or folds stays that way next time')
     pg.close()
 
     # B2. localSort on a messy dump (server unreachable).
@@ -412,7 +412,7 @@ with sync_playwright() as p:
     gx = {'northStar': 'A soft life', 'source': 'life-design', 'updated': '2026-12-01', 'items': [{'t': 'Saying yes to every collab', 's': 'goes', 'a': 'work'}, {'t': 'Answering email at night', 's': 'goes', 'a': 'work'}]}
     pg = open_ea(ctx, M2, gx)
     pg.route('**/api/ai', lambda r: r.abort())
-    view(pg, 'yap'); pg.fill('#yap', DUMP + ' Answering email at night again.'); pg.click('#yapgo'); pg.wait_for_timeout(900)
+    view(pg, 'today'); pg.fill('#yapq', DUMP + ' Answering email at night again.'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
     o = stored(pg)['yapOut']
     items = [(k, x['t'], x.get('why', '')) for k in ['today', 'tomorrow', 'week', 'month', 'waiting', 'ideas', 'worries', 'letgo'] for x in o.get(k, [])]
     texts = [t for _, t, _ in items]
@@ -511,16 +511,16 @@ with sync_playwright() as p:
 
     # B7. Non-member: write, one free quick sort a day, short onboarding.
     pg = open_ea(ctx, {'galaxyAsked': True})
-    view(pg, 'yap')
+    view(pg, 'today')
     check('Writing here is always free' in pg.inner_text('#yapmode') and 'on us' in pg.inner_text('#yapmode'), 'non-member: writing is free, said plainly')
-    pg.fill('#yap', 'pay the electric bill today, book pilates')
-    check(pg.locator('.sheet').count() == 0 and pg.input_value('#yap').startswith('pay the'), 'non-member can write in the Yap')
+    pg.fill('#yapq', 'pay the electric bill today, book pilates')
+    check(pg.locator('.sheet').count() == 0 and pg.input_value('#yapq').startswith('pay the'), 'non-member can write in the Yap')
     bodies = capture(pg, 'sort')
-    pg.click('#yapgo'); pg.wait_for_selector('#yapout .guestjoin', timeout=6000)
-    check(bodies and bodies[-1].get('guest') is True and pg.locator('#yapout .bucket').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor\'s free sort is Feralina\'s full sort, with no pop-up (owner, 2026-12-11)')
-    pg.locator('#yapout .guestjoin').screenshot(path=f'{SHOTS2}/free-sort-label.png')
-    pg.click('#yapout [data-joinnow]'); check(pg.locator('.sheet #joinBtn').count() == 1, 'free sort offers to join'); pg.click('#sheetX')
-    pg.fill('#yap', 'call mum'); pg.click('#yapgo'); pg.wait_for_timeout(300)
+    pg.click('#yapqgo'); pg.wait_for_selector(':is(#yapqtop,#yapqout) .guestjoin', timeout=6000)
+    check(bodies and bodies[-1].get('guest') is True and pg.locator(':is(#yapqtop,#yapqout) .rrow').count() > 0 and pg.locator('.sheet').count() == 0, 'a visitor\'s free sort is Feralina\'s full sort, with no pop-up (owner, 2026-12-11)')
+    pg.locator(':is(#yapqtop,#yapqout) .guestjoin').screenshot(path=f'{SHOTS2}/free-sort-label.png')
+    pg.click(':is(#yapqtop,#yapqout) [data-joinnow]'); check(pg.locator('.sheet #joinBtn').count() == 1, 'free sort offers to join'); pg.click('#sheetX')
+    pg.fill('#yapq', 'call mum'); pg.click('#yapqgo'); pg.wait_for_timeout(300)
     check(pg.locator('.sheet #joinBtn').count() == 1, 'the second sort that day opens the invitation')
     pg.close()
     pg = ctx.new_page(); pg.errors = []; pg.on('pageerror', lambda e: pg.errors.append(str(e)))
@@ -563,14 +563,14 @@ with sync_playwright() as p:
     report = {}
     for w in [360, 430]:
         pg.set_viewport_size({'width': w, 'height': 900})
-        for v in ['today', 'yap', 'inbox', 'galaxy', 'me', 'rhythm']:
+        for v in ['today', 'shop', 'inbox', 'body', 'galaxy', 'me', 'rhythm']:
             view(pg, v); report[f'ea-{v}-{w}'] = pg.evaluate(A11Y)
     check(pg.evaluate("(()=>{document.querySelector(`[data-go='today']`).click(); const t=document.querySelector('#yapq'); t.focus(); return getComputedStyle(t.closest('.bubble')).outlineStyle;})()") == 'solid', 'Yap field shows a visible focus ring')
     groups = pg.evaluate("()=>['today','tomorrow','week','month','waiting','ideas','worries','letgo'].map(k=>{const d=document.createElement('div'); d.className='bucket bk-'+k; document.body.appendChild(d); const c=getComputedStyle(d).backgroundColor; d.remove(); return c;})")
     want = ['rgb(255, 252, 246)', 'rgb(238, 230, 218)', 'rgb(231, 237, 244)', 'rgb(239, 227, 210)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)']  # Coastal Heritage app palette approved 2026-12-11
     check(groups == want, f'sort-group colours ({groups})')
     pg.close()
-    pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'yap'); report['ea-yap-guest'] = pg.evaluate(A11Y)
+    pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'today'); report['ea-today-guest'] = pg.evaluate(A11Y)
     pg.click('#joingo'); pg.wait_for_timeout(200); report['ea-offer-sheet'] = pg.evaluate(A11Y); pg.close()
     pg = open_ea(ctx, dict(MEMBER, noCycle=False, start='2026-12-01', allergies='nuts'))
     pg.fill('#yapq', 'book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('.sheet #shareyes', timeout=4000)
@@ -593,7 +593,7 @@ with sync_playwright() as p:
     # B9. Compact header, one Today list, undo, preferences, Galaxy sheet.
     pg = open_ea(ctx, dict(M2, moves=[{'t': 'Existing one', 'd': False}, {'t': 'Existing two', 'd': False}]))
     check(pg.locator('#fullhead').is_visible() and not pg.locator('#cbar').is_visible(), 'Today: full hare header')
-    for v in ['yap', 'inbox', 'galaxy', 'me']:
+    for v in ['shop', 'inbox', 'body', 'galaxy', 'me']:
         view(pg, v); hb = pg.locator('#cbar').bounding_box()
         check(pg.locator('#cbar').is_visible() and not pg.locator('#fullhead').is_visible() and 54 <= hb['height'] <= 60 and pg.inner_text('#ctitle'), f'{v}: compact header bar ({hb["height"]:.0f}px)')
     check(pg.locator('.gdivider').count() == 1, 'one gold diamond rule above the greeting (approved 2026-12-09)')
@@ -601,7 +601,7 @@ with sync_playwright() as p:
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_selector(':is(#yapqtop,#yapqout) .sortsum', timeout=5000)
     check('Pay the electric bill' in pg.inner_text('#moves'), 'after a sort, today items join Your moves today')
     check(pg.locator(':is(#yapqtop,#yapqout) .receipt .rrow').count() > 1, 'Today shows the receipt: each task and where it went')
-    check(pg.locator(':is(#yapqtop,#yapqout) .receipt').count() == 1 and pg.locator('#yapout [data-go="today"]').count() == 1, 'the sort shows on Today under the icons as a receipt, and Yap points to it')
+    check(pg.locator(':is(#yapqtop,#yapqout) .receipt').count() == 1, 'the sort shows on Today under the icons as a receipt')
     check(pg.locator('[data-add^="today:"]').count() == 0, 'no Add to today inside the Today group')
     pg.fill('#yapq', 'pay the electric bill'); pg.click('#yapqgo'); pg.wait_for_timeout(900)
     check([m['t'] for m in stored(pg)['moves']].count('Pay the electric bill') == 1, 'a second sort does not add it twice')
@@ -621,9 +621,6 @@ with sync_playwright() as p:
     pg.click('#toast button'); check(len(stored(pg)['moves']) == n0, 'Undo restores the move')
     pg.click(':is(#yapqtop,#yapqout) [data-clearsort]'); check(stored(pg)['yapOut'] is None, 'Clear sort clears'); pg.click('#toast button')
     check(stored(pg)['yapOut'] is not None and pg.locator(':is(#yapqtop,#yapqout) .sortsum').count() == 1, 'Undo restores the sort')
-    view(pg, 'yap'); pg.fill('#yap', 'half a thought'); pg.click('#yapclear')
-    check(pg.input_value('#yap') == '', 'Clear yap clears'); pg.click('#toast button')
-    check(pg.input_value('#yap') == 'half a thought', 'Undo restores the yap')
     pg.close()
     gx2 = {'northStar': 'A soft life', 'source': 'life-design', 'updated': '2026-12-01', 'items': [{'t': 'Painting in Lisbon with Ana', 's': 'stays', 'a': 'joy'}]}
     pg = open_ea(ctx, dict(M2, ga='joy'), gx2); view(pg, 'galaxy')
@@ -657,15 +654,15 @@ with sync_playwright() as p:
     check(_dt.date.today().strftime('%A').upper() in pg.inner_text('#gdate').upper() or (_dt.date.today()+_dt.timedelta(days=1)).strftime('%A').upper() in pg.inner_text('#gdate').upper(), 'greeting carries the weekday and date')
     hb = pg.locator('#fullhead').bounding_box(); hx = pg.locator('#fullhead .hare').bounding_box()
     check(hb['height'] <= 110 and abs((hx['x'] + hx['width'] / 2) - (hb['x'] + hb['width'] / 2)) < 3, f'hare centred, header {hb["height"]:.0f}px')
-    view(pg, 'yap')
-    check(pg.locator('#yaplist details[data-sec="list"]').count() == 1 and pg.locator('#newmove').is_visible(), 'Yap: her to-do list under the yap box')
+    view(pg, 'today')
+    check(pg.locator('section[data-view=today] details[data-sec="list"]').count() == 1 and pg.locator('#newmove').is_visible(), 'Today: her to-do list sits under the yap box')
     view(pg, 'today')
     check(pg.locator('#yaplist details').count() == 0 and pg.locator('[data-view="today"] details[data-sec="list"]').is_visible(), 'Today: the list is back in place')
     check(pg.get_attribute('#yapq', 'placeholder') == 'Drop in any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
     view(pg, 'me'); t = pg.inner_text('#memberCard')
     check('Say it once.' in t and 'Yap it all out, once.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
-    pg = open_ea(ctx, MEMBER); t = main_text(pg)
+    pg = open_ea(ctx, MEMBER); view(pg, 'body'); t = main_text(pg)
     check('MOVE YOUR BODY' in t.upper() and 'MOVE TODAY' not in t.upper(), 'Move your body')
     view(pg, 'galaxy'); check('Upload your Life Design PDF' in main_text(pg) and 'Life Designer' not in main_text(pg), 'Life Design naming')
     pg.close()
@@ -722,7 +719,7 @@ with sync_playwright() as p:
                               mails=[{'from': 'Jen Alvarez', 'email': 'jen@x.com', 'subject': 'Shoot date?', 'why': 'She is holding the photographer.', 'verdict': 'today', 'reply': 'Hi Jen, Thursday works. Thank you for holding it.'}]),
                      {'northStar': 'A soft, free life I pay for myself.', 'source': 'life-design', 'updated': '2026-12-01', 'items': [{'t': 'Time with my daughter', 's': 'stays', 'a': 'family'}, {'t': 'A garden with roses', 's': 'waits', 'a': 'family'}]})
         pg.fill('#yapq', 'pay the electric bill and book pilates'); pg.click('#yapqgo'); pg.wait_for_selector(':is(#yapqtop,#yapqout) .sortsum', timeout=5000)
-        for v in ['today', 'yap', 'inbox', 'galaxy', 'me', 'rhythm']:
+        for v in ['today', 'shop', 'inbox', 'body', 'galaxy', 'me', 'rhythm']:
             view(pg, v); pg.screenshot(path=f'{SHOTS2}/ea-{v}-{w}.png', full_page=True)
         pg.close(); c2.close()
     b.close()
