@@ -59,6 +59,14 @@ button{cursor:pointer}
 .shopmv{display:block;margin-top:6px;font:inherit;font-size:13px;color:#485131;background:#FFFCF6;border:1px solid #B9BFAE;border-radius:10px;padding:4px 8px;max-width:100%}
 .shopadd .shopmv{display:inline-block;margin:0;flex:0 0 auto;padding:10px 8px;font-size:14px}
 [data-view="body"] details.fixed>summary .chev,[data-view="galaxy"] details.fixed>summary .chev{display:none}
+.lrows{display:flex;flex-direction:column;margin:4px -4px 0}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 8px;min-height:56px;border-top:1px solid rgba(86,22,17,.10);color:var(--ink);text-decoration:none}
+.lrow:first-child{border-top:0}
+.lrow .li{flex:none;width:36px;height:36px;padding:7px;border-radius:50%;background:#EEF0E6;color:#485131;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+.lrow .lt{flex:1;min-width:0;font-size:15.5px;line-height:1.3}
+.lrow .lt small{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.lrow .lo{flex:none;width:18px;height:18px;fill:none;stroke:#485131;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lrow:active{background:rgba(72,81,49,.06)}
 .affnote{position:sticky;bottom:calc(64px + var(--safe-b,0px));z-index:5;margin:14px -4px 0;padding:8px 12px;background:color-mix(in srgb,var(--page,#F4F1E8) 94%,transparent);font-size:12px;line-height:1.35;color:#4A4339;border-top:1px solid rgba(72,81,49,.25);text-align:center}
 .shopempty{margin:8px 2px 4px;color:#485131;font-size:15px;line-height:1.4}
 .shopadd{margin-top:10px}.shopadd .btn{background:#485131;background-image:none;color:#FBF6EC}
@@ -2285,6 +2293,14 @@ body.locked{overflow:hidden}
     pk('checkin','',S.ns?'Tap to see what helps':'Tap to tell me how you feel');
     pk('rhythm','','Tap to see today\u2019s energy'); pk('north','','Tap to see your north star');
     pk('wins',(S.wins||[])[0]?S.wins[0].t:'',wn>1?`Tap to see all ${wn}`:wn?'Tap to see it':'Tap to see your wins'); }
+  // A link row for Body: an icon for what it is, where it opens, and an outbound arrow
+  const LICON={play:'<path d="M9 7.5v9l7.5-4.5z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9.2"/>',
+    sun:'<circle cx="12" cy="13" r="3.4"/><path d="M12 5.5v2M5.6 13H3.6M20.4 13h-2M7 8l1.3 1.3M17 8l-1.3 1.3M4 18h16"/>',
+    bowl:'<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 4.5c0 1.5 1.5 1.5 1.5 3M13.5 4.5c0 1.5 1.5 1.5 1.5 3"/>',
+    plate:'<circle cx="12" cy="12" r="5.2"/><path d="M3.5 4v6.5M2.4 4v3.6a1.1 1.1 0 0 0 2.2 0V4M20.5 4c-1.6.8-2 3-2 6.2h2V20"/>',
+    moon:'<path d="M17.5 14.6A7 7 0 0 1 9.4 6.5a7 7 0 1 0 8.1 8.1z"/>',
+    book:'<path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h10.5M9 8.5h5"/>'};
+  const linkRow=(href,label,icon,where)=>`<a class="lrow" href="${esc(href)}" target="_blank" rel="noopener"><svg class="li" viewBox="0 0 24 24" aria-hidden="true">${LICON[icon]||LICON.book}</svg><span class="lt">${esc(label)}<small>${esc(where)}</small></span><svg class="lo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5"/></svg><span class="sr"> (opens ${esc(where)})</span></a>`;
   function renderToday(){ if(rollRepeats()) save(); renderSetupCard(); applySecs();
     { const me=$('#mailex'), ne=$('#northex'); if(me) me.hidden=!S.mailSample; if(ne) ne.hidden=G.source!=='sample'; }
     const R=rhythm(), P=PH[R.key], h=new Date().getHours();
@@ -2331,12 +2347,12 @@ body.locked{overflow:hidden}
       const goals=(fit.goals&&fit.goals.length?fit.goals:['walking']), g=goals[today.getDate()%goals.length];
       const vids=MOVE_VIDEOS[g]||MOVE_VIDEOS.walking, low=S.ns==='heavy'||S.ns==='frayed'; // from her own check-in only
       const pick=low?vids.gentle:vids.full; const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
-      mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="chips">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>`<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${esc(q)}</a>`).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
+      mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="lrows">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>linkRow('https://www.youtube.com/results?search_query='+encodeURIComponent(q),q.charAt(0).toUpperCase()+q.slice(1),'play','Workout videos on YouTube')).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
     } else mc.innerHTML='';
     { const el=$('#mealcard'); if(el){ const d=(S.diet||[]).filter(x=>x!=='No restrictions'), words=d.slice(0,2).join(' ').toLowerCase(), low=S.ns==='heavy'||S.ns==='frayed';
       const q=m=>`${words?words+' ':''}${low?'easy ':''}${m}`;
-      const meals=[['Breakfast','breakfast'],['Lunch','lunch'],['Dinner','dinner'],['A week of dinners','weekly dinner meal plan']];
-      el.innerHTML=`<h2 class="sec">Menus and recipes</h2><div class="card"><p style="margin:0 0 8px">${d.length?esc('Matched to how you eat: '+d.join(', ').toLowerCase()+'.'):'Tell Feralina how you like to eat in Settings, and these match it.'}</p><div class="chips">${meals.map(([l,m])=>`<a class="chip" href="${esc(LINK.recipe[0](q(m)))}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`; } }
+      const meals=[['Breakfast','breakfast','sun'],['Lunch','lunch','bowl'],['Dinner','dinner','plate'],['A week of dinners','weekly dinner meal plan','book']];
+      el.innerHTML=`<h2 class="sec">Menus and recipes</h2><div class="card"><p style="margin:0 0 8px">${d.length?esc('Matched to how you eat: '+d.join(', ').toLowerCase()+'.'):'Tell Feralina how you like to eat in Settings, and these match it.'}</p><div class="lrows">${meals.map(([l,m,ic])=>linkRow(LINK.recipe[0](q(m)),/week/.test(l)?l:l+' recipes',ic,'Recipes on the web')).join('')}</div></div>`; } }
     $('#close').value=S.close; renderWins(); secMeta();
   }
 
