@@ -89,4 +89,9 @@ ok(r.json.removed >= 1, 'when membership ends, her reminders and phones are dele
 process.env.MEMBER_CODES = 'CODEA,CODEB'; await call({ task: 'subscribe', sub: { ...SUB, endpoint: SUB.endpoint + 'y' } }, A);
 let lim = 0; for (let i = 0; i < 6; i++) { const t = await call({ task: 'test' }, A); if (t.status === 429) lim++; }
 ok(lim >= 1, 'test notifications are limited, so nobody can spam a phone');
+
+// the real web-push library must load the way api/remind.js loads it (v4 has no default export)
+{ const m = await import('web-push'); const w = typeof m.setVapidDetails === 'function' ? m : m.default; let good = false;
+  try { const k = w.generateVAPIDKeys(); w.setVapidDetails('mailto:test@example.com', k.publicKey, k.privateKey); good = true; } catch {}
+  ok(good, 'the real push library loads and accepts keys'); }
 console.log(`\n${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);
