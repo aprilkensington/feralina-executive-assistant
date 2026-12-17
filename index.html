@@ -919,61 +919,102 @@ html.landing-mode .app{display:none}
 .front .pc ol li{counter-increment:s;position:relative;padding:9px 0 9px 50px}.front .pc ol li b{display:block;font-family:var(--serif);font-weight:600;font-size:23px;color:var(--ox);line-height:1.1}
 .front .pc ol li::before{content:counter(s);position:absolute;left:0;top:9px;width:34px;height:34px;border-radius:50%;border:1px solid var(--gd);color:var(--ox);display:flex;align-items:center;justify-content:center;font:600 20px/1 var(--serif)}
 .front .pc .btn.solid{margin-top:16px;background:var(--ox);border-color:var(--ox);color:#fff}
-.front .coming{display:inline-block;margin-top:12px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--gd);color:var(--ox);border-radius:99px;padding:6px 12px}
+.front .coming{display:inline-block;margin-top:12px;font:600 10.5px/1.2 var(--sans);letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;border:1px solid var(--gd);color:var(--ox);border-radius:99px;padding:6px 12px}
 .front .quote{font-family:var(--serif);font-style:italic;font-weight:500;font-size:21px;line-height:1.32;color:var(--ink)}
 .front .who{margin-top:12px;font:600 11.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ox)}
 .front .who small{font-weight:500;letter-spacing:.12em;color:#7a6f66}
 .front .pc a{color:var(--ox);text-underline-offset:2px}
 .front .fqnote{margin:2px 0 0;text-align:center;font:italic 500 16px/1.3 var(--serif);color:var(--ff,#E9E1CD)}
 .front .ffoot{margin:34px 0 0;padding:0 8px 52px;text-align:center;font-size:13px;color:var(--ff,#E9E1CD);line-height:1.7}.front .ffoot a{color:inherit}
+/* cover, plum cards and embossed icons (owner, 2026-12-17) */
+.front{--plum:#5A2742;--plum-gold:#D8B97A}
+.front .fcover{min-height:calc(100dvh - 30px - var(--safe-t));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 0 28px}
+.front .fcover .vcover{width:min(60vw,250px)}
+.front .fhello{font-family:var(--serif);font-style:italic;font-weight:600;font-size:29px;line-height:1.16;margin:22px 0 10px;color:#F4EDE0;max-width:15em;text-wrap:balance}
+.front .fcover .btn.solid{background:var(--cream);border-color:var(--cream);color:var(--ox);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.front .fcover h1{font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:.04em;line-height:1.2;margin:0 0 22px;color:#D9D2BC}
+.front .fscroll{margin:20px 0 0;font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#D9D2BC;display:flex;flex-direction:column;align-items:center;gap:8px}
+.front .fscroll span{width:9px;height:9px;border-right:1.5px solid #D9D2BC;border-bottom:1.5px solid #D9D2BC;transform:rotate(45deg)}
+@media (prefers-reduced-motion:no-preference){.front .fscroll span{animation:fnudge 1.8s ease-in-out infinite}@keyframes fnudge{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(5px) rotate(45deg)}}}
+.front .pc .fkick{font-family:var(--serif);font-style:italic;font-weight:500;font-size:25px;line-height:1.25;margin:0 0 14px;color:#F4EDE0}
+.front .pc .flede{color:#E7DCE2;font-size:15.5px}
+.front .pc .ftag{font-family:var(--serif);font-style:italic;font-weight:600;font-size:27px;margin:14px 0 4px;color:var(--plum-gold)}
+.front .pc .fcta{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 4px}
+.front .pc.plum{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") ,var(--plum);color:#F4EDE0}
+.front .pc.plum::before{border-color:rgba(216,185,122,.75)}
+.front .pc.plum h2,.front .pc.plum h3{color:#F4EDE0;text-shadow:none}
+.front .pc.plum p,.front .pc.plum li{color:#EADFE6}
+.front .pc.plum ul li::before{background:var(--plum-gold)}
+.front .pc.plum .em,.front .pc.plum .ftag{color:var(--plum-gold)}
+.front .pc.plum .quote{color:#F4EDE0}.front .pc.plum .who{color:var(--plum-gold)}.front .pc.plum .who small{color:#CDB9C6}
+.front .pc.plum .pair{border-top-color:rgba(216,185,122,.4)}.front .pc.plum .pair span{color:#CDB9C6}.front .pc.plum .pair span:last-child{color:#F4EDE0}.front .pc.plum .pair i{color:var(--plum-gold)}
+.front .pc.plum .btn.solid{background:var(--cream);border-color:var(--cream);color:var(--plum);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.front .pc.plum .link{color:#EFE6CF}.front .pc.plum .fine{color:#CDB9C6;font-size:13px}
+.front .pc.feat{display:flex;gap:16px;align-items:flex-start;padding:22px 24px 20px 20px}
+.front .pc.feat .ft{flex:1;min-width:0}
+.front .ico{flex:none;width:66px;height:66px}.front .ico svg{width:100%;height:100%;overflow:visible}
+.front .ico .ring{fill:#F1E7D2;stroke:rgba(176,141,87,.7);stroke-width:1.2}
+.front .ico g{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.2}
+.front .ico .hi{stroke:rgba(255,255,255,.95);transform:translate(-.9px,-1px)}
+.front .ico .sh{stroke:rgba(86,22,17,.42);transform:translate(1px,1.3px)}
+.front .ico .fg{stroke:#D7BE8A}
 @media (prefers-reduced-motion:reduce){.front .sw{position:static}}
 @media (prefers-reduced-motion:no-preference){.sheet-bg.landbg.slide .sheet.landing{animation:vrise .8s cubic-bezier(.22,.8,.26,1) both}}
 @keyframes vrise{from{transform:translateY(100%)}to{transform:none}}
 </style>
 </head>
 <body class="v-today">
-<div class="front" id="front" data-look="deep">
+<div class="front" id="front" data-look="lift">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<filter id="fib"><feGaussianBlur stdDeviation=".55"/></filter>
+<filter id="fvemb"><feDropShadow dx="1" dy="1.4" stdDeviation=".6" flood-color="#000" flood-opacity=".55"/></filter>
+<g id="i-day"><rect x="6" y="9" width="36" height="31" rx="4"/><path d="M6 18h36M15 5v8M33 5v8M16 28l5 5 11-11"/></g>
+<g id="i-shop"><path d="M9 17h30l-2.6 24H11.6Z"/><path d="M17 17v-3a7 7 0 0 1 14 0v3"/></g>
+<g id="i-people"><circle cx="18" cy="16" r="6"/><path d="M6 39c0-7 5-11 12-11s12 4 12 11"/><circle cx="34" cy="19" r="5"/><path d="M33 29c7 0 10 4 10 10"/></g>
+<g id="i-menu"><path d="M13 7v11a4 4 0 0 0 8 0V7M17 7v34"/><path d="M36 7c-9 2-12 10-8 18 8 0 12-8 8-18ZM32 41c0-8 1-12 4-18"/></g>
+<g id="i-rhythm"><path d="M30 7a17 17 0 1 0 11 28A14 14 0 0 1 30 7Z"/><circle cx="38" cy="14" r="1.6"/><circle cx="42" cy="24" r="1.2"/></g>
+<g id="i-life"><path d="M24 5l4.6 14.4L43 24l-14.4 4.6L24 43l-4.6-14.4L5 24l14.4-4.6Z"/></g>
+<g id="i-inbox"><rect x="5" y="11" width="38" height="27" rx="3.5"/><path d="M5 14l19 15 19-15"/></g>
+</defs></svg>
   <div class="fw">
-    <div class="femblem" role="img" aria-label="FERALINA"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="femb"><feDropShadow dx="1" dy="1.4" stdDeviation=".6" flood-color="#000" flood-opacity=".55"/></filter></defs></svg><div class="vhare" aria-hidden="true"><i class="sh"></i><i class="hi"></i><i class="fi"></i></div><svg class="vword" viewBox="0 0 240 30" aria-hidden="true"><text x="120" y="22" text-anchor="middle" fill="rgba(255,255,235,.42)" transform="translate(-.6 -.8)">FERALINA</text><text x="120" y="22" text-anchor="middle" fill="var(--vtone)" filter="url(#femb)">FERALINA</text></svg></div>
-    <p class="fkick">You notice everything. You remember all of it. And it feels like the whole thing falls apart the moment you stop.</p>
-    <h1>FERALINA, your AI assistant.</h1>
-    <p class="flede">Your AI personal assistant for everyday life. She sorts your days, your lists, your people and your home, and makes room for your work too.</p>
-    <p class="ftag" id="ftag">Fewer apps. More living.</p>
-    <div class="fcta">
-      <button class="btn solid" id="frontgo" type="button">Start 14 days free</button>
-      <button class="link" id="frontin" type="button">I’m already a client</button>
-      <p class="fine">No card needed.</p>
-    </div>
-    <div class="stack">
-      <div class="sw" style="--i:0"><section class="pc"><h2>Does this sound like you?</h2><ul><li>You are the one who remembers: the birthdays, the dentist, the gift, the groceries.</li><li>You have a list in one app, a reminder in another and a note you can no longer find.</li><li>You say “I’ll remember,” and then lie awake remembering.</li><li>Everyone counts on you, and nobody sees how much you carry.</li></ul><p class="em">She was built for you.</p></section></div>
-      <div class="sw" style="--i:1"><section class="pc"><h2>From this, to this</h2><div class="pair"><span>Nine apps</span><i>→</i><span>One assistant</span></div><div class="pair"><span>Holding it all in your head</span><i>→</i><span>Saying it once</span></div><div class="pair"><span>Lying awake, sorting</span><i>→</i><span>Waking up handled</span></div><div class="pair"><span>Another list to manage</span><i>→</i><span>A day already arranged</span></div></section></div>
+    <header class="fcover" id="fcover">
+      <div class="vcover" role="img" aria-label="FERALINA"><svg class="vcart" viewBox="0 0 300 370" aria-hidden="true"><g fill="none" stroke-linecap="round"><g stroke="rgba(255,255,235,.4)" stroke-width="2.2" transform="translate(-.8 -1)"><use href="#fvc"/></g><g stroke="var(--vtone)" stroke-width="2.2" filter="url(#fvemb)"><g id="fvc"><path d="M150 14C236 14 286 92 286 185C286 278 236 356 150 356C64 356 14 278 14 185C14 92 64 14 150 14Z"/><path d="M150 28C226 28 272 100 272 185C272 270 226 342 150 342C74 342 28 270 28 185C28 100 74 28 150 28Z" stroke-width="1.2"/><circle cx="150" cy="14" r="6"/><circle cx="150" cy="356" r="6"/><circle cx="14" cy="185" r="6"/><circle cx="286" cy="185" r="6"/><path d="M132 14q9-12 18 0q9-12 18 0"/><path d="M132 356q9 12 18 0q9 12 18 0"/></g></g></g></svg><div class="vhare" aria-hidden="true"><i class="sh"></i><i class="hi"></i><i class="fi"></i></div><svg class="vword" viewBox="0 0 240 30" aria-hidden="true"><text x="120" y="22" text-anchor="middle" fill="rgba(255,255,235,.42)" transform="translate(-.6 -.8)">FERALINA</text><text x="120" y="22" text-anchor="middle" fill="var(--vtone)" filter="url(#fvemb)">FERALINA</text></svg></div>
+      <p class="fhello">Hello. You can put the list down now. I’ve got it.</p>
+      <h1>FERALINA, Your AI Assistant.</h1>
+      <button class="btn solid" id="fcome" type="button">Come in</button>
+      <p class="fscroll" aria-hidden="true">or simply scroll<span></span></p>
+    </header>
+    <div class="stack" id="fstart">
+      <div class="sw" style="--i:0"><section class="pc plum"><p class="fkick">You notice everything. You remember all of it. And it feels like the whole thing falls apart the moment you stop.</p><p class="flede">FERALINA is your AI personal assistant for everyday life. She sorts your days, your lists, your people and your home, and makes room for your work too.</p><p class="ftag" id="ftag">Fewer apps. More living.</p><div class="fcta"><button class="btn solid" id="frontgo" type="button">Start 14 days free</button><button class="link" id="frontin" type="button">I’m already a client</button><p class="fine">No card needed.</p></div></section></div>
+      <div class="sw" style="--i:1"><section class="pc"><h2>Does this sound like you?</h2><ul><li>You are the one who remembers: the birthdays, the dentist, the gift, the groceries.</li><li>You have a list in one app, a reminder in another and a note you can no longer find.</li><li>You say “I’ll remember,” and then lie awake remembering.</li><li>Everyone counts on you, and nobody sees how much you carry.</li></ul><p class="em">She was built for you.</p></section></div>
+      <div class="sw" style="--i:2"><section class="pc plum"><h2>From this, to this</h2><div class="pair"><span>Nine apps</span><i>→</i><span>One assistant</span></div><div class="pair"><span>Holding it all in your head</span><i>→</i><span>Saying it once</span></div><div class="pair"><span>Lying awake, sorting</span><i>→</i><span>Waking up handled</span></div><div class="pair"><span>Another list to manage</span><i>→</i><span>A day already arranged</span></div></section></div>
     </div>
     <h2 class="ftab">What she takes off your plate</h2>
     <div class="stack">
-      <div class="sw" style="--i:0"><section class="pc"><h3>Your day, sorted</h3><p>Say what is on your mind, in any order. She sorts it into today, this week and later, and puts your appointments and reminders where they belong.</p></section></div>
-      <div class="sw" style="--i:1"><section class="pc"><h3>Shopping and gifts</h3><p>Need, want, groceries, gifts and big purchases, each in its place, with links to find them.</p></section></div>
-      <div class="sw" style="--i:2"><section class="pc"><h3>People and dates</h3><p>Birthdays, addresses and phone numbers for the people you love, remembered once and kept.</p></section></div>
-      <div class="sw" style="--i:3"><section class="pc"><h3>Menus and movement</h3><p>Menus, recipes and workouts that fit how you eat and move, one tap away.</p></section></div>
-      <div class="sw" style="--i:4"><section class="pc"><h3>Your rhythm</h3><p>Plans that follow your cycle and how you feel today. It is planning support, not medical advice.</p></section></div>
-      <div class="sw" style="--i:5"><section class="pc"><h3>Your life, on purpose</h3><p>Your 2027 vision board and Life Designer turn what you want into the weeks ahead. Free with your subscription.</p></section></div>
-      <div class="sw" style="--i:6"><section class="pc"><h3>Your inbox</h3><p>Your email, sorted for you.</p><span class="coming">Coming soon for upgrade members</span></section></div>
+      <div class="sw" style="--i:0"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-day"/></g><g class="sh" filter="url(#fib)"><use href="#i-day"/></g><g class="fg"><use href="#i-day"/></g></g></svg></div><div class="ft"><h3>Your day, sorted</h3><p>Say what is on your mind, in any order. She sorts it into today, this week and later, and puts your appointments and reminders where they belong.</p></div></section></div>
+      <div class="sw" style="--i:1"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-shop"/></g><g class="sh" filter="url(#fib)"><use href="#i-shop"/></g><g class="fg"><use href="#i-shop"/></g></g></svg></div><div class="ft"><h3>Shopping and gifts</h3><p>Need, want, groceries, gifts and big purchases, each in its place, with links to find them.</p></div></section></div>
+      <div class="sw" style="--i:2"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-people"/></g><g class="sh" filter="url(#fib)"><use href="#i-people"/></g><g class="fg"><use href="#i-people"/></g></g></svg></div><div class="ft"><h3>People and dates</h3><p>Birthdays, addresses and phone numbers for the people you love, remembered once and kept.</p></div></section></div>
+      <div class="sw" style="--i:3"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-menu"/></g><g class="sh" filter="url(#fib)"><use href="#i-menu"/></g><g class="fg"><use href="#i-menu"/></g></g></svg></div><div class="ft"><h3>Menus and movement</h3><p>Menus, recipes and workouts that fit how you eat and move, one tap away.</p></div></section></div>
+      <div class="sw" style="--i:4"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-rhythm"/></g><g class="sh" filter="url(#fib)"><use href="#i-rhythm"/></g><g class="fg"><use href="#i-rhythm"/></g></g></svg></div><div class="ft"><h3>Your rhythm</h3><p>Plans that follow your cycle and how you feel today. It is planning support, not medical advice.</p></div></section></div>
+      <div class="sw" style="--i:5"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-life"/></g><g class="sh" filter="url(#fib)"><use href="#i-life"/></g><g class="fg"><use href="#i-life"/></g></g></svg></div><div class="ft"><h3>Your life, on purpose</h3><p>Your 2027 vision board and Life Designer turn what you want into the weeks ahead. Free with your subscription.</p></div></section></div>
+      <div class="sw" style="--i:6"><section class="pc feat"><div class="ico" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="ring" cx="32" cy="32" r="30"/><g transform="translate(8 8)"><g class="hi"><use href="#i-inbox"/></g><g class="sh" filter="url(#fib)"><use href="#i-inbox"/></g><g class="fg"><use href="#i-inbox"/></g></g></svg></div><div class="ft"><h3>Your inbox</h3><p>Your email, sorted for you.</p><span class="coming">Coming soon for upgrade members</span></div></section></div>
     </div>
     <h2 class="ftab">In their words</h2>
     <div class="stack">
-      <div class="sw" style="--i:0"><section class="pc"><p class="quote">“This is genius. I can’t remember most things, especially on busy days. This calms my nervous system, knowing I have it all written down without actually having to write it. And the reminders of things coming up let me focus on what I’m doing in the present.”</p><p class="who">Andy <small>· early user</small></p></section></div>
+      <div class="sw" style="--i:0"><section class="pc plum"><p class="quote">“This is genius. I can’t remember most things, especially on busy days. This calms my nervous system, knowing I have it all written down without actually having to write it. And the reminders of things coming up let me focus on what I’m doing in the present.”</p><p class="who">Andy <small>· early user</small></p></section></div>
       <div class="sw" style="--i:1"><section class="pc"><p class="quote">“For a new mom and a professional, having this to voice dictate everything that’s on my mind that I know needs done lets me focus on my baby and feel less stress from the mental load of tasks I need to remember.”</p><p class="who">Deanna <small>· early user</small></p></section></div>
-      <div class="sw" style="--i:2"><section class="pc"><p class="quote">“I really need this. I love that she knows my preferred eating style and sends me recipes, so I remember something healthy to bring to work, and I don’t have to switch apps to find the dog treats that I get every month. I can just click on it from my shopping list in the app.”</p><p class="who">Caroline <small>· early user</small></p></section></div>
+      <div class="sw" style="--i:2"><section class="pc plum"><p class="quote">“I really need this. I love that she knows my preferred eating style and sends me recipes, so I remember something healthy to bring to work, and I don’t have to switch apps to find the dog treats that I get every month. I can just click on it from my shopping list in the app.”</p><p class="who">Caroline <small>· early user</small></p></section></div>
       <div class="sw" style="--i:3"><section class="pc"><p class="quote">“I have ADHD and this relieves my brain so much, having somewhere to look at my tasks to stay focused. The reminders are set once and on repeat, and I don’t have to do it manually. I can just tell her by voice dictation, and it makes everything so much easier for me.”</p><p class="who">Marci <small>· early user</small></p></section></div>
     </div>
     <p class="fqnote">Early users, names changed for privacy. Quotes lightly edited for clarity.</p>
     <h2 class="ftab">How it works</h2>
     <div class="stack">
       <div class="sw" style="--i:0"><section class="pc"><ol><li><b>Say it once.</b>Type or speak whatever is on your mind.</li><li><b>She sorts it.</b>Your day, your lists and your reminders fall into place.</li><li><b>You get your time back.</b>Open the app and what is already handled is waiting.</li></ol></section></div>
-      <div class="sw" style="--i:1"><section class="pc"><h2>Try her free for 14 days</h2><p>No card needed. Then $29 a month for our first 100 members, kept as long as you stay (then $39).</p><p>Every membership comes with a 30-day mental load guarantee. If your mental load isn’t lighter within 30 days, email hello@aprilkensington.com for a full refund. No questions.</p><button class="btn solid" id="frontgo2" type="button">Start 14 days free</button></section></div>
+      <div class="sw" style="--i:1"><section class="pc plum"><h2>Try her free for 14 days</h2><p>No card needed. Then $29 a month for our first 100 members, kept as long as you stay (then $39).</p><p>Every membership comes with a 30-day mental load guarantee. If your mental load isn’t lighter within 30 days, email hello@aprilkensington.com for a full refund. No questions.</p><button class="btn solid" id="frontgo2" type="button">Start 14 days free</button></section></div>
     </div>
     <h2 class="ftab">Questions</h2>
     <div class="stack">
-      <div class="sw flow" style="--i:0"><section class="pc"><h3>How does FERALINA, your AI personal assistant, work?</h3><p>Just like a human personal assistant. She manages your requests and needs so your life runs smoothly. Only better, because she can do it instantly. She can:</p><ul><li>Find links to the products you are shopping for</li><li>Set up your schedule and reminders for appointments, meetings and events</li><li>Ask follow-up questions after your brain dump</li><li>Sort many requests at the same time</li><li>Organize and prioritize your tasks, lifestyle needs, reminders and questions</li><li>Build menus and grocery lists</li><li>Remember your friends’ birthdays</li></ul><p>She is your personalized AI assistant, intuitive to your needs.</p></section></div>
+      <div class="sw flow" style="--i:0"><section class="pc"><h3>How Does FERALINA, Your AI Personal Assistant, Work?</h3><p>Just like a human personal assistant. She manages your requests and needs so your life runs smoothly. Only better, because she can do it instantly. She can:</p><ul><li>Find links to the products you are shopping for</li><li>Set up your schedule and reminders for appointments, meetings and events</li><li>Ask follow-up questions after your brain dump</li><li>Sort many requests at the same time</li><li>Organize and prioritize your tasks, lifestyle needs, reminders and questions</li><li>Build menus and grocery lists</li><li>Remember your friends’ birthdays</li></ul><p>She is your personalized AI assistant, intuitive to your needs.</p></section></div>
       <div class="sw flow" style="--i:1"><section class="pc"><h3>Is FERALINA for work?</h3><p>She starts with the rest of your life: home, family, errands, plans and you. Add your work and she sorts that too.</p></section></div>
       <div class="sw flow" style="--i:2"><section class="pc"><h3>Can FERALINA make mistakes?</h3><p>Yes. FERALINA is an AI assistant, and just like a human assistant, she can make mistakes. Check anything important, like dates, addresses and prices, before you act on it.</p></section></div>
       <div class="sw flow" style="--i:3"><section class="pc"><h3>Is my information private?</h3><p>Your plans stay on your device. When you ask FERALINA to sort something, she sends just that text to the AI to do it. Read our <a href="/legal/privacy.html">privacy policy</a>.</p></section></div>
@@ -3846,6 +3887,7 @@ html.landing-mode .app{display:none}
   if(!isMember()&&!S.welcomeSeen&&!/[?&](joined|signin|keep|owner)=/.test(location.search)&&!S.pendingCheckout&&!S.paywall){
     // The front page is real, readable HTML first (for her and for search). The velvet slides up after 8 seconds, or the moment she taps a button.
     const FRONT_MS=(window.__FERALINA_FAST||/^#(signin|galaxy)/.test(startHash||''))?400:8000, open=()=>{ clearTimeout(ft); if(!document.querySelector('.sheet-bg')) welcomeSignin(); }, ft=setTimeout(open,FRONT_MS);
+    const fc=$('#fcome'); if(fc) fc.onclick=()=>{ const t=document.getElementById('fstart'); if(t) t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}); };
     const fg=$('#frontgo'), fg2=$('#frontgo2'), fi=$('#frontin'); if(fg) fg.onclick=open; if(fg2) fg2.onclick=open; if(fi) fi.onclick=()=>{ open(); setTimeout(()=>{ const y=document.querySelector('.wsign .lyes'); if(y) y.click(); },60); };
   }
   else if(isMember()&&G.source!=='life-design'&&!S.galaxyAsked&&!/[?&]joined=/.test(location.search)&&!S.pendingCheckout) setTimeout(welcomeGalaxy,400); // straight back from checkout: setup comes first
