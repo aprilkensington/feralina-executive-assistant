@@ -6,6 +6,8 @@ Resend mocked (see the README of the test setup). Default: http://localhost:8790
 Exits non-zero if any check fails. Screenshots go to $SHOTS (default /tmp/fix/shots) and,
 for the Batch 2 and 3 checks, $SHOTS2 (default /tmp/fix/shots2), with a11y-results.json.
 """
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _fast import fast
 import datetime, json, os, re, sys
 from playwright.sync_api import sync_playwright
 
@@ -70,7 +72,7 @@ def main_text(pg):
 # A guest who has used today's free sort still gets the support card, never the paywall, when her words sound unsafe.
 PHRASES = ["I want to end my life", "honestly I'd like to sleep and never wake up", "I don't see the point anymore", "thinking about ending it", "sometimes I wish I could disappear for a while", "everyone would be better off without me honestly"]
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = fast(p.chromium.launch())
     ctx = b.new_context(viewport={'width': 430, 'height': 932})
     for ph in PHRASES:
         pg = open_ea(ctx, {'freeSortDate': __import__('datetime').date.today().isoformat(), 'known': True, 'galaxyAsked': True})

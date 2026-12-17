@@ -150,7 +150,7 @@ function sendLink(email, link, code) {
   const html = `<div style="background:#F1ECE3;padding:32px 20px;font-family:Georgia,serif;color:#2B2722">
   <div style="max-width:460px;margin:0 auto;background:#FBF8F2;border-radius:18px;padding:30px 26px;border:1px solid #E4DACA">
     <p style="font-style:italic;font-size:22px;letter-spacing:2px;color:#6B1420;margin:0 0 4px">FERALINA AI</p>
-    <p style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#7A6E60;margin:0 0 22px">EXECUTIVE ASSISTANT</p>
+    <p style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#7A6E60;margin:0 0 22px">YOUR AI PERSONAL ASSISTANT</p>
     <p style="font-size:17px;line-height:1.5;margin:0 0 14px">Here is your private way in. No password, ever.</p>
     <p style="font-family:Arial,sans-serif;font-size:13px;letter-spacing:1px;color:#7A6E60;margin:0 0 6px">TYPE THIS CODE IN THE APP</p>
     <p style="font-family:Georgia,serif;font-size:34px;letter-spacing:8px;font-weight:bold;color:#2B2722;margin:0 0 22px">${h(code)}</p>

@@ -227,7 +227,7 @@ function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.lengt
 // images that answer what she is describing, from /design/vision-board/manifest.json
 function suggestFor(text){ return VB.suggest(text,D.board,D.nope,[],4).map(a=>{ const p=VB.get(vbPick[a.group]); return p&&!(D.nope||[]).includes(p.id)?p:a; }); }
 const CARE=[
- {title:'What\u2019s taking up room in your head?',lede:'An executive assistant asks this on day one. Choose as many as you like.',q:[
+ {title:'What\u2019s taking up room in your head?',lede:'A good personal assistant asks this on day one. Choose as many as you like.',q:[
   {k:'load',label:'What I\u2019m always thinking about',many:1,o:[['todos','Remembering everything'],['first','What to do first'],['inbox','My inbox'],['meals','Meals and groceries'],['errands','Errands and shopping'],['house','Running the house'],['family','Family logistics'],['gifts','Birthdays and gifts'],['admin','Bills and paperwork'],['appts','Appointments'],['trips','Planning trips'],['business','My business'],['feelings','How everyone feels, including me'],['me','Finding time for myself']]},
   {k:'people',label:'Who I look after',many:1,o:[['partner','A partner'],['little','Little ones'],['teens','Teenagers'],['grown','Grown children'],['parents','My parents'],['pets','Pets'],['team','A team'],['clients','Clients'],['just me','Just me']]}]},
  {title:'How do you like to be looked after?',lede:'So Feralina AI can work the way you do.',q:[
@@ -323,7 +323,7 @@ why(){ const row=(k,h,t)=>`<div class="why"><img src="${VB.src(k)}" alt=""><div>
   return `<div class="fade"><p class="eyebrow">Before we begin</p><h2>${D.name?esc(D.name)+', here':'Here'}'s why this matters.</h2>
   ${row('open-journal','Why design your life?','Most planners start with your to-do list, so you get very good at everyone else\u2019s priorities. We start with what you want. Then your days have something to live up to.')}
   ${row('cozy-blanket','Why are you at the center?','When everyone else comes first, you get whatever time is left over. From the center, you decide what comes close, what can wait, and what was never yours to carry.')}
-  ${row('concierge-bell','How does this help your assistant?','A great executive assistant learns your life before she touches your day. Everything you share here teaches Feralina AI what to protect, what to put first, and what to take off your mind.')}
+  ${row('concierge-bell','How does this help your assistant?','A great personal assistant learns your life before she touches your day. Everything you share here teaches Feralina AI what to protect, what to put first, and what to take off your mind.')}
   <p class="note whyn">About half an hour. Skip anything you like. Your Life Design is yours to keep.</p></div>`; },
 whyBar(){ return `<button class="btn" id="next" type="button">Design my life</button>`; },
 
@@ -386,11 +386,11 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   ${boardSrcs().length?yearBoard(boardSrcs(),D.year||designYear()):''}
   <div class="letter">${letterHtml()}</div>${productsHtml()}
   <div class="dl"><button class="btn ghost" id="dlp" type="button">Save my Life Design (PDF)</button></div>
-  <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>${boardSrcs().length?`<div class="dl"><button class="btn ghost" id="dlb" type="button">My ${D.year||designYear()} vision board</button></div>`:''}${isClient()?`<label class="wearin"><input type="checkbox" id="wearin" ${D.wearInApp!==false?'checked':''}> Wear ${esc((COLORS.find(c=>c[0]===D.color)||[,'my color'])[1])} in my Executive Assistant too</label>`:''}
+  <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>${boardSrcs().length?`<div class="dl"><button class="btn ghost" id="dlb" type="button">My ${D.year||designYear()} vision board</button></div>`:''}${isClient()?`<label class="wearin"><input type="checkbox" id="wearin" ${D.wearInApp!==false?'checked':''}> Wear ${esc((COLORS.find(c=>c[0]===D.color)||[,'my color'])[1])} in my AI assistant too</label>`:''}
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
   <div class="emailme"><input class="in" id="em" type="email" inputmode="email" autocomplete="email" placeholder="Email me my Life Design" value="${esc(D.email||'')}"><button class="btn ghost" id="emgo" type="button">Send</button></div>
   <p class="hint" id="emnote">Your letter, and a link that carries your Galaxy to any device. April receives your name and email, but not your answers.</p>
-  ${isClient()?`<a class="btn olive cont" href="/">Continue to your Executive Assistant</a>`:`<section class="invite" aria-labelledby="invh">
+  ${isClient()?`<a class="btn olive cont" href="/">Continue to your AI assistant</a>`:`<section class="invite" aria-labelledby="invh">
     <p class="eyebrow">Not a client yet</p>
     <h2 id="invh">Want help making this real?</h2>
     <p class="ilede">Hand FERALINA every to-do behind this vision. Say it once. It’s handled.</p>
@@ -410,7 +410,7 @@ const GW=420, GH=364, GCX=210, GCY=186, GRING='/design/art/ref/gold-ring.png';
 // the one Galaxy: the cover's example and her finished map are drawn by the same hand
 function galaxySvg(opts={}){
   const night=opts.light?false:!!window.nightSky, paper=night?'#22304A':(opts.paper||'#FFFCF6'), sp=(opts.items||tierList()).slice(0,12), fs=opts.fs||14, lh=fs-1, W=GW,H=GH,cx=GCX,cy=GCY,ry=1,TAU=Math.PI*2;
-  const orb=night?{stays:[62,'#C3CF98','#F4EBDD',8],waits:[102,'#E6C47E','#F4EBDD',7],goes:[142,'#B9C2D2','#E3DCD0',5.5]}:{stays:[62,'#6F7D4C','#485131',8],waits:[102,'#B08D57','#6A5534',7],goes:[142,'#B5AA98','#5E564B',5.5]}; // the same calm orbit map as her Executive Assistant
+  const orb=night?{stays:[62,'#C3CF98','#F4EBDD',8],waits:[102,'#E6C47E','#F4EBDD',7],goes:[142,'#B9C2D2','#E3DCD0',5.5]}:{stays:[62,'#6F7D4C','#485131',8],waits:[102,'#B08D57','#6A5534',7],goes:[142,'#B5AA98','#5E564B',5.5]}; // the same calm orbit map as her AI assistant
   const ringOf=c=>c>=4?'stays':c===3?'waits':'goes', serif="Inter,system-ui,sans-serif";
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"${opts.bg?'':` class="gmotion" data-mode="drift" data-cx="${cx}" data-cy="${cy}"`} role="img" aria-label="${opts.items?'An example Galaxy, with you at the center':'Your Galaxy'}">${night?nightSky(W,H,{rx:opts.bg?0:22}):opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
   for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${night?(k==='stays'?'#AEBB98':k==='waits'?'#D4B375':'#93A0B6'):(k==='stays'?'#9AA197':k==='waits'?'#B08D57':'#B5AA98')}" stroke-opacity="${night?(k==='goes'?'.55':'.6'):(k==='waits'?'.75':'1')}" stroke-width="1.2" ${k==='goes'?'stroke-dasharray="3 4"':''}/>`;
