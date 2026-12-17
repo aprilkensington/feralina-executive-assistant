@@ -1054,7 +1054,7 @@ body.locked{overflow:hidden}
 
     <!-- GALAXY -->
     <section data-view="galaxy" hidden>
-      <div class="frame"><h1 class="title">My world</h1>
+      <div class="frame"><h1 class="title">My Galaxy</h1>
       <p class="lede">Your Galaxy, your projects and desires, your wins and your vision. Tap any part of your Galaxy to see what's there.</p>
       <button class="btn small setgo" type="button" data-go="me">Settings and account</button></div>
       <div id="ldwrap"></div>
@@ -1104,7 +1104,7 @@ body.locked{overflow:hidden}
 
     <!-- YOU -->
     <section data-view="me" hidden>
-      <button class="back" data-go="galaxy" type="button">← My world</button>
+      <button class="back" data-go="galaxy" type="button">← My Galaxy</button>
       <div class="frame"><h1 class="title">Settings and account</h1></div>
       <h2 class="sec" style="margin-top:22px" id="peopleh">Your people</h2>
       <p class="fine" style="margin:0 0 10px">Say “remember Sarah’s address is…” when you yap, or add someone here. Addresses stay on this phone.</p>
@@ -1203,7 +1203,7 @@ body.locked{overflow:hidden}
     <button class="tab" data-go="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5h13.6l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>Shopping</button>
     <button class="tab" data-go="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>Inbox</button>
     <button class="tab" data-go="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.2" r="2.4"/><path d="M12 9.2c-2 0-3.2 1.5-3.6 3.2L7.2 18h3.1l.5 3.2h2.4l.5-3.2h3.1l-1.2-5.6c-.4-1.7-1.6-3.2-3.6-3.2z"/></svg>Body</button>
-    <button class="tab" data-go="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3.5" r="1.25"/><circle cx="18" cy="6" r="1.25"/><circle cx="20.5" cy="12" r="1.25"/><circle cx="18" cy="18" r="1.25"/><circle cx="12" cy="20.5" r="1.25"/><circle cx="6" cy="18" r="1.25"/><circle cx="3.5" cy="12" r="1.25"/><circle cx="6" cy="6" r="1.25"/></g></svg>My world</button>
+    <button class="tab" data-go="galaxy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g fill="currentColor" stroke="none"><circle cx="12" cy="3.5" r="1.25"/><circle cx="18" cy="6" r="1.25"/><circle cx="20.5" cy="12" r="1.25"/><circle cx="18" cy="18" r="1.25"/><circle cx="12" cy="20.5" r="1.25"/><circle cx="6" cy="18" r="1.25"/><circle cx="3.5" cy="12" r="1.25"/><circle cx="6" cy="6" r="1.25"/></g></svg>My Galaxy</button>
 
   </div></nav>
 </div>
@@ -1400,7 +1400,7 @@ body.locked{overflow:hidden}
     if(/\b(meet ?ups?|group|club|class|event|sunday|saturday|weekly|tonight)\b/.test(words)||!f.length) f.push({type:'read',label:/\b(meet ?ups?|group|club|event)\b/.test(words)?'Find meetups':'Look it up',q:words});
     return f.slice(0,2); }
   function localAnswers(text){ return String(text||'').split(/\n+|(?<=[?])\s+/).map(x=>x.trim()).filter(x=>x.length>8&&ASK_RX.test(x)).slice(0,3).map(q=>({q:q.charAt(0).toUpperCase()+q.slice(1),a:'Here is where to look. Check the details before you go.',find:askFind(q)})); }
-  function answersHTML(o){ const a=(o&&o.answers)||[]; return a.length?`<div class="answercard" role="status"><p class="rh">${a.length>1?'Your answers':'Your answer'}</p>${a.map(x=>`<div class="ans"><p class="ansq">${esc(x.q)}</p>${x.a?`<p class="ansa">${esc(x.a)}</p>`:''}${linksHTML(x.find)}</div>`).join('')}</div>`:''; }
+  function answersHTML(o){ const a=(o&&o.answers)||[]; return a.length?`<div class="answercard" role="status"><p class="rh">${a.every(x=>x.find&&x.find.length)?'Here\u2019s what I found for you':(a.length>1?'Your answers':'Your answer')}</p>${a.map(x=>`<div class="ans"><p class="ansq">${esc(x.q)}</p>${x.a?`<p class="ansa">${esc(x.a)}</p>`:''}${linksHTML(x.find)}</div>`).join('')}</div>`:''; }
   function withCall(t,f){ f=f||[]; if(f.some(x=>x.type==='tel'||x.type==='sms')) return f; { const p=personFor(t); if(p&&p.addr&&/\b(go(ing)? to|over to|drive to|drop (off|it|the)?|deliver|pick (up|them up)|at [a-z]+(’|')s|visit|house|place|send|mail|ship|gift|card|letter)\b/i.test(t)){ const gifty=/\b(send|mail|ship|gift|card|letter|present)\b/i.test(t); return gifty?[{type:'amazon',label:wordCut(`Gifts for ${p.name}`,28),q:`gift ideas for ${p.name}`},{type:'dir',label:'Their address',q:p.addr}]:[{type:'dir',label:wordCut(`Directions to ${p.name}`,28),q:p.addr}].concat(f.filter(x=>x.type!=='place')).slice(0,2); } } const m=phoneFor(t); if(m&&/\b(text|message|msg|sms|send .{0,30}\btext)\b/i.test(t)) return [{type:'sms',label:wordCut('Text '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2); if(m) return [{type:'tel',label:wordCut('Call '+m.who,28),q:m.phone}].concat(f.filter(x=>x.type!=='call')).slice(0,2);
     if(CALL_RX.test(t)&&PLACE_RX.test(t)&&!f.some(x=>x.type==='call')) return [{type:'call',label:'Find the number',q:String(t).replace(/^\s*(call|ring|phone)\s+/i,'')+' phone number'}].concat(f).slice(0,2);
     return f; }
@@ -2341,7 +2341,7 @@ body.locked{overflow:hidden}
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
     const tm=S.mails.filter(m=>m.verdict==='today');
     $('#todaymail').innerHTML=tm.length?tm.slice(0,3).map(m=>`<div class="item"><div><b>${esc(m.from)}</b><span>${esc(m.subject)}</span></div><button class="act" data-go="inbox" type="button">Open</button></div>`).join(''):'<p class="empty">Nothing needs you today.</p>';
-    { const tn=$('#todaynorth'); if(tn) tn.textContent=G.northStar||'Add your north star in My world.'; }
+    { const tn=$('#todaynorth'); if(tn) tn.textContent=G.northStar||'Add your north star in My Galaxy.'; }
     const mc=$('#movecard'); const fit=S.fit||{};
     if(fit.want&&fit.want!=='no'){
       const goals=(fit.goals&&fit.goals.length?fit.goals:['walking']), g=goals[today.getDate()%goals.length];
@@ -2584,21 +2584,23 @@ body.locked{overflow:hidden}
     if(!W||W.wk!==wk){ const pool=(G.items||[]).filter(x=>x.s==='stays'||x.s==='waits'), age=x=>{ const d=lastDoneFor(x.t); return d?Date.parse(d):0; };
       const picks=pool.filter(x=>!onLists(x.t)).sort((a,b)=>(a.s==='stays'?0:1)-(b.s==='stays'?0:1)||age(a)-age(b));
       const two=[picks.find(x=>x.s==='stays'),picks.find(x=>x.s==='waits')].filter(Boolean); for(const x of picks){ if(two.length>=2) break; if(!two.includes(x)) two.push(x); }
-      W=S.lifeWk={wk,picks:two.slice(0,2).map(x=>({t:x.t,s:x.s})),state:{}}; }
+      W=S.lifeWk={wk,picks:two.slice(0,2).map(x=>({t:x.t,s:x.s,a:x.a})),state:{}}; }
     return W; }
   function lifeNow(){ if(lifeLow()) return null; const W=lifeWeek(); if(!W) return null; const k=iso(today);
     if(Object.values(W.state).some(v=>v&&v.d===k)) return null; // she already answered one today
     return W.picks.find(p=>!W.state[p.t])||null; }
   function lifeCard(p){ const stays=p.s==='stays', last=stays?lastDoneFor(p.t):null, days=last?Math.round((Date.parse(iso(today))-Date.parse(last))/DAY):0;
     const t=p.t.replace(/[.!]+$/,''), lc=t.charAt(0).toLowerCase()+t.slice(1);
-    const title=stays?`Make time for ${lc} this week?`:`Ten minutes with ${lc}?`;
-    const why=stays?`It sits at the center of your Galaxy.${days>=7?` It hasn’t been on your list in ${days} days.`:''}`:`It’s waiting in your Galaxy. A little look keeps it close.`;
+    const joy=p.a==='joy'||(G.items||[]).some(x=>x.t===p.t&&x.a==='joy');
+    const title=joy?`Ten minutes that feel like you?`:stays?`Make time for ${lc} this week?`:`Ten minutes with ${lc}?`;
+    const why=joy?`${t.charAt(0).toUpperCase()+t.slice(1)}. It brings you back to you.`:stays?`It sits at the center of your Galaxy.${days>=7?` It hasn’t been on your list in ${days} days.`:''}`:`It’s waiting in your Galaxy. A little look keeps it close.`;
+    const eyebrow=joy?'Just for you':'For your life this week';
     const f=(localFind(t)||[]).slice(0,1); const links=f.length?f:[{type:'inspo',label:'Look for ideas',q:t}];
-    return `<div class="lifewk" role="group" aria-label="For your life this week"><p class="lwh">For your life this week</p><div class="lwb"><h3>${esc(title)}</h3><p>${esc(why)}</p><div class="chips"><button class="btn moss small" type="button" data-lifeadd="${esc(p.t)}">Add to this week</button>${linksHTML(links)}<button class="later" type="button" data-lifeskip="${esc(p.t)}">Not this week</button></div></div></div>`; }
+    return `<div class="lifewk" role="group" aria-label="${esc(eyebrow)}"><p class="lwh">${esc(eyebrow)}</p><div class="lwb"><h3>${esc(title)}</h3><p>${esc(why)}</p><div class="chips"><button class="btn moss small" type="button" data-lifeadd="${esc(p.t)}">Add to this week</button>${linksHTML(links)}<button class="later" type="button" data-lifeskip="${esc(p.t)}">Not this week</button></div></div></div>`; }
   function renderLifeWeek(){ const el=$('#lifeweek'); if(!el) return; const p=lifeNow(); el.innerHTML=p?lifeCard(p):''; }
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-lifeadd],[data-lifeskip]'); if(!a) return; const W=lifeWeek(); if(!W) return; const t=a.dataset.lifeadd||a.dataset.lifeskip, k=iso(today);
     if(a.dataset.lifeadd!=null){ const p=W.picks.find(x=>x.t===t)||{s:'stays'}, tt=t.replace(/[.!]+$/,''), task=p.s==='stays'?tt:`Ten minutes with ${tt.charAt(0).toLowerCase()+tt.slice(1)}`;
-      S.later=Array.isArray(S.later)?S.later:[]; S.later.push({id:'l'+Date.now().toString(36),t:task,when:'week',f:(localFind(tt)||[]).slice(0,2),d:false,life:1}); W.state[t]={v:'added',d:k}; save(); renderToday(); toast('On this week’s list. That’s your life, on purpose.'); }
+      S.later=Array.isArray(S.later)?S.later:[]; S.later.push({id:'l'+Date.now().toString(36),t:task,when:'week',f:(localFind(tt)||[]).slice(0,2),d:false,life:1}); W.state[t]={v:'added',d:k}; save(); renderToday(); toast(p.a==='joy'?'On your week. Just for you.':'On this week’s list. That’s your life, on purpose.'); }
     else { W.state[t]={v:'skip',d:k}; save(); renderToday(); toast('Not this week. It stays in your Galaxy.'); } });
   // After a sort: when today is all work and nothing for her, one quiet line offers twenty minutes of something from her Galaxy.
   function balanceNow(){ if(lifeLow()||G.source==='sample'||S.balOff===iso(today)) return null; const open=(S.moves||[]).filter(m=>!m.d); if(open.length<4) return null;
@@ -2826,7 +2828,7 @@ body.locked{overflow:hidden}
         <li><b>Why you sit in the center.</b> Plans built around everyone else tend to leave you with the time that is left over. Starting from you makes it easier to see what to protect and what to put down.</li>
       </ul>
       <p class="whyclose">So you sit at the center. Everything else orbits you.</p>`; }
-    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">${ldIn()?'Your Life Design is included.':'The Life Designer, $12.'} Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${ldUrl()}" style="text-decoration:none">Start my Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
+    lc.innerHTML=G.source==='life-design'?'':`<div class="card" style="margin-top:16px;text-align:center"><p style="font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 6px">Your world does in fact revolve around you.</p><p class="fine" style="margin:0 0 12px">${ldIn()?'Your Life Design is included.':`The ${designYear()} vision board and Life Designer ($24 value) are free with your subscription.`} Feralina maps your Galaxy from your own answers.</p><a class="upl" href="${ldUrl()}" style="text-decoration:none">Start my Life Design</a><label class="link" for="gpdf" style="display:block;margin-top:10px;cursor:pointer">Already done it? Upload your Life Design PDF</label></div>`;
     $('#north').textContent=G.northStar?`\u201c${G.northStar}\u201d`:'Add your north star: one line about the life you want.';
     if($('#northedit').hidden) $('#northgo').textContent=G.northStar?'Edit':'Add it';
     if(document.activeElement!==$('#northin')) $('#northin').value=G.northStar||'';
@@ -2953,7 +2955,7 @@ body.locked{overflow:hidden}
       <h2 id="pwh">Keep Feralina?</h2>
       <p>${fromStart?'You\u2019ve already had your free days with this email.':'We hope she made your days lighter.'} Everything you added is safe, right here, waiting for you.</p>
       <p class="price">$29 a month for our first 100 members, kept as long as you stay. Cancel anytime.</p>
-      <div class="pwperk"><p class="pwph">Keep her now and your Life Designer is included <span>(a $12 value)</span></p>
+      <div class="pwperk"><p class="pwph">Keep her now and your ${designYear()} vision board and Life Designer are included <span>(a $24 value)</span></p>
         <ul><li>Find what lights you up and what matters most</li><li>A personal letter Feralina writes for you</li><li>Your Galaxy, so she plans your days around what you love</li><li>A keepsake to come back to all year</li></ul></div>
       ${GUARANTEE_HTML()}
       <button class="btn solid big pwgo" type="button">Keep Feralina</button>
@@ -3070,7 +3072,7 @@ body.locked{overflow:hidden}
   }
 
   /* ---------- Navigation ---------- */
-  const TITLES={today:'Today',yap:'Yap',shop:'Shopping',inbox:'Inbox',body:'Body',galaxy:'My world',me:'Settings',rhythm:'Your rhythm'};
+  const TITLES={today:'Today',yap:'Yap',shop:'Shopping',inbox:'Inbox',body:'Body',galaxy:'My Galaxy',me:'Settings',rhythm:'Your rhythm'};
   function go(v){
     $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v); if(v==='me') renderPeople();
     document.body.classList.toggle('v-today',v==='today'); $('#ctitle').textContent=TITLES[v]||'';
