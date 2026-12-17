@@ -482,7 +482,7 @@ async function loadFocuses(){
 }
 async function loadLetter(){
   const top=tierList(); const v=await api('dream',{stage:'letter',answers:answersForAI(),top:top.filter(x=>x.closeness===5).map(x=>x.name),next:top.filter(x=>x.closeness===3).map(x=>x.name),rest:top.filter(x=>x.closeness===1).map(x=>x.name)});
-  if(v&&Array.isArray(v.paras)&&v.paras.length){ D.letter={paras:v.paras.slice(0,5).map(p=>String(p).replace(/—|–/g,', ').slice(0,900)),seal:String(v.seal||'')}; D.northStar=String(v.northStar||'').replace(/—|–/g,', ').slice(0,140); D.products=Array.isArray(v.products)?v.products.slice(0,3):[]; }
+  if(v&&Array.isArray(v.paras)&&v.paras.length){ D.letter={paras:v.paras.slice(0,5).map(p=>String(p).replace(/—|–/g,', ').slice(0,900)),seal:String(v.seal||'')}; D.northStar=String(v.northStar||'').replace(/—|–/g,', ').slice(0,300); D.products=Array.isArray(v.products)?v.products.slice(0,3):[]; }
   else { D.letter=localLetter(); D.northStar=''; D.products=[]; }
   save(); handOff(); if(STEPS[D.step]==='result') render();
 }
