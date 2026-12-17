@@ -1,4 +1,4 @@
-FERALINA Executive Assistant (v3)
+FERALINA, your AI personal assistant (v3)
 
 DEPLOY ON VERCEL
 1. Put this folder in a GitHub repo (or drag it into a new Vercel project).

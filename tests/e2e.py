@@ -6,6 +6,8 @@ Resend mocked (see the README of the test setup). Default: http://localhost:8790
 Exits non-zero if any check fails. Screenshots go to $SHOTS (default /tmp/fix/shots) and,
 for the Batch 2 and 3 checks, $SHOTS2 (default /tmp/fix/shots2), with a11y-results.json.
 """
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _fast import fast
 import datetime, json, os, re, sys
 from playwright.sync_api import sync_playwright
 
@@ -64,7 +66,7 @@ def main_text(pg):
     return pg.evaluate("()=>document.querySelector('.app').innerText")
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = fast(p.chromium.launch())
     ctx = b.new_context(viewport={'width': 430, 'height': 932}, device_scale_factor=2)
 
     # 1. Non-member: no trial wording, the guarantee and both policy links (EA).
@@ -693,7 +695,7 @@ with sync_playwright() as p:
     t = pg.inner_text('#screen')
     check(pg.locator('.invite a.btn').count() == 1 and 'Try FERALINA free for 14 days' in pg.inner_text('.invite a.btn') and 'become-a-founding-member' in pg.get_attribute('.invite a.btn', 'href') and 'Already a client' in pg.inner_text('.invite') and 'Say it once' in pg.inner_text('.invite') and 'No card needed' in pg.inner_text('.invite'), 'LD: guest sees the invitation')
     pg.evaluate("localStorage.setItem('feralina.dash.v2',JSON.stringify({member:'TEST',memberOk:true}))"); pg.reload(); fonts(pg); pg.wait_for_timeout(300)
-    check(pg.locator('.invite').count() == 0 and pg.locator('a.cont[href="/"]').inner_text().strip() == 'Continue to your Executive Assistant', 'LD: a client sees only Continue')
+    check(pg.locator('.invite').count() == 0 and pg.locator('a.cont[href="/"]').inner_text().strip() == 'Continue to your AI assistant', 'LD: a client sees only Continue')
     pg.evaluate("localStorage.removeItem('feralina.dash.v2')"); pg.reload(); fonts(pg); pg.wait_for_timeout(300)
     check('Open my Assistant' not in t and 'Brain dump' not in t, 'LD: no second CTA')
     check(pg.locator('.letter a').count() == 0 and pg.locator('.prods a[href*="amazon.com"]').count() == 1 and AMZ in pg.inner_text('.prods'), 'LD: products listed under the letter with the disclosure')

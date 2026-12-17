@@ -1,5 +1,7 @@
 """A question in the yap ("is there a dog park with a coffee shop ...") gets an answer card with search links,
 never a Galaxy idea or a "research" task, with the AI and with the offline sorter. Run against the mock server."""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _fast import fast
 import json, sys
 from playwright.sync_api import sync_playwright
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8790').rstrip('/')
@@ -14,7 +16,7 @@ def check(c, n):
     global passed, failed
     print(('ok    ' if c else 'FAIL  ') + n); passed += bool(c); failed += (not c)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    b = fast(p.chromium.launch()); ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
     for mode in ['ai', 'offline']:
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", MEMBER); pg.reload()
@@ -253,5 +255,31 @@ with sync_playwright() as p:
     check(pg.get_attribute('#northin', 'maxlength') == '300' and "slice(0,300)" in open('design/index.html').read() and "D.northStar=" in open('design/index.html').read(), 'north star: room for 300 characters, so a long one is never cut off')
     check(errs == [], f'nav: no page errors {errs}')
     pg.close()
+    # Front page for search (owner, 2026-12-16): real HTML first, the velvet slides up after 8 seconds or on a tap. A plain browser, no test shortcut.
+    import urllib.request
+    raw = urllib.request.urlopen(BASE + '/').read().decode()
+    check('<h1>FERALINA, your AI assistant.</h1>' in raw and 'AI personal assistant' in raw and 'application/ld+json' in raw and 'rel="canonical"' in raw and '<title>FERALINA: Your AI Personal Assistant' in raw, 'seo: the page itself, before any script runs, has the H1, the long name, the title, the canonical link and structured data')
+    check('Executive Assistant' not in raw and 'executive assistant' not in raw, 'seo: no executive assistant wording left on the page')
+    rb = urllib.request.urlopen(BASE + '/robots.txt').read().decode(); sm = urllib.request.urlopen(BASE + '/sitemap.xml').read().decode()
+    check('Disallow: /api/' in rb and 'sitemap.xml' in rb and '<loc>https://assistant.aprilkensington.com/</loc>' in sm, 'seo: robots.txt and sitemap.xml are served')
+    b2 = p.chromium.launch(); c2 = b2.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); pg = c2.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '/'); pg.wait_for_timeout(2500)
+    check(pg.locator('#front').is_visible() and pg.locator('.app').is_visible() is False and pg.locator('.sheet-bg').count() == 0, 'front: a first visit shows the front page, with no velvet yet')
+    pg.screenshot(path='/home/claude/build-shots/F2_front.png')
+    pg.wait_for_selector('.sheet-bg.landbg', timeout=9000)
+    check(pg.locator('.wsign .lyes').is_visible(), 'front: after about 8 seconds the velvet slides up asking client or not yet')
+    pg.wait_for_timeout(1000); pg.screenshot(path='/home/claude/build-shots/F3_velvet.png')
+    pg.click('.wsign .wlook'); pg.wait_for_timeout(400)
+    check(pg.locator('#front').is_visible() is False and pg.locator('.app').is_visible(), 'front: looking around leaves the front page and shows the app')
+    pg.reload(); pg.wait_for_timeout(800)
+    check(pg.locator('#front').is_visible() is False and pg.locator('.sheet-bg').count() == 0, 'front: she has already looked around, so the app opens straight away')
+    pg.close(); pg = c2.new_page(); pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(500)
+    pg.click('#frontgo'); pg.wait_for_selector('.sheet-bg.landbg', timeout=1500)
+    check(pg.locator('.wsign .lyes').is_visible(), 'front: tapping Start 14 days free brings the velvet up at once')
+    pg.close(); pg = c2.new_page(); pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(500)
+    pg.click('#frontin'); pg.wait_for_selector('.wsign .lclient', timeout=2000); pg.wait_for_timeout(300)
+    check(pg.locator('.wsign .wemail').is_visible(), 'front: I am already a client opens the sign-in box')
+    check(errs == [], f'front: no page errors {errs}')
+    pg.close(); b2.close()
     b.close()
 print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)

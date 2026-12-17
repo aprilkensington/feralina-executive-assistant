@@ -16,7 +16,7 @@ If a change makes the app more beautiful but slower to use, or more capable but 
 
 ## 2. What FERALINA is (Approved)
 
-A premium executive assistant that reduces the mental and administrative load of women's lives. It is not a productivity app, digital planner, wellness tracker or chatbot. It should feel like an exceptionally intelligent, discreet, intuitive and beautifully organized private executive assistant.
+A premium AI personal assistant that reduces the mental and administrative load of women's lives. It is not a productivity app, digital planner, wellness tracker or chatbot. It should feel like an exceptionally intelligent, discreet, intuitive and beautifully organized private executive assistant.
 
 The experience communicates: quiet authority, understated luxury, intelligence, personal sovereignty, warmth, discretion, competence, spaciousness, ease, sophisticated femininity, and a sense of being genuinely supported.
 
@@ -172,3 +172,5 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-16 | An answer to something she asked Feralina to find or look up is headed "Here's what I found for you"; other answers are headed "Feralina's answer" (she asked, so "Your answer" read as if she had found it herself) | Approved (owner, in chat, 2026-12-16) |
 | 2026-12-16 | Creativity and joy items on Today read "Just for you / Ten minutes that feel like you? / It brings you back to you." Research: autonomy and self-chosen activity drive lasting motivation; "purpose" and "deserve" wording adds pressure | Proposed |
 | 2026-12-16 | The fifth tab is named My Galaxy (My Universe is the alternative she named) | Proposed until she picks |
+| 2026-12-16 | Product name: FERALINA, your AI assistant (long form: FERALINA, your AI personal assistant). "Executive assistant" leaves the title, descriptions, welcome card, manifest, email header, Life Designer and legal pages so she shows up for life-help searches, not job searches. The $39 tier name is unchanged | Approved (owner, in chat, 2026-12-16) |
+| 2026-12-16 | A first-time visitor who is not signed in sees a real front page first (H1 "FERALINA, your AI assistant.", what she takes off your plate, how it works, questions, price). The green velvet sign-in slides up after 8 seconds, or at once when she taps Start 14 days free or I'm already a client. Returning and signed-in visitors skip the front. The page also carries a canonical link, structured data, robots.txt and sitemap.xml | Approved (owner, in chat, 2026-12-16); the 8 seconds is a starting guess to measure |

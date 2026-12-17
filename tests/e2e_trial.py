@@ -1,5 +1,7 @@
 """No-card free trial and paywall, in the browser with the server answers stubbed. Run against the mock server.
 Welcome: one email box, then the sign-in code. Free days over (402): the paywall, data kept, Keep Feralina opens Stripe."""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _fast import fast
 import json, sys
 from playwright.sync_api import sync_playwright
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8790').rstrip('/')
@@ -8,7 +10,7 @@ def check(c, n):
     global passed, failed
     print(('ok    ' if c else 'FAIL  ') + n); passed += bool(c); failed += (not c)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block')
+    b = fast(p.chromium.launch()); ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, service_workers='block')
     # 1. From Stan's thank-you link, or a first visit: Welcome, and one email box. No sign-up form.
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); seen = []
     def ai(route, *_):

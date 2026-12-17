@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Feralina AI Executive Assistant</title>
-<meta name="description" content="Your AI executive assistant, designed for women. Yap it out and she sorts your day, your calendar and your inbox. 14 days free.">
+<title>FERALINA: Your AI Personal Assistant for Everyday Life</title>
+<meta name="description" content="FERALINA is your AI personal assistant for everyday life. Drop in a thought and she sorts your day, lists and reminders. Try it free for 14 days.">
+<link rel="canonical" href="https://assistant.aprilkensington.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FERALINA AI">
-<meta property="og:title" content="FERALINA AI: Say it once. It’s handled.">
-<meta property="og:description" content="Your AI executive assistant, designed for women. Yap it out and she sorts your day. 14 days free.">
+<meta property="og:title" content="FERALINA, your AI assistant. Say it once. It’s handled.">
+<meta property="og:description" content="Your AI personal assistant for everyday life, designed for women. She sorts your day, lists and reminders. Try it free for 14 days.">
 <meta property="og:url" content="https://assistant.aprilkensington.com/">
 <meta property="og:image" content="https://assistant.aprilkensington.com/share-card-v2.png">
 <meta property="og:image:width" content="1200">
@@ -871,8 +872,76 @@ body.locked{overflow:hidden}
 </style>
 <script src="/design/night-sky.js"></script>
 <script src="/design/year-board.js"></script>
+<script>/* Landing mode: a first-time visitor who is not signed in sees the front page first; the velvet sign-in slides up after a few seconds */
+try{var _s=JSON.parse(localStorage.getItem('feralina.dash.v2')||'{}');if(!(_s.memberOk||_s.welcomeSeen||_s.pendingCheckout||_s.paywall||(_s.trialEnd&&_s.trialEnd>Date.now())||/[?&](joined|signin|keep|owner)=/.test(location.search)||/^#(signin|galaxy)/.test(location.hash)))document.documentElement.classList.add('landing-mode');}catch(e){document.documentElement.classList.add('landing-mode');}
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://assistant.aprilkensington.com/#org","name":"Kensington House AI","url":"https://aprilkensington.com/"},{"@type":"SoftwareApplication","@id":"https://assistant.aprilkensington.com/#app","name":"FERALINA","alternateName":["FERALINA AI Assistant","FERALINA AI Personal Assistant"],"description":"FERALINA is an AI personal assistant for everyday life, designed for women. She sorts your day, lists and reminders from one thought.","url":"https://assistant.aprilkensington.com/","applicationCategory":"LifestyleApplication","operatingSystem":"Web, iOS, Android","publisher":{"@id":"https://assistant.aprilkensington.com/#org"},"offers":{"@type":"Offer","price":"29.00","priceCurrency":"USD","description":"14 days free with no card, then $29 a month for the first 100 members, then $39."}}]}</script>
+<style>
+.front{display:none}
+html.landing-mode .front{display:block}
+html.landing-mode .app,html.landing-mode .tabs,html.landing-mode nav.tabbar{display:none}
+.front{max-width:560px;margin:0 auto;padding:calc(26px + var(--safe-t)) 20px 44px;color:var(--ink);font-family:var(--sans)}
+.front .fbrand{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 22px}
+.front .fbrand img{width:84px;height:auto}
+.front .fbrand b{font-family:var(--serif);font-weight:600;letter-spacing:.42em;font-size:17px;color:var(--oxblood);padding-left:.42em}
+.front h1{font-family:var(--serif);font-weight:600;font-size:40px;line-height:1.04;margin:0 0 12px;color:var(--oxblood);text-align:center;text-wrap:balance}
+.front .flede{font-size:17px;line-height:1.45;color:var(--ink);text-align:center;margin:0 0 18px;text-wrap:balance}
+.front .fcta{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 30px}
+.front .fcta .btn.solid{min-height:50px;padding:12px 26px;font-size:16px}
+.front .fcta .link{font-size:15px}
+.front .fcta .fine{margin:0;font-size:13px;color:var(--ink-soft)}
+.front h2{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.12;margin:30px 0 12px;color:var(--oxblood);text-wrap:balance}
+.front .fcard{background:var(--card);border:1px solid rgba(86,22,17,.28);border-radius:var(--r);padding:6px 16px;margin:0 0 4px}
+.front .fcard article{padding:12px 0;border-top:1px solid var(--line-2)}.front .fcard article:first-child{border-top:0}
+.front h3{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.15;margin:0 0 3px;color:var(--ink)}
+.front p{margin:0;font-size:15px;line-height:1.45;color:var(--ink-soft)}
+.front ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.front ol li{counter-increment:s;position:relative;padding:10px 0 10px 40px;font-size:15px;line-height:1.4;color:var(--ink-soft)}
+.front ol li b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink)}
+.front ol li::before{content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;background:var(--moss-ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.front .ffoot{margin:34px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);line-height:1.6}
+.front .ffoot a{color:inherit}
+@media (prefers-reduced-motion:no-preference){.sheet-bg.landbg.slide .sheet.landing{animation:vrise .8s cubic-bezier(.22,.8,.26,1) both}}
+@keyframes vrise{from{transform:translateY(100%)}to{transform:none}}
+</style>
 </head>
 <body class="v-today">
+<div class="front" id="front">
+  <div class="fmain">
+    <div class="fbrand"><img src="hare-red.png" alt="" width="720" height="458"><b>FERALINA</b></div>
+    <h1>FERALINA, your AI assistant.</h1>
+    <p class="flede">Your AI personal assistant for everyday life, not for work. She sorts your days, your lists, your people and your home. Say it once. It’s handled.</p>
+    <div class="fcta">
+      <button class="btn solid" id="frontgo" type="button">Start 14 days free</button>
+      <button class="link" id="frontin" type="button">I’m already a client</button>
+      <p class="fine">No card needed.</p>
+    </div>
+    <h2>What your AI personal assistant takes off your plate</h2>
+    <div class="fcard">
+      <article><h3>Your day, sorted</h3><p>Tell her everything on your mind. She sorts it into today, this week and later, with your appointments and reminders in the right place.</p></article>
+      <article><h3>Shopping and gifts</h3><p>Lists for what you need, what you want, groceries, gifts and big purchases, with links to find each one.</p></article>
+      <article><h3>Reminders and birthdays</h3><p>She remembers the dates and the small things, so you don’t have to hold them in your head.</p></article>
+      <article><h3>Menus and workouts</h3><p>Menus, recipes and workout ideas that fit how you eat and move, one tap away.</p></article>
+      <article><h3>Your rhythm</h3><p>Planning that follows your cycle and how you feel today. It is planning support, not medical advice.</p></article>
+      <article><h3>Your life, on purpose</h3><p>Your 2027 vision board and Life Designer turn what you want into the weeks ahead.</p></article>
+      <article><h3>Your inbox</h3><p>Coming soon, for members.</p></article>
+    </div>
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Say it once.</b>Type or speak whatever is on your mind.</li>
+      <li><b>She sorts it.</b>Your day, your lists and your reminders fall into place.</li>
+      <li><b>You get your time back.</b>Open the app and what is already handled is waiting.</li>
+    </ol>
+    <h2>Questions</h2>
+    <div class="fcard">
+      <article><h3>What is an AI personal assistant?</h3><p>It is an assistant that runs on AI instead of a person. You tell it what you need in your own words, and it organizes your calendar, lists and reminders for you.</p></article>
+      <article><h3>Is FERALINA for work?</h3><p>No. She is made for the rest of your life: home, family, errands, plans and you.</p></article>
+      <article><h3>How much does it cost?</h3><p>Try it free for 14 days with just your name and email. No card. Then $29 a month for our first 100 members, kept as long as you stay (then $39).</p></article>
+      <article><h3>Is my information private?</h3><p>Your plans stay on your device. When you ask FERALINA to sort something, she sends just that text to the AI to do it. Read our <a href="/legal/privacy.html">privacy policy</a>.</p></article>
+    </div>
+    <p class="ffoot">FERALINA is not therapy or medical care.<br>Made by Kensington House AI in the United States.<br><a href="/legal/privacy.html">Privacy</a> · <a href="/legal/terms.html">Terms</a> · <a href="/legal/refund.html">Refunds</a></p>
+  </div>
+</div>
 <div class="app">
   <header class="paper" id="fullhead">
     <div class="brandlock"><img class="hare" src="hare-red.png" alt="" width="720" height="458"><p class="eatitle">FERALINA</p></div>
@@ -1497,7 +1566,7 @@ body.locked{overflow:hidden}
   // Re-read her saved copy right before each save and keep any move another tab added.
   const save=()=>{ const cur=store.get(KEY);
     if(cur&&Array.isArray(cur.moves)){ const have=new Set(S.moves.map(m=>m.t)); cur.moves.forEach(m=>{ if(m&&m.t&&!have.has(m.t)&&!gone.has(m.t)){ S.moves.push(m); have.add(m.t); } }); }
-    store.set(KEY,S); };
+    store.set(KEY,S); if(S.memberOk||S.welcomeSeen||(S.trialEnd&&S.trialEnd>Date.now())) document.documentElement.classList.remove('landing-mode'); };
   const gsave=()=>{G.updated=iso(today);store.set(GKEY,G)};
   // Her Life Designer year and color (owner, 2026-12-14): the board with her year at its heart sits under her Galaxy,
   // her color can wash the app's background, and from November a new year invites her to design again.
@@ -2255,7 +2324,7 @@ body.locked{overflow:hidden}
       else S.calErr=CAL_ERR[v.error]||'Your calendar didn\u2019t answer just now. I\u2019ll try again later.';
     }catch(err){ S.calErr='Your calendar didn\u2019t answer just now. I\u2019ll try again later.'; }
     save(); renderAppts(); renderToday(); }
-  // An executive assistant greets her client with what is already done.
+  // A personal assistant greets her client with what is already done.
   function assistantLine(){ const W=n=>['No','One','Two','Three','Four','Five','Six'][n]||String(n);
     const ap=apptsToday().filter(a=>a.time&&a.day>new Date())[0], lead=ap?`First up: ${ap.t} at ${ap.time}. `:'';
     const open=(S.moves||[]).filter(m=>!m.d).length, mails=S.mailSample?[]:(S.mails||[]).filter(m=>m.verdict==='today'&&!m.done&&!m.sent), drafted=mails.filter(m=>m.reply).length;
@@ -3502,7 +3571,7 @@ body.locked{overflow:hidden}
   function welcomeSignin(){
     if($('.sheet-bg')) return;
     const bg=document.createElement('div'); bg.className='sheet-bg';
-    bg.className='sheet-bg landbg';
+    bg.className='sheet-bg landbg slide';
     bg.innerHTML=`<div class="sheet wsign landing" role="dialog" aria-modal="true" aria-label="Welcome to FERALINA"><div class="landin">
       <div class="vcover" role="img" aria-label="FERALINA">${VCART}<div class="vhare" aria-hidden="true"><i class="sh"></i><i class="hi"></i><i class="fi"></i></div><svg class="vword" viewBox="0 0 240 30" aria-hidden="true"><text x="120" y="22" text-anchor="middle" fill="rgba(255,255,235,.42)" transform="translate(-.6 -.8)">FERALINA</text><text x="120" y="22" text-anchor="middle" fill="var(--vtone)" filter="url(#vemb)">FERALINA</text></svg></div>
       <div class="lcwrap"><div class="lcard">${LCARD}
@@ -3519,7 +3588,7 @@ body.locked{overflow:hidden}
           <p class="fine wnote" role="status" aria-live="polite"></p>
         </div>
         <div class="lhire" hidden>
-          <p class="lq">Your executive assistant is ready when you are.</p>
+          <p class="lq">Your AI personal assistant is ready when you are.</p>
           <a class="btn solid lsign" href="${JOIN_URL}" target="_blank" rel="noopener">Hire FERALINA</a>
           <p class="fine">14 days free. No card needed.</p>
         </div>
@@ -3531,7 +3600,7 @@ body.locked{overflow:hidden}
     const yes=bg.querySelector('.lyes'), no=bg.querySelector('.lno');
     const pick=c=>{ yes.setAttribute('aria-pressed',String(c)); no.setAttribute('aria-pressed',String(!c)); bg.querySelector('.lclient').hidden=!c; bg.querySelector('.lhire').hidden=c; if(c) setTimeout(()=>em.focus(),30); };
     yes.onclick=()=>pick(true); no.onclick=()=>pick(false);
-    const leave=()=>{ S.welcomeSeen=true; save(); closeSheet(); };
+    const leave=()=>{ S.welcomeSeen=true; save(); document.documentElement.classList.remove('landing-mode'); closeSheet(); };
     bg.querySelector('.wlook').onclick=()=>{ leave(); if(!S.guestOnboard&&!S.known) setTimeout(onboard,60); }; // looking around: she still tells Feralina her name and focus
     const ask=async()=>{ const email=em.value.trim();
       if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ note.textContent='Enter your email so I can send your link.'; em.focus(); return; }
@@ -3734,7 +3803,11 @@ body.locked{overflow:hidden}
   renderAll();
   syncCal(false); syncGmail(); initReminders(); dueCheck(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ syncCal(false); syncGmail(); dueCheck(); if(!$('section[data-view=inbox]').hidden) syncMail(false); } });
   if(endedNote===' '){ endedNote=''; const n=$('#memberCard .mnote'); if(n) n.textContent='Enter the email you used at checkout.'; const i=$('#memberCard .memail'); if(i) i.focus(); }
-  if(!isMember()&&!S.welcomeSeen&&!/[?&](joined|signin|keep|owner)=/.test(location.search)&&!S.pendingCheckout&&!S.paywall) setTimeout(welcomeSignin,400);
+  if(!isMember()&&!S.welcomeSeen&&!/[?&](joined|signin|keep|owner)=/.test(location.search)&&!S.pendingCheckout&&!S.paywall){
+    // The front page is real, readable HTML first (for her and for search). The velvet slides up after 8 seconds, or the moment she taps a button.
+    const FRONT_MS=(window.__FERALINA_FAST||/^#(signin|galaxy)/.test(startHash||''))?400:8000, open=()=>{ clearTimeout(ft); if(!document.querySelector('.sheet-bg')) welcomeSignin(); }, ft=setTimeout(open,FRONT_MS);
+    const fg=$('#frontgo'), fi=$('#frontin'); if(fg) fg.onclick=open; if(fi) fi.onclick=()=>{ open(); setTimeout(()=>{ const y=document.querySelector('.wsign .lyes'); if(y) y.click(); },60); };
+  }
   else if(isMember()&&G.source!=='life-design'&&!S.galaxyAsked&&!/[?&]joined=/.test(location.search)&&!S.pendingCheckout) setTimeout(welcomeGalaxy,400); // straight back from checkout: setup comes first
   else if(G.source==='life-design'&&!S.known) setTimeout(onboard,400);
   else setTimeout(memberSetup,400);
