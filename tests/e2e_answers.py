@@ -247,6 +247,7 @@ with sync_playwright() as p:
     check('My world' in pg.inner_text('section[data-view=galaxy] h1') and pg.locator('section[data-view=galaxy] #wins').count() == 1 and pg.locator('section[data-view=galaxy] #galaxy').count() == 1, 'my world: Galaxy and wins live here')
     pg.click('[data-view=galaxy] .setgo'); pg.wait_for_timeout(250)
     check(pg.locator('section[data-view=me]').is_visible() and pg.locator('.tab[data-go=galaxy][aria-current=page]').count() == 1, 'my world: Settings and account opens from My world')
+    check(pg.get_attribute('#northin', 'maxlength') == '300' and "slice(0,300)" in open('design/index.html').read() and "D.northStar=" in open('design/index.html').read(), 'north star: room for 300 characters, so a long one is never cut off')
     check(errs == [], f'nav: no page errors {errs}')
     pg.close()
     b.close()
