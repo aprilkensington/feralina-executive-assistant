@@ -168,3 +168,7 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-16 | My world holds her Galaxy, north star, wins, vision board and Life Design; Settings and account open from My world | Approved (owner, in chat, 2026-12-16) |
 | 2026-12-16 | The Amazon Associates line sits sticky at the bottom of Shopping at 12px, readable rather than tiny, pending counsel's review of wording and placement | Proposed |
 | 2026-12-16 | Projects, desires and creativity as their own sections in My world (today they live in the Galaxy's Work, Creativity and Future spheres) | Proposed |
+| 2026-12-16 | The 2027 vision board and Life Designer are shown as one $24 value everywhere ($12 was out of date) | Approved (owner, in chat, 2026-12-16) |
+| 2026-12-16 | An answer to something she asked Feralina to find or look up is headed "Here's what I found for you"; other answers stay "Your answer" | Approved (owner, in chat, 2026-12-16) |
+| 2026-12-16 | Creativity and joy items on Today read "Just for you / Ten minutes that feel like you? / It brings you back to you." Research: autonomy and self-chosen activity drive lasting motivation; "purpose" and "deserve" wording adds pressure | Proposed |
+| 2026-12-16 | The fifth tab is named My Galaxy (My Universe is the alternative she named) | Proposed until she picks |
