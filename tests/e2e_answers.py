@@ -270,6 +270,7 @@ with sync_playwright() as p:
     pg.close(); pg = c2.new_page(); pg.goto(BASE + '/'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(500)
     pg.click('#frontin'); pg.wait_for_selector('.wsign .lclient', timeout=2000); pg.wait_for_timeout(300)
     check(pg.locator('.wsign .wemail').is_visible(), 'front: I am already a client opens the sign-in box')
+    check('can make mistakes' in raw and 'Can FERALINA make mistakes?' in raw and 'can make mistakes' in open('legal/terms.html').read(), 'front: says plainly that FERALINA is an AI and can make mistakes, on the front page and in the terms')
     check(errs == [], f'front: no page errors {errs}')
     pg.close(); b2.close()
     b.close()
