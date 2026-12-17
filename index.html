@@ -895,12 +895,13 @@ html.landing-mode .app,html.landing-mode .tabs,html.landing-mode nav.tabbar{disp
 .front .fcard article{padding:12px 0;border-top:1px solid var(--line-2)}.front .fcard article:first-child{border-top:0}
 .front h3{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.15;margin:0 0 3px;color:var(--ink)}
 .front p{margin:0;font-size:15px;line-height:1.45;color:var(--ink-soft)}
+.front ul{margin:8px 0;padding:0 0 0 20px}.front ul li{font-size:15px;line-height:1.4;color:var(--ink-soft);padding:2px 0}.front article p+p{margin-top:6px}
 .front ol{margin:0;padding:0;list-style:none;counter-reset:s}
 .front ol li{counter-increment:s;position:relative;padding:10px 0 10px 40px;font-size:15px;line-height:1.4;color:var(--ink-soft)}
 .front ol li b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink)}
 .front ol li::before{content:counter(s);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;background:var(--moss-ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
 .front .ffoot{margin:34px 0 0;text-align:center;font-size:13px;color:var(--ink-soft);line-height:1.6}
-.front .ffoot a{color:inherit}
+.front a{color:var(--moss-ink);text-underline-offset:2px}.front .ffoot a{color:inherit}
 @media (prefers-reduced-motion:no-preference){.sheet-bg.landbg.slide .sheet.landing{animation:vrise .8s cubic-bezier(.22,.8,.26,1) both}}
 @keyframes vrise{from{transform:translateY(100%)}to{transform:none}}
 </style>
@@ -910,7 +911,7 @@ html.landing-mode .app,html.landing-mode .tabs,html.landing-mode nav.tabbar{disp
   <div class="fmain">
     <div class="fbrand"><img src="hare-red.png" alt="" width="720" height="458"><b>FERALINA</b></div>
     <h1>FERALINA, your AI assistant.</h1>
-    <p class="flede">Your AI personal assistant for everyday life, not for work. She sorts your days, your lists, your people and your home. Say it once. It’s handled.</p>
+    <p class="flede">Your AI personal assistant for everyday life. She sorts your days, your lists, your people and your home, and makes room for your work too. Say it once. It’s handled.</p>
     <div class="fcta">
       <button class="btn solid" id="frontgo" type="button">Start 14 days free</button>
       <button class="link" id="frontin" type="button">I’m already a client</button>
@@ -934,8 +935,18 @@ html.landing-mode .app,html.landing-mode .tabs,html.landing-mode nav.tabbar{disp
     </ol>
     <h2>Questions</h2>
     <div class="fcard">
-      <article><h3>What is an AI personal assistant?</h3><p>It is an assistant that runs on AI instead of a person. You tell it what you need in your own words, and it organizes your calendar, lists and reminders for you.</p></article>
-      <article><h3>Is FERALINA for work?</h3><p>No. She is made for the rest of your life: home, family, errands, plans and you.</p></article>
+      <article><h3>How does FERALINA, your AI personal assistant, work?</h3><p>Just like a human personal assistant. She manages your requests and needs so your life runs smoothly. Only better, because she can do it instantly. She can:</p>
+        <ul>
+          <li>Find links to the products you are shopping for</li>
+          <li>Set up your schedule and reminders for appointments, meetings and events</li>
+          <li>Ask follow-up questions after your brain dump</li>
+          <li>Sort many requests at the same time</li>
+          <li>Organize and prioritize your tasks, lifestyle needs, reminders and questions</li>
+          <li>Build menus and grocery lists</li>
+          <li>Remember your friends’ birthdays</li>
+        </ul>
+        <p>She is your personalized AI assistant, intuitive to your needs.</p></article>
+      <article><h3>Is FERALINA for work?</h3><p>She starts with the rest of your life: home, family, errands, plans and you. Add your work and she sorts that too.</p></article>
       <article><h3>How much does it cost?</h3><p>Try it free for 14 days with just your name and email. No card. Then $29 a month for our first 100 members, kept as long as you stay (then $39).</p></article>
       <article><h3>Is my information private?</h3><p>Your plans stay on your device. When you ask FERALINA to sort something, she sends just that text to the AI to do it. Read our <a href="/legal/privacy.html">privacy policy</a>.</p></article>
     </div>
