@@ -1315,6 +1315,56 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton);back
 .app .todaycard .plateq{font-size:21px;margin-top:12px;white-space:nowrap}
 @media (max-width:379px){.app .todaycard .plateq{white-space:normal}.app .todaycard .greet{font-size:30px}}
 .app #todaybubble textarea::placeholder{font-size:19px}
+
+/* =====================================================================
+   THE SYSTEM ACROSS EVERY SECTION (development branch, 2026-12-18)
+   One set of materials and controls. Each section keeps its purpose and
+   takes one accent from the approved palette for its headings, bands and
+   selected states. Black Cherry stays the color of primary actions.
+   ===================================================================== */
+body{--accent:var(--t-cherry)}
+body[data-at=shop]{--accent:var(--t-moss)}
+body[data-at=body],body[data-at=rhythm]{--accent:var(--t-plum)}
+body[data-at=galaxy]{--accent:var(--t-ink-blue)}
+/* page furniture */
+.app .cbar .ctitle{font-family:var(--font-invite);font-style:italic;font-weight:500;font-size:22px;letter-spacing:.01em;color:var(--t-ivory);text-shadow:0 1px 1px rgba(4,8,16,.7)}
+.app .title{font-family:var(--font-brand);font-weight:600;font-size:32px;line-height:1.08;color:var(--t-text)}
+.app .frame>.lede{font-family:var(--font-ui);font-weight:400;font-size:15.5px;line-height:1.45;color:var(--t-text)}
+.app .sec{color:var(--accent);border-bottom-color:rgba(178,155,116,.6)}
+.app .secbox>.sechead .sec{color:var(--accent)}
+.app .secbox[data-sec=list]>.sechead .sec{color:var(--t-ivory)}
+.app .link{color:var(--t-text);text-decoration-color:var(--accent);text-decoration-thickness:1.5px}
+/* controls: one family everywhere */
+html:not(.landing-mode) .btn{border:1.5px solid var(--t-cherry);border-radius:9px;color:var(--t-cherry);background:transparent;font-family:var(--font-ui);font-weight:600}
+html:not(.landing-mode) .btn.solid{border-color:var(--t-cherry);color:var(--t-ivory);background-color:var(--t-cherry);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%,rgba(0,0,0,.16)),var(--tex-velvet);background-blend-mode:normal,luminosity;background-size:auto,512px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(38,36,31,.4),0 6px 10px -6px rgba(80,28,44,.7)}
+html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);outline-offset:3px}
+.app .chip{border:1px solid rgba(96,84,66,.5);background-color:var(--t-cotton);background-image:var(--paper-sheet);background-size:auto,512px;color:var(--t-text);font-family:var(--font-ui);box-shadow:0 1px 1.5px rgba(38,36,31,.16)}
+.app .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--t-ivory);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.app .seg{background:rgba(96,84,66,.12);border-radius:10px;box-shadow:inset 0 1px 2px rgba(38,36,31,.16)}
+.app .seg button{border-radius:8px;font-family:var(--font-ui);color:var(--t-text)}
+.app .seg button[aria-pressed="true"]{background:var(--t-ivory);color:var(--accent);box-shadow:0 1px 2px rgba(38,36,31,.25)}
+.app select{font-family:var(--font-ui);color:var(--t-text);background-color:var(--t-ivory);border:1px solid rgba(96,84,66,.5);border-radius:8px}
+.app .links a{background:transparent;border:1px solid rgba(96,84,66,.45);color:var(--t-text);font-family:var(--font-ui)}
+/* Shopping: a sheet with a moss velvet band, rows like Today's */
+.app .shopcard{margin:18px 0 6px;border:0;border-radius:12px;background-color:var(--t-cotton);background-image:var(--paper-sheet);background-size:auto,512px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),var(--lift)}
+.app .shophead{align-items:center;min-height:46px;padding:10px 16px;border-radius:12px 12px 0 0;background-color:var(--t-moss);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%,rgba(0,0,0,.16)),var(--tex-velvet);background-blend-mode:normal,luminosity;background-size:auto,512px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 rgba(38,36,31,.35)}
+.app .shophead .sec{color:var(--t-ivory);border:0;padding:0;font:500 19px/1.2 var(--font-ui);letter-spacing:.012em;text-transform:none}
+.app #meta-shop{color:var(--t-ivory)}
+.app #shoplist{padding:6px 14px 14px}
+.app .shopcat{color:var(--t-moss);margin:16px 0 2px}
+.app .shopul .move{background:none;box-shadow:none;border:0;border-radius:0;border-bottom:1px solid rgba(96,84,66,.2);padding-left:2px;padding-right:0}
+.app .shopul .move:last-child{border-bottom:0}
+.app .shopul .links a{color:var(--t-text)}
+.app .shopadd .btn{border-color:var(--t-cherry);color:var(--t-ivory);background-color:var(--t-cherry);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%,rgba(0,0,0,.16)),var(--tex-velvet);background-blend-mode:normal,luminosity;background-size:auto,512px}
+
+/* writing areas everywhere: porcelain, set in, fine black-cherry edge */
+.app input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),.app textarea{background:var(--t-ivory);border:1px solid rgba(80,28,44,.72);border-radius:9px;box-shadow:inset 0 1px 3px rgba(38,36,31,.16);color:var(--t-text);font-family:var(--font-ui)}
+.app #todaybubble textarea,.app .yapbox textarea,.app .bubble textarea{background:transparent;border:0;box-shadow:none;font-family:inherit}
+.app input:focus-visible,.app textarea:focus-visible,.app select:focus-visible{outline:2px solid var(--t-cherry);outline-offset:2px}
+.app #todaybubble textarea:focus-visible,.app .bubble textarea:focus-visible{outline:0}
+.app .upl{border-radius:9px;border:1.5px solid var(--t-cherry);color:var(--t-ivory);background-color:var(--t-cherry);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%,rgba(0,0,0,.16)),var(--tex-velvet);background-blend-mode:normal,luminosity;background-size:auto,512px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(38,36,31,.4),0 6px 10px -6px rgba(80,28,44,.7);font-family:var(--font-ui)}
+/* moss is paper, as on the North Star */
+.app .shophead{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.1)),var(--tex-paper);background-blend-mode:normal,multiply}
 </style>
 </head>
 <body class="v-today">
@@ -3597,7 +3647,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton);back
   const TITLES={today:'Today',yap:'Your notes',shop:'Shopping',inbox:'Inbox',body:'Body',galaxy:'My Galaxy',me:'Settings',rhythm:'Your rhythm'};
   function go(v){
     $$('[data-view]').forEach(x=>x.hidden=x.dataset.view!==v); if(v==='me') renderPeople();
-    document.body.classList.toggle('v-today',v==='today'); $('#ctitle').textContent=TITLES[v]||'';
+    document.body.classList.toggle('v-today',v==='today'); document.body.dataset.at=v; $('#ctitle').textContent=TITLES[v]||'';
     // One to-do list: on Yap it sits right under the yap box, on Today in its usual place.
     { const lb=$('details[data-sec="list"]'); if(lb){ if(v==='yap') $('#yaplist').appendChild(lb); else if(lb.parentNode.id==='yaplist') $('#listhome').after(lb); } }
     const tabv=({rhythm:'body',me:'galaxy',yap:'today'})[v]||v;
