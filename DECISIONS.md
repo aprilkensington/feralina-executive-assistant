@@ -22,6 +22,15 @@ April Kensington is the final authority. This file records what she decided in h
 | Tagline: "Less Apps. More Living." Core line: "Say it once, FERALINA handles it." Colors to come. | Owner, 2026-12-17 |
 | "Yap" is retired from FERALINA's vocabulary. Voice: warm, quietly confident, intelligent, reassuring. | Owner, 2026-12-17 |
 
+## 2026-12-18
+
+| Decision | Source |
+|---|---|
+| The "Yap" replacements are published. | "1. Yes" |
+| "Say it once, FERALINA handles it." and "Less Apps. More Living." go into the app and its front page, replacing "Say it once. It's handled." | "2. Yes" |
+| There are no current members, so the Inbox tab is closed and reads coming soon with the upgrade to CEO. | "No current members - so coming soon with upgrade to CEO." |
+| The aprilkensington.com branch (green, new name, $24, canonical line, no "yap") is published. | "4. Yes" |
+
 ## Open conflicts waiting for her decision
 
 | Topic | The conflict |

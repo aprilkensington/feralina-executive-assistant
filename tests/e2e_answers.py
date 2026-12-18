@@ -54,6 +54,12 @@ with sync_playwright() as p:
         pg.click('.tab[data-go=shop]'); pg.wait_for_timeout(200); check(pg.locator('#listwrap .shophead').count() == 1 and pg.locator('#listwrap').is_visible(), f'{mode}: shopping list has its own Shopping tab'); pg.click('.tab[data-go=today]'); pg.wait_for_timeout(150)
         check(errs == [], f'{mode}: no page errors {errs}')
     # places and providers go to a map, food goes to the grocery store, and her people get Directions (owner, 2026-12-15)
+    # Owner, 2026-12-18: the inbox is closed until the CEO upgrade. Without the test flag the tab shows only the coming-soon card.
+    pg = ctx.new_page(); pg.add_init_script("window.__FERALINA_INBOX = false;"); pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", MEMBER); pg.reload()
+    pg.click('.tab[data-go=inbox]'); pg.wait_for_timeout(400); it = pg.inner_text('section[data-view=inbox]')
+    check('Coming soon with the FERALINA CEO upgrade' in it and 'Connect' not in it and pg.locator('#mailconnect').is_hidden(), 'inbox: closed to customers, coming soon with the upgrade')
+    pg.close()
+
     # Live audit, 2026-12-17: "buy apples and remind me tomorrow at 10 am to water the plants". The AI filed apples as a
     # to-do and left shopping empty, so the Shopping tab stayed empty. A plain buy lands on the shopping list, once.
     pg = ctx.new_page(); pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", MEMBER); pg.reload()
