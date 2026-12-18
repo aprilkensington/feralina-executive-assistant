@@ -16,3 +16,10 @@ The design rules (summary; the full table is in `DESIGN_SYSTEM.md`): quality ove
 
 - Run before every commit: `node tests/syntax.mjs`, `node tests/api.test.mjs`, `node tests/calendar.test.mjs`, `node tests/inbox.test.mjs`, `node tests/document.test.mjs`, `node tests/trial.test.mjs`, and the browser suites `python3 tests/e2e.py` and `python3 tests/e2e_guest_crisis.py` and `python3 tests/e2e_answers.py` and `python3 tests/e2e_trial.py` against a local server.
 - Inspect rendered screens at phone size after any visual change; source code looking right is not enough.
+
+## Operating directive and records
+
+- `docs/OPERATING_DIRECTIVE.md` is the owner's operating directive (2026-12-17). Read it at the start of a session. Its roles are structured reviews, never a claim that separate people did the work.
+- `DECISIONS.md` records founder decisions and open conflicts. If a request conflicts with a recorded decision, say so and ask before changing it.
+- `BETA-FEEDBACK.md` holds feedback from real people only.
+- Report to the owner in the directive's executive format, with severity P0 to P3, and never report a test as passed unless it was run.
