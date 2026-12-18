@@ -65,3 +65,7 @@ Phase 2, Today screen (same branch, not published): compact North Star banner, b
 | Attachments are previewed and removable before sending; nothing is processed before she intentionally sends. | Owner, same message |
 | Voice must be tested on a physical iPhone and in Chrome before production approval. Simulated microphone tests are not sufficient evidence. Text entry must always remain. | Owner, same message |
 | No production publish until she has reviewed the visuals and the open privacy and function questions. | Owner, same message |
+
+## 2026-12-18, concierge review (development branch, not published)
+
+Changed: the "Needs your reply" tile on Today is hidden while the inbox is closed to customers; the photo instruction shows only when a photo is waiting without a note; the AI no longer asks what her context or her own words already answer, and keeps the two most consequential questions. The 2026-12-17 decision that she asks follow-up questions is unchanged. Proposed only, not built: remembering her answers between sessions, fewer counts on Today, shorter empty states, category control on Shopping behind one tap.

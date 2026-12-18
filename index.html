@@ -1365,6 +1365,8 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 .app .upl{border-radius:9px;border:1.5px solid var(--t-cherry);color:var(--t-ivory);background-color:var(--t-cherry);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%,rgba(0,0,0,.16)),var(--tex-velvet);background-blend-mode:normal,luminosity;background-size:auto,512px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(38,36,31,.4),0 6px 10px -6px rgba(80,28,44,.7);font-family:var(--font-ui)}
 /* moss is paper, as on the North Star */
 .app .shophead{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.1)),var(--tex-paper);background-blend-mode:normal,multiply}
+
+.app .dochint:empty{display:none}
 </style>
 </head>
 <body class="v-today">
@@ -1458,7 +1460,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       <div class="handling" id="handq" role="status" aria-live="polite"></div>
 
       <ul class="doctray" hidden aria-label="Ready to send"></ul>
-      <div class="docadd todayrow"><div class="attachpill" role="group" aria-label="Attach file or photo"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="attachl" aria-hidden="true">Attach file or photo</span></div><button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button><span class="dochint"><span>For photos, type what you’d like done first.</span></span></div>
+      <div class="docadd todayrow"><div class="attachpill" role="group" aria-label="Attach file or photo"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="attachl" aria-hidden="true">Attach file or photo</span></div><button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button><span class="dochint"></span></div>
       <p class="winsline" id="winsline" hidden></p>
       </div>
       <div id="yapqtop"></div>
@@ -2368,7 +2370,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       if(v&&v.nothing_yet&&!docNote&&files.some(f=>/^image\//.test(f.type))) docPending=files; else docPending=null;
       docOK=true; fileDocument(v,usedText);
     }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
-    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent='For photos, type what you’d like done first.'; }); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent=''; }); }
   }
   function fileDocument(v,usedNote){
     if(v&&v.nothing_yet&&docPending){ askPhotoNote(); return; }
@@ -2419,7 +2421,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   let docStaged=[], docOK=false;
   const docKind=f=>/^image\//.test(f.type)?'img':(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))?'pdf':'';
   function renderStaged(){ $$('.doctray').forEach(t=>{ t.hidden=!docStaged.length;
-      t.innerHTML=docStaged.map((x,i)=>`<li>${x.url?`<img src="${x.url}" alt="">`:'<span class="pdf" aria-hidden="true">PDF</span>'}<span class="nm">${esc(x.f.name||'Photo')}</span><button type="button" class="rm" data-unstage="${i}" aria-label="Remove ${esc(x.f.name||'this photo')}">\u00d7</button></li>`).join('')+(docStaged.length?'<li class="trayn">Nothing is read until you send.</li>':''); }); }
+      t.innerHTML=docStaged.map((x,i)=>`<li>${x.url?`<img src="${x.url}" alt="">`:'<span class="pdf" aria-hidden="true">PDF</span>'}<span class="nm">${esc(x.f.name||'Photo')}</span><button type="button" class="rm" data-unstage="${i}" aria-label="Remove ${esc(x.f.name||'this photo')}">\u00d7</button></li>`).join('')+(docStaged.length?`<li class="trayn">${docStaged.some(x=>x.url)&&!(docNoteFrom&&docNoteFrom.value.trim())?'Add a line about what you\u2019d like done with it, or send it as it is. ':''}Nothing is read until you send.</li>`:''); }); }
   function stageDocs(list){ const all=[...(list||[])]; if(!all.length) return;
     if(all.some(f=>!docKind(f))){ toast('Add a photo or a PDF.'); return; }
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
@@ -2870,7 +2872,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const ml=(S.mails||[]).filter(x=>x.verdict==='today'&&!x.done&&!x.sent);
     { const el=$('#peek-mail'), lab=x=>(x.from||'')+(x.subject?': '+x.subject:''), linked=(S.mailLinks||[]).length||S.mailSample;
       if(el) el.innerHTML=ml.slice(0,2).map(x=>`<b>${esc(lab(x))}</b>`).join('')+`<em>${esc(ml.length>2?`Tap to see all ${ml.length}`:ml.length?'Tap to reply':linked?'Nothing needs you. Tap to see your inbox':'Connect your email so nothing slips')}</em>`;
-      if(!linked) m('mail','Not connected'); }
+      if(!linked) m('mail','Not connected'); const ms=document.querySelector('.secbox[data-sec=mail]'); if(ms) ms.hidden=!inboxOpen(); }
     pk('checkin','',S.ns?'Tap to see what helps':'Tap to tell me how you feel');
     pk('rhythm','','Tap to see today\u2019s energy'); pk('north','','Tap to see your north star');
     pk('wins',(S.wins||[])[0]?S.wins[0].t:'',wn>1?`Tap to see all ${wn}`:wn?'Tap to see it':'Tap to see your wins'); }
