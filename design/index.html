@@ -235,7 +235,7 @@ const CARE=[
   {k:'tone',label:'Speak to me',o:[['gently','Gently'],['directly','Straight to the point'],['playfully','Playfully'],['encouragingly','Like my biggest fan']]},
   {k:'much',label:'When it\u2019s all too much',o:[['choose for her','Choose for me'],['offer two options','Give me two options'],['listen first','Let me vent first']]},
   {k:'protect',label:'Nobody touches my',many:1,o:[['mornings','Mornings'],['lunch','Lunch'],['workouts','Workouts'],['creative time','Creative time'],['family dinner','Family dinner'],['evenings','Evenings'],['weekends','Weekends'],['sleep','Sleep']]}]},
- {title:'Two last details.',lede:'Both optional. If you like, Feralina AI can plan your weeks around the dates you give her.',fine:'Saved only on this device for now. It stays out of your letter, your PDF and your emails. Based on the dates you enter. General information, not medical advice.',q:[
+ {title:'Two last details.',lede:'Both optional. If you like, Feralina AI can plan your weeks around the dates you give her.',fine:'Saved only on this device for now. It stays out of your letter, your PDF and your emails.',q:[
   {k:'cycle',label:'Should she plan around a monthly cycle?',o:[['yes','Yes, please'],['no','No cycle right now'],['skip','Rather not say']]},
   {k:'start',label:'First day of your last period',date:1,when:()=>D.care.cycle==='yes'},
   {k:'age',label:'My age',o:[['20s','20s'],['30s','30s'],['40s','40s'],['50s','50s'],['60s+','60s+'],['','Rather not say']]}]}

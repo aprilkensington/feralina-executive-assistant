@@ -198,13 +198,13 @@ with sync_playwright() as p:
     check(not pg.errors, 'no page errors (fresh install)')
     pg.close()
 
-    # 5. Rhythm disclaimer when tracking is on (and the cycle never changes the day's room).
+    # 5. Rhythm notes live on the Good to know page, not on each card (owner, 2026-12-17); the cycle never changes the day's room.
     pg = open_ea(ctx, dict(MEMBER, noCycle=False, start=datetime.date.today().isoformat(), len=28))
     disc = 'Based on the dates you enter. General information, not medical advice.'
-    check(disc in pg.inner_text('#energy'), 'Today rhythm card shows the disclaimer')
+    check('medical advice' not in pg.inner_text('#energy') and 'medical advice' in open('legal/good-to-know.html').read(), 'the rhythm note is on the Good to know page, not on the Today card')
     check('start with' not in pg.inner_text('#capnote').lower(), 'period days never shrink or reorder her day')
     view(pg, 'rhythm')
-    check(disc in main_text(pg), 'Rhythm view shows the disclaimer')
+    check('medical advice' not in main_text(pg), 'Rhythm view carries no note either')
     check(not re.search(r'hormone|inner (winter|spring|summer|autumn)|energy often|body has asked', pg.evaluate("()=>document.body.innerText"), re.I), 'no hormone or body interpretation on Today or Rhythm')
     pg.close()
 
