@@ -37,3 +37,10 @@ April Kensington is the final authority. This file records what she decided in h
 |---|---|
 | Palette | Partly settled: the ground is green for now. The directive lists whisper blue as a core color. On 2026-12-17 she said she prefers the green for her site and finds the blue cold, and asked to see a dark direction. The app's approved palette in `DESIGN_SYSTEM.md` is unchanged. |
 | Life Designer access | Whether women on the free trial get the $24 Vision Board free. A held change gives it to every signed-in client. |
+
+## 2026-12-18, later
+
+| Decision | Source |
+|---|---|
+| The Inbox card reads "Coming soon with subscription upgrade." | Owner |
+| Perplexity's design pass is published for the front page only (flat card stock, hairline labels, square buttons, image slots for real textures). The Today screen part is held because app design upgrades are coming from her ChatGPT guidance. | "You can publish the website fixes sent from Perplexity. The app is getting some design upgrades" |
