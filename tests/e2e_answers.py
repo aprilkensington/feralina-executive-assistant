@@ -255,7 +255,7 @@ with sync_playwright() as p:
     check(pg.get_attribute('#northin', 'maxlength') == '300' and "slice(0,300)" in open('design/index.html').read() and "D.northStar=" in open('design/index.html').read(), 'north star: room for 300 characters, so a long one is never cut off')
     check(errs == [], f'nav: no page errors {errs}')
     pg.close()
-    # Front page for search (owner, 2026-12-16): real HTML first, the velvet slides up after 8 seconds or on a tap. A plain browser, no test shortcut.
+    # Front page for search (owner, 2026-12-16): real HTML first, the velvet slides up once she scrolls past the last card, or on a tap (owner, 2026-12-17). A plain browser, no test shortcut.
     import urllib.request
     raw = urllib.request.urlopen(BASE + '/').read().decode()
     check('<h1>FERALINA, Your AI Assistant.</h1>' in raw and 'AI personal assistant' in raw and 'application/ld+json' in raw and 'rel="canonical"' in raw and '<title>FERALINA: Your AI Personal Assistant' in raw, 'seo: the page itself, before any script runs, has the H1, the long name, the title, the canonical link and structured data')
@@ -266,8 +266,11 @@ with sync_playwright() as p:
     pg.goto(BASE + '/'); pg.wait_for_timeout(2500)
     check(pg.locator('#front').is_visible() and pg.locator('.app').is_visible() is False and pg.locator('.sheet-bg').count() == 0, 'front: a first visit shows the front page, with no velvet yet')
     pg.screenshot(path='/home/claude/build-shots/F2_front.png')
-    pg.wait_for_selector('.sheet-bg.landbg', timeout=9000)
-    check(pg.locator('.wsign .lyes').is_visible(), 'front: after about 8 seconds the velvet slides up asking client or not yet')
+    pg.wait_for_timeout(7000)
+    check(pg.locator('.sheet-bg').count() == 0, 'front: no timer, the velvet waits while she reads')
+    pg.evaluate("document.querySelector('.front .ffoot').scrollIntoView({block:'end'})")
+    pg.wait_for_selector('.sheet-bg.landbg', timeout=5000)
+    check(pg.locator('.wsign .lyes').is_visible(), 'front: past the last card the velvet slides up asking client or not yet')
     pg.wait_for_timeout(1000); pg.screenshot(path='/home/claude/build-shots/F3_velvet.png')
     pg.click('.wsign .wlook'); pg.wait_for_timeout(400)
     check(pg.locator('#front').is_visible() is False and pg.locator('.app').is_visible(), 'front: looking around leaves the front page and shows the app')
