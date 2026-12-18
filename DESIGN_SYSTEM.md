@@ -180,3 +180,13 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | 2026-12-17 | Plum (#5A2742, a deepened dusty-rose tone) as a seasonal secondary colour for emphasis cards, buttons on plum in cream, gold #D8B97A for lines and accents. Primary palette (blood red, moss velvet, cream, gold) does not change; only the one accent token rotates | Proposed, owner asked the team; awaiting her go-ahead |
 
 | Front page round 3 (Dec 17) | Proposed | Plum darkened to #4C2038. Front icons now match the app's own bottom-bar and list icons (1.6 stroke, 24 grid) in the embossed gold medallion. Card frames are a gold foil embossed line. Buttons and section labels use an original scrolled cartouche frame (owner reference: a flourished cartouche; artwork is original, not traced). Owner said "we are getting there, so much better" in chat. |
+
+| Front page round 4 (Dec 17) | Proposed | One scrolled cartouche pill, on the cover entry only. Every other button and section label is heavy card stock with a gold embossed border (owner direction in chat: "the fancy pill button used once, the rest heavy card stock embossed border only"). "Meet the builder" card: arched photo frame, italic Cormorant name line, caps role. Invitation card at the bottom of the page: a clipped paper card carrying her galaxy with "You" at the center, taped paper tags around it, sample words only. Sourced mental load card and real app screens (demo data) added. |
+
+### Round 5 (Proposed, not yet approved by the owner)
+
+| Item | Status | Note |
+|---|---|---|
+| Matte card stock | Proposed | Buttons and section labels use a flat cream fill, a flat matte gold ring and a soft low-contrast emboss. No specular highlights. The cover cartouche gold is flat too. |
+| Sample vision board | Proposed | The invitation shows the app's own board renderer output on neutral original tiles, beside the galaxy with "You" at the center. No third-party photos. |
+| Gold key trial button | Proposed | A matte gold antique-style key, teeth down, drawn originally, above a card-stock pill reading "Unlock my 14 Day Trial". It opens the same sign-in as the other trial buttons. Placed once, at the very bottom. |
