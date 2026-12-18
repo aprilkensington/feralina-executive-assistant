@@ -159,7 +159,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s)); localStorage.setItem('feralina.galaxy.v1', JSON.stringify({northStar:'',items:[],source:'life-design',color:'peony'}));}", MEMBER); pg.reload(); pg.wait_for_timeout(500)
     check(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--page').trim()") == '#F6E5E2', 'themes: her Life Designer color is her theme until she picks another')
     pg.evaluate("()=>document.querySelector('[data-go=me]').click()"); pg.wait_for_timeout(300)
-    check(pg.locator('.swatch').count() == 7 and pg.locator('.swatch.locked').count() == 0, 'themes: a member sees seven themes, none locked')
+    check(pg.locator('.swatch').count() == 8 and pg.locator('.swatch.locked').count() == 0, 'themes: a member sees eight themes (Natural Cotton added on the development branch), none locked')
     pg.locator('.swatch[data-theme=harbor]').click(); pg.wait_for_timeout(200)
     check(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--page').trim()") == '#DCE3EC', 'themes: picking Harbor at Night changes the page at once')
     pg.reload(); pg.wait_for_timeout(400)

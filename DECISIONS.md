@@ -44,3 +44,11 @@ April Kensington is the final authority. This file records what she decided in h
 |---|---|
 | The Inbox card reads "Coming soon with subscription upgrade." | Owner |
 | Perplexity's design pass is published for the front page only (flat card stock, hairline labels, square buttons, image slots for real textures). The Today screen part is held because app design upgrades are coming from her ChatGPT guidance. | "You can publish the website fixes sent from Perplexity. The app is getting some design upgrades" |
+
+## 2026-12-18, heritage refinement (development branch, not published)
+
+| Decision | Source |
+|---|---|
+| Phase 1 of the master implementation directive is built on `dev/heritage-refinement`: central tokens, velvet header and bottom bar, paper surfaces, typography roles, Natural Cotton ground. Nothing is published. Rollback point: `rollback/2026-12-18-before-refinement`. | "Implement the centralized design tokens, approved textures, typography, exact logo asset, velvet header, bottom navigation and reusable paper components. Work in a development branch. Preserve existing functionality." |
+
+Open on this branch: the new tokens replace two Approved colors (sort-group "today" card and the primary button), so two checks in `tests/e2e.py` fail by design until the owner approves or rejects the new palette. Textures are stand-ins. The hare still has whiskers. Fonts are still Cormorant Garamond and Inter.
