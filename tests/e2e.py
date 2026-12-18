@@ -662,7 +662,7 @@ with sync_playwright() as p:
     check(pg.locator('#yaplist details').count() == 0 and pg.locator('[data-view="today"] details[data-sec="list"]').is_visible(), 'Today: the list is back in place')
     check(pg.get_attribute('#yapq', 'placeholder') == 'Drop in any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
     view(pg, 'me'); t = pg.inner_text('#memberCard')
-    check('Say it once.' in t and 'Tell her what’s on your mind, once.' in t and 'Yap' not in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
+    check('Say it once,' in t and 'FERALINA handles it.' in t and 'Tell her what’s on your mind, once.' in t and 'Yap' not in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
     pg = open_ea(ctx, MEMBER); view(pg, 'body'); t = main_text(pg)
     check('MOVE YOUR BODY' in t.upper() and 'MOVE TODAY' not in t.upper(), 'Move your body')
