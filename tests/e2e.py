@@ -244,7 +244,7 @@ with sync_playwright() as p:
     A11Y = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'a11y.js')).read()
     FALLBACK = "Feralina couldn't reach her full mind just now, so this is a quick sort on your phone."
     ENDED = 'Your sign-in has ended. Send yourself a fresh link.'
-    FULL = "Your phone's storage for Feralina is full. Save a backup, then clear old yaps."
+    FULL = "Your phone's storage for Feralina is full. Save a backup, then clear old conversations."
     ZAPMSG = 'Sent to Zapier. Check your Gmail Sent folder to be sure.'
     AMZ = 'Some links are Amazon links. Feralina may earn a small commission.'
     M2 = dict(MEMBER, shareHealth=False, mailSample=False)
@@ -662,7 +662,7 @@ with sync_playwright() as p:
     check(pg.locator('#yaplist details').count() == 0 and pg.locator('[data-view="today"] details[data-sec="list"]').is_visible(), 'Today: the list is back in place')
     check(pg.get_attribute('#yapq', 'placeholder') == 'Drop in any thought, note or task. Feralina will handle it.', 'yap box: owner\'s line (2026-12-11)')
     view(pg, 'me'); t = pg.inner_text('#memberCard')
-    check('Say it once.' in t and 'Yap it all out, once.' in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
+    check('Say it once.' in t and 'Tell her what’s on your mind, once.' in t and 'Yap' not in t and 'Brain dump' not in t and 'read for what truly needs you' not in t, 'offer: honest copy')
     pg.close()
     pg = open_ea(ctx, MEMBER); view(pg, 'body'); t = main_text(pg)
     check('MOVE YOUR BODY' in t.upper() and 'MOVE TODAY' not in t.upper(), 'Move your body')
