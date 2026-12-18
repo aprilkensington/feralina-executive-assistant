@@ -192,3 +192,4 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | Gold key trial button | Rejected | The owner rejected the drawn gold key on 2026-12-17. Do not use. |
 | Meet The Designer card | Proposed | No pill label above it. The card reads "Meet The Designer" with "April Kensington" directly below, with her real portrait (blue blazer, glasses), cropped only. |
 | Velvet sign-in timing | Proposed | No timer. The velvet sign-in slides up once she has scrolled past the last card, or the moment she taps a trial or sign-in button. |
+| Sliding feature cards | Proposed | Each feature card slides in from the side as she scrolls (no motion when reduced motion is on) and carries one real app screen with made-up data under its description. The inbox card has no screen while it is coming soon. The separate "See her at work" strip is removed. |
