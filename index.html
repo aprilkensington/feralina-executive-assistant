@@ -1242,6 +1242,79 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 .app .todayrow .sendgo{flex:none}
 .app #todaybubble textarea{height:auto;min-height:58px;max-height:40vh;field-sizing:content}
 .app #todaybubble textarea::placeholder{color:var(--t-cherry)!important;opacity:1!important}
+
+/* =====================================================================
+   MATERIAL REFINEMENT (development branch, 2026-12-18): a fidelity pass
+   against the owner's approved reference. Looks only; no structure,
+   function or wording changes. Uses only her supplied tiles and hare.
+   ===================================================================== */
+:root{
+  --velvet-navy:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 38%,rgba(4,8,16,.26)),radial-gradient(120% 140% at 50% -10%,rgba(120,150,200,.16),rgba(0,0,0,0) 62%),var(--tex-velvet);
+  --paper-sheet:linear-gradient(rgba(255,254,248,.66),rgba(255,254,248,.66)),var(--tex-paper);
+  --lift:0 0 0 .5px rgba(96,84,66,.34),0 1px 1.5px rgba(38,36,31,.26),0 3px 5px -2px rgba(38,36,31,.16),0 14px 22px -16px rgba(38,36,31,.5);
+}
+/* the desk: cotton paper, a touch deeper than the sheets that lie on it */
+html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton);background-image:linear-gradient(rgba(60,62,60,.07),rgba(60,62,60,.07)),var(--tex-paper);background-size:auto,512px}
+/* velvet binding */
+.app #fullhead,.app .cbar,.tabs{background-color:var(--t-ink-blue);background-image:var(--velvet-navy);background-size:auto,auto,512px;background-repeat:no-repeat,no-repeat,repeat}
+.app #fullhead,.app .cbar{border-bottom:1px solid rgba(178,155,116,.5);box-shadow:0 1px 0 rgba(6,10,18,.55),0 5px 10px -3px rgba(16,20,28,.42);position:relative;z-index:2}
+.tabs{border-top:1px solid rgba(178,155,116,.5);box-shadow:0 -1px 0 rgba(6,10,18,.55),0 -6px 12px -4px rgba(16,20,28,.38)}
+.app #fullhead{padding:calc(var(--safe-t) + 6px) var(--pad) 9px}
+.app #fullhead .hare{width:106px}
+.app #fullhead .hare,.app .cbar img{filter:brightness(1.1) contrast(1.06) drop-shadow(0 -.6px 0 rgba(255,238,200,.42)) drop-shadow(0 1.2px .6px rgba(4,8,16,.85)) drop-shadow(0 3px 4px rgba(4,8,16,.45))}
+.app .eatitle{font-size:17.5px!important;font-weight:600!important;letter-spacing:.46em!important;padding-left:.46em;margin-top:1px!important;color:#C9B187!important;text-shadow:0 -.5px 0 rgba(255,238,200,.35),0 1.2px 1px rgba(4,8,16,.8)}
+/* sheets of heavyweight paper, lying on the desk */
+.paper-raised,.app .card,.app .secbox:not(.fixed),.app .move,.app .secbox[data-sec=list]{background-color:var(--t-cotton);background-image:var(--paper-sheet);background-size:auto,512px;border:0;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(96,84,66,.1),var(--lift)}
+.app .secbox[data-sec=list] .move{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid rgba(96,84,66,.2)}
+/* North Star: one compact moss sheet */
+.app details.nsbar{margin:14px 0 2px;border:0;border-radius:10px;background-color:var(--t-moss);background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.1)),var(--tex-paper);background-blend-mode:normal,multiply;background-size:auto,512px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(178,155,116,.34),var(--lift)}
+.app details.nsbar summary{min-height:54px;padding:7px 14px;column-gap:13px}
+.app details.nsbar .nsi{fill:#C6AD80;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+.app details.nsbar .nsk{font-size:11.5px;letter-spacing:.2em;font-weight:500}
+.app details.nsbar .nsp{-webkit-line-clamp:1;font-size:17.5px;font-weight:500}
+.app details.nsbar .chev{border-color:#C6AD80;border-width:1.8px}
+/* the day card */
+.app .todaycard{margin-top:14px;padding:18px 16px 4px}
+.app .todaycard .gdate{font:700 12.5px/1.2 var(--font-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--t-cherry)}
+.app .todaycard .greet{font-family:var(--font-brand);font-size:35px;line-height:1.08;font-weight:600;letter-spacing:-.005em;margin-top:5px;color:var(--t-text)}
+.app .todaycard .greet em{font-weight:500}
+.app .todaycard .lede{font-family:var(--font-ui);font-size:15.5px;font-weight:400;color:var(--t-text);margin-top:4px}
+.app .todaycard .plateq{font-family:var(--font-invite);font-style:italic;font-weight:600;font-size:24px;line-height:1.2;margin-top:14px}
+/* the writing well: porcelain, set into the sheet */
+.app #todaybubble{border:1.5px solid var(--t-cherry);border-radius:10px;background:var(--t-ivory);box-shadow:inset 0 2px 4px rgba(38,36,31,.2),inset 0 0 0 1px rgba(255,255,255,.6),0 1px 0 rgba(255,255,255,.9)}
+.app #todaybubble textarea::placeholder{font-weight:500;font-size:20px}
+/* black cherry velvet */
+.app .mic,.app .bubble .mic,.app .todayrow .sendgo,.app .secbox[data-sec=list]>.sechead{background-color:var(--t-cherry);background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%,rgba(0,0,0,.16)),var(--tex-velvet);background-blend-mode:normal,luminosity;background-size:auto,512px}
+.app .mic,.app .bubble .mic{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(38,36,31,.4),0 4px 8px -4px rgba(80,28,44,.6)}
+.app .mic.on{background:var(--t-ivory);box-shadow:0 0 0 1.5px var(--t-cherry),0 0 0 5px rgba(80,28,44,.18)}
+.app .todayrow .sendgo{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(38,36,31,.4),0 6px 10px -6px rgba(80,28,44,.7);font-weight:600;letter-spacing:.01em}
+.app .attachpill{background:transparent;border:1.5px solid var(--t-cherry);border-radius:9px;min-height:46px}
+.app .attachpill .attachl{color:var(--t-cherry);font-weight:600}
+.app .attachpill .docgo svg{stroke-width:1.6}
+.app .winsline.row{border-top:1px solid rgba(96,84,66,.22);margin-top:14px}
+.app .winsgo{font-size:15.5px;font-weight:400}
+/* priorities: a sheet with a velvet band */
+.app .secbox[data-sec=list]{margin-top:18px}
+.app .secbox[data-sec=list]>.sechead{border-radius:12px 12px 0 0;min-height:46px;padding:10px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 0 rgba(38,36,31,.35)}
+.app .secbox[data-sec=list]>.sechead .sec{font-weight:500;font-size:19px;letter-spacing:.012em}
+.app .todotabs{gap:0;margin:0 0 12px;border-bottom:1px solid rgba(96,84,66,.22)}
+.app .todotab{flex:1 0 auto;min-height:44px;padding:0 10px;border:0;border-radius:0;background:none;color:var(--t-text);font:500 13.5px/1 var(--font-ui);letter-spacing:.02em;box-shadow:none}
+.app .todotab[aria-selected="true"]{background:none;color:var(--t-cherry);font-weight:700;box-shadow:inset 0 -2px 0 var(--t-cherry)}
+.app .todotab:focus-visible{outline:2px solid var(--t-cherry);outline-offset:-3px}
+.app .move input{width:24px;height:24px;border:1.6px solid var(--t-cherry);border-radius:5px;background:var(--t-ivory);box-shadow:inset 0 1px 2px rgba(38,36,31,.14)}
+.app .move input:checked{background:var(--t-moss);border-color:var(--t-moss)}
+.app .secbox[data-sec=list] .move .repbtn,.app .secbox[data-sec=list] .move .brkbtn,.app .secbox[data-sec=list] .move .x{color:#6B5E57}
+.app .moremoves{border:1.5px solid var(--t-cherry);border-radius:9px}
+/* navigation */
+.tabs .tab{font-size:11px;font-weight:600;letter-spacing:.06em;gap:5px;text-shadow:0 1px 0 rgba(4,8,16,.6)}
+.tabs .tab svg{stroke-width:1.45;filter:drop-shadow(0 1px 0 rgba(4,8,16,.6))}
+.tabs .tab[aria-current="page"] svg{border:1.2px solid #C6AD80;box-shadow:inset 0 1px 0 rgba(4,8,16,.5),0 1px 0 rgba(255,238,200,.12);width:52px;height:30px;padding:4px 14px;margin-top:-4px}
+
+.app .todaycard{padding:16px 14px 4px}
+.app .todaycard .greet{font-size:32px}
+.app .todaycard .plateq{font-size:21px;margin-top:12px;white-space:nowrap}
+@media (max-width:379px){.app .todaycard .plateq{white-space:normal}.app .todaycard .greet{font-size:30px}}
+.app #todaybubble textarea::placeholder{font-size:19px}
 </style>
 </head>
 <body class="v-today">
@@ -1306,9 +1379,9 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 </div>
 <div class="app">
   <header class="paper" id="fullhead">
-    <div class="brandlock"><img class="hare" src="hare-gold.webp" alt="" width="448" height="292"><p class="eatitle">FERALINA</p></div>
+    <div class="brandlock"><img class="hare" src="hare-gold.webp" alt="" width="672" height="438"><p class="eatitle">FERALINA</p></div>
   </header>
-  <header class="cbar" id="cbar"><img src="hare-gold.webp" alt="" width="448" height="292"><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
+  <header class="cbar" id="cbar"><img src="hare-gold.webp" alt="" width="672" height="438"><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
   <div class="duebar" id="duebar" role="alert" hidden></div>
   <div class="joinbar" id="joinbar" hidden><p>14 days free. No card needed.</p><button class="btn small" id="joingo" type="button">Start free</button></div>
 
