@@ -193,3 +193,6 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | Meet The Designer card | Proposed | No pill label above it. The card reads "Meet The Designer" with "April Kensington" directly below, with her real portrait (blue blazer, glasses), cropped only. |
 | Velvet sign-in timing | Proposed | No timer. The velvet sign-in slides up once she has scrolled past the last card, or the moment she taps a trial or sign-in button. |
 | Sliding feature cards | Proposed | Each feature card slides in from the side as she scrolls (no motion when reduced motion is on) and carries one real app screen with made-up data under its description. The inbox card has no screen while it is coming soon. The separate "See her at work" strip is removed. |
+| Invitation, straight | Proposed | Owner direction 2026-12-17: nothing sits crooked on the page. The vision board and the galaxy are shown straight in thin gold frames, and the galaxy is the app's own deep blue galaxy. |
+| Notes on their own page | Proposed | Owner direction 2026-12-17: no disclaimers scattered across the front page. They live on /legal/good-to-know.html, linked in the footer. The "Can FERALINA make mistakes?" question stays because the owner asked for it. |
+| Today: weekly life card removed | Proposed | Owner removed the "For your life this week" card on 2026-12-17. |
