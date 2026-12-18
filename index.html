@@ -3395,10 +3395,15 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
     if(!BUCKETS.some(k=>o[k].length)&&!o.answers.length){ const pf=productFind(text); if(pf) o.answers=[{q:productName(text),a:'Here it is. If Amazon doesn\u2019t have it, Find it online shows where else to buy it.',find:pf}]; } // "find me..." never comes back empty
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; } };
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!o.answers.length&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands
+    // A plain "buy X" belongs on her shopping list, once, and not in her to-dos as well (live audit, 2026-12-17).
+    { const BUY=/^(?:buy|purchase|stock up on|restock)\s+(?:some |more |a |an |the |new )?(.{2,60}?)[.!]?$/i, BIG=/\b(tickets?|flights?|house|home|car|insurance|domain|stocks?|shares|time)\b/i;
+      for(const k of ['today','tomorrow','week','month']) o[k]=o[k].filter(x=>{ const m=String(x.t||'').trim().match(BUY); if(!m||BIG.test(m[1])) return true;
+        const n=m[1].replace(/\s+(?:today|tonight|tomorrow|this week|this weekend|(?:on|by|before) \w+)$/i,'').trim(); if(n.length<2) return true;
+        if(!o.shopping.some(y=>y.item.toLowerCase()===n.toLowerCase())&&o.shopping.length<12) o.shopping.push({item:n.replace(/^./,c=>c.toUpperCase()),q:n}); return false; }); }
     o.today=o.today.slice(0,TODAY_MAX);
     { const hard=FEEL[o.feeling]&&o.feeling!=='fine'?o.feeling:feelOf(text); o.feeling=hard||(POS[o.feeling]?o.feeling:posOf(text)); if(POS[o.feeling]) o.feelText=posLine(text,o.feeling); }
     if(o.feeling) o.worries=o.worries.filter(x=>!(feelOf(x.t)&&x.t.split(/\s+/).length<=6));

@@ -54,6 +54,24 @@ with sync_playwright() as p:
         pg.click('.tab[data-go=shop]'); pg.wait_for_timeout(200); check(pg.locator('#listwrap .shophead').count() == 1 and pg.locator('#listwrap').is_visible(), f'{mode}: shopping list has its own Shopping tab'); pg.click('.tab[data-go=today]'); pg.wait_for_timeout(150)
         check(errs == [], f'{mode}: no page errors {errs}')
     # places and providers go to a map, food goes to the grocery store, and her people get Directions (owner, 2026-12-15)
+    # Live audit, 2026-12-17: "buy apples and remind me tomorrow at 10 am to water the plants". The AI filed apples as a
+    # to-do and left shopping empty, so the Shopping tab stayed empty. A plain buy lands on the shopping list, once.
+    pg = ctx.new_page(); pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", MEMBER); pg.reload()
+    APPLES = dict(EMPTY, today=[{"t": "Buy apples", "why": "", "area": "family", "find": []}, {"t": "Buy tickets for the school play", "why": "", "area": "family", "find": []}])
+    def ha(route, *_):
+        d = json.loads(route.request.post_data or '{}')
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(APPLES)) if d.get('task') == 'sort' else route.continue_()
+    pg.route('**/api/ai', ha)
+    pg.fill('#yapq', 'Demo test: buy apples and remind me tomorrow at 10 am to water the plants.'); pg.click('#yapqgo'); pg.wait_for_timeout(1500)
+    st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
+    lst = [x['t'].lower() for x in st.get('list') or []]; todo = [x['t'].lower() for x in (st.get('yapOut') or {}).get('today') or []]
+    check(lst.count('apples') == 1, 'audit: buy apples lands on the shopping list, once')
+    check(not any('apples' in x for x in todo), 'audit: apples is not also left in her to-dos')
+    check(any('tickets' in x for x in todo) and not any('tickets' in x for x in lst), 'audit: buying tickets stays a to-do')
+    pg.click('.tab[data-go=shop]'); pg.wait_for_timeout(300)
+    check('apples' in pg.inner_text('#listwrap').lower(), 'audit: the Shopping tab shows apples')
+    pg.close()
+
     FIND = {"note": "", "feeling": "none", "risk": False, "today": [{"t": "Help me find a pediatric dentist near me", "why": "", "area": "family", "find": [{"type": "amazon", "label": "Amazon", "q": "pediatric dentist"}]}, {"t": "Find me a plumber", "why": "", "area": "home", "find": []}, {"t": "Drop the cake at Sarah's", "why": "", "area": "work", "find": []}], "tomorrow": [], "week": [], "month": [], "waiting": [], "ideas": [], "worries": [], "letgo": [], "meals": [], "shopping": [{"item": "chicken thighs", "q": "chicken thighs"}], "remember": [{"kind": "address", "t": "Sarah's address is 12 Oak Lane, Durham NC", "who": "Sarah", "date": "", "time": "", "phone": "", "address": "12 Oak Lane, Durham NC", "where": ""}], "remind": [], "answers": [],
             "questions": [{"q": "Is the plumber for the kitchen sink?", "options": [{"label": "Yes, the sink", "reply": "Then I'll say the kitchen."}, {"label": "The bathroom", "reply": "Got it, the bathroom."}]}, {"q": "Sarah's cake today or Friday?", "options": [{"label": "Today", "reply": "Today it is."}, {"label": "Friday", "reply": "Friday it is."}]}]}
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
