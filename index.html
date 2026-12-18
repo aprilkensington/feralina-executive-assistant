@@ -1096,7 +1096,7 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
   --t-ivory:#FFFEF8;      /* Porcelain Ivory: writing and interactive surfaces */
   --t-gold:#B29B74;       /* Aged Champagne Gold: restrained signature details (never text on paper: 2.2:1) */
   --t-text:#26241F;       /* Near-black warm ink: readable text */
-  /* Materials. Stand-ins made from the owner's own velvet and cotton files; swap the urls when the approved textures arrive */
+  /* Materials: the owner's supplied tiles (2026-12-18), resized to 512px for phones */
   --tex-velvet:url(velvet-midnight.webp);
   --tex-paper:url(paper-cotton.webp);
   /* Typography roles */
@@ -1110,23 +1110,23 @@ html:not(.landing-mode){
   --moss-ink:var(--t-moss); --card:var(--t-cotton); --cream:var(--t-ivory);
 }
 /* The ground: cotton paper when she is on the Natural Cotton ground */
-html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(--tex-paper) 0 0/372px 186px repeat}
+html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(--tex-paper) 0 0/512px repeat}
 
 /* ---------- Velvet: the binding ---------- */
-.app #fullhead,.app .cbar{background:var(--t-ink-blue) var(--tex-velvet) 0 0/256px repeat;box-shadow:none;border:0;border-bottom:1px solid rgba(178,155,116,.35)}
+.app #fullhead,.app .cbar{background:var(--t-ink-blue) var(--tex-velvet) 0 0/512px repeat;box-shadow:none;border:0;border-bottom:1px solid rgba(178,155,116,.35)}
 .app #fullhead{padding:calc(var(--safe-t) + 12px) var(--pad) 12px}
 /* The exact supplied hare, unaltered: its own outline is used as a mask and filled with the gold token */
-.app #fullhead .hare,.app .cbar img{object-position:-9999px 0;background:var(--t-gold);-webkit-mask:url(hare-red.png) center/contain no-repeat;mask:url(hare-red.png) center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(8,14,24,.55)) drop-shadow(0 -.5px 0 rgba(255,246,224,.22))}
-.app #fullhead .hare{width:64px;aspect-ratio:720/458;height:auto}
+.app #fullhead .hare,.app .cbar img{filter:drop-shadow(0 1px 0 rgba(8,14,24,.6)) drop-shadow(0 -.5px 0 rgba(255,246,224,.18))} /* the supplied gold hare (whiskers removed by the owner's retouch), never redrawn; a light emboss in CSS only */
+.app #fullhead .hare{width:78px;aspect-ratio:448/292;height:auto}
 .app .eatitle{color:var(--t-gold)!important;text-shadow:0 1px 0 rgba(8,14,24,.5);font-size:14px!important}
-.app .cbar img{width:40px;aspect-ratio:720/458;height:auto}
+.app .cbar img{width:42px;aspect-ratio:448/292;height:auto}
 .app .cbar b{color:var(--t-gold)}
 .app .cbar .ctitle{color:var(--t-ivory)}
 .app .gdivider{display:none}
 .app .repbtn{color:#6B564F}
 
 /* ---------- Bottom navigation: one velvet bar, five tabs ---------- */
-.tabs{background:var(--t-ink-blue) var(--tex-velvet) 0 0/256px repeat;backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid rgba(178,155,116,.35);box-shadow:none}
+.tabs{background:var(--t-ink-blue) var(--tex-velvet) 0 0/512px repeat;backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid rgba(178,155,116,.35);box-shadow:none}
 .tabs .tab{color:var(--t-ivory);font-family:var(--font-ui);font-weight:500;min-height:60px}
 .tabs .tab[aria-current="page"]{color:var(--t-ivory);font-weight:600}
 .tabs .tab[aria-current="page"] svg{background:none;color:var(--t-ivory);border:1px solid var(--t-gold);border-radius:999px;padding:3px 12px;width:46px;height:28px;box-sizing:border-box;margin-top:-3px}
@@ -1135,13 +1135,13 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 /* ---------- Paper: reusable surfaces ----------
    .paper-raised   information sits on raised cotton stationery
    .paper-recessed writing areas are lighter, set in, with a fine black-cherry border */
-.paper-raised,.app .card,.app .secbox:not(.fixed),.app .move{background:var(--t-cotton) var(--tex-paper) 0 0/372px 186px repeat;border:1px solid rgba(178,155,116,.5);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 16px -12px rgba(38,36,31,.4)}
+.paper-raised,.app .card,.app .secbox:not(.fixed),.app .move{background:var(--t-cotton) var(--tex-paper) 0 0/512px repeat;border:1px solid rgba(178,155,116,.5);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 16px -12px rgba(38,36,31,.4)}
 .paper-recessed,.app #todaybubble,.app .yapbox,.app #addmove input,.app textarea,.app input[type=text],.app input[type=email],.app input[type=search]{background:var(--t-ivory);border:1px solid var(--t-cherry);box-shadow:inset 0 1px 3px rgba(38,36,31,.16)}
 .app #todaybubble textarea,.app .yapbox textarea{background:transparent;border:0;box-shadow:none}
 .app #todaybubble:focus-within,.app .yapbox:focus-within{outline:2px solid var(--t-cherry);outline-offset:2px}
 
 /* ---------- Today, phase 2 (development branch, 2026-12-18) ---------- */
-.app details.nsbar{position:static;aspect-ratio:auto;max-height:none;margin:12px 0 2px;padding:0;border-radius:12px;overflow:hidden;background:var(--t-moss) var(--tex-paper) 0 0/372px 186px repeat;background-blend-mode:multiply;border:1px solid rgba(178,155,116,.55);color:var(--t-ivory)}
+.app details.nsbar{position:static;aspect-ratio:auto;max-height:none;margin:12px 0 2px;padding:0;border-radius:12px;overflow:hidden;background:var(--t-moss) var(--tex-paper) 0 0/512px repeat;background-blend-mode:multiply;border:1px solid rgba(178,155,116,.55);color:var(--t-ivory)}
 .app details.nsbar::after{display:none}
 .app details.nsbar summary{list-style:none;display:grid;grid-template-columns:22px 1fr 20px;column-gap:10px;align-items:center;min-height:56px;padding:9px 14px;cursor:pointer}
 .app details.nsbar summary::-webkit-details-marker{display:none}
@@ -1169,6 +1169,79 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 #moves:not(.all) .move.more{display:none}
 .moremoves{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:8px 0 0;border:1px solid rgba(80,28,44,.45);border-radius:12px;background:transparent;color:var(--t-cherry);font:600 14.5px var(--font-ui);cursor:pointer}
 .moremoves:focus-visible{outline:2px solid var(--t-cherry);outline-offset:2px}
+
+/* ---------- Today, matched to the owner's visual reference (2026-12-18) ---------- */
+.app #fullhead{padding:calc(var(--safe-t) + 8px) var(--pad) 10px}
+.app .eatitle{letter-spacing:.42em!important;margin-top:2px!important}
+.app .todaycard{margin:12px 0 0;padding:16px 16px 6px;border-radius:14px}
+.app .todaycard .gdate{margin:0;color:var(--t-cherry)}
+.app .todaycard .greet{font-size:32px}
+.app .todaycard .greet em{color:var(--t-cherry)}
+.app .todaycard .plateq{color:var(--t-cherry);font-weight:600;font-size:23px}
+.app #todaybubble{border-radius:14px;margin-top:10px;padding:14px 14px 10px;box-shadow:inset 0 1px 3px rgba(38,36,31,.16)}
+.app #todaybubble textarea{min-height:60px}
+.app #todaybubble textarea::placeholder{color:var(--t-cherry);opacity:.92;font-size:20px}
+.app #todaybubble .bbar{justify-content:flex-end;margin-top:2px}
+.app #todaybubble .bbar .grow{display:none}
+.app .todayrow{flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.app .attachpill{flex:1 1 auto;display:flex;align-items:center;gap:0;min-height:46px;padding:0 12px 0 2px;border:1px solid var(--t-cherry);border-radius:10px;background:var(--t-ivory)}
+.app .attachpill .docgo{border:0;background:transparent;box-shadow:none;width:44px;height:44px}
+.app .attachpill .docgo svg{color:var(--t-cherry)}
+.app .attachpill .docgo+.docgo{margin-left:-6px}
+.app .attachpill .attachl{font:600 14.5px/1.2 var(--font-ui);color:var(--t-text);padding-left:2px;white-space:nowrap}
+.app .todayrow .sendgo{flex:0 0 auto;width:auto;height:46px;min-width:104px;padding:0 16px;gap:8px;border-radius:10px;font:600 16px var(--font-ui)}
+.app .todayrow .sendgo .plane{width:18px;height:18px;margin:0}
+.app .todayrow .dochint{flex:0 0 100%;margin-top:-4px}
+.app .winsline.row{margin:12px -16px 0;padding:0 16px;border-top:1px solid rgba(178,155,116,.5)}
+.app .winsline.row::before{left:16px;top:15px;background-color:var(--t-moss)}
+.app .winsgo{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:0 0 0 30px;border:0;background:none;color:var(--t-text);font:500 15.5px var(--font-ui);text-align:left;cursor:pointer}
+.app .winsgo .chev{width:8px;height:8px;border-right:1.6px solid var(--t-text);border-bottom:1.6px solid var(--t-text);transform:rotate(-45deg);margin-right:4px}
+.app .winsgo:focus-visible{outline:2px solid var(--t-cherry);outline-offset:-2px}
+.app .winsline:not(.row){padding-bottom:12px}
+.app .secbox[data-sec=list]{margin:16px 0 0;padding:0 14px 14px;border-radius:14px;overflow:hidden;background:var(--t-cotton) var(--tex-paper) 0 0/512px repeat;border:1px solid rgba(178,155,116,.5);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 16px -12px rgba(38,36,31,.4)}
+.app .secbox[data-sec=list]>.sechead{margin:0 -14px 14px;padding:11px 16px;min-height:48px;background:var(--t-cherry);border:0;cursor:default}
+.app .secbox[data-sec=list]>.sechead .sec{color:var(--t-ivory);font-family:var(--font-ui);font-size:19px;font-weight:600;letter-spacing:.01em}
+.app .secbox[data-sec=list]>.sechead .secmeta{color:var(--t-ivory)}
+.app .secbox[data-sec=list]>.sechead .chev{display:none}
+
+/* ---------- Fidelity pass against the owner's reference, and the attachment tray (2026-12-18) ---------- */
+.app #fullhead .hare{width:96px}
+.app .eatitle{font-family:var(--font-brand)!important;font-size:17px!important;font-weight:500!important;letter-spacing:.44em!important;padding-left:.44em;margin-top:3px!important}
+.app details.nsbar summary{grid-template-columns:24px 1px 1fr 16px;column-gap:12px}
+.app details.nsbar summary::before{content:"";grid-column:2;grid-row:1/3;align-self:stretch;margin:4px 0;background:rgba(178,155,116,.6)}
+.app details.nsbar .nsi{grid-column:1;width:24px;height:24px}
+.app details.nsbar .nsk,.app details.nsbar .nsp{grid-column:3}
+.app details.nsbar .chev{grid-column:4;transform:rotate(-45deg);margin:0;border-color:var(--t-gold)}
+.app details.nsbar[open] .chev{transform:rotate(45deg);margin-top:-4px}
+.app #todaybubble{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px}
+.app #todaybubble textarea{flex:1;min-height:56px}
+.app #todaybubble textarea::placeholder{font-weight:600;font-size:19px;line-height:1.3}
+.app #todaybubble .bbar{margin:0;flex:none}
+.app .attachpill{padding:0 10px 0 0}
+.app .attachpill .docgo{width:40px}
+.app .attachpill .attachl{font-size:14px}
+.app .todayrow .sendgo{min-width:88px;padding:0 14px}
+.app .secbox[data-sec=list] .move{background:transparent;border:0;border-bottom:1px solid rgba(178,155,116,.45);border-radius:0;box-shadow:none;padding-left:2px;padding-right:0;gap:10px}
+.app .secbox[data-sec=list] .moves li.move:last-child{border-bottom:0}
+.app .secbox[data-sec=list] .move .brkbtn{margin-right:-6px}
+.doctray{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.doctray li{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 6px;background:var(--t-ivory);border:1px solid rgba(178,155,116,.6);border-radius:10px}
+.doctray img,.doctray .pdf{flex:none;width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--t-cotton)}
+.doctray .pdf{display:grid;place-items:center;font:700 11px var(--font-ui);letter-spacing:.08em;color:var(--t-cherry);border:1px solid rgba(80,28,44,.4)}
+.doctray .nm{flex:1;min-width:0;font:500 14.5px var(--font-ui);color:var(--t-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doctray .rm{flex:none;width:44px;height:44px;border:0;background:none;color:var(--t-text);font-size:22px;line-height:1;border-radius:50%;cursor:pointer}
+.doctray .rm:focus-visible{outline:2px solid var(--t-cherry);outline-offset:-4px}
+.doctray li.trayn{min-height:0;padding:0 2px;border:0;background:none;font:400 13px var(--font-ui);color:var(--t-text)}
+
+.app .todaycard{padding:16px 14px 6px}
+.app .winsline.row{margin:12px -14px 0;padding:0 14px}
+.app .winsline.row::before{left:14px}
+.app .attachpill{flex:1 1 0;min-width:0}
+.app .attachpill .docgo{width:36px}
+.app .attachpill .attachl{font-size:13.5px;white-space:normal;line-height:1.15}
+.app .todayrow .sendgo{flex:none}
+.app #todaybubble textarea{height:auto;min-height:58px;max-height:40vh;field-sizing:content}
+.app #todaybubble textarea::placeholder{color:var(--t-cherry)!important;opacity:1!important}
 </style>
 </head>
 <body class="v-today">
@@ -1233,9 +1306,9 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 </div>
 <div class="app">
   <header class="paper" id="fullhead">
-    <div class="brandlock"><img class="hare" src="hare-red.png" alt="" width="720" height="458"><p class="eatitle">FERALINA</p></div>
+    <div class="brandlock"><img class="hare" src="hare-gold.webp" alt="" width="448" height="292"><p class="eatitle">FERALINA</p></div>
   </header>
-  <header class="cbar" id="cbar"><img src="hare-red.png" alt=""><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
+  <header class="cbar" id="cbar"><img src="hare-gold.webp" alt="" width="448" height="292"><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
   <div class="duebar" id="duebar" role="alert" hidden></div>
   <div class="joinbar" id="joinbar" hidden><p>14 days free. No card needed.</p><button class="btn small" id="joingo" type="button">Start free</button></div>
 
@@ -1244,6 +1317,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     <section data-view="today">
       <div id="lifehero"></div>
       <div class="gdivider" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none"><defs><linearGradient id="gdg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#C9A15A" stop-opacity="0"/><stop offset=".2" stop-color="#B8913F"/><stop offset=".5" stop-color="#D4A955"/><stop offset=".8" stop-color="#B8913F"/><stop offset="1" stop-color="#C9A15A" stop-opacity="0"/></linearGradient></defs><g transform="translate(0,1)"><path d="M146 8l4-4 4 4-4 4zM155 8l5-5 5 5-5 5zM166 8l4-4 4 4-4 4z" fill="#fff" fill-opacity=".6"/></g><path d="M0 8H136M184 8H320" stroke="url(#gdg)" stroke-width="1.6"/><path d="M146 8l4-4 4 4-4 4zM166 8l4-4 4 4-4 4z" fill="#C9A15A"/><path d="M155 8l5-5 5 5-5 5z" fill="#D9B46A"/></svg></div>
+      <div class="paper-raised todaycard" id="todaycard">
       <p class="gdate" id="gdate"></p>
       <h1 class="greet" id="greet"></h1>
       <form class="askname" id="askname" hidden autocomplete="off"><label for="asknamein">What should I call you?</label><div class="addrow"><input id="asknamein" maxlength="40" placeholder="Your first name" autocomplete="given-name"><button class="btn small" type="submit">Save</button></div></form>
@@ -1256,13 +1330,14 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
         <div class="bbar">
           <button class="mic" id="micq" type="button" aria-label="Tell me what’s on your mind" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           <span class="grow"></span>
-          <button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         </div>
       </div>
       <div class="handling" id="handq" role="status" aria-live="polite"></div>
 
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint"><b>Attach file or photo</b><span>For photos, type what you’d like done first.</span></span></div>
+      <ul class="doctray" hidden aria-label="Ready to send"></ul>
+      <div class="docadd todayrow"><div class="attachpill" role="group" aria-label="Attach file or photo"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="attachl" aria-hidden="true">Attach file or photo</span></div><button class="sendgo" id="yapqgo" type="button" aria-label="Take it off my plate"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button><span class="dochint"><span>For photos, type what you’d like done first.</span></span></div>
       <p class="winsline" id="winsline" hidden></p>
+      </div>
       <div id="yapqtop"></div>
       <div id="lifeweek"></div><div id="balance"></div>
 
@@ -1270,10 +1345,9 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 
       <span id="listhome" hidden></span>
       <div id="evecard"></div><div id="recapcard"></div>
-      <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec">Your to-dos</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
+      <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec" id="listtitle">Your to-dos</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
       <div class="todotabs" role="tablist" aria-label="Your to-dos" id="todotabs"></div>
       <div id="todaypane">
-      <h3 class="priohead" id="priohead" hidden>Today’s priorities</h3>
       <p class="capnote" id="capnote"></p>
       <ol class="moves" id="moves"></ol>
       <button class="moremoves" id="moremoves" type="button" hidden></button>
@@ -1342,6 +1416,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
         </div>
       </div>
       <div class="handling" id="handy" role="status" aria-live="polite"></div>
+      <ul class="doctray" hidden aria-label="Ready to send"></ul>
       <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint"><b>Attach file or photo</b><span>For photos, type what you’d like done first.</span></span></div>
       <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
@@ -1941,7 +2016,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
       start(){ return new Promise((ok,no)=>{ try{ rec=new SR(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=true;
         rec.onstart=()=>{ St({state:'listening'}); ok(); };
         rec.onresult=e=>{ let fin='',part=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t; else part+=t; } if(fin.trim()) F({text:fin.trim()}); if(part.trim()) P({text:part.trim()}); };
-        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are safe. You can type instead.'); };
+        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; if(c==='service-not-allowed'){ $$('#mic,#micq').forEach(b=>{ b.hidden=true; }); toast('Voice isn\u2019t available in this browser. You can type instead.'); return; } toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are safe. You can type instead.'); };
         rec.onend=()=>{ St({state:'idle'}); rec=null; };
         rec.start(); }catch(err){ St({state:'idle'}); no(err); } }); },
       stop(){ try{ if(rec) rec.stop(); }catch(e){} } }; }
@@ -2054,7 +2129,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
   function renderModes(){
     const t=isMember()?'':freeLeft()?'Writing here is always free, and today\u2019s sort is on us: Feralina\u2019s full sort, so you can see her work.':'Writing here is always free. Today\u2019s free sort is used; every sort, every day, is part of membership.';
     $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Inbox sorting is coming soon as an upgrade.';
-    { const lk=isMember()||freeLeft()?'':'<span class="lock" aria-hidden="true"></span>'; $$('#yapgo,#yapqgo').forEach(b=>{ b.innerHTML=PLANE_SVG+lk; b.setAttribute('aria-label',lk?'Take it off my plate (membership)':'Take it off my plate'); }); }
+    { const lk=isMember()||freeLeft()?'':'<span class="lock" aria-hidden="true"></span>'; $$('#yapgo,#yapqgo').forEach(b=>{ b.innerHTML=(b.id==='yapqgo'?'<span class="sendw">Send</span>':'')+PLANE_SVG+lk; b.setAttribute('aria-label',lk?'Take it off my plate (membership)':'Take it off my plate'); }); }
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
 
@@ -2168,9 +2243,9 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
       const used=docNote&&!(v&&(v.nothing_yet||v.unreadable)); const usedText=used?docNote:'';
       if(used){ $$('#yap,#yapq').forEach(t=>{ if(t.value.trim()===docNote) t.value=''; }); if((S.yap||'').trim()===docNote) S.yap=''; save(); } // her note went with the files
       if(v&&v.nothing_yet&&!docNote&&files.some(f=>/^image\//.test(f.type))) docPending=files; else docPending=null;
-      fileDocument(v,usedText);
+      docOK=true; fileDocument(v,usedText);
     }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
-    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent='Add a document or photo. For photos, type what you’d like done first.'; }); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent='For photos, type what you’d like done first.'; }); }
   }
   function fileDocument(v,usedNote){
     if(v&&v.nothing_yet&&docPending){ askPhotoNote(); return; }
@@ -2217,8 +2292,22 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     docNoteFrom=b.closest('section')?.querySelector('#yap,#yapq')||null;
     S.sortedFrom=b.closest('section[data-view=today]')?'today':'yap';
     const f=b.dataset.pick==='photo'?$('#docphoto'):$('#docfile'); f.value=''; f.click(); });
-  $('#docfile').addEventListener('change',e=>addDocument(e.target.files));
-  $('#docphoto').addEventListener('change',e=>addDocument(e.target.files));
+  // Chosen files wait in a tray she can see and edit. Nothing is opened, read or sent until she taps Send (owner, 2026-12-18).
+  let docStaged=[], docOK=false;
+  const docKind=f=>/^image\//.test(f.type)?'img':(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))?'pdf':'';
+  function renderStaged(){ $$('.doctray').forEach(t=>{ t.hidden=!docStaged.length;
+      t.innerHTML=docStaged.map((x,i)=>`<li>${x.url?`<img src="${x.url}" alt="">`:'<span class="pdf" aria-hidden="true">PDF</span>'}<span class="nm">${esc(x.f.name||'Photo')}</span><button type="button" class="rm" data-unstage="${i}" aria-label="Remove ${esc(x.f.name||'this photo')}">\u00d7</button></li>`).join('')+(docStaged.length?'<li class="trayn">Nothing is read until you send.</li>':''); }); }
+  function stageDocs(list){ const all=[...(list||[])]; if(!all.length) return;
+    if(all.some(f=>!docKind(f))){ toast('Add a photo or a PDF.'); return; }
+    if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
+    for(const f of all){ if(docStaged.length>=6){ toast('I\u2019ll read the first six. Add the rest after.'); break; } docStaged.push({f,url:docKind(f)==='img'?URL.createObjectURL(f):''}); }
+    if(!docNoteFrom) docNoteFrom=$(document.body.classList.contains('v-today')?'#yapq':'#yap');
+    renderStaged(); }
+  function clearStaged(){ docStaged.forEach(x=>{ if(x.url) try{ URL.revokeObjectURL(x.url); }catch(e){} }); docStaged=[]; renderStaged(); }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-unstage]'); if(!b||docBusy) return; const x=docStaged.splice(+b.dataset.unstage,1)[0]; if(x&&x.url) try{ URL.revokeObjectURL(x.url); }catch(err){} renderStaged(); toast('Removed. It was never sent.'); });
+  async function sendStaged(which){ const files=docStaged.map(x=>x.f); docNoteFrom=$(which==='today'?'#yapq':'#yap'); S.sortedFrom=which==='today'?'today':'yap'; docOK=false; await addDocument(files); if(docOK) clearStaged(); }
+  $('#docfile').addEventListener('change',e=>stageDocs(e.target.files));
+  $('#docphoto').addEventListener('change',e=>stageDocs(e.target.files));
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
   S.gmailSeen=Array.isArray(S.gmailSeen)?S.gmailSeen:[];
   async function intakeCall(task,extra){ try{ const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
@@ -2640,9 +2729,8 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
   document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sortfold')){ S.sortOpen=d.open; save(); return; } if(!d.matches||!d.matches('details.secbox')) return; if(d.classList.contains('fixed')){ if(!d.open) d.open=true; return; } if(d.dataset.sync){ delete d.dataset.sync; return; } const st=secState(); delete st.all; st[d.dataset.sec]=d.open; save(); },true);
   function secMeta(){ const m=(k,t)=>{ const el=$('#meta-'+k); if(el) el.textContent=t; };
     { // One quiet line of what she has already done, so progress is the first thing she sees (never what's left).
-      const wl=$('#winsline'); if(wl){ const dn=(S.moves||[]).filter(x=>x.d).map(x=>x.t), lw=(S.wins||[])[0];
-        const list=dn.length>3?dn.slice(0,2).join(', ')+` and ${dn.length-2} more`:dn.length>1?dn.slice(0,-1).join(', ')+' and '+dn[dn.length-1]:dn[0];
-        wl.innerHTML=dn.length?`Already done today: <span>${esc(list)}.</span>`:lw?`Your last win: <span>${esc(lw.t)}.</span>`:''; wl.hidden=!wl.innerHTML; } }
+      const wl=$('#winsline'); if(wl){ const n=Math.max(doneOn(iso(new Date())).length,(S.moves||[]).filter(x=>x.d).length), lw=(S.wins||[])[0];
+        wl.innerHTML=n?`<button class="winsgo" type="button" data-seedone>${n} task${n>1?'s':''} completed today<i class="chev" aria-hidden="true"></i></button>`:lw?`Your last win: <span>${esc(lw.t)}.</span>`:''; wl.classList.toggle('row',!!n); wl.hidden=!wl.innerHTML; } }
     const mv=S.moves||[], dn=mv.filter(x=>x.d).length; m('list',mv.length?'':'Nothing yet');
     const ap=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0)))[0];
     { const n=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0))).length; m('coming',n?`${n} booked`:'Nothing booked'); }
@@ -2696,6 +2784,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     { const L=S.later||[], cnt={today:S.moves.filter(m=>!m.d).length}; ['tomorrow','week','later'].forEach(w=>cnt[w]=L.filter(x=>x.when===w&&!x.d).length);
       const tab=window.__todoTab||'today';
       $('#todotabs').innerHTML=Object.entries(WHEN).map(([w,l])=>`<button class="todotab" role="tab" type="button" data-tab="${w}" aria-selected="${tab===w}">${l}${cnt[w]?`<span class="n">${cnt[w]}</span>`:''}</button>`).join('');
+      $('#listtitle').textContent=tab==='today'?'Today\u2019s priorities':'Your to-dos';
       $('#todaypane').hidden=tab!=='today'; $('#laterpane').hidden=tab==='today';
       $('#newmove').placeholder='Add to '+(tab==='week'?'this week':tab==='later'?'later':tab);
       if(tab!=='today'){ const items=L.map((x,i)=>({...x,i})).filter(x=>x.when===tab);
@@ -2706,7 +2795,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     const startNote=S.ns&&shown.length-nDone>cap?` Your check-in says start with the first ${cap===1?'one':cap===2?'two':'three'}.`:'';
     $('#capnote').innerHTML=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':shown.length?`<span class="todaybar"><span class="meter" aria-hidden="true"><i style="width:${Math.round(100*nDone/shown.length)}%"></i></span><b>${nDone} of ${shown.length} done</b></span>${startNote?`<span>${startNote.trim()}</span>`:''}`:'';
     const li=m=>`<li class="move ${m.d?'done':''}${startNote&&firstOpen.has(m.i)?' first':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${startNote&&firstOpen.has(m.i)?'<b class="st">Start</b>':''}${esc(m.t)}${m.rid&&reps().find(r=>r.id===m.rid)?`<span class="reptag">\u21bb ${esc(ruleLabel(reps().find(r=>r.id===m.rid)))}</span>`:''}${linksHTML(m.f)}${stepsHTML(m,`m:${m.i}`)}</span>${m.d?'':`<button class="repbtn${m.rid?' on':''}" data-rep="${m.i}" type="button" aria-label="Repeat ${esc(m.t)}">\u21bb</button>`}${m.d?'':`<button class="brkbtn" data-break="m:${m.i}" type="button" aria-label="${m.steps?'Break it down again':'Break it down'}: ${esc(m.t)}" title="Break it down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h9M8 12h9M11 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/></svg></button>`}<button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
-    { const open=shown.filter(m=>!m.d), mb=$('#moremoves'), extra=Math.max(0,open.length-3); $('#priohead').hidden=!open.length; $('#moves').classList.toggle('all',!!S.movesAll); mb.hidden=!extra; mb.setAttribute('aria-expanded',String(!!S.movesAll)); mb.textContent=S.movesAll?'Show my first three':`Show ${extra} more for today`;
+    { const open=shown.filter(m=>!m.d), mb=$('#moremoves'), extra=Math.max(0,open.length-3); $('#moves').classList.toggle('all',!!S.movesAll); mb.hidden=!extra; mb.setAttribute('aria-expanded',String(!!S.movesAll)); mb.textContent=S.movesAll?'Show my first three':`Show ${extra} more for today`;
       $('#moves').innerHTML=open.length?open.map((m,k)=>li(m).replace('<li class="move ',`<li class="move ${k<3?'prio':'more'} `)).join(''):shown.length?`<li class="empty">${crisisOn()?'All done.':'All done. Look what you handled.'}</li>`:`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`; }
     renderDoneToday(); renderRepeatList(); renderEvening(); renderRecap(); renderHero(); renderLifeWeek(); renderBalance();
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
@@ -2825,6 +2914,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
   function areaCounts(L){ const c={}; L.forEach(x=>c[x.a]=(c[x.a]||0)+1); return Object.entries(c).sort((a,b)=>b[1]-a[1]); }
   function areaSentence(L){ const parts=areaCounts(L).filter(([a])=>a!=='other').map(([a,n])=>`${n} ${AREA_SAY[a][0]}`); return parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]||''; }
   document.addEventListener('click',e=>{ if(e.target.id!=='moremoves') return; S.movesAll=!S.movesAll; save(); renderToday(); });
+  document.addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('[data-seedone]'))) return; const d=$('#donebox'); if(!d) return; d.open=true; S.doneOpen=true; save(); d.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'center'}); });
   function renderDoneToday(){ const el=$('#donetoday'); if(!el) return; const L=doneOn(iso(new Date())); const open=S.doneOpen===true; // one closed summary row unless she opens it
     el.innerHTML=L.length?`<details class="donebox" id="donebox"${open?' open':''}><summary><span>Done today · ${L.length}</span><i class="chev" aria-hidden="true"></i></summary><ul>${L.slice().reverse().map(x=>{ const mi=S.moves.findIndex(m=>m.t===x.t&&m.d), li=mi<0?(S.later||[]).findIndex(m=>m.t===x.t&&m.d):-1; return `<li><span>${esc(x.t)}</span>${mi>=0?`<button class="link addback" type="button" data-undone="${mi}" aria-label="Add back: ${esc(x.t)}">Add back</button>`:li>=0?`<button class="link addback" type="button" data-undonel="${li}" aria-label="Add back: ${esc(x.t)}">Add back</button>`:''}</li>`; }).join('')}</ul></details>`:''; }
   document.addEventListener('toggle',e=>{ if(e.target.id==='donebox') S.doneOpen=e.target.open; },true);
@@ -3536,7 +3626,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
      Her words are never lost: if the sort doesn't finish, they come back into the box. */
   const stillCalm=()=>S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setHandling(which,html){ const el=$(which==='today'?'#handq':'#handy'); if(!el) return; el.innerHTML=html||''; el.classList.toggle('on',!!html); }
-  async function sendYap(which){ if(sendYap.busy) return; sendYap.busy=true; try{ return await sendYapNow(which); } finally{ sendYap.busy=false; } } // a second tap while she is being answered does nothing
+  async function sendYap(which){ if(sendYap.busy) return; sendYap.busy=true; try{ if(docStaged.length) return await sendStaged(which); return await sendYapNow(which); } finally{ sendYap.busy=false; } } // a second tap while she is being answered does nothing
   async function sendYapNow(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
     S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Tell me what\u2019s on your mind first.'); return; }
     const member=isMember(); if(!member&&!freeLeft()&&!CRISIS.test(words)) return sortYap(b); // the free-sort sheet; her words stay put

@@ -54,3 +54,14 @@ April Kensington is the final authority. This file records what she decided in h
 Open on this branch: the new tokens replace two Approved colors (sort-group "today" card and the primary button), so two checks in `tests/e2e.py` fail by design until the owner approves or rejects the new palette. Textures are stand-ins. The hare still has whiskers. Fonts are still Cormorant Garamond and Inter.
 
 Phase 2, Today screen (same branch, not published): compact North Star banner, briefing without counts, voice capture through the browser, labeled attach row, Send protected against double taps, first three priorities with the rest one tap away. Source: "Implement the approved Today screen rendering. Prioritize the compact North Star, recessed porcelain-ivory thought capture, voice control, attachment button, Send action and prioritized daily tasks. Connect everything to existing real application data and functions." Not built: attachment previews with remove before sending, and AI-ranked priorities (the three shown are her own first three).
+
+## 2026-12-18, approvals and asset package
+
+| Decision | Source |
+|---|---|
+| The application palette (eight colors) is approved and supersedes the 2026-12-09 and 2026-12-11 application color standards. It does not replace the broader Kensington House brand palette. | "I approve the updated FERALINA application palette and compact North Star design, superseding the December 9 and December 11 application color standards." |
+| The compact, expandable North Star replaces the large photo block on Today. Visions, photos and photo management are preserved. | Owner, same message |
+| Priorities keep her own task order for now. AI-assisted prioritization is separate, later work and must respect her authority over her schedule. | Owner, same message |
+| Attachments are previewed and removable before sending; nothing is processed before she intentionally sends. | Owner, same message |
+| Voice must be tested on a physical iPhone and in Chrome before production approval. Simulated microphone tests are not sufficient evidence. Text entry must always remain. | Owner, same message |
+| No production publish until she has reviewed the visuals and the open privacy and function questions. | Owner, same message |

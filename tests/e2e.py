@@ -351,7 +351,7 @@ with sync_playwright() as p:
     import base64 as _b64
     png = '/tmp/booking.png'; open(png, 'wb').write(_b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
     pg = open_ea(ctx, M2)
-    pg.set_input_files('#docphoto', png); pg.wait_for_timeout(2500)
+    pg.set_input_files('#docphoto', png); pg.wait_for_timeout(200); pg.click('#yapqgo'); pg.wait_for_timeout(2500)
     box = pg.locator(':is(#yapqtop,#yapqout) .docadded')
     check(box.count() == 1 and 'added to coming up' in box.inner_text().lower() and 'Flight FI 615' in box.inner_text() and box.locator('a[data-calto="apple"]').count() == 1, 'booking screenshot: a lasting note says it was added to Coming up, with Add to iPhone and Google')
     check(any('Flight FI 615' in a.get('t', '') for a in stored(pg).get('appts', [])), 'booking screenshot: the booking is in Coming up')
@@ -569,7 +569,7 @@ with sync_playwright() as p:
             view(pg, v); report[f'ea-{v}-{w}'] = pg.evaluate(A11Y)
     check(pg.evaluate("(()=>{document.querySelector(`[data-go='today']`).click(); const t=document.querySelector('#yapq'); t.focus(); return getComputedStyle(t.closest('.bubble')).outlineStyle;})()") == 'solid', 'Yap field shows a visible focus ring')
     groups = pg.evaluate("()=>['today','tomorrow','week','month','waiting','ideas','worries','letgo'].map(k=>{const d=document.createElement('div'); d.className='bucket bk-'+k; document.body.appendChild(d); const c=getComputedStyle(d).backgroundColor; d.remove(); return c;})")
-    want = ['rgb(255, 252, 246)', 'rgb(238, 230, 218)', 'rgb(231, 237, 244)', 'rgb(239, 227, 210)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)']  # Coastal Heritage app palette approved 2026-12-11
+    want = ['rgb(240, 234, 224)', 'rgb(238, 230, 218)', 'rgb(231, 237, 244)', 'rgb(239, 227, 210)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)', 'rgb(247, 241, 232)']  # application palette approved by the owner 2026-12-18 (Natural Cotton), superseding 2026-12-11
     check(groups == want, f'sort-group colours ({groups})')
     pg.close()
     pg = open_ea(ctx, {'galaxyAsked': True}); view(pg, 'today'); report['ea-today-guest'] = pg.evaluate(A11Y)
@@ -578,7 +578,7 @@ with sync_playwright() as p:
     pg.fill('#yapq', 'book pilates'); pg.click('#yapqgo'); pg.wait_for_selector('.sheet #shareyes', timeout=4000)
     report['ea-consent-sheet'] = pg.evaluate(A11Y)
     bgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).backgroundColor"); fgc = pg.evaluate("getComputedStyle(document.querySelector('#shareyes')).color")
-    check(bgc == 'rgb(86, 22, 17)' and fgc == 'rgb(251, 246, 236)', f'Include it uses the primary tier ({bgc} / {fgc})')  # near-black primary, approved 2026-12-09
+    check(bgc == 'rgb(80, 28, 44)' and fgc == 'rgb(255, 254, 248)', f'Include it uses the primary tier ({bgc} / {fgc})')  # Black Cherry on Porcelain Ivory, approved by the owner 2026-12-18, superseding 2026-12-09
     pg.locator('.sheet').screenshot(path=f'{SHOTS2}/consent-sheet.png'); pg.close()
     pg = ctx.new_page(); pg.goto(BASE + '/design/')
     for step in [0, 3, 4, 8, 14, 15, 16]:
