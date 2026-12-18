@@ -1139,6 +1139,36 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
 .paper-recessed,.app #todaybubble,.app .yapbox,.app #addmove input,.app textarea,.app input[type=text],.app input[type=email],.app input[type=search]{background:var(--t-ivory);border:1px solid var(--t-cherry);box-shadow:inset 0 1px 3px rgba(38,36,31,.16)}
 .app #todaybubble textarea,.app .yapbox textarea{background:transparent;border:0;box-shadow:none}
 .app #todaybubble:focus-within,.app .yapbox:focus-within{outline:2px solid var(--t-cherry);outline-offset:2px}
+
+/* ---------- Today, phase 2 (development branch, 2026-12-18) ---------- */
+.app details.nsbar{position:static;aspect-ratio:auto;max-height:none;margin:12px 0 2px;padding:0;border-radius:12px;overflow:hidden;background:var(--t-moss) var(--tex-paper) 0 0/372px 186px repeat;background-blend-mode:multiply;border:1px solid rgba(178,155,116,.55);color:var(--t-ivory)}
+.app details.nsbar::after{display:none}
+.app details.nsbar summary{list-style:none;display:grid;grid-template-columns:22px 1fr 20px;column-gap:10px;align-items:center;min-height:56px;padding:9px 14px;cursor:pointer}
+.app details.nsbar summary::-webkit-details-marker{display:none}
+.app details.nsbar .nsi{grid-row:1/3;width:20px;height:20px;fill:var(--t-gold)}
+.app details.nsbar .nsk{position:static;margin:0;font:600 11px/1.3 var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--t-ivory)}
+.app details.nsbar .nsp{grid-column:2;font-family:var(--font-invite);font-style:italic;font-size:17px;line-height:1.25;color:var(--t-ivory);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app details.nsbar[open] .nsp{display:none}
+.app details.nsbar .chev{grid-column:3;grid-row:1/3;width:9px;height:9px;border-right:1.6px solid var(--t-ivory);border-bottom:1.6px solid var(--t-ivory);transform:rotate(45deg);justify-self:center;margin-top:-4px}
+.app details.nsbar[open] .chev{transform:rotate(-135deg);margin-top:4px}
+.app details.nsbar summary:focus-visible{outline:2px solid var(--t-ivory);outline-offset:-3px}
+.app details.nsbar .nsfull{padding:2px 14px 14px}
+.app details.nsbar .nst{position:static;margin:0 0 12px;font-family:var(--font-invite);font-style:italic;font-size:21px;line-height:1.3;text-shadow:none;color:var(--t-ivory)}
+.app details.nsbar img{position:static;display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:8px;margin:0 0 12px}
+.app details.nsbar .chg{position:static;margin:0;background:var(--t-ivory);color:var(--t-text)}
+.app .bubble .mic,.app .mic{width:44px;height:44px;background:var(--t-cherry);border:1px solid var(--t-cherry);color:var(--t-ivory)}
+.app .mic.on{background:var(--t-ivory);color:var(--t-cherry);box-shadow:0 0 0 3px rgba(80,28,44,.22)}
+.app .mic:focus-visible,.app .sendgo:focus-visible{outline:2px solid var(--t-cherry);outline-offset:3px}
+.app .sendgo{background:var(--t-cherry);color:var(--t-ivory);box-shadow:none}
+.app .sendgo .plane path:last-child{stroke:var(--t-cherry)}
+.app .sendgo .lock{background:var(--t-gold);box-shadow:0 0 0 1.5px var(--t-ivory)}
+.app .docadd .dochint{font-family:var(--font-ui);font-style:normal;font-weight:400;font-size:13px;line-height:1.35;color:var(--t-text)}
+.app .docadd .dochint b{display:block;font-weight:600;font-size:14.5px}
+.app .docadd .dochint span{display:block;opacity:.8}
+.app .priohead{margin:4px 0 8px;font:600 12px/1.3 var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--t-cherry)}
+#moves:not(.all) .move.more{display:none}
+.moremoves{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:8px 0 0;border:1px solid rgba(80,28,44,.45);border-radius:12px;background:transparent;color:var(--t-cherry);font:600 14.5px var(--font-ui);cursor:pointer}
+.moremoves:focus-visible{outline:2px solid var(--t-cherry);outline-offset:2px}
 </style>
 </head>
 <body class="v-today">
@@ -1219,7 +1249,6 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
       <form class="askname" id="askname" hidden autocomplete="off"><label for="asknamein">What should I call you?</label><div class="addrow"><input id="asknamein" maxlength="40" placeholder="Your first name" autocomplete="given-name"><button class="btn small" type="submit">Save</button></div></form>
       <p class="lede" id="lede"></p>
 
-      <p class="winsline" id="winsline" hidden></p>
       <p class="plateq" id="plateq">What can I take off your plate today?</p>
       <div class="bubble" id="todaybubble">
         <label for="yapq" class="sr">Drop any thought, note or task. Feralina will handle it.</label>
@@ -1232,7 +1261,8 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
       </div>
       <div class="handling" id="handq" role="status" aria-live="polite"></div>
 
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint"><b>Attach file or photo</b><span>For photos, type what you’d like done first.</span></span></div>
+      <p class="winsline" id="winsline" hidden></p>
       <div id="yapqtop"></div>
       <div id="lifeweek"></div><div id="balance"></div>
 
@@ -1243,8 +1273,10 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
       <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec">Your to-dos</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
       <div class="todotabs" role="tablist" aria-label="Your to-dos" id="todotabs"></div>
       <div id="todaypane">
+      <h3 class="priohead" id="priohead" hidden>Today’s priorities</h3>
       <p class="capnote" id="capnote"></p>
       <ol class="moves" id="moves"></ol>
+      <button class="moremoves" id="moremoves" type="button" hidden></button>
       <details class="wait" id="waitwrap" hidden>
         <summary id="waitsum"></summary>
         <ol class="moves" id="waiting" style="margin-top:8px"></ol>
@@ -1310,7 +1342,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
         </div>
       </div>
       <div class="handling" id="handy" role="status" aria-live="polite"></div>
-      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Add a document from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint">Add a document or photo. For photos, type what you’d like done first.</span></div>
+      <div class="docadd"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="dochint"><b>Attach file or photo</b><span>For photos, type what you’d like done first.</span></span></div>
       <input type="file" id="docfile" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1">
       <input type="file" id="docphoto" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">
       <p class="mode" id="yapmode"></p>
@@ -1902,7 +1934,17 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
   let dictation=null;
   if(window.claude&&window.claude.use){
     window.claude.use('dictation').then(d=>{ if(d){dictation=d; setupMic();} }).catch(()=>{});
-  }
+  } else { const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(SR) setTimeout(()=>{ dictation=webDictation(SR); setupMic(); },0); }
+  // Voice in her own browser: her words appear in the box for her to read and change before she sends. Nothing is sent to FERALINA until she taps Send.
+  function webDictation(SR){ let rec=null, P=()=>{}, F=()=>{}, St=()=>{};
+    return { onPartial:f=>{P=f;}, onFinal:f=>{F=f;}, onState:f=>{St=f;},
+      start(){ return new Promise((ok,no)=>{ try{ rec=new SR(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=true;
+        rec.onstart=()=>{ St({state:'listening'}); ok(); };
+        rec.onresult=e=>{ let fin='',part=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t; else part+=t; } if(fin.trim()) F({text:fin.trim()}); if(part.trim()) P({text:part.trim()}); };
+        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are safe. You can type instead.'); };
+        rec.onend=()=>{ St({state:'idle'}); rec=null; };
+        rec.start(); }catch(err){ St({state:'idle'}); no(err); } }); },
+      stop(){ try{ if(rec) rec.stop(); }catch(e){} } }; }
   // The browser sends only typed fields. Feralina's instructions live on the server.
   // Returns {mode, reason, v}. mode: ai | limit | auth | local. reason: offline, 401, 429, 5xx, timeout, network, http, bad.
   async function askAI(task,fields){
@@ -2163,7 +2205,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     undoToast(what?`Done: ${what}.`:'That was already here.',()=>{ S.yapOut=JSON.parse(before); S.appts=JSON.parse(beforeA); S.moves=JSON.parse(beforeM); S.later=JSON.parse(beforeL); if(usedNote&&!(S.yap||'').trim()) S.yap=usedNote; save(); renderAll(); if(usedNote) $$('#yap,#yapq').forEach(t=>{ if(!t.value.trim()) t.value=usedNote; }); }); }
   // photos with nothing to act on: ask what she'd like, right there, and keep the photos so she needn't pick them again
   function askPhotoNote(){ const box=(docNoteFrom&&docNoteFrom.closest('section')||document).querySelector('.docadd'); if(!box) return; box.querySelector('.docask')?.remove();
-    const d=document.createElement('div'); d.className='docask'; d.innerHTML='<label for="docasknote">What would you like done with these photos?</label><input id="docasknote" maxlength="200" placeholder="Like: make an album"><button class="sendgo" type="button" aria-label="Send">'+PLANE_SVG+'</button><button class="link" type="button">Not now</button>';
+    const d=document.createElement('div'); d.className='docask'; d.innerHTML='<label for="docasknote">What would you like done with these photos?</label><input id="docasknote" maxlength="200" placeholder="Like: make an album"><button class="sendgo" type="button" aria-label="Take it off my plate">'+PLANE_SVG+'</button><button class="link" type="button">Not now</button>';
     box.after(d); const inp=d.querySelector('input'); inp.focus();
     d.querySelector('.sendgo').onclick=()=>{ const t=inp.value.trim(); if(!t){ inp.focus(); return; } const f=docPending; d.remove(); if(f) addDocument(f,t); };
     d.querySelector('.link').onclick=()=>{ docPending=null; d.remove(); }; }
@@ -2589,7 +2631,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     const open=(S.moves||[]).filter(m=>!m.d).length, mails=S.mailSample?[]:(S.mails||[]).filter(m=>m.verdict==='today'&&!m.done&&!m.sent), drafted=mails.filter(m=>m.reply).length;
     if(mails.length) return `Your day is ready. ${lead}${W(mails.length)} email${mails.length>1?'s':''} need${mails.length>1?'':'s'} you${drafted?`, and I\u2019ve drafted ${drafted===mails.length?(mails.length===2?'both replies':mails.length>1?'every reply':'the reply'):W(drafted).toLowerCase()+(drafted>1?' replies':' reply')}`:''}.`;
     const done=(S.moves||[]).filter(m=>m.d).length;
-    if(open) return `Your day is ready. ${lead}${done?`${done} of ${open+done} done, ${open} to go.`:`${open} thing${open>1?'s':''} on today\u2019s list.`}`;
+    if(open) return `${lead}Your priorities are ready.`;
     return (S.moves||[]).length?'Everything on today\u2019s list is done. The rest can wait.':'Everything is in hand. Tell me what\u2019s on your mind and I\u2019ll sort it.'; }
   // Today's sections open and close like drawers, and stay the way she left them.
   var SEC_DEFAULT={list:true,more:false,coming:true,rem:false,mail:false,checkin:false,rhythm:false,north:false,wins:false};
@@ -2601,7 +2643,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
       const wl=$('#winsline'); if(wl){ const dn=(S.moves||[]).filter(x=>x.d).map(x=>x.t), lw=(S.wins||[])[0];
         const list=dn.length>3?dn.slice(0,2).join(', ')+` and ${dn.length-2} more`:dn.length>1?dn.slice(0,-1).join(', ')+' and '+dn[dn.length-1]:dn[0];
         wl.innerHTML=dn.length?`Already done today: <span>${esc(list)}.</span>`:lw?`Your last win: <span>${esc(lw.t)}.</span>`:''; wl.hidden=!wl.innerHTML; } }
-    const mv=S.moves||[], dn=mv.filter(x=>x.d).length; m('list',mv.length?`${dn} of ${mv.length} done`:'Nothing yet');
+    const mv=S.moves||[], dn=mv.filter(x=>x.d).length; m('list',mv.length?'':'Nothing yet');
     const ap=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0)))[0];
     { const n=(typeof apptList==='function'?apptList():[]).filter(a=>a.day>=new Date(new Date().setHours(0,0,0,0))).length; m('coming',n?`${n} booked`:'Nothing booked'); }
     const rn=(S.reminders||[]).filter(r=>Date.parse(r.at)>Date.now()-36e5).length; m('rem',rn?`${rn} set`:'None set');
@@ -2664,7 +2706,8 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     const startNote=S.ns&&shown.length-nDone>cap?` Your check-in says start with the first ${cap===1?'one':cap===2?'two':'three'}.`:'';
     $('#capnote').innerHTML=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':shown.length?`<span class="todaybar"><span class="meter" aria-hidden="true"><i style="width:${Math.round(100*nDone/shown.length)}%"></i></span><b>${nDone} of ${shown.length} done</b></span>${startNote?`<span>${startNote.trim()}</span>`:''}`:'';
     const li=m=>`<li class="move ${m.d?'done':''}${startNote&&firstOpen.has(m.i)?' first':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${startNote&&firstOpen.has(m.i)?'<b class="st">Start</b>':''}${esc(m.t)}${m.rid&&reps().find(r=>r.id===m.rid)?`<span class="reptag">\u21bb ${esc(ruleLabel(reps().find(r=>r.id===m.rid)))}</span>`:''}${linksHTML(m.f)}${stepsHTML(m,`m:${m.i}`)}</span>${m.d?'':`<button class="repbtn${m.rid?' on':''}" data-rep="${m.i}" type="button" aria-label="Repeat ${esc(m.t)}">\u21bb</button>`}${m.d?'':`<button class="brkbtn" data-break="m:${m.i}" type="button" aria-label="${m.steps?'Break it down again':'Break it down'}: ${esc(m.t)}" title="Break it down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h9M8 12h9M11 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/></svg></button>`}<button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
-    { const open=shown.filter(m=>!m.d); $('#moves').innerHTML=open.length?open.map(li).join(''):shown.length?`<li class="empty">${crisisOn()?'All done.':'All done. Look what you handled.'}</li>`:`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`; }
+    { const open=shown.filter(m=>!m.d), mb=$('#moremoves'), extra=Math.max(0,open.length-3); $('#priohead').hidden=!open.length; $('#moves').classList.toggle('all',!!S.movesAll); mb.hidden=!extra; mb.setAttribute('aria-expanded',String(!!S.movesAll)); mb.textContent=S.movesAll?'Show my first three':`Show ${extra} more for today`;
+      $('#moves').innerHTML=open.length?open.map((m,k)=>li(m).replace('<li class="move ',`<li class="move ${k<3?'prio':'more'} `)).join(''):shown.length?`<li class="empty">${crisisOn()?'All done.':'All done. Look what you handled.'}</li>`:`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`; }
     renderDoneToday(); renderRepeatList(); renderEvening(); renderRecap(); renderHero(); renderLifeWeek(); renderBalance();
     $('#waitwrap').hidden=!rest.length; $('#waitsum').textContent=`Allowed to wait (${rest.length})`; $('#waiting').innerHTML=rest.map(li).join('');
     const tm=S.mails.filter(m=>m.verdict==='today');
@@ -2781,7 +2824,8 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
   function handledLine(n,all){ return n===all?'Every one done today. Rest is allowed.':`${HANDLED[(n-1)%HANDLED.length]} That’s ${n} today.`; }
   function areaCounts(L){ const c={}; L.forEach(x=>c[x.a]=(c[x.a]||0)+1); return Object.entries(c).sort((a,b)=>b[1]-a[1]); }
   function areaSentence(L){ const parts=areaCounts(L).filter(([a])=>a!=='other').map(([a,n])=>`${n} ${AREA_SAY[a][0]}`); return parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]||''; }
-  function renderDoneToday(){ const el=$('#donetoday'); if(!el) return; const L=doneOn(iso(new Date())); const open=S.doneOpen!==false;
+  document.addEventListener('click',e=>{ if(e.target.id!=='moremoves') return; S.movesAll=!S.movesAll; save(); renderToday(); });
+  function renderDoneToday(){ const el=$('#donetoday'); if(!el) return; const L=doneOn(iso(new Date())); const open=S.doneOpen===true; // one closed summary row unless she opens it
     el.innerHTML=L.length?`<details class="donebox" id="donebox"${open?' open':''}><summary><span>Done today · ${L.length}</span><i class="chev" aria-hidden="true"></i></summary><ul>${L.slice().reverse().map(x=>{ const mi=S.moves.findIndex(m=>m.t===x.t&&m.d), li=mi<0?(S.later||[]).findIndex(m=>m.t===x.t&&m.d):-1; return `<li><span>${esc(x.t)}</span>${mi>=0?`<button class="link addback" type="button" data-undone="${mi}" aria-label="Add back: ${esc(x.t)}">Add back</button>`:li>=0?`<button class="link addback" type="button" data-undonel="${li}" aria-label="Add back: ${esc(x.t)}">Add back</button>`:''}</li>`; }).join('')}</ul></details>`:''; }
   document.addEventListener('toggle',e=>{ if(e.target.id==='donebox') S.doneOpen=e.target.open; },true);
   // tonight's card: at the time she chose (8 pm unless she changed it), once a day, only if she ticked something off
@@ -2882,9 +2926,8 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
   function heroImg(){ if(S.heroOff) return ''; if(S.hero&&/^data:image\/(jpeg|png|webp);base64,/.test(S.hero)) return S.hero; const b=herBoard(); return b[S.heroPick|0]||b[0]||''; }
   function renderHero(){ const el=$('#lifehero'); if(!el) return; const img=heroImg(), ns=G.source==='sample'?'':(G.northStar||'');
     if(crisisOn()||(!img&&!ns)){ el.innerHTML=''; return; }
-    const nsH=ns?`<p class="ns"><span class="nsk">Your north star</span><span class="nst">${esc(ns)}</span></p>`:'';
-    el.innerHTML=img?`<div class="lifehero"><img src="${esc(img)}" alt="Your photo"><button class="chg" type="button" data-hero>Change photo</button>${nsH}</div>`
-      :`<div class="lifehero noimg">${nsH}<button class="chg" type="button" data-hero>Add a photo of your life</button></div>`; }
+    const was=!!(el.querySelector('details')&&el.querySelector('details').open); // stays as she left it during this visit; closed on every new visit
+    el.innerHTML=`<details class="lifehero nsbar${img?'':' noimg'}"${was?' open':''}><summary><svg class="nsi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 6.3 6.6 3.2-6.6 3.2L12 21.5l-1.9-6.3L3.5 12l6.6-3.2z"/></svg><span class="nsk">Your North Star</span><span class="nsp">${ns?esc(ns):'Your photo'}</span><i class="chev" aria-hidden="true"></i></summary><div class="nsfull">${ns?`<p class="nst">${esc(ns)}</p>`:''}${img?`<img src="${esc(img)}" alt="Your photo">`:''}<button class="chg" type="button" data-hero>${img?'Change photo':'Add a photo of your life'}</button></div></details>`; }
   function shrinkPhoto(file){ return new Promise((ok,no)=>{ const r=new FileReader(); r.onerror=no; r.onload=()=>{ const im=new Image(); im.onerror=no; im.onload=()=>{ const k=Math.min(1,1200/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); ok(c.toDataURL('image/jpeg',.82)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
   function heroSheet(){ closeSheet(true); const b=herBoard(), cur=heroImg();
     const bg=sheetShell('Your photo',`<div class="confirm"><h2 class="greet" style="margin-top:14px;font-size:30px">Your photo, <em>at the top.</em></h2><p class="lede">You, your family, your love, your future home, your logo, or a picture from your vision board. It stays on this phone.</p>
@@ -3382,7 +3425,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     const set=v=>{ S.yap=v; save(); $('#yap').value=v; $('#yapq').value=v; };
     dictation.onPartial(({text})=>{ if(micT) micT.ta.value=(micT.base+' '+text).trim(); });
     dictation.onFinal(({text})=>{ if(!micT) return; micT.base=(micT.base+' '+text).trim(); set(micT.base); });
-    dictation.onState(({state})=>{ if(!micT) return; const on=state==='listening'; micT.b.classList.toggle('on',on); micT.b.setAttribute('aria-label',on?'Stop listening':'Tell me what’s on your mind'); });
+    dictation.onState(({state})=>{ if(!micT) return; const on=state==='listening'; micT.b.classList.toggle('on',on); micT.b.setAttribute('aria-pressed',String(on)); micT.b.setAttribute('aria-label',on?'Stop listening':'Tell me what’s on your mind'); });
     [['#mic','#yap'],['#micq','#yapq']].forEach(([bid,tid])=>{ const b=$(bid); b.hidden=false;
       b.onclick=()=>{ if(b.classList.contains('on')){ dictation.stop(); return; } micT={b,ta:$(tid),base:$(tid).value.trim()}; dictation.start().catch(e=>{ if(e&&e.code==='not_granted'){ $('#mic').hidden=true; $('#micq').hidden=true; } }); }; });
   }
@@ -3493,8 +3536,9 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
      Her words are never lost: if the sort doesn't finish, they come back into the box. */
   const stillCalm=()=>S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setHandling(which,html){ const el=$(which==='today'?'#handq':'#handy'); if(!el) return; el.innerHTML=html||''; el.classList.toggle('on',!!html); }
-  async function sendYap(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
-    S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Yap first. Anything at all.'); return; }
+  async function sendYap(which){ if(sendYap.busy) return; sendYap.busy=true; try{ return await sendYapNow(which); } finally{ sendYap.busy=false; } } // a second tap while she is being answered does nothing
+  async function sendYapNow(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
+    S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Tell me what\u2019s on your mind first.'); return; }
     const member=isMember(); if(!member&&!freeLeft()&&!CRISIS.test(words)) return sortYap(b); // the free-sort sheet; her words stay put
     setHandling(which,''); box.classList.add('lifting'); setTimeout(()=>{ if(box.classList.contains('lifting')){ box.value=''; box.classList.remove('lifting'); } },stillCalm()?0:380);
     setHandling(which,'<p class="hm"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Handling it…</p>');
@@ -3508,7 +3552,7 @@ html[data-ground=cotton]:not(.landing-mode) body{background:var(--t-cotton) var(
     setHandling(a.dataset.seeup,''); (t&&t.textContent.trim()?t:$(today?'[data-sec="list"]':'#yapout')).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); });
   document.addEventListener('input',e=>{ if(e.target.id==='yapq') setHandling('today',''); if(e.target.id==='yap') setHandling('yap',''); });
   async function sortYap(b,resort,retry){
-    const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Yap first. Anything at all.'); return false; }
+    const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Tell me what\u2019s on your mind first.'); return false; }
     const member=isMember();
     if(!member&&!freeLeft()&&!CRISIS.test(raw)){ openSheet('Today\u2019s free sort is used. Your note is saved.'); return false; } // the support card is never behind the paywall
     const text=stripFiller(raw);
