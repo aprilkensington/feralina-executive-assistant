@@ -188,5 +188,7 @@ Colour tokens, typography scale, spacing, layout grids, component dimensions, su
 | Item | Status | Note |
 |---|---|---|
 | Matte card stock | Proposed | Buttons and section labels use a flat cream fill, a flat matte gold ring and a soft low-contrast emboss. No specular highlights. The cover cartouche gold is flat too. |
-| Sample vision board | Proposed | The invitation shows the app's own board renderer output on neutral original tiles, beside the galaxy with "You" at the center. No third-party photos. |
-| Gold key trial button | Proposed | A matte gold antique-style key, teeth down, drawn originally, above a card-stock pill reading "Unlock my 14 Day Trial". It opens the same sign-in as the other trial buttons. Placed once, at the very bottom. |
+| Sample vision board | Proposed | The invitation shows the owner's own 2027 Vision Board image (sent 2026-12-17) beside the galaxy with "You" at the center. The earlier rendered tile board was rejected by the owner and is not to be used. |
+| Gold key trial button | Rejected | The owner rejected the drawn gold key on 2026-12-17. Do not use. |
+| Meet The Designer card | Proposed | No pill label above it. The card reads "Meet The Designer" with "April Kensington" directly below, with her real portrait (blue blazer, glasses), cropped only. |
+| Velvet sign-in timing | Proposed | No timer. The velvet sign-in slides up once she has scrolled past the last card, or the moment she taps a trial or sign-in button. |
