@@ -69,3 +69,7 @@ Phase 2, Today screen (same branch, not published): compact North Star banner, b
 ## 2026-12-18, concierge review (development branch, not published)
 
 Changed: the "Needs your reply" tile on Today is hidden while the inbox is closed to customers; the photo instruction shows only when a photo is waiting without a note; the AI no longer asks what her context or her own words already answer, and keeps the two most consequential questions. The 2026-12-17 decision that she asks follow-up questions is unchanged. Proposed only, not built: remembering her answers between sessions, fewer counts on Today, shorter empty states, category control on Shopping behind one tap.
+
+## 2026-12-18, Purchases & returns, phase 1 (development branch, not published)
+
+Built on owner direction. No Postmark account, subscription or code. The record shape and the single way in are described in `docs/PURCHASES.md` so inbound email can feed the same workflow later. Not built in phase 1: email intake, refund reminders, editing the refund amount, undo after Remove, sync of purchases between devices.

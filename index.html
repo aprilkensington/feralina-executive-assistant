@@ -1367,6 +1367,46 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 .app .shophead{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.1)),var(--tex-paper);background-blend-mode:normal,multiply}
 
 .app .dochint:empty{display:none}
+
+/* ---------- Purchases & returns (development branch, 2026-12-18) ---------- */
+.app .purcard{margin-top:22px}
+.app .purbody{padding:14px 14px 16px}
+.app .pursum{margin:0 0 12px;font:500 15px/1.4 var(--font-ui);color:var(--t-text)}
+.app .purbubble{display:flex;align-items:center;gap:8px;margin:0;padding:10px 10px 10px 14px;border:1.5px solid var(--t-cherry);border-radius:10px;background:var(--t-ivory);box-shadow:inset 0 2px 4px rgba(38,36,31,.2)}
+.app .purbubble textarea{flex:1;min-height:52px;height:auto;max-height:30vh;field-sizing:content;font-family:var(--font-invite);font-size:19px;line-height:1.3;color:var(--t-text);resize:none}
+.app .purbubble textarea::placeholder{color:var(--t-cherry)!important;opacity:1!important;font-style:italic;font-weight:500;font-size:19px}
+.app .purbubble .bbar{margin:0;flex:none}
+.app .purbubble:focus-within{outline:2px solid var(--t-cherry);outline-offset:2px}
+.app #purmode{margin:8px 0 0;min-height:0}
+.app #purmode:empty{display:none}
+.app .purempty{margin:14px 0 0;font:400 15px/1.45 var(--font-ui);color:var(--t-text)}
+.app .purul{list-style:none;margin:10px 0 0;padding:0}
+.app .purrow{padding:14px 0;border-bottom:1px solid rgba(96,84,66,.2)}
+.app .purul .purrow:last-child{border-bottom:0;padding-bottom:2px}
+.app .purmain{display:flex;flex-direction:column;gap:2px}
+.app .purmain b{font:600 16.5px/1.3 var(--font-ui);color:var(--t-text)}
+.app .pursub{font:400 14px/1.35 var(--font-ui);color:var(--t-text);opacity:.86}
+.app .purdue{font:500 14.5px/1.35 var(--font-ui);color:var(--t-moss);margin-top:2px}
+.app .purdue.soon{color:var(--t-cherry);font-weight:600}
+.app .puracts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.app .puracts select{min-height:44px;padding:0 10px;font-size:14.5px}
+.app .puracts .btn{min-height:44px}
+.app .puron{font:500 14px var(--font-ui);color:var(--t-moss)}
+.app .purdone{margin-top:10px;border-top:1px solid rgba(96,84,66,.2)}
+.app .purdone summary{min-height:44px;display:flex;align-items:center;font:600 14.5px var(--font-ui);color:var(--t-text);cursor:pointer}
+.app .purrev{margin:14px 0 4px;padding:14px;border-radius:10px;background:rgba(255,254,248,.7);box-shadow:inset 0 0 0 1px rgba(178,155,116,.6)}
+.app .purk{margin:0 0 8px;font:700 12px/1.2 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--t-moss)}
+.app .purrev label{display:block;margin:0 0 10px;font:600 13px/1.3 var(--font-ui);color:var(--t-text)}
+.app .purrev input:not([type=checkbox]),.app .purrev select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 10px;font-size:16px;box-sizing:border-box}
+.app .pur2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.app .purnote{margin:-4px 0 12px;font:400 13.5px/1.4 var(--font-ui);color:var(--t-text)}
+.app .purkeep{display:flex!important;align-items:center;gap:10px;min-height:44px;font-weight:500!important;font-size:14.5px!important}
+.app .purkeep input{width:24px;height:24px;flex:none;accent-color:var(--t-moss)}
+.app .purbtns{display:flex;gap:10px;margin-top:6px}
+.app .purbtns .btn{min-height:46px;padding:0 16px}
+.purimg{display:block;max-width:100%;max-height:70vh;margin:14px auto 0;border-radius:8px}
+
+.app #meta-pur{color:var(--t-ivory);font-size:13px}
 </style>
 </head>
 <body class="v-today">
@@ -1589,6 +1629,16 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       <div class="frame"><h1 class="title">Shopping</h1>
       <p class="lede">Say “I need…” or “find me…” and it lands here, sorted, with links.</p></div>
       <section id="listwrap" class="shopcard" aria-labelledby="shoph"><div class="shophead"><h2 class="sec" id="shoph">Your list</h2><span id="meta-shop"></span></div><div id="shoplist"></div></section>
+      <section id="purwrap" class="shopcard purcard" aria-labelledby="purh"><div class="shophead"><h2 class="sec" id="purh">Purchases &amp; returns</h2><span id="meta-pur"></span></div>
+        <div class="purbody">
+          <p class="pursum" id="pursum" hidden></p>
+          <div class="bubble purbubble" id="purbubble"><textarea id="purq" rows="2" placeholder="Tell her what you bought, or what is going back." aria-label="Tell her about a purchase or a return"></textarea><div class="bbar"><button class="mic" id="micp" type="button" aria-label="Speak instead of typing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button></div></div>
+          <ul class="doctray" hidden aria-label="Ready to send"></ul>
+          <div class="docadd todayrow"><div class="attachpill" role="group" aria-label="Add a receipt or screenshot"><button class="docgo" type="button" data-pick="file" aria-label="Add a receipt from your files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Add a photo or screenshot of a receipt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="attachl" aria-hidden="true">Add a receipt</span></div><button class="sendgo" id="purgo" type="button" aria-label="Send to Purchases and returns"></button><span class="dochint"></span></div>
+          <p class="mode" id="purmode" role="status" aria-live="polite"></p>
+          <div id="purlist"></div>
+        </div>
+      </section>
       <p class="affnote" id="affnote">As an Amazon Associate, Feralina earns from qualifying purchases. Some links here are affiliate links.</p>
     </section>
 
@@ -2141,7 +2191,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       start(){ return new Promise((ok,no)=>{ try{ rec=new SR(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=true;
         rec.onstart=()=>{ St({state:'listening'}); ok(); };
         rec.onresult=e=>{ let fin='',part=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t; else part+=t; } if(fin.trim()) F({text:fin.trim()}); if(part.trim()) P({text:part.trim()}); };
-        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; if(c==='service-not-allowed'){ $$('#mic,#micq').forEach(b=>{ b.hidden=true; }); toast('Voice isn\u2019t available in this browser. You can type instead.'); return; } toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are safe. You can type instead.'); };
+        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; if(c==='service-not-allowed'){ $$('#mic,#micq,#micp').forEach(b=>{ b.hidden=true; }); toast('Voice isn\u2019t available in this browser. You can type instead.'); return; } toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are safe. You can type instead.'); };
         rec.onend=()=>{ St({state:'idle'}); rec=null; };
         rec.start(); }catch(err){ St({state:'idle'}); no(err); } }); },
       stop(){ try{ if(rec) rec.stop(); }catch(e){} } }; }
@@ -2373,6 +2423,8 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent=''; }); }
   }
   function fileDocument(v,usedNote){
+    if(v&&v.purchase){ const n=ingestPurchases([v.purchase],'receipt',{file:docLastFiles[0],errand:(v.tasks||[]).length>0}); renderPurchases();
+      if(!(v.tasks||[]).length&&!(v.appts||[]).length){ toast(n?'Saved to Purchases & returns. Check it over when you can.':'That purchase is already saved.'); if(document.body.dataset.at==='shop'){ const c=$('#purlist .purrev'); if(c) c.scrollIntoView({block:'nearest'}); } return; } }
     if(v&&v.nothing_yet&&docPending){ askPhotoNote(); return; }
     if(v&&v.nothing_yet){ toast(v.kind==='other'?'Nothing to do in that yet. If it\u2019s a photo, type what you\u2019d like done with it, like \u201cremind me to make an album\u201d, then add it again.':'Nothing to do in that one yet. Add it again when the date arrives.'); return; }
     if(!v||v.unreadable){ toast('I couldn’t read that one. Try a clearer photo or the PDF.'); return; }
@@ -2418,7 +2470,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     S.sortedFrom=b.closest('section[data-view=today]')?'today':'yap';
     const f=b.dataset.pick==='photo'?$('#docphoto'):$('#docfile'); f.value=''; f.click(); });
   // Chosen files wait in a tray she can see and edit. Nothing is opened, read or sent until she taps Send (owner, 2026-12-18).
-  let docStaged=[], docOK=false;
+  let docStaged=[], docOK=false, docLastFiles=[];
   const docKind=f=>/^image\//.test(f.type)?'img':(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))?'pdf':'';
   function renderStaged(){ $$('.doctray').forEach(t=>{ t.hidden=!docStaged.length;
       t.innerHTML=docStaged.map((x,i)=>`<li>${x.url?`<img src="${x.url}" alt="">`:'<span class="pdf" aria-hidden="true">PDF</span>'}<span class="nm">${esc(x.f.name||'Photo')}</span><button type="button" class="rm" data-unstage="${i}" aria-label="Remove ${esc(x.f.name||'this photo')}">\u00d7</button></li>`).join('')+(docStaged.length?`<li class="trayn">${docStaged.some(x=>x.url)&&!(docNoteFrom&&docNoteFrom.value.trim())?'Add a line about what you\u2019d like done with it, or send it as it is. ':''}Nothing is read until you send.</li>`:''); }); }
@@ -2426,11 +2478,104 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(all.some(f=>!docKind(f))){ toast('Add a photo or a PDF.'); return; }
     if(!isMember()){ toast('Adding documents comes with membership.'); openSheet(); return; }
     for(const f of all){ if(docStaged.length>=6){ toast('I\u2019ll read the first six. Add the rest after.'); break; } docStaged.push({f,url:docKind(f)==='img'?URL.createObjectURL(f):''}); }
-    if(!docNoteFrom) docNoteFrom=$(document.body.classList.contains('v-today')?'#yapq':'#yap');
+    if(document.body.dataset.at==='shop') docNoteFrom=$('#purq'); else if(!docNoteFrom||docNoteFrom.id==='purq') docNoteFrom=$(document.body.classList.contains('v-today')?'#yapq':'#yap');
     renderStaged(); }
   function clearStaged(){ docStaged.forEach(x=>{ if(x.url) try{ URL.revokeObjectURL(x.url); }catch(e){} }); docStaged=[]; renderStaged(); }
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-unstage]'); if(!b||docBusy) return; const x=docStaged.splice(+b.dataset.unstage,1)[0]; if(x&&x.url) try{ URL.revokeObjectURL(x.url); }catch(err){} renderStaged(); toast('Removed. It was never sent.'); });
-  async function sendStaged(which){ const files=docStaged.map(x=>x.f); docNoteFrom=$(which==='today'?'#yapq':'#yap'); S.sortedFrom=which==='today'?'today':'yap'; docOK=false; await addDocument(files); if(docOK) clearStaged(); }
+  async function sendStaged(which){ const files=docStaged.map(x=>x.f); docNoteFrom=$(which==='shop'?'#purq':which==='today'?'#yapq':'#yap'); if(which!=='shop') S.sortedFrom=which==='today'?'today':'yap'; docLastFiles=files; docOK=false; await addDocument(files); if(docOK) clearStaged(); }
+
+  /* ---------- Purchases & returns (phase 1, development branch, 2026-12-18) ----------
+     One record shape and one way in, ingestPurchases(list, source), whatever the source:
+     'said' (her words, typed or spoken), 'receipt' (a photo, screenshot or PDF) and, later, 'email'.
+     Nothing here invents a return date: a date arrives only with the words that state it, or from her. */
+  const PUR_STATUS=[['kept','Bought'],['to_return','To return'],['sent_back','Sent back'],['refunded','Refunded']];
+  const PUR_REMIND=[['7','7 days before'],['3','3 days before'],['1','The day before'],['0','On the day'],['none','Don\u2019t remind me']];
+  const purFiles=new Map(); // a receipt she just sent, held in memory only until she chooses to keep a copy
+  const pIso=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&!isNaN(Date.parse(v+'T00:00:00'))?String(v):'';
+  const pAmt=v=>{ const t=String(v==null?'':v).replace(/[^0-9.,]/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.'); return /^\d{1,7}(\.\d{1,2})?$/.test(t)?Number(t).toFixed(2):''; };
+  function normPurchase(x){ if(!x||typeof x!=='object') return null; const c=(v,n)=>String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,n);
+    const merchant=c(x.merchant,60), item=c(x.item,90); if(!merchant&&!item) return null; const quote=c(x.returnByQuote,140), rb=quote?pIso(x.returnBy):'';
+    return {merchant,item,total:pAmt(x.total),currency:c(x.currency,4),bought:pIso(x.bought),order:c(x.order,40),returnBy:rb,returnByQuote:rb?quote:'',status:PUR_STATUS.some(k=>k[0]===x.status)?x.status:'kept',refund:pAmt(x.refund)}; }
+  const purKey=p=>(p.order?'o|'+p.merchant+'|'+p.order:'m|'+p.merchant+'|'+p.item+'|'+p.total+'|'+p.bought).toLowerCase();
+  function ingestPurchases(list,src,extra){ let n=0; S.purchases=Array.isArray(S.purchases)?S.purchases:[]; const rank=k=>PUR_STATUS.findIndex(x=>x[0]===k);
+    for(const raw of (Array.isArray(list)?list:[]).slice(0,6)){ const p=normPurchase(raw); if(!p) continue; const old=S.purchases.find(q=>purKey(q)===purKey(p));
+      if(old){ // the same order from a second source fills the gaps; it never overwrites what she has checked
+        let ch=false; for(const k of ['merchant','item','total','currency','bought','order','refund']) if(!old[k]&&p[k]){ old[k]=p[k]; ch=true; }
+        if(!old.returnBy&&p.returnBy){ old.returnBy=p.returnBy; old.returnByQuote=p.returnByQuote; old.returnBySrc=src; ch=true; }
+        if(rank(p.status)>rank(old.status)){ old.status=p.status; ch=true; }
+        if(extra&&extra.file&&!old.receipt){ purFiles.set(old.id,extra.file); old.review=true; ch=true; }
+        if(ch) n++; continue; }
+      const rec=Object.assign(p,{id:newId(),src,srcRef:(extra&&extra.ref)||'',added:Date.now(),review:true,returnBySrc:p.returnBy?src:'',remind:'3',remId:'',errand:!!(extra&&extra.errand),receipt:false});
+      if(extra&&extra.file) purFiles.set(rec.id,extra.file);
+      S.purchases.unshift(rec); n++; }
+    S.purchases=S.purchases.slice(0,200); save(); return n; }
+  const purMoney=p=>p.total?(/^[A-Za-z]{3}$/.test(p.currency)?p.total+' '+p.currency.toUpperCase():(p.currency||'$')+p.total):'';
+  const purDay=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const purLeft=d=>Math.round((Date.parse(d+'T00:00:00')-new Date(iso(new Date())+'T00:00:00').getTime())/864e5);
+  const purName=p=>p.item||('your '+p.merchant+' order');
+  function purDueLine(p){ if(p.status==='refunded') return 'Refunded'+(p.refund?': '+(p.currency||'$')+p.refund:'')+'.'; if(p.status==='sent_back') return 'Sent back. Refund on the way'+(p.refund||p.total?': '+(p.currency||'$')+(p.refund||p.total):'')+'.';
+    if(!p.returnBy) return 'No return date on file.'; const n=purLeft(p.returnBy);
+    return n<0?`The return date passed on ${purDay(p.returnBy)}.`:n===0?'Return by today.':`Return by ${purDay(p.returnBy)}. ${n} day${n===1?'':'s'} left.`; }
+  function purSilentUnremind(p){ if(!p.remId) return; const id=p.remId; p.remId=''; S.reminders=(S.reminders||[]).filter(r=>r.id!==id); if(isMember()) remCall('remove',{id}); if(typeof renderReminders==='function') renderReminders(); }
+  async function purRemind(p){ purSilentUnremind(p);
+    if(!p.returnBy||p.remind==='none'||!(p.status==='kept'||p.status==='to_return')) return;
+    const when=new Date(p.returnBy+'T09:00:00'); when.setDate(when.getDate()-(+p.remind||0));
+    if(when.getTime()<Date.now()){ const tm=new Date(); tm.setDate(tm.getDate()+1); tm.setHours(9,0,0,0); if(iso(tm)>p.returnBy) return; when.setTime(tm.getTime()); } // too late for that notice: the next morning, if there still is one
+    const r=await addReminder(`Return ${purName(p)}${p.merchant?' to '+p.merchant:''} by ${purDay(p.returnBy)}`,when); p.remId=r?r.id:''; }
+  const purDB=()=>new Promise((ok,no)=>{ const r=indexedDB.open('feralina-receipts',1); r.onupgradeneeded=()=>r.result.createObjectStore('r'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+  const purTx=async(mode,fn)=>{ const db=await purDB(); return new Promise((ok,no)=>{ const t=db.transaction('r',mode), q=fn(t.objectStore('r')); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }); };
+  async function purKeep(p){ const f=purFiles.get(p.id); if(!f) return false;
+    try{ let blob=f; if(/^image\//.test(f.type)){ const data=await shrinkImage(f); blob=await (await fetch(data)).blob(); } else if(f.size>4e6){ toast('That PDF is too large to keep on this phone.'); return false; }
+      await purTx('readwrite',st=>st.put(blob,p.id)); return true; }catch(e){ toast('I couldn\u2019t keep a copy on this phone.'); return false; } }
+  const purDrop=id=>purTx('readwrite',st=>st.delete(id)).catch(()=>{});
+  const purOpts=(list,cur)=>list.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
+  function purReviewHTML(p){ const from=p.returnBySrc==='receipt'?'your receipt':p.returnBySrc==='email'?'the email':'what you told me';
+    return `<form class="purrev" data-id="${p.id}"><p class="purk">${p.added&&Date.now()-p.added<6e5?'Check this over':'Edit'}</p>
+      <label>Store<input name="merchant" value="${esc(p.merchant)}" maxlength="60" autocomplete="off"></label>
+      <label>What you bought<input name="item" value="${esc(p.item)}" maxlength="90" autocomplete="off"></label>
+      <div class="pur2"><label>Total<input name="total" value="${esc(p.total)}" inputmode="decimal" maxlength="10" autocomplete="off"></label><label>Bought on<input name="bought" type="date" value="${esc(p.bought)}"></label></div>
+      <label>Return by<input name="returnBy" type="date" value="${esc(p.returnBy)}"></label>
+      <p class="purnote">${p.returnBy&&p.returnByQuote?`From ${from}: \u201c${esc(p.returnByQuote)}\u201d`:p.returnBy?'You added this date.':'I couldn\u2019t find a return date, so I left it empty. Add it if you know it.'}</p>
+      <div class="pur2"><label>Status<select name="status">${purOpts(PUR_STATUS,p.status)}</select></label><label>Remind me<select name="remind">${purOpts(PUR_REMIND,String(p.remind))}</select></label></div>
+      ${purFiles.has(p.id)||p.receipt?`<label class="purkeep"><input type="checkbox" name="keep"${p.receipt?' checked':''}><span>Keep a copy of the receipt on this phone</span></label>`:''}
+      <div class="purbtns"><button class="btn solid" type="submit">Looks right</button><button class="btn" type="button" data-purdel="${p.id}">Remove</button></div></form>`; }
+  function purRowHTML(p){ const n=p.returnBy?purLeft(p.returnBy):99, open=p.status==='kept'||p.status==='to_return';
+    return `<li class="purrow" data-id="${p.id}"><div class="purmain"><b>${esc(purName(p))}</b><span class="pursub">${esc([p.merchant,purMoney(p)].filter(Boolean).join(' \u00b7 '))}</span><span class="purdue${open&&p.returnBy&&n<=3?' soon':''}">${esc(purDueLine(p))}</span></div>
+      <div class="puracts"><select data-purstatus="${p.id}" aria-label="Status for ${esc(purName(p))}">${purOpts(PUR_STATUS,p.status)}</select>
+      ${p.status==='to_return'?(p.errand?'<span class="puron">On your to-dos</span>':`<button class="btn" type="button" data-purtoday="${p.id}">Add to Today</button>`):''}
+      ${p.receipt?`<button class="link" type="button" data-purreceipt="${p.id}">Receipt</button>`:''}<button class="link" type="button" data-puredit="${p.id}">Edit</button></div></li>`; }
+  function renderPurchases(){ const el=$('#purlist'); if(!el) return; const all=Array.isArray(S.purchases)?S.purchases:[], rank=k=>PUR_STATUS.findIndex(x=>x[0]===k);
+    const rev=all.filter(p=>p.review), rest=all.filter(p=>!p.review).sort((a,b)=>(a.status==='to_return'?0:a.status==='sent_back'?1:a.status==='kept'?2:3)-(b.status==='to_return'?0:b.status==='sent_back'?1:b.status==='kept'?2:3)||(a.returnBy||'9999').localeCompare(b.returnBy||'9999'));
+    const live=rest.filter(p=>p.status!=='refunded'), done=rest.filter(p=>p.status==='refunded');
+    el.innerHTML=rev.map(purReviewHTML).join('')+(live.length?`<ul class="purul">${live.map(purRowHTML).join('')}</ul>`:'')+(done.length?`<details class="purdone"><summary>Refunded \u00b7 ${done.length}</summary><ul class="purul">${done.map(purRowHTML).join('')}</ul></details>`:'')+(!all.length?'<p class="purempty">Nothing here yet. Tell her what you bought, or add a receipt, and she keeps the return date for you.</p>':'');
+    const back=all.filter(p=>p.status==='to_return'&&!p.review), next=back.filter(p=>p.returnBy&&purLeft(p.returnBy)>=0).sort((a,b)=>a.returnBy.localeCompare(b.returnBy))[0];
+    const owed={}; all.filter(p=>p.status==='sent_back').forEach(p=>{ const a=+(p.refund||p.total||0); if(a) owed[p.currency||'$']=(owed[p.currency||'$']||0)+a; });
+    const parts=[]; if(next) parts.push(`Next to return: ${purName(next)}, by ${purDay(next.returnBy)}.`); const ow=Object.keys(owed).map(c=>/^[A-Za-z]{3}$/.test(c)?owed[c].toFixed(2)+' '+c.toUpperCase():c+owed[c].toFixed(2)); if(ow.length) parts.push(`Refunds on the way: ${ow.join(' and ')}.`);
+    const sm=$('#pursum'); sm.textContent=parts.join(' '); sm.hidden=!parts.length; $('#meta-pur').textContent=back.length?back.length+' to return':''; }
+  async function purSend(){ if(purSend.busy||docBusy) return; purSend.busy=true; const box=$('#purq'), md=$('#purmode'); md.textContent='';
+    try{ if(docStaged.length){ await sendStaged('shop'); return; }
+      const words=box.value.trim(); if(!words){ toast('Tell me what you bought, or add a receipt.'); return; }
+      if(!isMember()){ toast('Purchases and returns come with membership.'); openSheet(); return; }
+      md.textContent='I\u2019m taking care of it.'; const r=await askAI('purchase',{text:words,today:iso(today)}); md.textContent='';
+      if(r.mode!=='ai'){ if(r.mode==='local') md.textContent='I couldn\u2019t reach her just now. Your words are still here.'; return; }
+      if(!ingestPurchases(r.v&&r.v.purchases,'said')){ md.textContent='I didn\u2019t find a purchase in that. Tell me the store and what you bought.'; return; }
+      box.value=''; renderPurchases(); const c=$('#purlist .purrev'); if(c) c.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'nearest'});
+    } finally{ purSend.busy=false; } }
+  $('#purgo').innerHTML='<span class="sendw">Send</span>'+PLANE_SVG; $('#purgo').onclick=purSend;
+  $('#purlist').addEventListener('submit',async e=>{ const fm=e.target.closest('.purrev'); if(!fm) return; e.preventDefault(); const p=(S.purchases||[]).find(x=>x.id===fm.dataset.id); if(!p) return; const q=n=>fm.querySelector(`[name="${n}"]`), v=n=>(q(n)?q(n).value:'').trim(); // by selector: a field named "item" collides with form.elements.item()
+    const rb=pIso(v('returnBy')); if(rb!==p.returnBy){ p.returnBy=rb; p.returnByQuote=''; p.returnBySrc=rb?'you':''; } // a date she types is hers; the quoted words no longer apply
+    Object.assign(p,{merchant:v('merchant').slice(0,60),item:v('item').slice(0,90),total:pAmt(v('total')),bought:pIso(v('bought')),status:v('status')||p.status,remind:v('remind')||'3',review:false});
+    if(!p.merchant&&!p.item) p.item='A purchase';
+    if(q('keep')){ if(q('keep').checked&&!p.receipt) p.receipt=await purKeep(p); else if(!q('keep').checked&&p.receipt){ await purDrop(p.id); p.receipt=false; } }
+    purFiles.delete(p.id); await purRemind(p); save(); renderPurchases(); toast(p.remId?'Saved. I\u2019ll remind you before the return date.':'Saved.'); });
+  $('#purlist').addEventListener('change',async e=>{ const sl=e.target.closest('[data-purstatus]'); if(!sl) return; const p=(S.purchases||[]).find(x=>x.id===sl.dataset.purstatus); if(!p) return; p.status=sl.value;
+    if(p.status==='sent_back'&&!p.refund) p.refund=p.total; await purRemind(p); save(); renderPurchases(); });
+  $('#purlist').addEventListener('click',async e=>{ const b=e.target.closest('[data-purdel],[data-puredit],[data-purtoday],[data-purreceipt]'); if(!b) return; const id=b.dataset.purdel||b.dataset.puredit||b.dataset.purtoday||b.dataset.purreceipt, p=(S.purchases||[]).find(x=>x.id===id); if(!p) return;
+    if(b.dataset.purdel){ purSilentUnremind(p); if(p.receipt) purDrop(p.id); purFiles.delete(p.id); S.purchases=S.purchases.filter(x=>x.id!==id); save(); renderPurchases(); toast('Removed.'); }
+    else if(b.dataset.puredit){ p.review=true; save(); renderPurchases(); const c=$(`.purrev[data-id="${id}"] input`); if(c) c.focus(); }
+    else if(b.dataset.purtoday){ const t=`Return ${purName(p)}${p.merchant?' to '+p.merchant:''}${p.returnBy?' by '+purDay(p.returnBy):''}`; S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.pid===p.id&&!m.d)) S.moves.push({t,d:false,f:[],pid:p.id}); p.errand=true; save(); renderPurchases(); renderToday(); toast('Added to today.'); }
+    else if(b.dataset.purreceipt){ const blob=await purTx('readonly',st=>st.get(id)).catch(()=>null); if(!blob){ toast('That copy is not on this phone.'); return; } const u=URL.createObjectURL(blob);
+      const bg=sheetShell('Your receipt',/^image\//.test(blob.type)?`<img class="purimg" src="${u}" alt="Your receipt for ${esc(purName(p))}">`:`<p class="lede" style="margin-top:14px">Your receipt is a PDF.</p><a class="btn solid" href="${u}" target="_blank" rel="noopener" style="margin-top:12px;display:inline-flex;align-items:center">Open the receipt</a>`); bg.querySelector('#sheetX').onclick=()=>{ closeSheet(); URL.revokeObjectURL(u); }; } });
   $('#docfile').addEventListener('change',e=>stageDocs(e.target.files));
   $('#docphoto').addEventListener('change',e=>stageDocs(e.target.files));
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
@@ -2902,7 +3047,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     } else pr.hidden=true;
     $('#feels').innerHTML=Object.entries(FEEL).map(([k,F])=>`<button class="chip" data-feel="${k}" aria-pressed="${S.feel===k}" type="button">${esc(F.l)}</button>`).join('');
     $('#feelcard').innerHTML=S.feel?feelHTML(S.feel):'';
-    $('#listwrap').hidden=false; $('#shoplist').innerHTML=listHTML(); $('#meta-shop').textContent=(S.list||[]).filter(x=>!x.d).length?(S.list||[]).filter(x=>!x.d).length+' to buy':'';
+    renderPurchases(); $('#listwrap').hidden=false; $('#shoplist').innerHTML=listHTML(); $('#meta-shop').textContent=(S.list||[]).filter(x=>!x.d).length?(S.list||[]).filter(x=>!x.d).length+' to buy':'';
     if(document.activeElement!==$('#yapq')) $('#yapq').value=S.yap;
     $('#energy').innerHTML=`<div class="energy">${wheelSVG(84,10,false)}<div><p class="day">${S.noCycle?'Day':'Cycle day'} ${R.day} of ${R.len}</p><h3>${esc(pname(R.key))}</h3></div></div><dl class="kv"><div><dt>Good for</dt><dd>${esc(P.good)}</dd></div><div><dt>Save for later</dt><dd>${esc(P.easy)}</dd></div></dl>${RDISC}`;
     rollLater();
@@ -3639,10 +3784,10 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   function setupMic(){
     const set=v=>{ S.yap=v; save(); $('#yap').value=v; $('#yapq').value=v; };
     dictation.onPartial(({text})=>{ if(micT) micT.ta.value=(micT.base+' '+text).trim(); });
-    dictation.onFinal(({text})=>{ if(!micT) return; micT.base=(micT.base+' '+text).trim(); set(micT.base); });
+    dictation.onFinal(({text})=>{ if(!micT) return; micT.base=(micT.base+' '+text).trim(); if(micT.ta.id==='purq') micT.ta.value=micT.base; else set(micT.base); });
     dictation.onState(({state})=>{ if(!micT) return; const on=state==='listening'; micT.b.classList.toggle('on',on); micT.b.setAttribute('aria-pressed',String(on)); micT.b.setAttribute('aria-label',on?'Stop listening':'Tell me what’s on your mind'); });
-    [['#mic','#yap'],['#micq','#yapq']].forEach(([bid,tid])=>{ const b=$(bid); b.hidden=false;
-      b.onclick=()=>{ if(b.classList.contains('on')){ dictation.stop(); return; } micT={b,ta:$(tid),base:$(tid).value.trim()}; dictation.start().catch(e=>{ if(e&&e.code==='not_granted'){ $('#mic').hidden=true; $('#micq').hidden=true; } }); }; });
+    [['#mic','#yap'],['#micq','#yapq'],['#micp','#purq']].forEach(([bid,tid])=>{ const b=$(bid); b.hidden=false;
+      b.onclick=()=>{ if(b.classList.contains('on')){ dictation.stop(); return; } micT={b,ta:$(tid),base:$(tid).value.trim()}; dictation.start().catch(e=>{ if(e&&e.code==='not_granted'){ $('#mic').hidden=true; $('#micq').hidden=true; $('#micp').hidden=true; } }); }; });
   }
 
   /* ---------- Navigation ---------- */
@@ -3806,7 +3951,8 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(!BUCKETS.some(k=>o[k].length)&&!o.answers.length){ const pf=productFind(text); if(pf) o.answers=[{q:productName(text),a:'Here it is. If Amazon doesn\u2019t have it, Find it online shows where else to buy it.',find:pf}]; } // "find me..." never comes back empty
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; } };
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
+    const purIn=isMember()&&r.mode==='ai'&&!crisis?ingestPurchases(r.v&&r.v.purchases,'said',{errand:['today','tomorrow','week'].some(k=>(o[k]||[]).some(x=>/\breturn/i.test(x.t||'')))}):0; if(purIn){ renderPurchases(); setTimeout(()=>toast('Saved to Purchases & returns, in Shopping.'),900); }
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!purIn){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands
