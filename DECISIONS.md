@@ -17,12 +17,14 @@ April Kensington is the final authority. This file records what she decided in h
 | The Vision Board button goes to its $24 Stan listing. | Owner supplied the link |
 | The operating directive in `docs/OPERATING_DIRECTIVE.md` is adopted. | Owner supplied it |
 
+| The app's ground is Garden green (#E6EADB) in place of whisper blue, which felt cold after the velvet. Blue stays as a theme she can pick. This overrides the blue ground in `DESIGN_SYSTEM.md` until her new color guidance arrives. | "Please replace the whisper blue background with the green and publish that" |
+| Inbox is an upgrade that is still coming. It is executive assistant work and needs Google verification first. Public and in-app wording must not promise it as part of membership. | Owner, 2026-12-17 |
+| Tagline: "Less Apps. More Living." Core line: "Say it once, FERALINA handles it." Colors to come. | Owner, 2026-12-17 |
+| "Yap" is retired from FERALINA's vocabulary. Voice: warm, quietly confident, intelligent, reassuring. | Owner, 2026-12-17 |
+
 ## Open conflicts waiting for her decision
 
 | Topic | The conflict |
 |---|---|
-| Tagline | The directive says "Less apps. More life." The front page footer line was a placeholder, "Fewer apps. More living." Neither has trademark clearance on file. |
-| Core line | The directive says "Say it once. It's handled." On 2026-12-17 she asked for "Say it Once. FERALINA takes it off your plate." on her website. Not decided for the app. |
-| Palette | The directive lists whisper blue as a core color. On 2026-12-17 she said she prefers the green for her site and finds the blue cold, and asked to see a dark direction. The app's approved palette in `DESIGN_SYSTEM.md` is unchanged. |
-| Inbox | The front page says the inbox is coming soon for upgrade members. Inside the app, members can already sort their inbox. |
+| Palette | Partly settled: the ground is green for now. The directive lists whisper blue as a core color. On 2026-12-17 she said she prefers the green for her site and finds the blue cold, and asked to see a dark direction. The app's approved palette in `DESIGN_SYSTEM.md` is unchanged. |
 | Life Designer access | Whether women on the free trial get the $24 Vision Board free. A held change gives it to every signed-in client. |

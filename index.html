@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="The FERALINA app on a phone, beside the words Say it once. It’s handled. 14 days free.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://assistant.aprilkensington.com/share-card-v2.png">
-<meta name="theme-color" content="#E7DECD">
+<meta name="theme-color" content="#E6EADB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -29,7 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
-  --page:#CAD6E6; --blush:#F7E6E4; --rose:#B8706A; --card:#FFFCF6; --paper:#EFE3D2; --paper-2:#E5D6BF;
+  --page:#E6EADB; --blush:#F7E6E4; --rose:#B8706A; --card:#FFFCF6; --paper:#EFE3D2; --paper-2:#E5D6BF;
   --ink:#2B2722; --ink-soft:#5E564B; --line:rgba(70,52,34,.14); --line-2:rgba(70,52,34,.08);
   --moss:#6F7D4C; --moss-ink:#485131; --clay:#9A5B43; --ochre:#6A5534; --umber:#5E4A47; --oxblood:#561611;
   --harbour:#3D5573; --gold:#B08D57; --cream:#FBF6EC;
@@ -401,7 +401,7 @@ body.crisis-on .laugh{display:none!important}
 .pwcard{background:#FFFCF6;border-radius:24px;max-width:460px;width:100%;padding:26px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 18px 50px rgba(43,39,34,.28);max-height:92vh;overflow:auto}
 .pwcard h2{margin:6px 0 10px}.pwcard .btn{width:100%;margin-top:10px}
 body.pwopen{overflow:hidden}
-.owner{position:fixed;inset:0;z-index:210;background:var(--page,#CAD6E6);overflow:auto;padding:16px 14px 40px}
+.owner{position:fixed;inset:0;z-index:210;background:var(--page,#E6EADB);overflow:auto;padding:16px 14px 40px}
 .owcard{max-width:760px;margin:0 auto;background:#FFFCF6;border-radius:22px;padding:20px 18px;box-shadow:0 6px 24px rgba(61,85,115,.16)}
 .owhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.owhead h2{margin:4px 0 12px;font-family:var(--serif);font-weight:600;font-size:30px}.owcard .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#6A5534;margin:0}.owbars+p{margin-top:28px}
 .owstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
@@ -1683,12 +1683,12 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
   // Themes: FERALINA blue and the six Life Designer colors, all one brand. On the free trial she has blue and her own Life Designer color; members have all seven.
   const THEMES=[['blue','FERALINA blue','#CAD6E6']].concat(Object.keys(WASH).map(k=>[k,CNAME[k],WASH[k]]));
   const onTrial=()=>!!(S.trialEnd&&S.trialEnd>Date.now());
-  const themeOpen=k=>!onTrial()||k==='blue'||k===G.color;
-  function curTheme(){ const t=S.theme; if(t&&(t==='blue'||WASH[t])&&themeOpen(t)) return t; return !S.blueBg&&G.color&&WASH[G.color]?G.color:'blue'; }
+  const themeOpen=k=>!onTrial()||k==='blue'||k==='garden'||k===G.color;
+  function curTheme(){ const t=S.theme; if(t&&(t==='blue'||WASH[t])&&themeOpen(t)) return t; return !S.blueBg&&G.color&&WASH[G.color]?G.color:S.blueBg?'blue':'garden'; } // the ground is Garden green unless she picks another (owner, 2026-12-17: the blue felt cold after the velvet)
   function wearHerColor(){ const k=curTheme(), c=k==='blue'?'#CAD6E6':WASH[k]; document.documentElement.style.setProperty('--page',c); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=c; }
   function themeHTML(){ const cur=curTheme(); return `<div class="swatches" role="radiogroup" aria-label="Theme">${THEMES.map(([k,n,c])=>{ const ok=themeOpen(k); return `<button type="button" class="swatch${cur===k?' on':''}${ok?'':' locked'}" role="radio" aria-checked="${cur===k}" data-theme="${k}" aria-label="${esc(n)}${ok?'':', for members'}"><i style="background:${c}"></i><span>${esc(n)}${k===G.color&&k!=='blue'?'<small>Your color</small>':''}${ok?'':'<small>For members</small>'}</span></button>`; }).join('')}</div>`; }
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-theme]'); if(!b) return; const k=b.dataset.theme;
-    if(!themeOpen(k)){ toast('All seven themes come with membership. FERALINA blue and your Life Designer color are yours now.'); return; }
+    if(!themeOpen(k)){ toast('All seven themes come with membership. Garden green, FERALINA blue and your Life Designer color are yours now.'); return; }
     S.theme=k; S.blueBg=k==='blue'; save(); wearHerColor(); document.querySelectorAll('[data-theme]').forEach(x=>{ x.classList.toggle('on',x.dataset.theme===k); x.setAttribute('aria-checked',x.dataset.theme===k); }); renderGalaxy(); });
   let VBMAP=null; function vbMap(){ if(VBMAP) return VBMAP; VBMAP={}; fetch('/design/vision-board/manifest.json').then(r=>r.ok?r.json():[]).then(m=>{ (m||[]).forEach(i=>{ if(i&&i.id&&i.path&&i.enabled!==false) VBMAP[i.id]='/design/vision-board/'+i.path; }); renderGalaxy(); }).catch(()=>{}); return VBMAP; } // her board's pictures as the current Heritage set
   function herBoard(){ const D0=store.get(DKEY)||{}, own=(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return own.concat(lib.length?lib:ids).slice(0,8); } // her own photos first, then her chosen pictures
@@ -1860,7 +1860,7 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
     bg.querySelector('#sheetX').onclick=()=>pick(''); bg.onclick=e=>{ if(e.target===bg) pick(''); }; }); }
   function renderModes(){
     const t=isMember()?'':freeLeft()?'Writing here is always free, and today\u2019s sort is on us: Feralina\u2019s full sort, so you can see her work.':'Writing here is always free. Today\u2019s free sort is used; every sort, every day, is part of membership.';
-    $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Sorting your inbox is part of membership.';
+    $('#yapmode').textContent=t; $('#mailmode').textContent=isMember()?'':'Inbox sorting is coming soon as an upgrade.';
     { const lk=isMember()||freeLeft()?'':'<span class="lock" aria-hidden="true"></span>'; $$('#yapgo,#yapqgo').forEach(b=>{ b.innerHTML=PLANE_SVG+lk; b.setAttribute('aria-label',lk?'Take it off my plate (membership)':'Take it off my plate'); }); }
     $('#mailgo').innerHTML=isMember()?'Sort my inbox':'<span class="lock"></span>Sort my inbox';
   }
@@ -2546,7 +2546,7 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
   const stepsHTML=(x,key)=>!x.steps?'':`<div class="brk">${x.first?`<p class="first"><b>Start here:</b> ${esc(x.first)}</p>`:''}<ol>${x.steps.map((st,si)=>`<li class="${st.d?'done':''}"><label><input type="checkbox" data-step="${key}:${si}" ${st.d?'checked':''}><span>${esc(st.t)}${st.min?` <em>${+st.min} min</em>`:''}</span></label></li>`).join('')}</ol></div>`;
   const decideHTML=(d,key)=>!d?'':`<div class="decide">${(d.options||[]).map(o=>`<div class="opt"><b>${esc(o.name)}</b><span><i>Gives:</i> ${esc(o.gives)}</span><span><i>Costs:</i> ${esc(o.costs)}</span></div>`).join('')}${d.blindspot?`<p><b>You might be missing:</b> ${esc(d.blindspot)}</p>`:''}${d.lean?`<p><b>Her lean:</b> ${esc(d.lean)}</p>`:''}${d.ask?`<p><b>Ask yourself:</b> ${esc(d.ask)}</p>`:''}${d.next?`<div class="item"><div><b>${esc(d.next)}</b><span>A small next step</span></div><button class="act" data-decnext="${key}" ${d.added?'disabled':''}>${d.added?'Added':'Add to today'}</button></div>`:''}</div>`;
   const FALLBACK_HTML=`<div class="fallback" role="status"><p>Feralina couldn't reach her full mind just now, so this is a quick sort on your phone.</p><button class="btn small" data-retry="1" type="button">Retry</button></div>`;
-  const FREE_HTML=`<div class="freesort"><p>A quick sort on your phone. Members get Feralina's full sort, Break it down, Help me decide and Inbox.</p><button class="btn solid small" data-join="1" type="button">Join Feralina</button></div>`;
+  const FREE_HTML=`<div class="freesort"><p>A quick sort on your phone. Members get Feralina's full sort, Break it down and Help me decide.</p><button class="btn solid small" data-join="1" type="button">Join Feralina</button></div>`;
   const BUCKETS=['today','tomorrow','week','month','waiting','ideas','worries','letgo'];
   const laterCount=o=>BUCKETS.filter(k=>k!=='today').reduce((n,k)=>n+(o[k]||[]).length,0);
   function sumHTML(o){
@@ -2562,7 +2562,7 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
     const r=(o.reminded||[]).map(x=>`<p class="remset">Reminder set for ${esc(remWhen(x.at))}: ${esc(x.t)}</p>`).join('');
     const l=(o.learned||[]).length?`<p class="fine" style="margin:8px 0 0">Feralina will remember ${esc(o.learned.slice(0,3).join(', '))}${o.learned.length>3?' and more':''}. Ask her anytime on Yap.</p>`:'';
     return r+l; }
-  function guestHTML(o){ return !isMember()&&!o.blank&&!o.feelOnly&&!o.risk?`<div class="guestjoin"><p><b>That\u2019s Feralina.</b> Every yap sorted like this, every day, with your reminders, inbox and appointments in one place.</p><button class="btn solid small" type="button" data-joinnow>Join Feralina</button></div>`:''; }
+  function guestHTML(o){ return !isMember()&&!o.blank&&!o.feelOnly&&!o.risk?`<div class="guestjoin"><p><b>That\u2019s Feralina.</b> Every yap sorted like this, every day, with your reminders and appointments in one place.</p><button class="btn solid small" type="button" data-joinnow>Join Feralina</button></div>`:''; }
   // The examples are for looking around. Her first own sort replaces them.
   function dropExampleMoves(){ const ex=new Set(defaults().moves.map(m=>m.t)); if(S.moves.some(m=>ex.has(m.t))){ S.moves=S.moves.filter(m=>!ex.has(m.t)); ex.forEach(t=>gone.add(t)); } }
   // One Today list: what belongs today goes straight onto her moves, within her room for the day. Extras move to tomorrow.
@@ -3083,7 +3083,7 @@ html.rv .front .sw.rvl.in{opacity:1;transform:none}
   function renderMember(){
     $('#joinbar').hidden=isMember(); $('#joingo').onclick=()=>TRIAL_ON?startTrial():openSheet();
     const c=$('#memberCard');
-    if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap, Inbox and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button> <button class="link" id="managemem" type="button">Manage my membership</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
+    if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Yap and Feralina's questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button> <button class="link" id="managemem" type="button">Manage my membership</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
       const mm=$('#managemem'); if(mm) mm.onclick=()=>manageMembership(mm);
       const so=$('#signout'); if(so) so.onclick=()=>{ S.member=''; S.session=''; S.memberEmail=''; S.memberOk=false; save(); renderAll(); }; }
