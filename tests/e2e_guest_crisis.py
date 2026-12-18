@@ -187,11 +187,11 @@ with sync_playwright() as p:
     rs = pg.locator(':is(#yapqtop,#yapqout) .remset').all_inner_texts()
     check(len(rs) == 2 and any('Pump' in r for r in rs) and any('Ring the GP surgery' in r and 'tomorrow' in r for r in rs), 'two reminders, each with its own words and time (tomorrow kept): ' + ' | '.join(rs))
     view(pg, 'today'); pg.fill('#recallq', "What's the plumber's number?"); pg.click('#recallform button'); pg.wait_for_timeout(800)
-    check('919' not in pg.inner_text('#recallout') and 'Yap it once' in pg.inner_text('#recallout'), 'asking for a number she never gave never returns someone else\'s')
+    check('919' not in pg.inner_text('#recallout') and 'Tell her once' in pg.inner_text('#recallout'), 'asking for a number she never gave never returns someone else\'s')
     pg.close()
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
     view(pg, 'today'); pg.fill('#recallq', 'When is the dentist?', force=True); pg.evaluate("()=>document.getElementById('recallform').requestSubmit()"); pg.wait_for_timeout(300)
-    check(any(x in pg.inner_text('#recallout') for x in ['Nothing yapped yet', 'Yap it once']), 'when she has not told Feralina, Ask says so and what to do: ' + pg.inner_text('#recallout'))
+    check(any(x in pg.inner_text('#recallout') for x in ['Nothing here yet', 'Tell her once']), 'when she has not told Feralina, Ask says so and what to do: ' + pg.inner_text('#recallout'))
     pg.close()
     # Direct email connection (owner, 2026-12-10): one card on Inbox, iCloud with an app password, sorted by priority with labels.
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True, 'mails': [], 'mailSample': False, 'mailLinks': [], 'mailConsent': {'v': 1}})
