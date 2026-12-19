@@ -44,3 +44,18 @@ April Kensington is the final authority. This file records what she decided in h
 |---|---|
 | The Inbox card reads "Coming soon with subscription upgrade." | Owner |
 | Perplexity's design pass is published for the front page only (flat card stock, hairline labels, square buttons, image slots for real textures). The Today screen part is held because app design upgrades are coming from her ChatGPT guidance. | "You can publish the website fixes sent from Perplexity. The app is getting some design upgrades" |
+
+## 2026-12-18: visual release separated from new functionality
+
+Owner: "I want to separate the approved heritage visual refinement from the new account-backup architecture and any unverified new functionality." "Prepare a minimal-risk visual release based on the current production version." "Do not deploy without my final approval."
+
+Branch `release/visual-heritage` (not deployed) is production `483d095` plus the heritage look only:
+
+- Included: tokens and palette, velvet header and navigation, paper surfaces, gold hare, typography, compact North Star, Today layout and hierarchy, section accents across Shopping, Inbox, Body and My Galaxy, the "Send" label, and the attachment tray (files wait for Send).
+- Server functions, `vercel.json` and the privacy page are byte-for-byte production. No security headers, no purchase processing, no new AI rules.
+- Switched off in the page (`REL` flags): Purchases & returns (section hidden, nothing ingested) and browser voice capture (microphone stays hidden, as in production today).
+- Not included: device safety, staging guards, closed-inbox server guard, account backup. They stay on `release/heritage-refinement` (checkpoint `rollback/2026-12-18-full-candidate`) and `feature/account-backup`.
+
+Rollback: `rollback/2026-12-18-before-refinement` is production as it stands.
+
+Also recorded: Option A approved as the Phase 1 direction; North Star and other personal free text need separate consent; 90-day recovery period approved in principle, subject to privacy review; owner-only removal of locked workspaces approved; an email inside historical information is not proof of ownership.
