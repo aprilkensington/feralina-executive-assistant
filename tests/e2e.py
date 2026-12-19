@@ -351,7 +351,7 @@ with sync_playwright() as p:
     import base64 as _b64
     png = '/tmp/booking.png'; open(png, 'wb').write(_b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
     pg = open_ea(ctx, M2)
-    pg.set_input_files('#docphoto', png); pg.wait_for_timeout(200); pg.click('#yapqgo'); pg.wait_for_timeout(2500)
+    pg.set_input_files('#docphoto', png); pg.wait_for_timeout(2500)
     box = pg.locator(':is(#yapqtop,#yapqout) .docadded')
     check(box.count() == 1 and 'added to coming up' in box.inner_text().lower() and 'Flight FI 615' in box.inner_text() and box.locator('a[data-calto="apple"]').count() == 1, 'booking screenshot: a lasting note says it was added to Coming up, with Add to iPhone and Google')
     check(any('Flight FI 615' in a.get('t', '') for a in stored(pg).get('appts', [])), 'booking screenshot: the booking is in Coming up')
