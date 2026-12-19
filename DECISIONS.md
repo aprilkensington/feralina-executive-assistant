@@ -88,3 +88,15 @@ Open for the owner: only eight suitable photographs exist in the published set. 
 Owner supplied nine images "straight from my life design" to insert. Six are on the board, crop only: door tag (caption cropped away), drive (number plate cropped away), easel, pool, portrait, shopfront. The two middle places, mostly behind the title card, keep two earlier crops (table, study). Six earlier crops were removed from the board.
 
 Held, not used, pending the owner's answer on who holds the rights: the reading-in-bed image (appears to be a screenshot of someone else's photograph), the paper-flower pendant light (appears to be a maker's product photograph), and the "FERALINA AI Personal Assistant" graphic (shows a person other than the owner, and carries a title).
+
+## 2026-12-19: final refinements before the visual release
+
+Owner's eight points, recorded: (1) Shopping add field and Add button at the top, never needing a scroll. (2) All chosen workout links always in Body, with the daily rotating suggestion kept. (3) Photographic placeholders approved if varied; personal photographs and Life Designer selections preserved; placeholders are not goals. (4) Purchases & Returns stays on its development branch; when released it sits immediately beneath the Shopping add control. (5) Attachments tested on isolated staging before release, or production's behavior restored and the tray deferred. (6) Customer information survives deployment and rollback, including the cotton background. (7) Full tests and accessibility on the exact final commit, with an iPhone preview. (8) Rollback checkpoint preserved; no deployment without explicit approval of the final commit. "No additional design changes, new features or infrastructure changes are authorized for this release."
+
+Done on `release/visual-heritage`:
+
+- Shopping: the add form is the first thing in the list card.
+- Body: every chosen workout keeps its links; one is marked "Today's suggestion" by the same day-of-month rotation production uses, and is listed first.
+- Attachments: staging has no AI key, so the test could not be run. Production's behavior is restored (a chosen file or photo is read straight away, with production's hint line). The preview tray is switched off (`REL.tray`) and deferred.
+- Placeholders: never saved, never counted as her pictures or goals, never sent to the AI (tested).
+- `tests/rollback_check.py` opens one saved workspace in production, the candidate, production again and the candidate again.

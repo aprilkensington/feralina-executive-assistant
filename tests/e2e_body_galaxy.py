@@ -51,6 +51,13 @@ with sync_playwright() as p:
     check(pg.locator('#movecard a.lrow').count() == 3, 'gently: one link for each of her workouts')
     pg.evaluate("document.querySelector('#feels')&&0"); pg.evaluate("()=>{ const b=[...document.querySelectorAll('.states button, .states .chip')].find(x=>/heavy/i.test(x.textContent)); if(b) b.click(); }"); pg.wait_for_timeout(500)
     check('Shorter ones today' in pg.inner_text('#movecard') or pg.evaluate(S).get('ns') != 'heavy', 'on a heavy check-in the links are the shorter ones')
+    setup(pg, member(fit={'want': 'yes', 'goals': ['pilates', 'walking', 'yoga']})); tab(pg, 'body')
+    import datetime as _dt
+    exp = ['pilates', 'walking', 'yoga'][pg.evaluate("new Date().getDate()") % 3]
+    heads = pg.evaluate("[...document.querySelectorAll('#movecard .moveh')].map(h=>h.textContent)")
+    check(len(heads) == 3 and pg.locator('#movecard a.lrow').count() == 6, 'three chosen workouts: all three and all their links stay visible')
+    check(pg.locator('#movecard .movetoday').count() == 1 and heads[0].lower().startswith(exp) and 'Today' in heads[0], 'one of them is marked as today\'s suggestion, by the same daily rotation as before, and listed first %s' % heads)
+    check('your pilates, walking and yoga' in pg.inner_text('#movecard'), 'her own order is kept in the greeting')
     check(len(pg.locator('.tab').all()) == 5, 'no new primary navigation tab')
 
     # ---------- My Galaxy: vision board ----------
@@ -79,6 +86,28 @@ with sync_playwright() as p:
     px = pg.evaluate("async()=>{ const im=document.querySelector('#ybimg'); await im.decode(); const c=document.createElement('canvas'); c.width=1080; c.height=1350; const x=c.getContext('2d'); x.drawImage(im,0,0,1080,1350); return [...x.getImageData(180,100,1,1).data]; }")
     check(px[1] > 100 and px[0] < 90, 'her existing picture is shown first %s' % px)
     check('Your pictures come first' in pg.inner_text('#vboard'), 'the note says her pictures come first')
+    # placeholder photographs are never treated as hers
+    setup(pg, member(), {'northStar': 'A calm year.', 'items': []}); bodies = []
+    pg.on('request', lambda r: bodies.append(r.post_data or '') if '/api/' in r.url and r.method == 'POST' else None)
+    tab(pg, 'galaxy'); pg.wait_for_timeout(1500); tab(pg, 'today'); pg.wait_for_timeout(500)
+    saved = json.dumps([pg.evaluate(S), pg.evaluate(G), pg.evaluate("localStorage.getItem('feralina.design.v1')")])
+    check('vision-board/photos' not in saved, 'placeholder photographs are not saved into her information')
+    g = pg.evaluate(G); check(not g.get('boardOwn') and not g.get('boardLib') and not g.get('items') and 'Your pictures come first' not in pg.inner_text('#vboard'), 'they are not counted as her pictures or as her goals')
+    check(not any('vision-board/photos' in b for b in bodies), 'they are never sent to Feralina as her goals')
+    check('take the place of these' in pg.inner_text('#vboard'), 'the board says they are stand-ins for her own')
+    # ---------- Shopping: adding comes first ----------
+    many = [{'t': 'Item %d' % i, 'q': 'item', 'd': False} for i in range(30)]
+    setup(pg, member(list=many)); tab(pg, 'shop')
+    box = pg.locator('#shoplist #newshop').bounding_box(); btn = pg.locator('#addshop button[type=submit]').bounding_box()
+    first = pg.evaluate("document.querySelector('#shoplist').firstElementChild.id")
+    check(first == 'addshop' and box['y'] + box['height'] < 844 - 90 and btn['y'] + btn['height'] < 844 - 90 and pg.evaluate('window.scrollY') == 0, 'shopping: the add field and Add button sit above a 30-item list, on screen without scrolling')
+    pg.fill('#newshop', 'Candles'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(400)
+    check(len(pg.evaluate(S)['list']) == 31 and pg.evaluate("document.activeElement.id") == 'newshop' and pg.locator('#shoplist #newshop').bounding_box()['y'] < 500, 'shopping: adding works as before and the field stays in place for the next item')
+    # ---------- Attachments: production behavior ----------
+    setup(pg, member()); sent = []
+    pg.unroute('**/api/**'); pg.route('**/api/**', lambda r: (sent.append(r.request.url), r.fulfill(status=200, content_type='application/json', body='{"ok":true,"items":[],"v":{"reply":"Read.","moves":[],"list":[]}}'))[1])
+    pg.fill('#yapq', 'Add the dates from this'); pg.set_input_files('#docphoto', [{'name': 'a.png', 'mimeType': 'image/png', 'buffer': png('#445566')}]); pg.wait_for_timeout(1500)
+    check(any('/api/document' in u for u in sent) and pg.locator('.doctray:not([hidden])').count() == 0, 'attachments: a chosen photo is read straight away, as in production; no preview tray')
     check(errs == [], f'no page errors {errs}')
     b.close()
 print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)
