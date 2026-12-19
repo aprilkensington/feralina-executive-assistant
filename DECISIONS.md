@@ -82,3 +82,9 @@ Owner approved the heritage direction after the device review, with two correcti
 - The board is drawn only when My Galaxy is open, so its pictures do not load at app start.
 
 Open for the owner: only eight suitable photographs exist in the published set. More, or one per Life Designer theme, needs new photography or her approval of another source.
+
+## 2026-12-19: owner's own photographs on the vision board
+
+Owner supplied nine images "straight from my life design" to insert. Six are on the board, crop only: door tag (caption cropped away), drive (number plate cropped away), easel, pool, portrait, shopfront. The two middle places, mostly behind the title card, keep two earlier crops (table, study). Six earlier crops were removed from the board.
+
+Held, not used, pending the owner's answer on who holds the rights: the reading-in-bed image (appears to be a screenshot of someone else's photograph), the paper-flower pendant light (appears to be a maker's product photograph), and the "FERALINA AI Personal Assistant" graphic (shows a person other than the owner, and carries a title).
