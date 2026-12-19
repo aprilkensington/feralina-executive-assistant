@@ -4200,10 +4200,11 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     V['_legacy:'+Date.now().toString(36)]={who:'earlier use of this device',at:Date.now(),d,evid:{emails:[...new Set(emails)],rem}};
     try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ return false; }
     WKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); return true; }
-  // After a verified sign-in: is any set-aside information provably hers? Proof is an email saved inside it, or reminders the server holds under her account.
+  // After a verified sign-in: is any set-aside information provably hers? The only proof accepted is account and device together:
+  // reminders this device saved that the server holds under her verified account. An email written inside the information proves nothing on its own.
   async function claimLegacy(who){ let V=vaults(); const keys=Object.keys(V).filter(k=>/^_legacy:/.test(k)&&!V[k].mine); if(!keys.length) return; let mineIds=null, opened=false;
-    for(const k of keys){ const ev=V[k].evid||{}; let ok=(ev.emails||[]).includes(who);
-      if(!ok&&(ev.rem||[]).length){ if(mineIds===null){ const x=await remCall('list'); mineIds=x.ok&&Array.isArray(x.v.items)?x.v.items.map(i=>String(i.id)):[]; } ok=ev.rem.some(id=>mineIds.includes(id)); }
+    for(const k of keys){ const ev=V[k].evid||{}; let ok=false;
+      if((ev.rem||[]).length){ if(mineIds===null){ const x=await remCall('list'); mineIds=x.ok&&Array.isArray(x.v.items)?x.v.items.map(i=>String(i.id)):[]; } ok=ev.rem.some(id=>mineIds.includes(id)); }
       if(!ok) continue; V=vaults(); if(!V[k]) continue;
       if(!hasPersonal()&&!opened){ const keep={session:S.session,memberEmail:S.memberEmail,memberOk:S.memberOk,owner:S.owner,trialEnd:S.trialEnd,renewedAt:S.renewedAt}, d=V[k].d||{}; delete V[k];
         try{ Object.keys(d).forEach(x=>{ if(WKEYS.includes(x)) localStorage.setItem(x,d[x]); }); localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ continue; }

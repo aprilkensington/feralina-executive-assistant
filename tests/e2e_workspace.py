@@ -130,18 +130,18 @@ with sync_playwright() as p:
     check(len(lk(v)) == 1 and not v[lk(v)[0]].get('mine') and 'could not be matched' in note and 'Download it' not in note and 'Delete it' not in note, 'unowned history: stays locked for her, with no way to open, download or delete it')
     pg.evaluate("k=>{ const b=document.createElement('button'); b.dataset.vdrop=k; b.dataset.vsave=k; document.querySelector('#vaultnote').appendChild(b); b.click(); }", lk(v)[0]); pg.wait_for_timeout(400)
     check(len(lk(pg.evaluate(V))) == 1 and not pg.locator('.sheet [data-pick]').count(), 'unowned history: a forged download or delete button does nothing')
-    # proof 1: her email is saved inside it
-    pg.evaluate(SET, legacy('Proven by email', A)); pg.reload(); pg.wait_for_timeout(700)
-    sign_in(pg, A); pg.wait_for_timeout(1000); st = pg.evaluate(S)
-    check([m['t'] for m in st['moves']] == ['Proven by email'] and st.get('owner') == A and not lk(pg.evaluate(V)), 'recovery: the email saved inside it matches her verified sign-in, so it opens for her')
-    # proof 2: the server holds its reminders under her account
+    # an email written inside it is not proof of ownership
+    pg.evaluate(SET, legacy('Email inside is not proof', A)); pg.reload(); pg.wait_for_timeout(700)
+    sign_in(pg, A); pg.wait_for_timeout(1000); st, v = pg.evaluate(S), pg.evaluate(V)
+    check('Email inside is not proof' not in json.dumps(st) and len(lk(v)) == 1 and not v[lk(v)[0]].get('mine') and 'could not be matched' in pg.inner_text('#vaultnote'), 'recovery: a matching email saved inside it does not open it')
+    # proof: this device's reminders are held by the server under her verified account
     pg.evaluate(SET, legacy('Proven by reminder')); pg.reload(); pg.wait_for_timeout(700)
     rem['items'] = [{'id': 'r1'}]; sign_in(pg, A); pg.wait_for_timeout(1000); st = pg.evaluate(S); rem['items'] = []
     check([m['t'] for m in st['moves']] == ['Proven by reminder'] and not lk(pg.evaluate(V)), 'recovery: its reminders are on her account, so it opens for her')
     # proven hers, but she already has information here: kept apart, hers to download or delete
     pg.evaluate("s=>{ const st=JSON.parse(localStorage.getItem('feralina.dash.v2')); localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s)); }", legacy('Older note of hers', A)); pg.reload(); pg.wait_for_timeout(700)
     pg.evaluate("a=>{ const V=JSON.parse(localStorage.getItem('feralina.vault.v1')); V[a]={who:a,at:Date.now(),d:{'feralina.dash.v2':JSON.stringify({name:'April',known:true,welcomeSeen:true,galaxyAsked:true,owner:a,moves:[{t:'Current note',d:false}]})}}; localStorage.setItem('feralina.vault.v1',JSON.stringify(V)); }", A)
-    sign_in(pg, A); pg.wait_for_timeout(1000); st, v, note = pg.evaluate(S), pg.evaluate(V), pg.inner_text('#vaultnote')
+    rem['items'] = [{'id': 'r1'}]; sign_in(pg, A); pg.wait_for_timeout(1000); st, v, note = pg.evaluate(S), pg.evaluate(V), pg.inner_text('#vaultnote'); rem['items'] = []
     check([m['t'] for m in st['moves']] == ['Current note'] and len(lk(v)) == 1 and v[lk(v)[0]].get('mine') == A and 'Download it' in note and 'Delete it' in note, 'recovery: when she already has information here, the older set is kept apart for her to download or delete')
     # a guest who starts after this update still keeps what she added when she signs in for the first time
     pg.evaluate("localStorage.clear()"); pg.goto(BASE + '/?start=trial'); pg.wait_for_timeout(800)
