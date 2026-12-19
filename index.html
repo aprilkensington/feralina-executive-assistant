@@ -1371,6 +1371,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 .app .shophead .sec{color:var(--t-ivory);border:0;padding:0;font:500 19px/1.2 var(--font-ui);letter-spacing:.012em;text-transform:none}
 .app #meta-shop{color:var(--t-ivory)}
 .app #shoplist{padding:6px 14px 14px}
+.app #shoplist .shopadd{margin:8px 0 14px}
 .app .shopcat{color:var(--t-moss);margin:16px 0 2px}
 .app .shopul .move{background:none;box-shadow:none;border:0;border-radius:0;border-bottom:1px solid rgba(96,84,66,.2);padding-left:2px;padding-right:0}
 .app .shopul .move:last-child{border-bottom:0}
@@ -1427,7 +1428,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 .purimg{display:block;max-width:100%;max-height:70vh;margin:14px auto 0;border-radius:8px}
 
 .app #meta-pur{color:var(--t-ivory);font-size:13px}
-.app .movecard .movelede{margin:0 0 10px}.app .movecard .moveh{margin:14px 0 6px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.app .movecard .chip{min-height:44px}.app .movecard .moveacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.app .movecard .movelede{margin:0 0 10px}.app .movecard .movetoday{margin-left:10px;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:13px;color:var(--t-text)}.app .movecard .moveh{margin:14px 0 6px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.app .movecard .chip{min-height:44px}.app .movecard .moveacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 #purwrap[hidden]{display:none!important}
 .app .ybown{margin:12px 0 4px}.app .ybnote{margin:0 0 10px;font-size:15px;color:var(--t-text)}.app .ybthumbs{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:0}.app .ybthumbs li{position:relative;width:64px;height:64px}.app .ybthumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;box-shadow:var(--lift)}.app .ybx{position:absolute;right:-12px;top:-12px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}.app .ybx svg{width:22px;height:22px;padding:5px;border-radius:50%;background:var(--t-ivory);border:1px solid var(--t-gold);fill:none;stroke:var(--t-text);stroke-width:2;stroke-linecap:round;box-sizing:border-box}.app .ybadd{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.app .ybthumbs{gap:18px}
 </style>
@@ -1845,7 +1846,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 <script>
 {
   // Visual release: Purchases & returns and browser voice capture stay switched off until they pass real-environment testing.
-  const REL={purchases:false,voice:false};
+  const REL={purchases:false,voice:false,tray:false};
   const KEY='feralina.dash.v2', GKEY='feralina.galaxy.v1';
   // Membership: set these to your live Stan Store product and price.
   const JOIN_URL='https://stan.store/aprilkensington/p/become-a-founding-member--6fpz9lb5';
@@ -2072,7 +2073,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const item=([x,i])=>`<li class="move"><input type="checkbox" data-li="${i}" aria-label="${esc(x.t)}"><span>${esc(x.t)}<div class="links">${isFood(x.t)?`<a href="${esc(grocerUrl(x.q||x.t))}" target="_blank" rel="noopener">${esc(grocer()[0])}</a>`:`<a href="${esc(amz(x.q||x.t))}" target="_blank" rel="noopener">Amazon</a>`}<a href="${esc(LINK.read[0](x.q||x.t))}" target="_blank" rel="noopener">Find it online</a><select class="shopmv pill" id="lc${i}" data-lcat="${i}" aria-label="Move ${esc(x.t)} to">${SHOPCATS.map(([k,l])=>`<option value="${k}"${catOf(x)===k?' selected':''}>${l}</option>`).join('')}</select></div></span><button class="x" data-lrm="${i}" aria-label="Remove">×</button></li>`;
     const groups=SHOPCATS.map(([k,l])=>{ const g=open.filter(([x])=>catOf(x)===k); return g.length?`<h3 class="shopcat">${l}<span>${g.length}</span></h3><ul class="moves shopul">${g.map(item).join('')}</ul>`:''; }).join('');
     const rows=open.length?groups+(L.some(x=>x.d)?`<button class="chip" data-lclear type="button" style="margin-top:6px">Clear ticked</button>`:''):`<p class="shopempty">Say “I need to buy…” or “find me…” and it lands here, sorted, with links.</p>`;
-    return rows+`<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add something to buy" aria-label="Add something to buy" maxlength="90" autocomplete="off"><label class="sr" for="newcat">Category</label><select id="newcat" class="shopmv"><option value="">Sort it for me</option>${SHOPCATS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" type="submit">Add</button></form>`;
+    return `<form class="addrow shopadd" id="addshop"><input id="newshop" placeholder="Add something to buy" aria-label="Add something to buy" maxlength="90" autocomplete="off"><label class="sr" for="newcat">Category</label><select id="newcat" class="shopmv"><option value="">Sort it for me</option>${SHOPCATS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" type="submit">Add</button></form>`+rows; // adding comes first, so it never needs scrolling
   }
 
 
@@ -2453,7 +2454,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       if(v&&v.nothing_yet&&!docNote&&files.some(f=>/^image\//.test(f.type))) docPending=files; else docPending=null;
       docOK=true; fileDocument(v,usedText);
     }catch(e){ toast(e&&e.message==='unreadable_image'?'That photo couldn’t be opened here. Try a screenshot instead.':'Feralina couldn’t read that just now. Try again in a moment.'); }
-    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent=''; }); }
+    finally{ docBusy=false; $$('.docadd').forEach(e=>{ e.classList.remove('busy'); e.querySelectorAll('.docgo').forEach(g=>g.disabled=false); const h=e.querySelector('.dochint'); if(h) h.textContent=REL.tray?'':DOC_HINT; }); }
   }
   function fileDocument(v,usedNote){
     if(v&&v.purchase){ const n=ingestPurchases([v.purchase],'receipt',{file:docLastFiles[0],errand:(v.tasks||[]).length>0}); renderPurchases();
@@ -2610,8 +2611,10 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     else if(b.dataset.purtoday){ const t=`Return ${purName(p)}${p.merchant?' to '+p.merchant:''}${p.returnBy?' by '+purDay(p.returnBy):''}`; S.moves=Array.isArray(S.moves)?S.moves:[]; if(!S.moves.some(m=>m.pid===p.id&&!m.d)) S.moves.push({t,d:false,f:[],pid:p.id}); p.errand=true; save(); renderPurchases(); renderToday(); toast('Added to today.'); }
     else if(b.dataset.purreceipt){ const blob=await purTx('readonly',st=>st.get(id)).catch(()=>null); if(!blob){ p.receipt=false; save(); renderPurchases(); toast('That copy is not on this phone.'); return; } const u=URL.createObjectURL(blob);
       const bg=sheetShell('Your receipt',/^image\//.test(blob.type)?`<img class="purimg" src="${u}" alt="Your receipt for ${esc(purName(p))}">`:`<p class="lede" style="margin-top:14px">Your receipt is a PDF.</p><a class="btn solid" href="${u}" target="_blank" rel="noopener" style="margin-top:12px;display:inline-flex;align-items:center">Open the receipt</a>`); bg.querySelector('#sheetX').onclick=()=>{ closeSheet(); URL.revokeObjectURL(u); }; } });
-  $('#docfile').addEventListener('change',e=>stageDocs(e.target.files));
-  $('#docphoto').addEventListener('change',e=>stageDocs(e.target.files));
+  // Visual release: a chosen file or photo is read straight away, exactly as in production. The preview tray waits for real-environment testing.
+  $('#docfile').addEventListener('change',e=>REL.tray?stageDocs(e.target.files):addDocument(e.target.files));
+  $('#docphoto').addEventListener('change',e=>REL.tray?stageDocs(e.target.files):addDocument(e.target.files));
+  const DOC_HINT='Add a document or photo. For photos, type what you\u2019d like done first.'; if(!REL.tray) $$('.dochint').forEach(h=>h.textContent=DOC_HINT);
   // ---------- New emails from Gmail (Zapier): only short notes arrive, never the email itself ----------
   S.gmailSeen=Array.isArray(S.gmailSeen)?S.gmailSeen:[];
   async function intakeCall(task,extra){ try{ const r=await fetch('/api/inbox',{method:'POST',headers:{'Content-Type':'application/json','X-Member-Code':S.member||'','X-Member-Session':S.session||''},body:JSON.stringify(Object.assign({task},extra||{}))}); const v=await r.json().catch(()=>({})); return {ok:r.ok,status:r.status,v}; }catch(e){ return {ok:false,status:0,v:{}}; } }
@@ -3108,12 +3111,13 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     { const tn=$('#todaynorth'); if(tn) tn.textContent=G.northStar||'Add your north star in My Galaxy.'; }
     { const mc=$('#movecard'), fit=S.fit||{}, on=!!fit.want&&fit.want!=='no', picked=(fit.goals||[]).filter(g=>MOVE_VIDEOS[g]);
       const goals=on?(picked.length?picked:['walking']):[], low=S.ns==='heavy'||S.ns==='frayed', n=fit.want==='gentle'?1:2; // low: from her own check-in only
-      const names=goals.map(g=>MOVE_LABELS[g].toLowerCase()), list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+      const chosen=goals.slice(); const todayGoal=goals.length?goals[new Date().getDate()%goals.length]:''; if(todayGoal) goals.splice(0,goals.length,todayGoal,...goals.filter(g=>g!==todayGoal)); // today's pick first, the rest always below it
+      const names=chosen.map(g=>MOVE_LABELS[g].toLowerCase()), list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
       const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
       const picker=`<div class="chips movepick" role="group" aria-label="Your workouts">${Object.keys(MOVE_VIDEOS).map(k=>`<button class="chip" type="button" data-move="${k}" aria-pressed="${picked.includes(k)}">${esc(MOVE_LABELS[k])}</button>`).join('')}</div>`;
       mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card movecard">`+(on?
         `<p class="movelede">${esc((S.name?S.name+', your ':'Your ')+list+(goals.length>1?' are':' is')+' here whenever you want '+(goals.length>1?'them':'it')+'. '+(low?'Shorter ones today, to match your check-in.':'Twenty minutes is plenty.'))}</p>`+
-        goals.map(g=>`<p class="subhead moveh">${esc(MOVE_LABELS[g])}</p><div class="lrows">${(low?MOVE_VIDEOS[g].gentle:MOVE_VIDEOS[g].full).slice(0,n).map(q=>linkRow('https://www.youtube.com/results?search_query='+encodeURIComponent(q),q.charAt(0).toUpperCase()+q.slice(1),'play','Workout videos on YouTube')).join('')}</div>`).join('')+
+        goals.map(g=>`<p class="subhead moveh">${esc(MOVE_LABELS[g])}${goals.length>1&&g===todayGoal?'<span class="movetoday">Today\u2019s suggestion</span>':''}</p><div class="lrows">${(low?MOVE_VIDEOS[g].gentle:MOVE_VIDEOS[g].full).slice(0,n).map(q=>linkRow('https://www.youtube.com/results?search_query='+encodeURIComponent(q),q.charAt(0).toUpperCase()+q.slice(1),'play','Workout videos on YouTube')).join('')}</div>`).join('')+
         (partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:'')+
         (moveEdit?`<p class="subhead moveh">Choose your workouts</p>${picker}<div class="moveacts"><button class="btn solid" type="button" data-movedone>Done</button><button class="btn" type="button" data-moveoff>Not right now</button></div>`:`<div class="moveacts"><button class="btn" type="button" data-moveedit>Change my workouts</button></div>`)
         :`<p class="movelede">Choose what you enjoy and your workouts will be kept here for you.</p>${picker}`)+`</div>`; }
