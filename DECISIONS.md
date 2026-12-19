@@ -98,3 +98,24 @@ Built on owner direction. No Postmark account, subscription or code. The record 
 
 Built on `release/heritage-refinement`, not published: workspace lock per account on the device, sign-out lock or clear, clear-device flow with reminder cancellation and failure reporting, truthful device-only wording. The lock hides a workspace through the app; it is not encryption. The audit and the phased proposal are in the Claude Doc "FERALINA data architecture audit and persistence proposal". Nothing from the proposal is built.
 
+
+## 2026-12-18: device safety approved for release; unowned history; staging; inbox errors
+
+| Decision | Source |
+|---|---|
+| The device-safety improvements are approved for inclusion in the release, subject to final testing. | "I approve the device-safety improvements for inclusion in the release, subject to final testing." |
+| Historical information with no owner recorded is never assigned to the next person who signs in. It is preserved and released only on proof of ownership. | "Do not automatically assign historical personal information to the next person who signs in." |
+| Phase 1 opt-in account backup and synchronization: detailed design approved, implementation not approved. | Owner, same message |
+| No existing customer information is transmitted, migrated or stored in any new system without approval. | Owner, same message |
+| Staging never runs against the production database. It uses a separate environment with synthetic data. | "Do not run staging tests against the production database." |
+| The Gmail problem stays outside this release while the inbox is closed, and the closed feature must not keep producing errors. | Owner, same message |
+| No production deployment until final founder approval. | Owner |
+
+Built on `release/heritage-refinement`, not published:
+
+- Unowned history is set aside on the device, locked. It opens only for a verified sign-in that matches an email saved inside it, or whose account holds its reminders on the server. Anyone else sees that it exists and nothing more. Proposed: a support release for the cases neither proof covers.
+- Someone's locked information can be removed only by its owner. The earlier "Remove it from this device" control for signed-out visitors is gone, because it let anyone delete another person's information.
+- Staging (Vercel preview deployments) ignores the production database address, session secret, scheduler, notification, cron and Stan secrets, and refuses a live Stripe key, even if those are shared with previews. It reads `STAGING_*` settings instead. `GET /api/ai?env=1` reports what a deployment is wired to, with nothing secret in it.
+- While the inbox is closed (`INBOX_OPEN` is not `1`), a mail sync request reads no mail and logs nothing, and the app does not send one.
+
+Open: the inbox cannot reopen until the Gmail API is enabled in the Google Cloud project that owns the sign-in client, and `INBOX_OPEN=1` is set on purpose.

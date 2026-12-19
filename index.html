@@ -2923,6 +2923,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     S.mailSeen=S.mailSeen.slice(-500); S.mails=S.mails.slice(0,120); return n;
   }
   async function syncMail(force){
+    if(!inboxOpen()) return;
     if(!isMember()||mailUI.busy) return;
     if(!force&&Date.now()-mailUI.checked<5*60e3) return;
     if(!(S.mailLinks||[]).length&&!force){ const st=await mailCall('status'); if(st.ok){ mailUI.google=!!st.v.google; S.mailLinks=st.v.connected||[]; save(); renderConnect(); } if(!(S.mailLinks||[]).length) return; }
@@ -3687,7 +3688,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   }
   // Signed in (by code or link): keep her session, and finish the yap she started before signing in.
   function signedIn(v){ const who=String(v.email||'').toLowerCase(), how=who?openWorkspaceFor(who):''; if(how==='full'){ toast('This browser is out of room, so I couldn\u2019t open your information. Nothing was changed.'); return; }
-    S.owner=who||S.owner||''; if(how==='opened') setTimeout(()=>toast('Welcome back. Your information on this device is open again.'),1200);
+    S.owner=who||S.owner||''; delete S.legacyU; if(who) setTimeout(()=>{ claimLegacy(who); },300); if(how==='opened') setTimeout(()=>toast('Welcome back. Your information on this device is open again.'),1200);
     if(!S.name&&v.name) S.name=String(v.name).slice(0,40); S.session=v.session; S.memberEmail=v.email; S.memberOk=true; S.renewedAt=Date.now(); endedNote=''; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.');
     const pend=S.pendingSort; S.pendingSort=''; save();
     if(pend){ const box=pend==='yap'?$('#yap'):$('#yapq'); if(box&&box.value.trim()){ go(pend==='yap'?'yap':'today'); setTimeout(()=>{ const b=pend==='yap'?$('#yapgo'):$('#yapqgo'); if(b) b.click(); },300); return; } }
@@ -4193,8 +4194,24 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     V[owner]={who:maskWho(owner),at:Date.now(),d};
     try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ return false; }
     WKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); return true; }
-  function guestNow(){ gone.clear(); S=defaults(); S.welcomeSeen=true; S.known=true; S.galaxyAsked=true; S.moves=[]; S.mails=[]; S.mailSample=false; G={northStar:'',items:[],source:'',updated:iso(today)}; save(); gsave(); }
+  function guestNow(){ gone.clear(); S=defaults(); S.fresh=true; S.welcomeSeen=true; S.known=true; S.galaxyAsked=true; S.moves=[]; S.mails=[]; S.mailSample=false; G={northStar:'',items:[],source:'',updated:iso(today)}; save(); gsave(); }
+  function setAsideLegacy(){ save(); gsave(); const V=vaults(), d={}; WKEYS.forEach(k=>{ const v=rawGet(k); if(v!=null) d[k]=v; });
+    const emails=[S.email,S.memberEmail].map(x=>String(x||'').trim().toLowerCase()).filter(x=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(x)), rem=(S.reminders||[]).filter(r=>r&&r.id&&r.synced).map(r=>String(r.id)).slice(0,60);
+    V['_legacy:'+Date.now().toString(36)]={who:'earlier use of this device',at:Date.now(),d,evid:{emails:[...new Set(emails)],rem}};
+    try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ return false; }
+    WKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); return true; }
+  // After a verified sign-in: is any set-aside information provably hers? Proof is an email saved inside it, or reminders the server holds under her account.
+  async function claimLegacy(who){ let V=vaults(); const keys=Object.keys(V).filter(k=>/^_legacy:/.test(k)&&!V[k].mine); if(!keys.length) return; let mineIds=null, opened=false;
+    for(const k of keys){ const ev=V[k].evid||{}; let ok=(ev.emails||[]).includes(who);
+      if(!ok&&(ev.rem||[]).length){ if(mineIds===null){ const x=await remCall('list'); mineIds=x.ok&&Array.isArray(x.v.items)?x.v.items.map(i=>String(i.id)):[]; } ok=ev.rem.some(id=>mineIds.includes(id)); }
+      if(!ok) continue; V=vaults(); if(!V[k]) continue;
+      if(!hasPersonal()&&!opened){ const keep={session:S.session,memberEmail:S.memberEmail,memberOk:S.memberOk,owner:S.owner,trialEnd:S.trialEnd,renewedAt:S.renewedAt}, d=V[k].d||{}; delete V[k];
+        try{ Object.keys(d).forEach(x=>{ if(WKEYS.includes(x)) localStorage.setItem(x,d[x]); }); localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ continue; }
+        gone.clear(); S=Object.assign(defaults(),store.get(KEY)||{}); G=store.get(GKEY)||gDefault(); Object.assign(S,keep); delete S.legacyU; S.fresh=true; dropSamples(); save(); gsave(); opened=true; }
+      else { V[k].mine=who; try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){} } }
+    renderAll(); if(opened) toast('Your earlier information on this device is open again.'); }
   function openWorkspaceFor(who){ const carry={trialEnd:S.trialEnd,pendingCheckout:S.pendingCheckout,setup:S.setup};
+    if(!S.owner&&S.legacyU&&hasPersonal()){ if(!setAsideLegacy()) return 'full'; guestNow(); }
     if(S.owner&&S.owner!==who&&hasPersonal()){ if(!lockWorkspace(S.owner)) return 'full'; guestNow(); }
     const V=vaults(), mine=V[who]; if(!mine){ return 'claimed'; }
     if(hasPersonal()&&!S.owner){ save(); gsave(); const g={}; WKEYS.forEach(k=>{ const v=rawGet(k); if(v!=null) g[k]=v; }); V._guest={who:'before you signed in',at:Date.now(),d:g}; }
@@ -4205,16 +4222,21 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(carry.trialEnd) S.trialEnd=carry.trialEnd; if(carry.pendingCheckout) S.pendingCheckout=carry.pendingCheckout; if(carry.setup&&!S.setup) S.setup=carry.setup;
     return 'opened'; }
   const dropVault=k=>{ const V=vaults(), v=V[k]; if(!v) return true; let ids=[]; try{ ids=(JSON.parse((v.d||{})[KEY]||'{}').purchases||[]).map(p=>p.id); }catch(e){} delete V[k]; try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ return false; } ids.forEach(id=>purDrop(id)); return true; };
-  function renderVaultNote(){ const el=$('#vaultnote'); if(!el) return; const V=vaults(), others=Object.keys(V).filter(k=>k!=='_guest'); let h='';
-    if(!isMember()&&others.length) h+=others.map(k=>`<div class="card vnote" role="note"><p class="vk">Locked on this device</p><p>Information for ${esc(V[k].who)} is kept on this device and is locked. Sign in with that email to open it. It is not saved to an account, so it cannot be opened from another device.</p><div class="vbtns"><button class="btn solid" type="button" data-vsign>Sign in</button><button class="btn" type="button" data-vdrop="${esc(k)}">Remove it from this device</button></div></div>`).join('');
-    if(isMember()&&V._guest) h+=`<div class="card vnote" role="note"><p class="vk">Set aside</p><p>What was added on this device before you signed in is set aside. It is not mixed into your information.</p><div class="vbtns"><button class="btn" type="button" data-vsave>Download it</button><button class="btn" type="button" data-vdrop="_guest">Delete it</button></div></div>`;
+  function renderVaultNote(){ const el=$('#vaultnote'); if(!el) return; const V=vaults(), keys=Object.keys(V), others=keys.filter(k=>k.charAt(0)!=='_'), legacy=keys.filter(k=>/^_legacy:/.test(k)), me=ownerNow(); let h='';
+    const card=(k,t,p,btns)=>`<div class="card vnote" role="note"><p class="vk">${t}</p><p>${p}</p>${btns?`<div class="vbtns">${btns}</div>`:''}</div>`;
+    if(!isMember()){ h+=others.map(k=>card(k,'Locked on this device',`Information for ${esc(V[k].who)} is kept on this device and is locked. Sign in with that email to open it. It is not saved to an account, so it cannot be opened from another device.`,'<button class="btn solid" type="button" data-vsign>Sign in</button>')).join('');
+      if(legacy.length) h+=card('','Locked on this device','Earlier information is kept on this device and is locked. Sign in with the email you used before to open it.','<button class="btn solid" type="button" data-vsign>Sign in</button>'); }
+    else { const setAside=(k,p)=>card(k,'Set aside',p,`<button class="btn" type="button" data-vsave="${esc(k)}">Download it</button><button class="btn" type="button" data-vdrop="${esc(k)}">Delete it</button>`);
+      if(V._guest) h+=setAside('_guest','What was added on this device before you signed in is set aside. It is not mixed into your information.');
+      h+=legacy.filter(k=>V[k].mine===me).map(k=>setAside(k,'Your earlier information on this device is set aside. It is not mixed into what you have now.')).join('');
+      if(legacy.some(k=>!V[k].mine)) h+=card('','Earlier information on this device','This device holds earlier information that could not be matched to your email. It stays locked and has not been added to your account. If it is yours, write to hello@aprilkensington.com from the email you used then.',''); }
     el.innerHTML=h; }
   document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-vsign],[data-vdrop],[data-vsave]'); if(!b) return;
     if(b.dataset.vsign!=null){ if(typeof welcomeSignin==='function') welcomeSignin(); else openSheet(); return; }
-    if(b.dataset.vsave!=null){ const v=vaults()._guest; if(!v) return; const data={}; Object.keys(v.d||{}).forEach(k=>{ try{ data[k]=JSON.parse(v.d[k]); }catch(err){} });
+    if(b.dataset.vsave!=null){ const v=vaults()[b.dataset.vsave||'_guest']; if(!v||!(b.dataset.vsave==='_guest'||v.mine===ownerNow())) return; const data={}; Object.keys(v.d||{}).forEach(k=>{ try{ data[k]=JSON.parse(v.d[k]); }catch(err){} });
       const blob=new Blob([JSON.stringify({app:'feralina',version:1,saved:new Date(v.at).toISOString(),data},null,2)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='feralina-set-aside.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('Downloaded to this device.'); return; }
-    const k=b.dataset.vdrop, v=vaults()[k]; if(!v) return;
-    const pick=await confirmSheet('Remove from this device?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Remove from this device?</h2><p class="lede">This permanently removes the information ${k==='_guest'?'that was set aside':'kept here for '+esc(v.who)} from this device. There is no other copy, so it cannot be brought back.${k==='_guest'?'':' Reminders already set for that account may still arrive. To cancel them, sign in with that email first.'}</p>`,[['drop','Remove it for good','destroy'],['cancel','Cancel']]);
+    const k=b.dataset.vdrop, v=vaults()[k]; if(!v||!isMember()||!(k==='_guest'||v.mine===ownerNow())) return;
+    const pick=await confirmSheet('Remove from this device?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Remove from this device?</h2><p class="lede">This permanently removes the information that was set aside from this device. There is no other copy, so it cannot be brought back.</p>`,[['drop','Remove it for good','destroy'],['cancel','Cancel']]);
     if(pick!=='drop') return; const ok=dropVault(k); renderVaultNote(); toast(ok?'Removed from this device.':'I couldn\u2019t remove it. Nothing was changed.'); });
   // Clearing this device. Reminders on the server are cancelled first, while she is still signed in; every failure is reported.
   async function clearDevice(title,lead){
@@ -4250,7 +4272,11 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   // On opening: stamp whose workspace this is, and lock one whose sign-in has ended. Nothing is deleted.
   (function(){ if(S.memberOk){ const o=ownerNow(); if(o&&S.owner!==o){ S.owner=o; save(); } return; }
     if(!S.owner&&S.memberEmail&&S.renewedAt&&hasPersonal()) S.owner=String(S.memberEmail).toLowerCase();
-    if(S.owner&&hasPersonal()){ if(lockWorkspace(S.owner)){ guestNow(); } }
+    if(S.owner&&hasPersonal()){ if(lockWorkspace(S.owner)) guestNow(); return; }
+    if(S.owner||S.fresh) return;
+    if(!hasPersonal()){ S.fresh=true; return; }
+    if(S.renewedAt){ if(setAsideLegacy()) guestNow(); return; }
+    S.legacyU=true; save();
   })();
   renderVaultNote();
   // Two tabs open: when the other one saves, take its copy so neither overwrites the other.

@@ -14,7 +14,27 @@
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
+// Staging (every Vercel preview deployment) is walled off from production. It uses only its own database,
+// its own session secret and Stripe test keys. If a production value is shared with previews by mistake
+// (an integration does this for the database), staging ignores it and the feature stays off instead.
+export const STAGING = process.env.VERCEL_ENV === 'preview';
+if (STAGING) {
+  for (const k of ['SESSION_SECRET', 'QSTASH_TOKEN', 'QSTASH_CURRENT_SIGNING_KEY', 'QSTASH_NEXT_SIGNING_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'CRON_SECRET', 'STAN_HOOK_SECRET']) process.env[k] = process.env['STAGING_' + k] || '';
+  process.env.DATABASE_URL = process.env.STAGING_DATABASE_URL || ''; process.env.POSTGRES_URL = '';
+  if (!/^sk_test_/.test(process.env.STRIPE_SECRET_KEY || '')) { process.env.STRIPE_SECRET_KEY = ''; process.env.STRIPE_WEBHOOK_SECRET = ''; }
+  if (!process.env.STAGING_APP_URL && process.env.VERCEL_BRANCH_URL) process.env.STAGING_APP_URL = 'https://' + process.env.VERCEL_BRANCH_URL;
+  process.env.APP_URL = process.env.STAGING_APP_URL || (process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost');
+}
 const APP = process.env.APP_URL || 'https://assistant.aprilkensington.com';
+// What this deployment is wired to, with nothing secret in it: used to prove staging is separate from production.
+const fp = v => v ? crypto.createHash('sha256').update(String(v)).digest('hex').slice(0, 10) : '';
+export function envReport() {
+  let host = ''; try { host = new URL(process.env.DATABASE_URL || process.env.POSTGRES_URL || '').hostname; } catch (e) { host = ''; }
+  const sk = process.env.STRIPE_SECRET_KEY || '';
+  return { env: process.env.VERCEL_ENV || 'local', staging: STAGING, branch: process.env.VERCEL_GIT_COMMIT_REF || '', commit: String(process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
+    database: host ? fp(host) : 'none', sessions: !process.env.SESSION_SECRET ? 'none' : STAGING ? 'staging only' : 'set',
+    stripe: !sk ? 'off' : /^sk_test_/.test(sk) ? 'test' : 'live', ai: !!process.env.OPENAI_API_KEY, email: !!process.env.RESEND_API_KEY, reminders: !!process.env.QSTASH_TOKEN, inbox: process.env.INBOX_OPEN === '1' ? 'open' : 'closed', app: APP };
+}
 const LINK_MIN = 30, SESSION_DAYS = 365, CODE_TRIES = 8;
 
 const normEmail = e => { const s = String(e || '').trim().toLowerCase(); return /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(s) ? s : ''; };
@@ -460,6 +480,7 @@ async function startFreeTrial(email, rawName, source, optin) {
 
 export const config = { maxDuration: 60 };
 export default async function handler(req, res) {
+  if (req.method === 'GET' && /[?&]env=1(&|$)/.test(String(req.url || ''))) { if (res.setHeader) res.setHeader('Cache-Control', 'no-store'); return res.status(200).json(envReport()); }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   let body;
   try { body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch (e) { return res.status(400).json({ error: 'bad json' }); }

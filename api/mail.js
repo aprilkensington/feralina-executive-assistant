@@ -302,6 +302,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, connected: (await links(member)).map(view) });
   }
 
+  // The inbox is closed to customers until it is reopened on purpose (INBOX_OPEN=1). While closed, nothing is read from her mail and nothing is logged as an error.
+  if (body.task === 'sync' && process.env.INBOX_OPEN !== '1') return res.status(200).json({ ok: true, closed: true, items: [] });
   if (body.task === 'sync') {
     { const st = await memberStatus(member); if (st !== true) { if (st === false) await dropAll(member); return res.status(st === false ? 401 : 503).json({ error: st === false ? 'not a member' : 'try_again' }); } }
     const all = await links(member);

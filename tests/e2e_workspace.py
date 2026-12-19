@@ -29,7 +29,7 @@ def open_settings(pg):
 with sync_playwright() as p:
     b = fast(p.chromium.launch()); ctx = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    rem = {'mode': 'ok', 'clear': 0}
+    rem = {'mode': 'ok', 'clear': 0, 'items': []}
     def ai(route, *_):
         d = json.loads(route.request.post_data or '{}')
         if d.get('task') == 'signin': return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True}))
@@ -41,7 +41,7 @@ with sync_playwright() as p:
         if d.get('task') == 'clear':
             rem['clear'] += 1
             return route.abort() if rem['mode'] == 'fail' else route.fulfill(status=200, content_type='application/json', body='{"ok":true,"cleared":1}')
-        return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'items': [], 'key': ''}))
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'items': rem['items'], 'key': ''}))
     pg.route('**/api/ai', ai); pg.route('**/api/remind**', remind)
     A, Bm = 'april@example.com', 'bea@example.com'
     pg.goto(BASE + '/'); pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", member(A, 'Call the vet for April')); pg.reload(); pg.wait_for_timeout(600)
@@ -100,14 +100,12 @@ with sync_playwright() as p:
     open_settings(pg); pg.evaluate("document.querySelector('#reset').click()"); pg.wait_for_selector('.sheet [data-pick="clear"]', timeout=3000); pg.click('.sheet [data-pick="clear"]'); pg.wait_for_timeout(1200); st = pg.evaluate(S)
     check(rem['clear'] == n0 + 1 and 'reminders are cancelled' in pg.inner_text('#toast') and st.get('memberOk') and not st.get('purchases') and not st.get('reminders') and not st.get('moves'), 'start fresh: server reminders are cancelled, her information is cleared, and she stays signed in')
 
-    # removing someone's locked information needs an explicit confirmation
+    # someone's locked information can be removed only by its owner: a signed-out visitor has no way to delete it
     open_settings(pg); pg.click('#signout'); pg.click('.sheet [data-pick="lock"]'); pg.wait_for_timeout(1800)
     pg.evaluate("document.querySelectorAll('.sheet-bg #sheetX').forEach(x=>x.click())"); pg.wait_for_timeout(400); pg.click('.tab[data-go=today]'); pg.wait_for_timeout(300)
-    pg.locator('[data-vdrop="%s"]' % Bm).click(); pg.wait_for_selector('.sheet [data-pick="drop"]', timeout=3000); sh = pg.inner_text('.sheet')
-    check('permanently removes' in sh and 'no other copy' in sh and 'may still arrive' in sh, 'remove locked information: confirmation says it is permanent and that reminders may still arrive')
-    pg.click('.sheet [data-pick="cancel"]'); pg.wait_for_timeout(300); check(Bm in pg.evaluate(V), 'remove locked information: Cancel keeps it')
-    pg.locator('[data-vdrop="%s"]' % Bm).click(); pg.click('.sheet [data-pick="drop"]'); pg.wait_for_timeout(500)
-    check(Bm not in pg.evaluate(V) and 'Removed from this device' in pg.inner_text('#toast'), 'remove locked information: removed only after she confirms')
+    check(Bm in pg.evaluate(V) and pg.locator('#vaultnote [data-vdrop]').count() == 0 and 'locked on this device' in pg.inner_text('#vaultnote').lower(), 'locked information: a signed-out visitor is shown no way to remove it')
+    pg.evaluate("k=>{ const b=document.createElement('button'); b.dataset.vdrop=k; document.querySelector('#vaultnote').appendChild(b); b.click(); }", Bm); pg.wait_for_timeout(400)
+    check(Bm in pg.evaluate(V) and not pg.locator('.sheet [data-pick="drop"]').count(), 'locked information: a forged remove button does nothing while signed out')
 
     # a beta tester whose sign-in ended before this update: locked on opening, never deleted
     old = member('beta@example.com', 'Beta tester keeps this'); old['memberOk'] = False; old['session'] = ''
@@ -119,6 +117,37 @@ with sync_playwright() as p:
     # a guest who never had an account keeps using the app as before
     pg.evaluate("s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}", {'name': 'Guest', 'known': True, 'galaxyAsked': True, 'welcomeSeen': True, 'moves': [{'t': 'Guest note stays', 'd': False}]}); pg.reload(); pg.wait_for_timeout(600)
     check('Guest note stays' in pg.inner_text('#moves') and pg.evaluate(V) == {}, 'guest with no account: nothing is locked or removed')
+    # historical information with no owner recorded (a tester who chose Sign out before this update): never handed to the next sign-in
+    SET = "s=>{localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s));}"
+    def legacy(todo, email=''):
+        o = member('x@example.com', todo); o['memberOk'] = False; o['session'] = ''; o['memberEmail'] = ''; o['email'] = email; return o
+    def lk(v): return [k for k in v if k.startswith('_legacy:')]
+    pg.evaluate(SET, legacy('Unowned private note')); pg.reload(); pg.wait_for_timeout(700); v = pg.evaluate(V); body = pg.inner_text('body')
+    check(len(lk(v)) == 1 and 'Unowned private note' in v[lk(v)[0]]['d']['feralina.dash.v2'] and 'Unowned private note' not in body, 'unowned history: set aside and locked on opening, nothing deleted')
+    check('locked on this device' in pg.inner_text('#vaultnote').lower() and 'Download it' not in pg.inner_text('#vaultnote') and 'Delete it' not in pg.inner_text('#vaultnote'), 'unowned history: a signed-out visitor can neither read, download nor delete it')
+    sign_in(pg, Bm); pg.wait_for_timeout(900); st, v, note = pg.evaluate(S), pg.evaluate(V), pg.inner_text('#vaultnote')
+    check(st.get('owner') == Bm and 'Unowned private note' not in json.dumps(st) and 'Unowned private note' not in pg.inner_text('body'), 'unowned history: a different person who signs in is given none of it')
+    check(len(lk(v)) == 1 and not v[lk(v)[0]].get('mine') and 'could not be matched' in note and 'Download it' not in note and 'Delete it' not in note, 'unowned history: stays locked for her, with no way to open, download or delete it')
+    pg.evaluate("k=>{ const b=document.createElement('button'); b.dataset.vdrop=k; b.dataset.vsave=k; document.querySelector('#vaultnote').appendChild(b); b.click(); }", lk(v)[0]); pg.wait_for_timeout(400)
+    check(len(lk(pg.evaluate(V))) == 1 and not pg.locator('.sheet [data-pick]').count(), 'unowned history: a forged download or delete button does nothing')
+    # proof 1: her email is saved inside it
+    pg.evaluate(SET, legacy('Proven by email', A)); pg.reload(); pg.wait_for_timeout(700)
+    sign_in(pg, A); pg.wait_for_timeout(1000); st = pg.evaluate(S)
+    check([m['t'] for m in st['moves']] == ['Proven by email'] and st.get('owner') == A and not lk(pg.evaluate(V)), 'recovery: the email saved inside it matches her verified sign-in, so it opens for her')
+    # proof 2: the server holds its reminders under her account
+    pg.evaluate(SET, legacy('Proven by reminder')); pg.reload(); pg.wait_for_timeout(700)
+    rem['items'] = [{'id': 'r1'}]; sign_in(pg, A); pg.wait_for_timeout(1000); st = pg.evaluate(S); rem['items'] = []
+    check([m['t'] for m in st['moves']] == ['Proven by reminder'] and not lk(pg.evaluate(V)), 'recovery: its reminders are on her account, so it opens for her')
+    # proven hers, but she already has information here: kept apart, hers to download or delete
+    pg.evaluate("s=>{ const st=JSON.parse(localStorage.getItem('feralina.dash.v2')); localStorage.clear(); localStorage.setItem('feralina.dash.v2', JSON.stringify(s)); }", legacy('Older note of hers', A)); pg.reload(); pg.wait_for_timeout(700)
+    pg.evaluate("a=>{ const V=JSON.parse(localStorage.getItem('feralina.vault.v1')); V[a]={who:a,at:Date.now(),d:{'feralina.dash.v2':JSON.stringify({name:'April',known:true,welcomeSeen:true,galaxyAsked:true,owner:a,moves:[{t:'Current note',d:false}]})}}; localStorage.setItem('feralina.vault.v1',JSON.stringify(V)); }", A)
+    sign_in(pg, A); pg.wait_for_timeout(1000); st, v, note = pg.evaluate(S), pg.evaluate(V), pg.inner_text('#vaultnote')
+    check([m['t'] for m in st['moves']] == ['Current note'] and len(lk(v)) == 1 and v[lk(v)[0]].get('mine') == A and 'Download it' in note and 'Delete it' in note, 'recovery: when she already has information here, the older set is kept apart for her to download or delete')
+    # a guest who starts after this update still keeps what she added when she signs in for the first time
+    pg.evaluate("localStorage.clear()"); pg.goto(BASE + '/?start=trial'); pg.wait_for_timeout(800)
+    pg.evaluate("()=>{ const s=JSON.parse(localStorage.getItem('feralina.dash.v2')||'{}'); s.fresh=true; s.welcomeSeen=true; s.known=true; s.moves=[{t:'New guest note',d:false}]; localStorage.setItem('feralina.dash.v2',JSON.stringify(s)); }"); pg.reload(); pg.wait_for_timeout(600)
+    sign_in(pg, 'new@example.com'); pg.wait_for_timeout(800); st = pg.evaluate(S)
+    check('New guest note' in [m['t'] for m in st['moves']] and not lk(pg.evaluate(V)), 'new guest: what she added before her first sign-in stays with her')
     check(errs == [], f'no page errors {errs}')
     pg.close(); b.close()
 print(f'\n{passed} passed, {failed} failed'); sys.exit(1 if failed else 0)

@@ -7,6 +7,7 @@ process.env.MEMBER_CODES = 'CODEA,CODEB,CODEC,CODED';
 process.env.ALLOW_MEMBER_CODES = '1';
 process.env.AI_DAILY_LIMIT = '50';
 process.env.MAIL_SYNC_GAP_MS = '0';
+process.env.INBOX_OPEN = '1'; // the inbox is closed in production until reopened; these tests cover the open inbox
 process.env.MAIL_ALLOW_CODES = '1'; // tests only; checked below with it off
 delete process.env.DATABASE_URL; delete process.env.POSTGRES_URL;
 delete process.env.GOOGLE_CLIENT_ID; delete process.env.GOOGLE_CLIENT_SECRET;

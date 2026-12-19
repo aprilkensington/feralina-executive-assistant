@@ -14,7 +14,7 @@ The design rules (summary; the full table is in `DESIGN_SYSTEM.md`): quality ove
 
 ## Working in this repo
 
-- Run before every commit: `node tests/syntax.mjs`, `node tests/api.test.mjs`, `node tests/calendar.test.mjs`, `node tests/inbox.test.mjs`, `node tests/document.test.mjs`, `node tests/trial.test.mjs`, `node tests/purchase.test.mjs`, and the browser suites `python3 tests/e2e.py` and `python3 tests/e2e_guest_crisis.py` and `python3 tests/e2e_answers.py` and `python3 tests/e2e_trial.py` and `python3 tests/e2e_purchases.py` and `python3 tests/e2e_workspace.py` against a local server.
+- Run before every commit: `node tests/syntax.mjs`, `node tests/api.test.mjs`, `node tests/calendar.test.mjs`, `node tests/inbox.test.mjs`, `node tests/document.test.mjs`, `node tests/trial.test.mjs`, `node tests/purchase.test.mjs`, `node tests/staging.test.mjs`, and the browser suites `python3 tests/e2e.py` and `python3 tests/e2e_guest_crisis.py` and `python3 tests/e2e_answers.py` and `python3 tests/e2e_trial.py` and `python3 tests/e2e_purchases.py` and `python3 tests/e2e_workspace.py` against a local server.
 - Inspect rendered screens at phone size after any visual change; source code looking right is not enough.
 
 ## Operating directive and records
