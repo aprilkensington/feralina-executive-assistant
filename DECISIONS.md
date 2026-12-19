@@ -84,3 +84,17 @@ Built on owner direction. No Postmark account, subscription or code. The record 
 | Security response headers are to be reviewed before production. Added on the release branch and tested locally; live integrations still to be checked on staging. | Owner, same message |
 | Cross-device sync of purchases is not built. Storage is documented in `docs/DATA-PURCHASES.md` with a recommendation. | Owner, same message (the message was cut off after "Do not silently") |
 
+## 2026-12-18, device safety and data architecture (owner, in chat)
+
+| Decision | Source |
+|---|---|
+| Do not deploy to production yet. | Owner |
+| Start fresh also cancels her server-side reminders. | "Start fresh must also cancel the user's applicable server-side reminders." |
+| Sign-out offers a clearly explained choice to clear personal information from the device. | Owner, same message |
+| A signed-out visitor or a different account on the same browser must not reach the previous person's workspace. | Owner, same message |
+| No silent deletion of beta tester information; destructive actions need explicit confirmation; failed deletion or reminder cancellation is reported accurately. | Owner, same message |
+| No new paid infrastructure, no migration of existing data and no sensitive personal information on servers without explicit approval. | Owner, same message |
+| The app must not imply that information is backed up or synchronized when it is only on the device. | Owner, same message |
+
+Built on `release/heritage-refinement`, not published: workspace lock per account on the device, sign-out lock or clear, clear-device flow with reminder cancellation and failure reporting, truthful device-only wording. The lock hides a workspace through the app; it is not encryption. The audit and the phased proposal are in the Claude Doc "FERALINA data architecture audit and persistence proposal". Nothing from the proposal is built.
+

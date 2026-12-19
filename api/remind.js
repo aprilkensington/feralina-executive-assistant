@@ -3,7 +3,7 @@
 // Screen app). At the time, Upstash QStash calls /api/remind?deliver=<id> and a push goes to each phone she allowed.
 // Without QStash set up, a daily check (Vercel Cron) sends anything that's due, and the app shows due reminders when open.
 //
-// POST /api/remind {task:'key'|'subscribe'|'unsubscribe'|'add'|'remove'|'list'|'test', ...}   as a signed-in member
+// POST /api/remind {task:'key'|'subscribe'|'unsubscribe'|'add'|'remove'|'clear'|'list'|'test', ...}   as a signed-in member
 // POST /api/remind?deliver=<id>    from QStash (signed)
 // GET  /api/remind?sweep=1         from Vercel Cron (CRON_SECRET)
 
@@ -226,6 +226,11 @@ export default async function handler(req, res) {
     r.msg = await schedule(r);
     await putRem(r);
     return res.status(200).json({ ok: true, id, at: r.at, scheduled: !!r.msg });
+  }
+  if (body.task === 'clear') { // every reminder of hers that has not gone out yet: used by Start fresh and by Clear this device
+    let n = 0;
+    for (const it of await listRem(member)) { if (it.sent) continue; const r = await getRem(it.id); if (r && r.member === member) { await unschedule(r.msg); await delRem(r.id, member); n++; } }
+    return res.status(200).json({ ok: true, cleared: n });
   }
   if (body.task === 'remove') {
     const r = await getRem(String(body.id || '').slice(0, 40));

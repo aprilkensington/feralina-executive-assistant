@@ -86,7 +86,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1200)
     pw = pg.locator('#paywall')
     check(pw.count() == 1 and pw.is_visible(), 'when her free days end, the paywall appears')
-    check('safe' in pw.inner_text().lower() and '$29' in pw.inner_text(), 'it says her things are safe and shows the price')
+    check('still here on this device' in pw.inner_text().lower() and 'safe' not in pw.inner_text().lower() and '$29' in pw.inner_text(), 'it says her things are still on this device, without promising safekeeping, and shows the price')
     check('Life Designer are included' in pw.inner_text() and '$24 value' in pw.inner_text() and '$12' not in pw.inner_text() and pw.locator('.pwperk li').count() == 4, 'the paywall includes the Life Designer, with what it gives her (owner, 2026-12-13)')
     st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
     check(any(m.get('t') == 'Book the dentist' for m in st.get('moves', [])), 'her to-dos are kept behind the paywall')

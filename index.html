@@ -1427,6 +1427,12 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 .purimg{display:block;max-width:100%;max-height:70vh;margin:14px auto 0;border-radius:8px}
 
 .app #meta-pur{color:var(--t-ivory);font-size:13px}
+
+.app .vnote{margin:12px 0 0;padding:14px 16px}
+.app .vnote .vk{margin:0 0 6px;font:700 12px/1.2 var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--t-cherry)}
+.app .vnote p{margin:0 0 10px;font:400 15px/1.45 var(--font-ui);color:var(--t-text)}
+.app .vbtns{display:flex;flex-wrap:wrap;gap:10px}
+.app .vbtns .btn{min-height:44px}
 </style>
 </head>
 <body class="v-today">
@@ -1500,6 +1506,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   <main class="main" id="main">
     <!-- TODAY -->
     <section data-view="today">
+      <div id="vaultnote"></div>
       <div id="lifehero"></div>
       <div class="gdivider" aria-hidden="true"><svg viewBox="0 0 320 16" preserveAspectRatio="none"><defs><linearGradient id="gdg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="320" y2="0"><stop offset="0" stop-color="#C9A15A" stop-opacity="0"/><stop offset=".2" stop-color="#B8913F"/><stop offset=".5" stop-color="#D4A955"/><stop offset=".8" stop-color="#B8913F"/><stop offset="1" stop-color="#C9A15A" stop-opacity="0"/></linearGradient></defs><g transform="translate(0,1)"><path d="M146 8l4-4 4 4-4 4zM155 8l5-5 5 5-5 5zM166 8l4-4 4 4-4 4z" fill="#fff" fill-opacity=".6"/></g><path d="M0 8H136M184 8H320" stroke="url(#gdg)" stroke-width="1.6"/><path d="M146 8l4-4 4 4-4 4zM166 8l4-4 4 4-4 4z" fill="#C9A15A"/><path d="M155 8l5-5 5 5-5 5z" fill="#D9B46A"/></svg></div>
       <div class="paper-raised todaycard" id="todaycard">
@@ -1802,6 +1809,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
         <div class="toggle"><span>Include check-ins, stress notes, allergies and rhythm dates</span><input type="checkbox" class="switch" id="sharehealth" aria-label="Include check-ins, stress notes, allergies and rhythm dates"></div>
         <p class="fine" id="sharenote" style="margin:-4px 0 12px"></p>
         <p class="fine" style="margin:0 0 12px"><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
+        <p class="fine" id="devicenote" style="margin:0 0 12px">Everything you add is kept on this device only. It is not saved to your account and it does not appear on your other devices. A backup file is the only copy you can keep or move. Kept receipt copies are not in the backup.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn small" id="backup" type="button">Save a backup</button>
           <label class="btn small" for="restorefile" id="restore" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup</label><input type="file" id="restorefile" accept="application/json,.json" hidden>
@@ -2211,7 +2219,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       start(){ return new Promise((ok,no)=>{ try{ rec=new SR(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=true;
         rec.onstart=()=>{ St({state:'listening'}); ok(); };
         rec.onresult=e=>{ let fin='',part=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=t; else part+=t; } if(fin.trim()) F({text:fin.trim()}); if(part.trim()) P({text:part.trim()}); };
-        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; if(c==='service-not-allowed'){ $$('#mic,#micq,#micp').forEach(b=>{ b.hidden=true; }); toast('Voice isn\u2019t available in this browser. You can type instead.'); return; } toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are safe. You can type instead.'); };
+        rec.onerror=e=>{ const c=e&&e.error; if(c==='aborted') return; if(c==='service-not-allowed'){ $$('#mic,#micq,#micp').forEach(b=>{ b.hidden=true; }); toast('Voice isn\u2019t available in this browser. You can type instead.'); return; } toast(c==='not-allowed'||c==='service-not-allowed'?'The microphone is off for this site. Turn it on in your browser settings, or type instead.':c==='no-speech'?'I didn\u2019t catch anything. Tap the microphone to try again.':'Voice isn\u2019t working right now. Your words are still in the box. You can type instead.'); };
         rec.onend=()=>{ St({state:'idle'}); rec=null; };
         rec.start(); }catch(err){ St({state:'idle'}); no(err); } }); },
       stop(){ try{ if(rec) rec.stop(); }catch(e){} } }; }
@@ -3658,7 +3666,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); toast('Saved. Feralina will use this.'); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
-  const passThrough=t=>t.closest('[data-joinnow],#cycleinvite,#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
+  const passThrough=t=>t.closest('[data-joinnow],#vaultnote,#cycleinvite,#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
   document.addEventListener('click',e=>{
     if(isMember()) return; const t=e.target.closest('button,input,textarea,a,label,summary,select'); if(!t||passThrough(t)) return;
     if(t.closest('#main')){ e.preventDefault(); e.stopPropagation(); openSheet(); }
@@ -3673,12 +3681,14 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(isMember()){ c.innerHTML=`<p style="margin:0 0 10px;font-size:15.5px">You're a member. Feralina's full sort and her questions are all yours.</p>${S.memberOk?`${S.memberEmail?`<p class="fine" style="margin:0 0 8px">Signed in as ${esc(S.memberEmail)}</p>`:''}<button class="link" id="signout" type="button">Sign out on this device</button> <button class="link" id="managemem" type="button">Manage my membership</button>`:'<button class="link" id="seeoffer" type="button">See it as a new woman would</button>'}`;
       const so2=$('#seeoffer'); if(so2) so2.onclick=()=>{ forcePreview=true; renderAll(); go('today'); toast('Preview mode. Exit it from You.'); };
       const mm=$('#managemem'); if(mm) mm.onclick=()=>manageMembership(mm);
-      const so=$('#signout'); if(so) so.onclick=()=>{ S.member=''; S.session=''; S.memberEmail=''; S.memberOk=false; save(); renderAll(); }; }
+      const so=$('#signout'); if(so) so.onclick=signOutFlow; }
     else { c.innerHTML=OFFER+(forcePreview?'<button class="link" id="exitprev" type="button">Exit preview mode</button>':''); wireOffer(c); const ex=$('#exitprev'); if(ex) ex.onclick=()=>{ forcePreview=false; renderAll(); toast('Back to your own view.'); };
       if(endedNote){ const mo=c.querySelector('.mopen'), mt=c.querySelector('.mtile'); mt.hidden=false; mo.hidden=true; c.querySelector('.mnote').textContent=endedNote; } }
   }
   // Signed in (by code or link): keep her session, and finish the yap she started before signing in.
-  function signedIn(v){ if(!S.name&&v.name) S.name=String(v.name).slice(0,40); S.session=v.session; S.memberEmail=v.email; S.memberOk=true; S.renewedAt=Date.now(); endedNote=''; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.');
+  function signedIn(v){ const who=String(v.email||'').toLowerCase(), how=who?openWorkspaceFor(who):''; if(how==='full'){ toast('This browser is out of room, so I couldn\u2019t open your information. Nothing was changed.'); return; }
+    S.owner=who||S.owner||''; if(how==='opened') setTimeout(()=>toast('Welcome back. Your information on this device is open again.'),1200);
+    if(!S.name&&v.name) S.name=String(v.name).slice(0,40); S.session=v.session; S.memberEmail=v.email; S.memberOk=true; S.renewedAt=Date.now(); endedNote=''; dropSamples(); save(); gsave(); closeSheet(); renderAll(); toast('Welcome. Feralina is yours.');
     const pend=S.pendingSort; S.pendingSort=''; save();
     if(pend){ const box=pend==='yap'?$('#yap'):$('#yapq'); if(box&&box.value.trim()){ go(pend==='yap'?'yap':'today'); setTimeout(()=>{ const b=pend==='yap'?$('#yapgo'):$('#yapqgo'); if(b) b.click(); },300); return; } }
     setTimeout(memberSetup,900); }
@@ -3705,7 +3715,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const d=document.createElement('div'); d.id='paywall'; d.className='paywall'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','pwh');
     d.innerHTML=`<div class="pwcard member"><p class="eyebrow">${fromStart?'Welcome back':'Your 14 free days are over'}</p>
       <h2 id="pwh">Keep Feralina?</h2>
-      <p>${fromStart?'You\u2019ve already had your free days with this email.':'We hope she made your days lighter.'} Everything you added is safe, right here, waiting for you.</p>
+      <p>${fromStart?'You\u2019ve already had your free days with this email.':'We hope she made your days lighter.'} Everything you added is still here on this device.</p>
       <p class="price">$29 a month for our first 100 members, kept as long as you stay. Cancel anytime.</p>
       <div class="pwperk"><p class="pwph">Keep her now and your ${designYear()} vision board and Life Designer are included <span>(a $24 value)</span></p>
         <ul><li>Find what lights you up and what matters most</li><li>A personal letter Feralina writes for you</li><li>Your Galaxy, so she plans your days around what you love</li><li>A keepsake to come back to all year</li></ul></div>
@@ -3792,7 +3802,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     }catch(e){}
     toast('That link has expired. Ask for a fresh one from You.');
   })();
-  function renderAll(){ if(typeof renderReminders==='function') renderReminders(); renderAppts(); renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
+  function renderAll(){ if(typeof renderVaultNote==='function') renderVaultNote(); if(typeof renderReminders==='function') renderReminders(); renderAppts(); renderToday(); renderYap(); renderInbox(); renderGalaxy(); renderRhythm(); renderMe(); renderModes(); renderMember(); }
 
   /* ---------- Breath ---------- */
   let bt=null;
@@ -4153,13 +4163,13 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const data={}; ALLKEYS.forEach(k=>{ data[k]=store.get(k); });
     const blob=new Blob([JSON.stringify({app:'feralina',version:1,saved:new Date().toISOString(),data},null,2)],{type:'application/json'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`feralina-backup-${iso(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    toast('Backup saved. Keep it somewhere safe.'); }
+    toast('Backup file saved to this device. It is not encrypted, so keep it somewhere private.'); }
   function readBackup(txt){ const j=JSON.parse(txt); const d=j&&typeof j==='object'&&j.data; if(!d||typeof d!=='object'||Array.isArray(d)) throw 0;
     const keys=ALLKEYS.filter(k=>k in d); if(!keys.length) throw 0;
     keys.forEach(k=>{ const v=d[k]; if(v!==null&&(typeof v!=='object'||Array.isArray(v))) throw 0; });
     if(d[GKEY]&&!Array.isArray(d[GKEY].items)) throw 0; if(d[KEY]&&d[KEY].moves&&!Array.isArray(d[KEY].moves)) throw 0;
     return {d,keys,saved:String(j.saved||'').slice(0,10)}; }
-  function reloadAll(){ S=Object.assign(defaults(),store.get(KEY)||{}); G=store.get(GKEY)||gDefault(); if(S.memberOk||G.source==='life-design') dropSamples(); renderAll(); }
+  function reloadAll(){ S=Object.assign(defaults(),store.get(KEY)||{}); G=store.get(GKEY)||gDefault(); if(S.memberOk||G.source==='life-design') dropSamples(); renderAll(); renderVaultNote(); }
   $('#backup').onclick=backupNow;
   $('#restorefile').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
     let b; try{ b=readBackup(await f.text()); }catch(err){ toast('That file isn’t a Feralina backup.'); return; }
@@ -4167,13 +4177,82 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(pick!=='restore') return;
     ALLKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(err){} }); purForgetAll(); b.keys.forEach(k=>{ if(b.d[k]) store.set(k,b.d[k]); });
     gone.clear(); reloadAll(); toast('Restored from your backup.'); };
+  /* ---------- One workspace per person on this device (owner, 2026-12-18) ----------
+     Everything she adds lives in this browser only. When she signs out it is either locked away
+     (kept here, hidden until the same account signs in again) or cleared, by her choice.
+     This keeps other people out through the app. It is not encryption: see docs/DATA-ARCHITECTURE.md. */
+  const VKEY='feralina.vault.v1', PASTKEY='feralina.design.past', WKEYS=ALLKEYS.concat([PASTKEY]);
+  const ownerNow=()=>S.memberOk?(S.memberEmail?String(S.memberEmail).toLowerCase():S.member?'code:'+S.member:''):'';
+  const maskWho=o=>/^code:/.test(o)?'a member code':String(o).replace(/^(.)[^@]*(@.*)$/,'$1\u2022\u2022\u2022$2');
+  const vaults=()=>{ const v=store.get(VKEY); return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; };
+  const rawGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  function hasPersonal(){ const smp=new Set(defaults().moves.map(m=>m.t)), own=(S.moves||[]).some(m=>m&&m.t&&!smp.has(m.t));
+    return own||!!((S.list||[]).length||(S.later||[]).length||(S.purchases||[]).length||(S.people||[]).length||(S.yapHist||[]).length||(S.memory||[]).length||(S.wins||[]).length||(S.reminders||[]).length||(S.appts||[]).length||S.yap||S.hero||(G&&G.source&&G.source!=='sample')); }
+  function lockWorkspace(owner){ if(!owner) return true; save(); const V=vaults(), d={}; WKEYS.forEach(k=>{ const v=rawGet(k); if(v!=null) d[k]=v; });
+    try{ const o=JSON.parse(d[KEY]||'{}'); o.session=''; o.member=''; o.memberOk=false; d[KEY]=JSON.stringify(o); }catch(e){}
+    V[owner]={who:maskWho(owner),at:Date.now(),d};
+    try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ return false; }
+    WKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); return true; }
+  function guestNow(){ gone.clear(); S=defaults(); S.welcomeSeen=true; S.known=true; S.galaxyAsked=true; S.moves=[]; S.mails=[]; S.mailSample=false; G={northStar:'',items:[],source:'',updated:iso(today)}; save(); gsave(); }
+  function openWorkspaceFor(who){ const carry={trialEnd:S.trialEnd,pendingCheckout:S.pendingCheckout,setup:S.setup};
+    if(S.owner&&S.owner!==who&&hasPersonal()){ if(!lockWorkspace(S.owner)) return 'full'; guestNow(); }
+    const V=vaults(), mine=V[who]; if(!mine){ return 'claimed'; }
+    if(hasPersonal()&&!S.owner){ save(); gsave(); const g={}; WKEYS.forEach(k=>{ const v=rawGet(k); if(v!=null) g[k]=v; }); V._guest={who:'before you signed in',at:Date.now(),d:g}; }
+    delete V[who]; const back={}; WKEYS.forEach(k=>{ back[k]=rawGet(k); });
+    try{ WKEYS.forEach(k=>{ localStorage.removeItem(k); }); Object.keys(mine.d||{}).forEach(k=>{ if(WKEYS.includes(k)) localStorage.setItem(k,mine.d[k]); }); localStorage.setItem(VKEY,JSON.stringify(V)); }
+    catch(e){ try{ WKEYS.forEach(k=>{ localStorage.removeItem(k); if(back[k]!=null) localStorage.setItem(k,back[k]); }); }catch(e2){} return 'full'; }
+    gone.clear(); S=Object.assign(defaults(),store.get(KEY)||{}); G=store.get(GKEY)||gDefault();
+    if(carry.trialEnd) S.trialEnd=carry.trialEnd; if(carry.pendingCheckout) S.pendingCheckout=carry.pendingCheckout; if(carry.setup&&!S.setup) S.setup=carry.setup;
+    return 'opened'; }
+  const dropVault=k=>{ const V=vaults(), v=V[k]; if(!v) return true; let ids=[]; try{ ids=(JSON.parse((v.d||{})[KEY]||'{}').purchases||[]).map(p=>p.id); }catch(e){} delete V[k]; try{ localStorage.setItem(VKEY,JSON.stringify(V)); }catch(e){ return false; } ids.forEach(id=>purDrop(id)); return true; };
+  function renderVaultNote(){ const el=$('#vaultnote'); if(!el) return; const V=vaults(), others=Object.keys(V).filter(k=>k!=='_guest'); let h='';
+    if(!isMember()&&others.length) h+=others.map(k=>`<div class="card vnote" role="note"><p class="vk">Locked on this device</p><p>Information for ${esc(V[k].who)} is kept on this device and is locked. Sign in with that email to open it. It is not saved to an account, so it cannot be opened from another device.</p><div class="vbtns"><button class="btn solid" type="button" data-vsign>Sign in</button><button class="btn" type="button" data-vdrop="${esc(k)}">Remove it from this device</button></div></div>`).join('');
+    if(isMember()&&V._guest) h+=`<div class="card vnote" role="note"><p class="vk">Set aside</p><p>What was added on this device before you signed in is set aside. It is not mixed into your information.</p><div class="vbtns"><button class="btn" type="button" data-vsave>Download it</button><button class="btn" type="button" data-vdrop="_guest">Delete it</button></div></div>`;
+    el.innerHTML=h; }
+  document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-vsign],[data-vdrop],[data-vsave]'); if(!b) return;
+    if(b.dataset.vsign!=null){ if(typeof welcomeSignin==='function') welcomeSignin(); else openSheet(); return; }
+    if(b.dataset.vsave!=null){ const v=vaults()._guest; if(!v) return; const data={}; Object.keys(v.d||{}).forEach(k=>{ try{ data[k]=JSON.parse(v.d[k]); }catch(err){} });
+      const blob=new Blob([JSON.stringify({app:'feralina',version:1,saved:new Date(v.at).toISOString(),data},null,2)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='feralina-set-aside.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('Downloaded to this device.'); return; }
+    const k=b.dataset.vdrop, v=vaults()[k]; if(!v) return;
+    const pick=await confirmSheet('Remove from this device?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Remove from this device?</h2><p class="lede">This permanently removes the information ${k==='_guest'?'that was set aside':'kept here for '+esc(v.who)} from this device. There is no other copy, so it cannot be brought back.${k==='_guest'?'':' Reminders already set for that account may still arrive. To cancel them, sign in with that email first.'}</p>`,[['drop','Remove it for good','destroy'],['cancel','Cancel']]);
+    if(pick!=='drop') return; const ok=dropVault(k); renderVaultNote(); toast(ok?'Removed from this device.':'I couldn\u2019t remove it. Nothing was changed.'); });
+  // Clearing this device. Reminders on the server are cancelled first, while she is still signed in; every failure is reported.
+  async function clearDevice(title,lead){
+    for(;;){
+      const pick=await confirmSheet(title,`<h2 class="greet" style="margin-top:14px;font-size:30px">${esc(title)}</h2><p class="lede">${lead}</p><p class="lede">This permanently removes your to-dos, lists, purchases, kept receipts, people, wins and notes from this device, and cancels the reminders Feralina has set for you. Nothing is saved to your account, so it cannot be undone unless you save a backup first.</p>`,[['backup','Save a backup'],['clear','Clear everything','destroy'],['cancel','Cancel']]);
+      if(pick==='backup'){ backupNow(); return null; }
+      if(pick!=='clear') return null;
+      const waiting=(S.reminders||[]).filter(r=>!r.sent&&Date.parse(r.at)>Date.now()).length; let rem='none';
+      if(isMember()){ const x=await remCall('clear'); if(x.ok) rem='ok'; else {
+          const again=await confirmSheet('Reminders not cancelled',`<h2 class="greet" style="margin-top:14px;font-size:30px">Reminders not cancelled</h2><p class="lede">I couldn\u2019t reach the server to cancel your reminders, so nothing has been cleared yet.${waiting?` ${waiting} reminder${waiting===1?' is':'s are'} still set.`:''} If you clear this device now, they may still arrive.</p>`,[['retry','Try again','solid'],['anyway','Clear this device anyway','destroy'],['cancel','Cancel']]);
+          if(again==='retry') continue; if(again!=='anyway') return null; rem='failed'; } }
+      else if(waiting) rem='signedout';
+      const ids=(S.purchases||[]).map(p=>p.id); let files=true;
+      WKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(err){} });
+      try{ purFiles.clear(); await purTx('readwrite',st=>{ ids.forEach(id=>st.delete(id)); }); }catch(err){ files=!ids.some(id=>(S.purchases||[]).find(p=>p.id===id&&p.receipt)); }
+      return {rem,files}; } }
+  async function clearReport(r,done){ const bad=[]; if(r.rem==='failed') bad.push('Your reminders could not be cancelled and may still arrive.'); if(r.rem==='signedout') bad.push('Reminders set earlier may still arrive. Sign in to cancel them.'); if(!r.files) bad.push('Kept receipt copies could not be removed. Clear this site\u2019s data in your browser settings to remove them.');
+    if(!bad.length){ toast(done+(r.rem==='ok'?' Your reminders are cancelled.':'')); return; }
+    await confirmSheet('Not everything was cleared',`<h2 class="greet" style="margin-top:14px;font-size:30px">Not everything was cleared</h2><p class="lede">${esc(done)}</p>${bad.map(x=>`<p class="lede">${esc(x)}</p>`).join('')}`,[['ok','OK','solid']]); }
   $('#reset').onclick=async()=>{
-    const pick=await confirmSheet('Start fresh?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Start fresh?</h2><p class="lede">This clears everything Feralina keeps on this phone. Save a backup first?</p>`,[['backup','Save a backup'],['clear','Clear everything','destroy'],['cancel','Cancel']]);
-    if(pick==='backup'){ backupNow(); return; }
+    const r=await clearDevice('Start fresh?','This clears everything Feralina keeps on this device. You stay signed in.'); if(!r) return;
+    const keep={session:S.session,member:S.member,memberEmail:S.memberEmail,memberOk:S.memberOk,owner:S.owner,trialEnd:S.trialEnd,renewedAt:S.renewedAt,welcomeSeen:S.welcomeSeen,known:S.known}, seen=S.gmailSeen;
+    gone.clear(); S=defaults(); Object.assign(S,keep); S.gmailSeen=Array.isArray(seen)?seen:[]; S.galaxyAsked=true; S.ga=''; S.moves=[]; S.mails=[]; S.mailSample=false; S.biz={rev:0,goal:0,sales:0,aud:0,leads:0}; G={northStar:'',items:[],source:'',updated:iso(today)};
+    save(); gsave(); renderAll(); await clearReport(r,'Fresh start. Everything on this device is cleared.'); };
+  async function signOutFlow(){ const owner=ownerNow()||S.owner||'';
+    const pick=await confirmSheet('Sign out?',`<h2 class="greet" style="margin-top:14px;font-size:30px">Sign out?</h2><p class="lede">Your to-dos, lists, purchases and notes are kept on this device only. They are not saved to your account.</p><p class="lede"><b>Sign out and lock</b> keeps them on this device, hidden until you sign in here again with the same email.</p><p class="lede"><b>Sign out and clear this device</b> removes them from this device for good. Choose this on a shared or borrowed device.</p>`,[['lock','Sign out and lock','solid'],['clear','Sign out and clear this device','destroy'],['cancel','Cancel']]);
+    if(pick==='lock'){
+      if(!lockWorkspace(owner)){ await confirmSheet('Not signed out',`<h2 class="greet" style="margin-top:14px;font-size:30px">Not signed out</h2><p class="lede">This browser is out of room, so I couldn\u2019t lock your information. Nothing was changed and you are still signed in. Save a backup, then choose Sign out and clear this device.</p>`,[['ok','OK','solid']]); return; }
+      guestNow(); renderAll(); toast('Signed out. Your information is locked on this device.'); return; }
     if(pick!=='clear') return;
-    ALLKEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(err){} }); purForgetAll();
-    const seen=S.gmailSeen; gone.clear(); S=defaults(); S.gmailSeen=Array.isArray(seen)?seen:[]; /* notes already seen stay gone */ S.galaxyAsked=true; S.ga=''; S.moves=[]; S.mails=[]; S.mailSample=false; S.biz={rev:0,goal:0,sales:0,aud:0,leads:0}; G={northStar:'',items:[],source:'',updated:iso(today)};
-    renderAll(); toast('Fresh start. Everything on this phone is cleared.'); };
+    const r=await clearDevice('Clear this device?','You will be signed out and this device will be cleared.'); if(!r) return;
+    guestNow(); renderAll(); await clearReport(r,'Signed out. This device is cleared.'); }
+  // On opening: stamp whose workspace this is, and lock one whose sign-in has ended. Nothing is deleted.
+  (function(){ if(S.memberOk){ const o=ownerNow(); if(o&&S.owner!==o){ S.owner=o; save(); } return; }
+    if(!S.owner&&S.memberEmail&&S.renewedAt&&hasPersonal()) S.owner=String(S.memberEmail).toLowerCase();
+    if(S.owner&&hasPersonal()){ if(lockWorkspace(S.owner)){ guestNow(); } }
+  })();
+  renderVaultNote();
   // Two tabs open: when the other one saves, take its copy so neither overwrites the other.
   window.addEventListener('storage',e=>{ if(e.key&&!ALLKEYS.includes(e.key)) return;
     if(e.key===KEY||e.key===null) S=Object.assign(defaults(),store.get(KEY)||{});
