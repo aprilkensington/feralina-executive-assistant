@@ -2151,7 +2151,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     S.theme=k; S.blueBg=k==='blue'; save(); wearHerColor(); document.querySelectorAll('[data-theme]').forEach(x=>{ x.classList.toggle('on',x.dataset.theme===k); x.setAttribute('aria-checked',x.dataset.theme===k); }); renderGalaxy(); });
   let VBMAP=null; function vbMap(){ if(VBMAP) return VBMAP; VBMAP={}; fetch('/design/vision-board/manifest.json').then(r=>r.ok?r.json():[]).then(m=>{ (m||[]).forEach(i=>{ if(i&&i.id&&i.path&&i.enabled!==false) VBMAP[i.id]='/design/vision-board/'+i.path; }); renderGalaxy(); }).catch(()=>{}); return VBMAP; } // her board's pictures as the current Heritage set
   // Photographs that stand in on the board until her own pictures take their places: one per place, none repeated.
-  const BOARD_FILL=['style','home','estate','table','study','garden','pleasure','riding'].map(n=>'/design/vision-board/photos/'+n+'.webp');
+  const BOARD_FILL=['door','drive','easel','table','study','pool','portrait','shopfront'].map(n=>'/design/vision-board/photos/'+n+'.webp');
   function boardOwn(){ return (Array.isArray(G.boardOwn)?G.boardOwn:[]).filter(x=>typeof x==='string').slice(0,8); }
   function herBoard(){ const D0=store.get(DKEY)||{}, own=boardOwn().concat(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return own.concat(lib.length?lib:ids).slice(0,8); } // her own photos first, then her chosen pictures
   setTimeout(wearHerColor,0);
