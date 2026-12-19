@@ -1427,7 +1427,9 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 .purimg{display:block;max-width:100%;max-height:70vh;margin:14px auto 0;border-radius:8px}
 
 .app #meta-pur{color:var(--t-ivory);font-size:13px}
+.app .movecard .movelede{margin:0 0 10px}.app .movecard .moveh{margin:14px 0 6px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.app .movecard .chip{min-height:44px}.app .movecard .moveacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 #purwrap[hidden]{display:none!important}
+.app .ybown{margin:12px 0 4px}.app .ybnote{margin:0 0 10px;font-size:15px;color:var(--t-text)}.app .ybthumbs{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding:0}.app .ybthumbs li{position:relative;width:64px;height:64px}.app .ybthumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;box-shadow:var(--lift)}.app .ybx{position:absolute;right:-12px;top:-12px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}.app .ybx svg{width:22px;height:22px;padding:5px;border-radius:50%;background:var(--t-ivory);border:1px solid var(--t-gold);fill:none;stroke:var(--t-text);stroke-width:2;stroke-linecap:round;box-sizing:border-box}.app .ybadd{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.app .ybthumbs{gap:18px}
 </style>
 </head>
 <body class="v-today">
@@ -1850,6 +1852,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   const TRIAL_ON=true; // 14 free days from name and email, then the paywall's Stripe checkout (false: the Stan page)
   const PRICE_LINE=TRIAL_ON?'14 days free with just your name and email. No card, nothing to cancel. Then $29 a month for our first 100 members, kept as long as you stay (then $39).':'Founding member price: $29 a month, kept for as long as you stay. For the first 100 members, then $39. Cancel anytime.';
   const LD_STAN='https://stan.store/aprilkensington/p/feralina-ai-the-complimentary-life-designer-26co4fhb'; const ldIn=()=>(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now()); const ldUrl=()=>(S.member&&S.memberOk)||(S.trialEnd&&S.trialEnd>Date.now())?'/design/':LD_STAN; // included for clients and trials; $12 on Stan for anyone else
+  const MOVE_LABELS={mobility:'Mobility & stretching',yoga:'Yoga',pilates:'Pilates',strength:'Strength training',walking:'Walking',cardio:'Running & cardio',dance:'Dance'}; let moveEdit=false;
   // Workout ideas by focus: free video searches, gentler on low days
   const MOVE_VIDEOS={
     mobility:{full:['20 minute full body mobility routine','hip and back mobility flow'],gentle:['10 minute gentle stretch before bed']},
@@ -2147,11 +2150,18 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(!themeOpen(k)){ toast('All seven themes come with membership. Garden green, FERALINA blue and your Life Designer color are yours now.'); return; }
     S.theme=k; S.blueBg=k==='blue'; save(); wearHerColor(); document.querySelectorAll('[data-theme]').forEach(x=>{ x.classList.toggle('on',x.dataset.theme===k); x.setAttribute('aria-checked',x.dataset.theme===k); }); renderGalaxy(); });
   let VBMAP=null; function vbMap(){ if(VBMAP) return VBMAP; VBMAP={}; fetch('/design/vision-board/manifest.json').then(r=>r.ok?r.json():[]).then(m=>{ (m||[]).forEach(i=>{ if(i&&i.id&&i.path&&i.enabled!==false) VBMAP[i.id]='/design/vision-board/'+i.path; }); renderGalaxy(); }).catch(()=>{}); return VBMAP; } // her board's pictures as the current Heritage set
-  function herBoard(){ const D0=store.get(DKEY)||{}, own=(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return own.concat(lib.length?lib:ids).slice(0,8); } // her own photos first, then her chosen pictures
+  // Photographs that stand in on the board until her own pictures take their places: one per place, none repeated.
+  const BOARD_FILL=['style','home','estate','table','study','garden','pleasure','riding'].map(n=>'/design/vision-board/photos/'+n+'.webp');
+  function boardOwn(){ return (Array.isArray(G.boardOwn)?G.boardOwn:[]).filter(x=>typeof x==='string').slice(0,8); }
+  function herBoard(){ const D0=store.get(DKEY)||{}, own=boardOwn().concat(D0.images||[]).filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)), lib=(G.boardLib||[]).filter(x=>/^\/design\/vision-board\/images\/[\w\/.-]+$/.test(x)), M=vbMap(), ids=(D0.board||[]).map(k=>M[k]).filter(Boolean); return own.concat(lib.length?lib:ids).slice(0,8); } // her own photos first, then her chosen pictures
   setTimeout(wearHerColor,0);
-  function yearBoardHTML(){ return herBoard().length?`<figure class="ybfig"><img id="ybimg" alt="Your ${G.year||designYear()} vision board" width="1080" height="1350"></figure>`:''; }
-  function fillYearBoard(){ const im=$('#ybimg'); if(!im||!window.drawYearBoard) return; const key=JSON.stringify([herBoard(),G.year,G.northStar,(G.items||[]).length]); if(im.dataset.k===key) return; im.dataset.k=key;
-    drawYearBoard({images:herBoard(),year:G.year||designYear(),name:S.name,words:(G.items||[]).filter(x=>x.s==='stays').map(x=>x.t).slice(0,4),quote:G.northStar||''}).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
+  function yearBoardHTML(){ const own=boardOwn(), n=herBoard().length;
+    return `<figure class="ybfig"><img id="ybimg" alt="Your ${G.year||designYear()} vision board" width="1080" height="1350"></figure>`+
+      `<div class="ybown"><p class="ybnote">${n>=8?'Every picture here is yours.':n?'Your pictures come first. Add more and they take the remaining places.':'Add your own photos and they take the place of these.'}</p>`+
+      (own.length?`<ul class="ybthumbs" aria-label="Photos you added">${own.map((u,i)=>`<li><img src="${u}" alt="Your photo ${i+1}" width="64" height="64"><button type="button" class="ybx" data-ybdel="${i}" aria-label="Remove your photo ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`).join('')}</ul>`:'')+
+      (own.length<8?`<label class="btn ybadd">Add your photos<input type="file" id="ybin" accept="image/*" multiple hidden></label>`:'')+`</div>`; }
+  function fillYearBoard(){ const im=$('#ybimg'); if(!im||!window.drawYearBoard||document.body.dataset.at!=='galaxy') return; // drawn only when she is looking at My Galaxy, so its pictures never slow the app's start const key=JSON.stringify([herBoard().map(u=>u.length+u.slice(-24)),G.year,G.northStar,(G.items||[]).length]); if(im.dataset.k===key) return; im.dataset.k=key;
+    drawYearBoard({images:herBoard(),fill:BOARD_FILL,year:G.year||designYear(),name:S.name,words:(G.items||[]).filter(x=>x.s==='stays').map(x=>x.t).slice(0,4),quote:G.northStar||''}).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
 
   if(S.movesDate!==iso(today)){ S.moves.filter(m=>m.d).forEach(m=>gone.add(m.t)); S.moves=S.moves.filter(m=>!m.d); S.movesDate=iso(today); }
   if(S.close&&typeof S.close==='object'){ S.closeness=Object.assign({},S.closeness||{},S.close); S.close=''; } // older saves kept closeness under the evening note's name
@@ -3096,13 +3106,17 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const tm=S.mails.filter(m=>m.verdict==='today');
     $('#todaymail').innerHTML=tm.length?tm.slice(0,3).map(m=>`<div class="item"><div><b>${esc(m.from)}</b><span>${esc(m.subject)}</span></div><button class="act" data-go="inbox" type="button">Open</button></div>`).join(''):'<p class="empty">Nothing needs you today.</p>';
     { const tn=$('#todaynorth'); if(tn) tn.textContent=G.northStar||'Add your north star in My Galaxy.'; }
-    const mc=$('#movecard'); const fit=S.fit||{};
-    if(fit.want&&fit.want!=='no'){
-      const goals=(fit.goals&&fit.goals.length?fit.goals:['walking']), g=goals[today.getDate()%goals.length];
-      const vids=MOVE_VIDEOS[g]||MOVE_VIDEOS.walking, low=S.ns==='heavy'||S.ns==='frayed'; // from her own check-in only
-      const pick=low?vids.gentle:vids.full; const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
-      mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card"><p style="margin:0 0 8px">${esc(low?'A shorter one today, to match your check-in.':'Twenty minutes is plenty.')}</p><div class="lrows">${pick.slice(0,fit.want==='gentle'?1:2).map(q=>linkRow('https://www.youtube.com/results?search_query='+encodeURIComponent(q),q.charAt(0).toUpperCase()+q.slice(1),'play','Workout videos on YouTube')).join('')}</div>${partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:''}</div>`;
-    } else mc.innerHTML='';
+    { const mc=$('#movecard'), fit=S.fit||{}, on=!!fit.want&&fit.want!=='no', picked=(fit.goals||[]).filter(g=>MOVE_VIDEOS[g]);
+      const goals=on?(picked.length?picked:['walking']):[], low=S.ns==='heavy'||S.ns==='frayed', n=fit.want==='gentle'?1:2; // low: from her own check-in only
+      const names=goals.map(g=>MOVE_LABELS[g].toLowerCase()), list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+      const partners=FIT_PARTNERS.filter(p=>p.url&&(!p.goals||p.goals.some(x=>goals.includes(x))));
+      const picker=`<div class="chips movepick" role="group" aria-label="Your workouts">${Object.keys(MOVE_VIDEOS).map(k=>`<button class="chip" type="button" data-move="${k}" aria-pressed="${picked.includes(k)}">${esc(MOVE_LABELS[k])}</button>`).join('')}</div>`;
+      mc.innerHTML=`<h2 class="sec">Move your body</h2><div class="card movecard">`+(on?
+        `<p class="movelede">${esc((S.name?S.name+', your ':'Your ')+list+(goals.length>1?' are':' is')+' here whenever you want '+(goals.length>1?'them':'it')+'. '+(low?'Shorter ones today, to match your check-in.':'Twenty minutes is plenty.'))}</p>`+
+        goals.map(g=>`<p class="subhead moveh">${esc(MOVE_LABELS[g])}</p><div class="lrows">${(low?MOVE_VIDEOS[g].gentle:MOVE_VIDEOS[g].full).slice(0,n).map(q=>linkRow('https://www.youtube.com/results?search_query='+encodeURIComponent(q),q.charAt(0).toUpperCase()+q.slice(1),'play','Workout videos on YouTube')).join('')}</div>`).join('')+
+        (partners.length?`<p class="fine" style="margin:10px 0 6px">Want a program?</p><div class="chips">${partners.slice(0,2).map(p=>`<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">${esc(p.name)}</a>`).join('')}</div>`:'')+
+        (moveEdit?`<p class="subhead moveh">Choose your workouts</p>${picker}<div class="moveacts"><button class="btn solid" type="button" data-movedone>Done</button><button class="btn" type="button" data-moveoff>Not right now</button></div>`:`<div class="moveacts"><button class="btn" type="button" data-moveedit>Change my workouts</button></div>`)
+        :`<p class="movelede">Choose what you enjoy and your workouts will be kept here for you.</p>${picker}`)+`</div>`; }
     { const el=$('#mealcard'); if(el){ const d=(S.diet||[]).filter(x=>x!=='No restrictions'), words=d.slice(0,2).join(' ').toLowerCase(), low=S.ns==='heavy'||S.ns==='frayed';
       const q=m=>`${words?words+' ':''}${low?'easy ':''}${m}`;
       const meals=[['Breakfast','breakfast','sun'],['Lunch','lunch','bowl'],['Dinner','dinner','plate'],['A week of dinners','weekly dinner meal plan','book']];
@@ -3659,6 +3673,25 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       const j=arr.indexOf(v); if(j>=0) arr.splice(j,1); else if(arr.length<max) arr.push(v); else { toast(`Up to ${max}.`); return; }
       if(key==='diet'&&v==='No restrictions') S.diet=S.diet.includes(v)?[v]:[]; else if(key==='diet') S.diet=S.diet.filter(x=>x!=='No restrictions'); }
     save(); renderAll(); const nb=document.querySelector(`#knows [data-kc="${key}"][data-v="${CSS.escape(v)}"]`); if(nb) nb.focus(); toast('Saved. Feralina will use this.'); });
+  // My Galaxy: her own photos on her vision board. Kept with her Galaxy on this device; pictures from her Life Designer are never touched.
+  document.addEventListener('change',async e=>{ const t=e.target; if(!t||t.id!=='ybin') return; const files=[...(t.files||[])].filter(f=>/^image\//.test(f.type)); t.value=''; if(!files.length) return;
+    const before=boardOwn(), room=8-before.length, add=[]; let bad=0;
+    for(const f of files.slice(0,room)){ try{ add.push(await shrinkPhoto(f)); }catch(_){ bad++; } }
+    if(!add.length){ toast('That photo didn\u2019t open. Try another.'); return; }
+    G.boardOwn=add.concat(before); if(!store.set(GKEY,G)){ G.boardOwn=before; store.set(GKEY,G); renderGalaxy(); return; }
+    renderGalaxy(); toast((add.length>1?add.length+' photos are':'Your photo is')+' on your vision board.'+(files.length>room?' It holds eight of your own.':bad?' One didn\u2019t open.':'')); });
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ybdel]'); if(!b) return; const before=boardOwn(), i=+b.dataset.ybdel; if(!(i>=0&&i<before.length)) return;
+    G.boardOwn=before.filter((_,j)=>j!==i); store.set(GKEY,G); renderGalaxy(); undoToast('Photo removed from your board.',()=>{ G.boardOwn=before; store.set(GKEY,G); renderGalaxy(); }); });
+  // Body: her workouts, chosen and changed in place. Saved in S.fit, the same place Settings and the welcome questions use.
+  $('#movecard').addEventListener('click',e=>{ const b=e.target.closest('[data-move],[data-moveedit],[data-movedone],[data-moveoff]'); if(!b) return;
+    if(b.dataset.moveedit!=null){ moveEdit=true; renderToday(); const c=$('#movecard [data-move]'); if(c) c.focus(); return; }
+    if(b.dataset.movedone!=null){ moveEdit=false; renderToday(); const c=$('#movecard [data-moveedit]'); if(c) c.focus(); return; }
+    if(b.dataset.moveoff!=null){ S.fit=Object.assign({goals:[]},S.fit); S.fit.want='no'; moveEdit=false; save(); renderToday(); toast('Saved. Your choices are kept if you come back.'); return; }
+    const k=b.dataset.move; S.fit=Object.assign({goals:[]},S.fit); const arr=S.fit.goals=(S.fit.goals||[]).slice(), j=arr.indexOf(k), was=!!S.fit.want&&S.fit.want!=='no';
+    if(j>=0) arr.splice(j,1); else arr.push(k);
+    if(arr.length&&!was){ S.fit.want='yes'; moveEdit=true; } else if(!arr.length&&was){ S.fit.want=''; moveEdit=false; }
+    save(); renderToday(); try{ renderKnows(); }catch(_){}
+    const nb=$(`#movecard [data-move="${k}"]`); if(nb) nb.focus(); });
   // Preview mode: she can look around, but using anything opens the invitation.
   // Writing, her one free sort, support links and her own data on this phone are open to everyone.
   const passThrough=t=>t.closest('[data-joinnow],#cycleinvite,#homecard,#homepoint,#wins,#appts,#reminders,#recallcard,.states,#feels,#feelcard,#practice,.sheet-bg,.joinbar,.tabs,#memberCard,#achips,#whycenter,#gnote,.crisis,.fallback,.freesort,.sortsum,[data-view="me"],.therapy')||t.matches('#yap,#yapq,#yapgo,#yapqgo,#yapclear,a[href],[data-showsort]')||(t.dataset&&(t.dataset.go||t.dataset.area));
@@ -3837,6 +3870,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     $$('.tab').forEach(x=>{ if(x.dataset.go===tabv) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
     window.scrollTo(0,0);
     { const iv=$('section[data-view=inbox]'); if(iv) iv.classList.toggle('soon',!inboxOpen()); }
+    if(v==='galaxy') fillYearBoard();
     if(v==='inbox'&&inboxOpen()) syncMail(false); if(v==='shop'||v==='body') renderToday();
   }
 
