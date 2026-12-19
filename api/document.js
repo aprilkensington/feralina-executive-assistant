@@ -2,7 +2,7 @@
 // a letter) and hand back the tasks, steps and appointments in it. Members only.
 // The files are sent to OpenAI once to be read and are never stored here. Only the result goes back to her phone.
 
-import { memberFrom, ask, countUse, dailyLimit, DATA_RULE, VOICE, SAFETY, denied } from './ai.js';
+import { memberFrom, ask, countUse, dailyLimit, DATA_RULE, VOICE, SAFETY, denied, PURCHASE_JSON, PURCHASE_RULES, cleanPurchase } from './ai.js';
 
 const MAX_FILES = 6;
 const MAX_CHARS = 4_200_000; // all files together, as data URLs (Vercel allows about 4.5 MB per request)
@@ -25,8 +25,10 @@ Return JSON only:
 {"kind":"return|travel|bill|event|other","title":"what the document is, 2 to 6 words","summary":"what it means for her, under 20 words",
 "tasks":[{"t":"short action starting with a verb, naming the company or thing","why":"under 12 words, with the deadline if there is one","due":"YYYY-MM-DD or empty","area":"AREA","steps":["short step", "..."],"find":[{"type":"TYPE","label":"2 to 4 whole words","q":"search words"}]}],
 "appts":[{"t":"what it is, with the flight or booking number if given","date":"YYYY-MM-DD","time":"HH:MM in 24 hours, or empty","where":"place or terminal, or empty","details":"confirmation code, seat, gate or what to bring, under 20 words"}],
+"purchase":null,
 "nothing_yet":false,"unreadable":false}
 Rules:
+- A receipt, order confirmation, shipping notice or returns slip: fill "purchase" with ${PURCHASE_JSON} for the order it shows (the main item, or "N items" with the first named); otherwise "purchase" is null. ${PURCHASE_RULES} A plain receipt with nothing to do still fills "purchase".
 - Only use facts in the document. Never guess a date, time, price or address. If a year is missing, use the next date that is not in the past.
 - A return or refund: one task with the deadline, and steps in order (for example: find the receipt, print the label, pack the item, drop it off), at most 6. Add a "read" link to the company's returns page when it would help.
 - Travel: every flight, train, hotel stay or car hire with a date becomes an appointment. Add tasks only for real actions with a time, like checking in online or paying a balance.
@@ -60,8 +62,9 @@ export function cleanResult(v, today) {
   const appts = (Array.isArray(o.appts) ? o.appts : []).slice(0, 10).map(x => ({
     t: clip(x && x.t, 90), date: isoDay(x && x.date), time: hhmm(x && x.time), where: clip(x && x.where, 80), details: clip(x && x.details, 120)
   })).filter(x => x.t && x.date);
-  const empty = !tasks.length && !appts.length;
-  return { kind: ['return', 'travel', 'bill', 'event', 'other'].includes(o.kind) ? o.kind : 'other', title: clip(o.title, 60), summary: clip(o.summary, 140), tasks, appts, nothing_yet: empty && o.unreadable !== true, unreadable: empty && o.unreadable === true };
+  const purchase = cleanPurchase(o.purchase);
+  const empty = !tasks.length && !appts.length && !purchase;
+  return { kind: ['return', 'travel', 'bill', 'event', 'other'].includes(o.kind) ? o.kind : 'other', title: clip(o.title, 60), summary: clip(o.summary, 140), tasks, appts, purchase, nothing_yet: empty && o.unreadable !== true, unreadable: empty && o.unreadable === true };
 }
 
 export const config = { maxDuration: 90 };

@@ -44,3 +44,43 @@ April Kensington is the final authority. This file records what she decided in h
 |---|---|
 | The Inbox card reads "Coming soon with subscription upgrade." | Owner |
 | Perplexity's design pass is published for the front page only (flat card stock, hairline labels, square buttons, image slots for real textures). The Today screen part is held because app design upgrades are coming from her ChatGPT guidance. | "You can publish the website fixes sent from Perplexity. The app is getting some design upgrades" |
+
+## 2026-12-18, heritage refinement (development branch, not published)
+
+| Decision | Source |
+|---|---|
+| Phase 1 of the master implementation directive is built on `dev/heritage-refinement`: central tokens, velvet header and bottom bar, paper surfaces, typography roles, Natural Cotton ground. Nothing is published. Rollback point: `rollback/2026-12-18-before-refinement`. | "Implement the centralized design tokens, approved textures, typography, exact logo asset, velvet header, bottom navigation and reusable paper components. Work in a development branch. Preserve existing functionality." |
+
+Open on this branch: the new tokens replace two Approved colors (sort-group "today" card and the primary button), so two checks in `tests/e2e.py` fail by design until the owner approves or rejects the new palette. Textures are stand-ins. The hare still has whiskers. Fonts are still Cormorant Garamond and Inter.
+
+Phase 2, Today screen (same branch, not published): compact North Star banner, briefing without counts, voice capture through the browser, labeled attach row, Send protected against double taps, first three priorities with the rest one tap away. Source: "Implement the approved Today screen rendering. Prioritize the compact North Star, recessed porcelain-ivory thought capture, voice control, attachment button, Send action and prioritized daily tasks. Connect everything to existing real application data and functions." Not built: attachment previews with remove before sending, and AI-ranked priorities (the three shown are her own first three).
+
+## 2026-12-18, approvals and asset package
+
+| Decision | Source |
+|---|---|
+| The application palette (eight colors) is approved and supersedes the 2026-12-09 and 2026-12-11 application color standards. It does not replace the broader Kensington House brand palette. | "I approve the updated FERALINA application palette and compact North Star design, superseding the December 9 and December 11 application color standards." |
+| The compact, expandable North Star replaces the large photo block on Today. Visions, photos and photo management are preserved. | Owner, same message |
+| Priorities keep her own task order for now. AI-assisted prioritization is separate, later work and must respect her authority over her schedule. | Owner, same message |
+| Attachments are previewed and removable before sending; nothing is processed before she intentionally sends. | Owner, same message |
+| Voice must be tested on a physical iPhone and in Chrome before production approval. Simulated microphone tests are not sufficient evidence. Text entry must always remain. | Owner, same message |
+| No production publish until she has reviewed the visuals and the open privacy and function questions. | Owner, same message |
+
+## 2026-12-18, concierge review (development branch, not published)
+
+Changed: the "Needs your reply" tile on Today is hidden while the inbox is closed to customers; the photo instruction shows only when a photo is waiting without a note; the AI no longer asks what her context or her own words already answer, and keeps the two most consequential questions. The 2026-12-17 decision that she asks follow-up questions is unchanged. Proposed only, not built: remembering her answers between sessions, fewer counts on Today, shorter empty states, category control on Shopping behind one tap.
+
+## 2026-12-18, Purchases & returns, phase 1 (development branch, not published)
+
+Built on owner direction. No Postmark account, subscription or code. The record shape and the single way in are described in `docs/PURCHASES.md` so inbound email can feed the same workflow later. Not built in phase 1: email intake, refund reminders, editing the refund amount, undo after Remove, sync of purchases between devices.
+
+## 2026-12-18, release preparation (owner, in chat)
+
+| Decision | Source |
+|---|---|
+| Do not deploy to production. | "Do not deploy to production." |
+| The Life Designer entitlement change and the leftover-code cleanup are isolated on `hold/life-designer-access-and-cleanup` for later review, not discarded. The release is on `release/heritage-refinement`. | "Remove or isolate the unapproved Life Designer entitlement change and unrelated leftover-code cleanup. Preserve both in a separate branch for later review." |
+| "Send" is both the visible label and the accessible name of the submission button. The paper plane stays. | "Approve \"Send\" as both the visible label and accessible name of the submission button. Retain the paper-plane icon." |
+| Security response headers are to be reviewed before production. Added on the release branch and tested locally; live integrations still to be checked on staging. | Owner, same message |
+| Cross-device sync of purchases is not built. Storage is documented in `docs/DATA-PURCHASES.md` with a recommendation. | Owner, same message (the message was cut off after "Do not silently") |
+

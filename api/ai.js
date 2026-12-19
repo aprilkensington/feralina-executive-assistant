@@ -284,6 +284,35 @@ export function cleanCtx(c) {
   return o;
 }
 
+// ---- Purchases & returns ------------------------------------------------------------------
+// One record shape and one cleaner, whatever the source: her own words (sort, purchase),
+// a receipt or screenshot (/api/document) and, later, an inbound email. See docs/PURCHASES.md.
+export const PURCHASE_JSON = '{"merchant":"the store or company, as written","item":"what was bought, short, in her words or the document\'s own","total":"the amount paid, digits and a decimal point only, or empty","currency":"the currency symbol or code as written, or empty","bought":"purchase date YYYY-MM-DD, or empty","order":"order or confirmation number, or empty","returnBy":"YYYY-MM-DD, or empty","returnByQuote":"the exact words that state the return deadline or return window, or empty","status":"kept|to_return|sent_back|refunded","refund":"the refund amount as written, digits and a decimal point only, or empty"}';
+export const PURCHASE_RULES = 'Never guess a return deadline, and never work one out from what a store usually allows. "returnBy" is filled only when a return-by date is stated, or when a return window in days is stated together with the purchase date (then it is the purchase date plus that many days). Copy the words that state it into "returnByQuote". If neither is stated, leave "returnBy" and "returnByQuote" empty. Only use facts that are stated: leave any other field empty when it is not given. Never copy card numbers, account numbers or security codes; an order or confirmation number is fine. "status" is "to_return" only when she says she wants or needs to return it, "sent_back" when it has been sent or taken back, "refunded" when the money has come back, otherwise "kept".';
+const pIso = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !isNaN(Date.parse(v + 'T00:00:00Z')) ? String(v) : '';
+const pAmt = v => { const t = String(v ?? '').replace(/[^0-9.,]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.'); return /^\d{1,7}(\.\d{1,2})?$/.test(t) ? Number(t).toFixed(2) : ''; };
+export function cleanPurchase(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const c = (v, n) => String(v ?? '').replace(/[\u0000-\u001F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const merchant = c(x.merchant, 60), item = c(x.item, 90); if (!merchant && !item) return null;
+  const quote = c(x.returnByQuote, 140);
+  let order = c(x.order, 40); if (/\d{13,19}/.test(order.replace(/[\s-]/g, ''))) order = ''; // looks like a card number: drop it
+  const cur = c(x.currency, 4);
+  return {
+    merchant, item, total: pAmt(x.total), currency: /^([$£€¥]|[A-Za-z]{3}|[A-Z]{1,2}\$)$/.test(cur) ? cur : '',
+    bought: pIso(x.bought), order,
+    returnBy: quote ? pIso(x.returnBy) : '', returnByQuote: quote && pIso(x.returnBy) ? quote : '', // a deadline with no words behind it is dropped
+    status: ['kept', 'to_return', 'sent_back', 'refunded'].includes(x.status) ? x.status : 'kept', refund: pAmt(x.refund)
+  };
+}
+export const cleanPurchases = v => (Array.isArray(v) ? v : []).map(cleanPurchase).filter(Boolean).slice(0, 6);
+const purchasePrompt = (text, today) => `You are Feralina, a calm personal assistant. She is telling you about something she bought, ordered, is returning, or is waiting to be refunded for. Record it for her.
+Today is ${today}. ${DATA_RULE}
+Her words:
+${wrap('HER WORDS', text)}
+Return JSON only: {"purchases":[${PURCHASE_JSON}]}
+One entry per purchase she names, at most 6. If she names no purchase or return, return {"purchases":[]}. ${PURCHASE_RULES} Work out "bought" from today's date only when she says when (yesterday, last Friday, on the 3rd). No em dashes. ${SAFETY}`;
+
 const sortPrompt = (text, c) => `You are Feralina, a calm personal assistant for a woman whose mind runs fast and wide and can feel scattered or overwhelmed. Sort her brain dump so she feels lighter.
 ${DATA_RULE}
 Her context:
@@ -303,6 +332,7 @@ Return JSON only, with this shape:
 "remember":[{"kind":"birthday|appointment|contact|address|date|fact","t":"what to remember, short, in her words","who":"person or place it is about, as she names them (Sarah, Mom, the kids' dad), or empty","date":"YYYY-MM-DD, or MM-DD for a birthday with no year, or empty","time":"HH:MM 24h or empty","phone":"a phone number she gave, or empty","address":"a street address she gave for that person or place, exactly as she wrote it, or empty","where":"for an appointment, the place or address if she gave one, or empty"}],
 "remind":[{"t":"what to remind her of, starting with a verb","at":"YYYY-MM-DDTHH:MM in her local time"}],
 "answers":[{"q":"her question, short, in her words","a":"one or two plain sentences that help, from general knowledge only","find":[{"type":"TYPE","label":"2 to 4 words","q":"search words"}]}],
+"purchases":[${PURCHASE_JSON}],
 "questions":[{"q":"a short clarifying question about something genuinely unclear in her dump, such as a missing day, who it is for, or which of two things she means","options":[{"label":"2 to 5 words","reply":"one or two warm, plain sentences"}]}]}
 Set "risk" to true if anything in her brain dump suggests she may be unsafe or may harm herself, directly or indirectly (for example hopelessness, feeling others would be better off without her, saying goodbye, giving things away, wanting to disappear). Otherwise false. When risk is true, keep the note short and kind, with no jokes.
 Time buckets: "today" is only what must or truly should happen today; "tomorrow" is what belongs tomorrow; "week" is the rest of this week; "month" is next month or later. Use the date in her context to place things she ties to a day or date. If an item has no clear timing, ask about it in "questions" rather than guessing, and place your best guess meanwhile.
@@ -314,7 +344,8 @@ Set "feeling" only from a feeling she names herself; use "none" if she doesn't n
 Every meal and grocery idea must fit her diet (${clipS(c.diet || 'not given', 200)}) and avoid her allergies (${clipS(c.allergies || 'none given', 200)}). Where she says she is most overwhelmed (see mostOverwhelmedBy, if given), lift that first and keep it light. If she mentions food, meals, lunch, dinner or having no time to cook, give exactly 3 "meals" that fit her day (quick when she is short on time), otherwise an empty array. Put the key ingredients for those meals, plus anything else she says she needs to buy, in "shopping" (at most 12, pantry basics left out), otherwise an empty array. A plain thing to buy or pick up at a store (buy apples, get more dog food) goes in "shopping" only, one entry per item, and never also as a to-do. Keep it as a to-do only when it is an errand with its own time, place or person (collect the cake from the bakery at 3).
 Never mention periods, cycles, hormones or cycle phases. If her context includes a phase, it is only a planning theme she chose for the week; it never changes how much she can do.
 If herPreferences is given, honor it: use the tone in speakToHer, follow whenOverwhelmed when she sounds overloaded, never put tasks in protectedTime, suggest demanding work for atHerBest, and keep looksAfter and onHerMind in mind. Do not recite it back to her.
-Rules: "today" holds everything she means to do today, however many (up to 20), in the order to do them: real deadlines and time-fixed things first, then what serves her north star and the things that stay. Never move something she said is for today to a later bucket. Anything matching what she is letting go of, or not hers to carry, goes in "letgo". Ideas never go in "today". Follow-up questions: a good assistant checks before guessing. Ask 1 or 2 short questions whenever an item has no day or time, could mean two things, or is missing a detail you need to place or act on it (who it is for, which one, by when), each with 2 or 3 options. Ask none only when every item is fully clear. Never ask about something she asked you to find out, and never ask how she feels. Never use the word yap in anything you write to her.
+Rules: "today" holds everything she means to do today, however many (up to 20), in the order to do them: real deadlines and time-fixed things first, then what serves her north star and the things that stay. Never move something she said is for today to a later bucket. Anything matching what she is letting go of, or not hers to carry, goes in "letgo". Ideas never go in "today". Follow-up questions: a good assistant checks before guessing. Ask 1 or 2 short questions whenever an item has no day or time, could mean two things, or is missing a detail you need to place or act on it (who it is for, which one, by when), each with 2 or 3 options. Ask none only when every item is fully clear. Never ask about something she asked you to find out, and never ask how she feels. Never ask what her context or her own words already answer, never ask the same thing in two ways, and never ask her to confirm something she stated plainly. If you would ask more than two, keep the two whose answers change the most for her: anything involving another person, money, a deadline or a booking comes first. Never use the word yap in anything you write to her.
+"purchases": only when she tells you about something she has already bought or ordered, is returning, or is waiting to be refunded for (not things she still needs to buy, which are "shopping"); one entry each, otherwise an empty array. ${PURCHASE_RULES} A return she says she must make stays a to-do in its time bucket as well.
 "answers": when she asks a question or asks you to find something out (for example "is there a dog park with a coffee shop near Chapel Hill", "where can I get my ring resized", "what's a good gift for a 6 year old"), answer it here, not as a task or idea: never turn her question into a "research" or "look into" task, and never put it in "ideas". You cannot browse the web, so never invent specific businesses, addresses, opening hours, prices, events or meetups you are not certain exist; say briefly what to look for and give 1 or 2 "find" links: "place" for anywhere to go (q holds every condition she gave plus the area, for example "dog park with coffee shop Chapel Hill Durham Raleigh"), "read" for events, groups, meetups or facts (for example "Sunday dog meetup Chapel Hill Durham Raleigh"). If she also says she wants to go or do something with the answer, that part can be a task as well. Empty array if she asked nothing. Keep her words where you can. No em dashes. ${SAFETY}`;
 
 // Shared with /api/mail: how an email is labelled and how soon it needs her.
@@ -363,7 +394,7 @@ ${wrap('NOTES', notes)}
 Return JSON only: {"answer":"a short, direct answer in one or two sentences, giving the date, time, number or name she needs","said":"the day she told you, as written in the notes, or empty","found":true}
 If the notes don't hold the answer, return {"answer":"","said":"","found":false}. Never guess or invent dates, numbers or names. ${VOICE}`;
 
-export const MAX_TOKENS = { sort: 3000, inbox: 4000, steps: 450, rewrite: 600, decide: 650, recall: 250 };
+export const MAX_TOKENS = { sort: 3000, inbox: 4000, steps: 450, rewrite: 600, decide: 650, recall: 250, purchase: 900 };
 const MEMBER_TASKS = Object.keys(MAX_TOKENS);
 
 // Builds the prompt for a member task from typed fields only. Returns '' when the fields are not usable.
@@ -371,6 +402,7 @@ export function buildPrompt(task, body) {
   const s = (v, n) => (typeof v === 'string' ? v : '').slice(0, n).trim();
   if (task === 'sort') { const t = s(body.text, 8000); return t ? sortPrompt(t, cleanCtx(body.ctx)) : ''; }
   if (task === 'inbox') { const t = s(body.text, 20000); return t ? mailPrompt(t) : ''; }
+  if (task === 'purchase') { const t = s(body.text, 3000), d = s(body.today, 40); return t ? purchasePrompt(t, d || 'not given') : ''; }
   if (task === 'steps') { const t = s(body.t, 2000); return t ? stepsPrompt(t, cleanCtx(body.ctx)) : ''; }
   if (task === 'recall') { const q = s(body.q, 300), n = s(body.notes, 12000), d = s(body.today, 40); return q && n ? recallPrompt(q, n, d || 'not given') : ''; }
   if (task === 'decide') { const q = s(body.q, 2000); return q ? decidePrompt(q, cleanCtx(body.ctx)) : ''; }
@@ -548,7 +580,7 @@ export default async function handler(req, res) {
     if (!prompt) return res.status(400).json({ error: 'missing fields' });
     if (await countUse('guestsort:' + ipOf(req)) > GUEST_SORTS()) return res.status(429).json({ error: 'guest_used' });
     if (await countUse('guestsort:all') > GUEST_TOTAL()) return res.status(429).json({ error: 'guest_busy' });
-    try { const v = await ask(prompt, { maxTokens: MAX_TOKENS.sort, temperature: 0.4, timeoutMs: 25000 }); if (v && typeof v === 'object') v.risk = v.risk === true; return res.status(200).json(v); }
+    try { const v = await ask(prompt, { maxTokens: MAX_TOKENS.sort, temperature: 0.4, timeoutMs: 25000 }); if (v && typeof v === 'object') { v.risk = v.risk === true; v.purchases = cleanPurchases(v.purchases); } return res.status(200).json(v); }
     catch (e) { console.error('ai: guest sort', e.message); return res.status(502).json({ error: 'ai unavailable' }); }
   }
   if (!member) return denied(req, res);
@@ -562,6 +594,7 @@ export default async function handler(req, res) {
 
   try {
     const v = await ask(prompt, { maxTokens: MAX_TOKENS[body.task], temperature: 0.4, timeoutMs: 55000 });
+    if (v && typeof v === 'object' && !Array.isArray(v) && (body.task === 'sort' || body.task === 'purchase')) v.purchases = cleanPurchases(v.purchases);
     if (body.task === 'sort' && v && typeof v === 'object') v.risk = v.risk === true;
     if (body.task === 'inbox' && v && Array.isArray(v.emails)) v.emails = v.emails.map(m => ({ ...m, category: MAIL_CATS.includes(m && m.category) ? m.category : 'other' }));
     return res.status(200).json(v);
