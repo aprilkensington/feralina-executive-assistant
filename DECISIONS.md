@@ -59,3 +59,16 @@ Branch `release/visual-heritage` (not deployed) is production `483d095` plus the
 Rollback: `rollback/2026-12-18-before-refinement` is production as it stands.
 
 Also recorded: Option A approved as the Phase 1 direction; North Star and other personal free text need separate consent; 90-day recovery period approved in principle, subject to privacy review; owner-only removal of locked workspaces approved; an email inside historical information is not proof of ownership.
+
+## 2026-12-18: visual release approvals
+
+| Decision | Source |
+|---|---|
+| The attachment preview tray stays in the visual release, subject to confirming that real file and photo submission works. | "I approve keeping the attachment preview tray, subject to confirming that actual file and photo submission works correctly." |
+| The visual heritage direction is approved for release, pending the owner's physical-device review and release-readiness checks. | Owner, same message |
+| Purchases & Returns, voice capture, account backup and other unverified functionality stay disabled in the visual release. | Owner, same message |
+| The support-assisted recovery process is not to be built yet. A claim code and an account that predates the update do not establish ownership on their own. Locked information stays protected while options are investigated. | Owner, same message |
+| Device safety ships immediately after the visual update, once live sign-in and migration behavior are verified. | Owner, same message |
+| The production rollback checkpoint is preserved. No deployment without final approval. | Owner |
+
+Review build: branch `staging/visual-heritage` (never for release) is this candidate plus the guard that cuts previews off from the production database and sessions, and `review.html` with invented sample data. `index.html` is identical on both branches.
