@@ -72,3 +72,13 @@ Also recorded: Option A approved as the Phase 1 direction; North Star and other 
 | The production rollback checkpoint is preserved. No deployment without final approval. | Owner |
 
 Review build: branch `staging/visual-heritage` (never for release) is this candidate plus the guard that cuts previews off from the production database and sessions, and `review.html` with invented sample data. `index.html` is identical on both branches.
+
+## 2026-12-19: final corrections to the visual release
+
+Owner approved the heritage direction after the device review, with two corrections: workouts within Body, and photography on the My Galaxy vision board. "Do not introduce unrelated functionality or redesign other sections."
+
+- Body, Move your body: she chooses her workouts in place (the same seven as before), they are saved in `S.fit` (the store Settings and the welcome questions already use), every chosen workout keeps its links in Body, and "Change my workouts" edits them. No new tab. Members who chose before see their workouts as before.
+- My Galaxy vision board: places her own pictures do not fill now show eight different photographs, never a repeat. The photographs are crops of lifestyle photographs already published on aprilkensington.com (crop only). Her own photos can be added in My Galaxy (kept in her Galaxy store on the device, up to eight) and take the first places. Pictures from her Life Designer are untouched. The Life Designer's own drawing is unchanged.
+- The board is drawn only when My Galaxy is open, so its pictures do not load at app start.
+
+Open for the owner: only eight suitable photographs exist in the published set. More, or one per Life Designer theme, needs new photography or her approval of another source.

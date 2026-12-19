@@ -29,7 +29,10 @@
     try{ await Promise.all(['600 120px "Cormorant Garamond"','italic 500 40px "Cormorant Garamond"','400 40px "Pinyon Script"','500 20px Inter'].map(function(f){ return document.fonts.load(f); })); }catch(e){}
     x.fillStyle='#FBF8F3'; x.fillRect(0,0,W,H);
     var srcs=(o.images||[]).filter(Boolean), ims=[]; for(var i=0;i<srcs.length&&i<8;i++){ var im=await load(srcs[i]); if(im) ims.push(im); }
-    CELLS.forEach(function(r,i){ var cx=r[0]+G/2, cy=r[1]+G/2, cw=r[2]-G, ch=r[3]-G; if(ims.length){ x.save(); x.beginPath(); x.rect(cx,cy,cw,ch); x.clip(); cover(x,ims[i%ims.length],cx,cy,cw,ch); x.restore(); } else { x.fillStyle=i%2?'#EDE3D3':'#E6DACB'; x.fillRect(cx,cy,cw,ch); } });
+    // o.fill (optional): one picture per cell for the cells her own pictures do not reach, so nothing repeats. Without it, the drawing is as before.
+    var fills=[]; if(o.fill&&o.fill.length){ for(var j=ims.length;j<CELLS.length;j++){ fills[j]=o.fill[j%o.fill.length]?await load(o.fill[j%o.fill.length]):null; } }
+    var pic=function(i){ return i<ims.length?ims[i]:(o.fill&&o.fill.length?fills[i]:(ims.length?ims[i%ims.length]:null)); };
+    CELLS.forEach(function(r,i){ var cx=r[0]+G/2, cy=r[1]+G/2, cw=r[2]-G, ch=r[3]-G, im=pic(i); if(im){ x.save(); x.beginPath(); x.rect(cx,cy,cw,ch); x.clip(); cover(x,im,cx,cy,cw,ch); x.restore(); } else { x.fillStyle=i%2?'#EDE3D3':'#E6DACB'; x.fillRect(cx,cy,cw,ch); } });
     // a soft veil so every photo sits in one warm, quiet palette
     x.fillStyle='rgba(250,244,234,.10)'; x.fillRect(0,0,W,H);
     // title card
