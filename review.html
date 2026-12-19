@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>FERALINA visual review</title>
+<style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;background:#F0EAE0;color:#26241F;margin:0;padding:48px 24px;max-width:520px}h1{font:600 24px Georgia,serif;margin:0 0 12px}button{font:600 17px -apple-system,system-ui,sans-serif;background:#501C2C;color:#FFFEF8;border:0;border-radius:12px;padding:14px 22px;margin:18px 0 8px}p{margin:0 0 12px}</style></head><body>
+<h1>FERALINA visual review</h1>
+<p>This is a staging copy for looking at the design. It is filled with invented sample information.</p>
+<p>It is not connected to the production database, to sign-in or to payments. Nothing you do here reaches a customer or your own live account.</p>
+<p id="where"></p>
+<button id="go" type="button">Open the sample app</button>
+<p><button id="clear" type="button" style="background:none;color:#501C2C;padding:0;margin:0;text-decoration:underline">Remove the sample from this browser</button></p>
+<script>
+var S={"name": "Maya", "known": true, "galaxyAsked": true, "memberOk": true, "welcomeSeen": true, "secOpen": {"all": false}, "start": "2026-12-08", "noCycle": false, "moves": [{"t": "Book Theo\u2019s dentist visit", "d": false}, {"t": "Send the school form back", "d": false}, {"t": "Order Theo\u2019s soccer cleats", "d": false}, {"t": "Call the plumber about the sink", "d": false}, {"t": "Pick up the dry cleaning", "d": true}], "movesDate": "2026-12-19", "list": [{"t": "Dog treats", "q": "dog treats", "d": false}, {"t": "Oat milk", "q": "oat milk", "d": false}, {"t": "Birthday gift for Mom", "q": "gift", "d": false}, {"t": "Lunchbox refills", "q": "lunch", "d": false}], "people": [{"id": "p1", "name": "Mom", "addr": "", "phone": "", "bday": "2026-12-28", "added": "2026-12-19"}, {"id": "p2", "name": "Theo", "addr": "", "phone": "", "bday": "", "added": "2026-12-19"}], "mails": [], "mailSample": false, "reminders": [], "yapHist": [], "memory": [], "bdays": [], "len": 28, "memberEmail": "", "review": true}, G={"northStar": "Growing wealth by adding real value, with mornings that belong to me and a home full of people I love.", "items": [{"t": "Painting", "s": "stays", "a": "joy"}], "source": "life-design", "boardLib": ["/design/vision-board/images/amalfi-coast.webp"]};
+var ok=/\.vercel\.app$/.test(location.hostname)||location.hostname==='localhost';
+document.getElementById('where').textContent=ok?'Address: '+location.hostname:'This page only works on a staging address.';
+document.getElementById('go').onclick=function(){ if(!ok) return; localStorage.setItem('feralina.dash.v2',JSON.stringify(S)); localStorage.setItem('feralina.galaxy.v1',JSON.stringify(G)); location.href='/'; };
+document.getElementById('clear').onclick=function(){ if(!ok) return; localStorage.removeItem('feralina.dash.v2'); localStorage.removeItem('feralina.galaxy.v1'); this.textContent='Removed.'; };
+</script></body></html>
