@@ -1471,9 +1471,9 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 </div>
 <div class="app">
   <header class="paper" id="fullhead">
-    <div class="brandlock"><img class="hare" src="hare-gold.webp" alt="" width="672" height="438"><p class="eatitle">FERALINA</p></div>
+    <div class="brandlock"><img class="hare" src="hare-gold.webp" alt="" width="448" height="292"><p class="eatitle">FERALINA</p></div>
   </header>
-  <header class="cbar" id="cbar"><img src="hare-gold.webp" alt="" width="672" height="438"><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
+  <header class="cbar" id="cbar"><img src="hare-gold.webp" alt="" width="448" height="292"><b>FERALINA</b><span class="ctitle" id="ctitle"></span></header>
   <div class="duebar" id="duebar" role="alert" hidden></div>
   <div class="joinbar" id="joinbar" hidden><p>14 days free. No card needed.</p><button class="btn small" id="joingo" type="button">Start free</button></div>
 
@@ -2530,7 +2530,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   const purDrop=id=>purTx('readwrite',st=>st.delete(id)).catch(()=>{});
   const purOpts=(list,cur)=>list.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   function purReviewHTML(p){ const from=p.returnBySrc==='receipt'?'your receipt':p.returnBySrc==='email'?'the email':'what you told me';
-    return `<form class="purrev" data-id="${p.id}"><p class="purk">${p.added&&Date.now()-p.added<6e5?'Check this over':'Edit'}</p>
+    return `<form class="purrev" data-id="${esc(p.id)}"><p class="purk">${p.added&&Date.now()-p.added<6e5?'Check this over':'Edit'}</p>
       <label>Store<input name="merchant" value="${esc(p.merchant)}" maxlength="60" autocomplete="off"></label>
       <label>What you bought<input name="item" value="${esc(p.item)}" maxlength="90" autocomplete="off"></label>
       <div class="pur2"><label>Total<input name="total" value="${esc(p.total)}" inputmode="decimal" maxlength="10" autocomplete="off"></label><label>Bought on<input name="bought" type="date" value="${esc(p.bought)}"></label></div>
@@ -2538,12 +2538,12 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       <p class="purnote">${p.returnBy&&p.returnByQuote?`From ${from}: \u201c${esc(p.returnByQuote)}\u201d`:p.returnBy?'You added this date.':'I couldn\u2019t find a return date, so I left it empty. Add it if you know it.'}</p>
       <div class="pur2"><label>Status<select name="status">${purOpts(PUR_STATUS,p.status)}</select></label><label>Remind me<select name="remind">${purOpts(PUR_REMIND,String(p.remind))}</select></label></div>
       ${purFiles.has(p.id)||p.receipt?`<label class="purkeep"><input type="checkbox" name="keep"${p.receipt?' checked':''}><span>Keep a copy of the receipt on this phone</span></label>`:''}
-      <div class="purbtns"><button class="btn solid" type="submit">Looks right</button><button class="btn" type="button" data-purdel="${p.id}">Remove</button></div></form>`; }
+      <div class="purbtns"><button class="btn solid" type="submit">Looks right</button><button class="btn" type="button" data-purdel="${esc(p.id)}">Remove</button></div></form>`; }
   function purRowHTML(p){ const n=p.returnBy?purLeft(p.returnBy):99, open=p.status==='kept'||p.status==='to_return';
-    return `<li class="purrow" data-id="${p.id}"><div class="purmain"><b>${esc(purName(p))}</b><span class="pursub">${esc([p.merchant,purMoney(p)].filter(Boolean).join(' \u00b7 '))}</span><span class="purdue${open&&p.returnBy&&n<=3?' soon':''}">${esc(purDueLine(p))}</span></div>
-      <div class="puracts"><select data-purstatus="${p.id}" aria-label="Status for ${esc(purName(p))}">${purOpts(PUR_STATUS,p.status)}</select>
-      ${p.status==='to_return'?(p.errand?'<span class="puron">On your to-dos</span>':`<button class="btn" type="button" data-purtoday="${p.id}">Add to Today</button>`):''}
-      ${p.receipt?`<button class="link" type="button" data-purreceipt="${p.id}">Receipt</button>`:''}<button class="link" type="button" data-puredit="${p.id}">Edit</button></div></li>`; }
+    return `<li class="purrow" data-id="${esc(p.id)}"><div class="purmain"><b>${esc(purName(p))}</b><span class="pursub">${esc([p.merchant,purMoney(p)].filter(Boolean).join(' \u00b7 '))}</span><span class="purdue${open&&p.returnBy&&n<=3?' soon':''}">${esc(purDueLine(p))}</span></div>
+      <div class="puracts"><select data-purstatus="${esc(p.id)}" aria-label="Status for ${esc(purName(p))}">${purOpts(PUR_STATUS,p.status)}</select>
+      ${p.status==='to_return'?(p.errand?'<span class="puron">On your to-dos</span>':`<button class="btn" type="button" data-purtoday="${esc(p.id)}">Add to Today</button>`):''}
+      ${p.receipt?`<button class="link" type="button" data-purreceipt="${esc(p.id)}">Receipt</button>`:''}<button class="link" type="button" data-puredit="${esc(p.id)}">Edit</button></div></li>`; }
   function renderPurchases(){ const el=$('#purlist'); if(!el) return; const all=Array.isArray(S.purchases)?S.purchases:[], rank=k=>PUR_STATUS.findIndex(x=>x[0]===k);
     const rev=all.filter(p=>p.review), rest=all.filter(p=>!p.review).sort((a,b)=>(a.status==='to_return'?0:a.status==='sent_back'?1:a.status==='kept'?2:3)-(b.status==='to_return'?0:b.status==='sent_back'?1:b.status==='kept'?2:3)||(a.returnBy||'9999').localeCompare(b.returnBy||'9999'));
     const live=rest.filter(p=>p.status!=='refunded'), done=rest.filter(p=>p.status==='refunded');
