@@ -279,7 +279,8 @@ with sync_playwright() as p:
     # Front page for search (owner, 2026-12-16): real HTML first, the velvet slides up once she scrolls past the last card, or on a tap (owner, 2026-12-17). A plain browser, no test shortcut.
     import urllib.request
     raw = urllib.request.urlopen(BASE + '/').read().decode()
-    check('<h1>FERALINA, Your AI Assistant.</h1>' in raw and 'AI personal assistant' in raw and 'application/ld+json' in raw and 'rel="canonical"' in raw and '<title>FERALINA: Your AI Personal Assistant' in raw, 'seo: the page itself, before any script runs, has the H1, the long name, the title, the canonical link and structured data')
+    check('<h1>FERALINA, Your AI Assistant.</h1>' in raw and 'AI personal assistant' in raw and 'application/ld+json' in raw and 'rel="canonical"' in raw and '<title>FERALINA | Your AI Personal Assistant for Women</title>' in raw, 'seo: the page itself, before any script runs, has the H1, the long name, the title, the canonical link and structured data')
+    check('og:image" content="https://assistant.aprilkensington.com/feralina-share-v3.jpg"' in raw and 'twitter:card" content="summary_large_image"' in raw and 'Less apps. More life.' in raw and 'More Living' not in raw and 'xecutive assistant' not in raw.lower().replace('feralina-executive-assistant',''), 'seo: share card, large-image card, the official tagline and no retired wording are in the page as served')
     check('Executive Assistant' not in raw and 'executive assistant' not in raw, 'seo: no executive assistant wording left on the page')
     rb = urllib.request.urlopen(BASE + '/robots.txt').read().decode(); sm = urllib.request.urlopen(BASE + '/sitemap.xml').read().decode()
     check('Disallow: /api/' in rb and 'sitemap.xml' in rb and '<loc>https://assistant.aprilkensington.com/</loc>' in sm, 'seo: robots.txt and sitemap.xml are served')
