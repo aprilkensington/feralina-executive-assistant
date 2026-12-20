@@ -100,3 +100,9 @@ Done on `release/visual-heritage`:
 - Attachments: staging has no AI key, so the test could not be run. Production's behavior is restored (a chosen file or photo is read straight away, with production's hint line). The preview tray is switched off (`REL.tray`) and deferred.
 - Placeholders: never saved, never counted as her pictures or goals, never sent to the AI (tested).
 - `tests/rollback_check.py` opens one saved workspace in production, the candidate, production again and the candidate again.
+
+## 2026-12-19: organic search and link previews
+
+Owner's directive and approvals, recorded: product name "FERALINA AI Assistant"; positioning "Your AI personal assistant for women"; official tagline "Less apps. More life." (supersedes "Less Apps. More Living." of 2026-12-17, including on the front page); "executive assistant" retired from public metadata and copy, with URLs and repository names kept; the champagne-gold recolor of the exact whisker-free hare approved for the share card (no regeneration or reinterpretation); canonical, sitemap, Open Graph and structured data changes approved; Google Analytics for public marketing pages only, never transmitting customer thoughts, personal or health information, tasks, receipts, photographs or workspace data. SEO work is kept apart from application engineering and deploys only with her approval.
+
+On branch `seo/metadata` (not deployed): page-head metadata, `feralina-share-v3.jpg`, structured data, web app name, canonicals on the Life Designer and legal pages, and the front-page tagline in its two places. Nothing else in the interface is changed. No analytics code is added to this application.
