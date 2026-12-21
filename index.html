@@ -444,6 +444,22 @@ body.pwopen{overflow:hidden}
 textarea.lifting{animation:yaplift .38s ease-in forwards}
 .capstate{position:absolute;display:none;align-items:center;justify-content:center;gap:10px;pointer-events:none;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--t-cherry,var(--oxblood));text-align:center}
 .capstate.on{display:flex}
+.capdone{margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgba(176,141,87,.38)}
+.capdone[hidden]{display:none}
+.capdone .cdhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.capdone h3{margin:0;font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.25;color:var(--t-cherry,var(--oxblood))}
+.capdone .cdx{flex:none;width:44px;height:44px;margin:-8px -10px -8px 0;display:grid;place-items:center;background:none;border:0;color:#6E5053;border-radius:50%}
+.capdone .cdx svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+.capdone ul{list-style:none;margin:6px 0 0;padding:0}
+.capdone li+li{border-top:1px solid rgba(176,141,87,.22)}
+.capdone .cdrow{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;background:none;border:0;text-align:left;font:inherit;font-size:16px;color:var(--ink,#2B1B1E)}
+.capdone .cdrow svg{flex:none;width:9px;height:14px;stroke:var(--t-cherry,var(--oxblood));stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.capdone .cdnote{margin:8px 0 0;font-size:15px;line-height:1.45;color:#5A4346}
+.capdone .cdnote .btn{margin-top:10px}
+.capdone .cdx:focus-visible,.capdone .cdrow:focus-visible{outline:2px solid var(--oxblood);outline-offset:2px}
+.fresh{animation:freshin 2.6s ease-out}
+@keyframes freshin{0%,55%{background-color:rgba(176,141,87,.24)}100%{background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.fresh{animation:none;outline:1px solid rgba(176,141,87,.7)}}
 .capstate.done{animation:capin .25s ease-out}
 @keyframes capin{from{opacity:0}to{opacity:1}}
 .capstate .dots{display:inline-flex;gap:4px;padding-top:6px}
@@ -1533,6 +1549,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 
       <ul class="doctray" hidden aria-label="Ready to send"></ul>
       <div class="docadd todayrow"><div class="attachpill" role="group" aria-label="Attach file or photo"><button class="docgo" type="button" data-pick="file" aria-label="Attach a file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.4 19.6a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg></button><button class="docgo" type="button" data-pick="photo" aria-label="Attach a photo, or take one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg></button><span class="attachl" aria-hidden="true">Attach file or photo</span></div><button class="sendgo" id="yapqgo" type="button" aria-label="Send"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 4.6 4.9 10.6l5.6 2.4 2.4 5.6Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m10.6 12.9 4.6-4.4" stroke="#FFFCF6" stroke-width="1.5" stroke-linecap="round"/></svg></button><span class="dochint"></span></div>
+      <div class="capdone" id="capdone" role="status" aria-live="polite" hidden></div>
       <p class="winsline" id="winsline" hidden></p>
       </div>
       <div id="yapqtop"></div>
@@ -3991,26 +4008,76 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     el.style.top=box.offsetTop+'px'; el.style.left=box.offsetLeft+'px'; el.style.width=box.offsetWidth+'px'; el.style.height=box.offsetHeight+'px';
     el.className='capstate on '+kind; el.innerHTML=kind==='busy'?'<span>Handling it\u2026</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':'<span>'+(say||'Handled.')+'</span>';
     box.readOnly=kind==='busy'; if(kind==='busy') box.setAttribute('aria-busy','true'); else box.removeAttribute('aria-busy'); }
+  // The confirmation sits in the same paper card, right under the capture controls (owner, 2026-12-20): what this one submission added, each row one tap from the thing itself.
+  // It lives in memory only, is replaced by the next send, and is never a history.
+  let capLast=null;
+  const CHEV='<svg viewBox="0 0 9 14" aria-hidden="true"><path d="M1.5 1.5 7 7l-5.5 5.5"/></svg>', many=(n,one,more)=>n+' '+(n===1?one:more);
+  function capCount(snap,o){ let back={}; try{ back=JSON.parse(snap)||{}; }catch(e){}
+    const low=t=>String(t||'').toLowerCase().trim(), was=(a,f)=>new Set((Array.isArray(a)?a:[]).map(f));
+    const m0=was(back.moves,m=>low(m.t)), l0=was(back.later,x=>x.id), s0=was(back.list,y=>low(y.t)), a0=was(back.appts,x=>low(x.t)+'|'+x.date), n0=was(back.memory,x=>low(x.t)+'|'+x.date), r0=was(back.reminders,r=>r.id);
+    const moves=(S.moves||[]).filter(m=>!m0.has(low(m.t))), later=(S.later||[]).filter(x=>!l0.has(x.id)), rems=(S.reminders||[]).filter(r=>!r0.has(r.id));
+    return {tab:moves.length?'today':later.length?(later[0].when||'later'):'today',tasks:moves.concat(later).map(x=>x.t),shop:(S.list||[]).filter(y=>!s0.has(low(y.t))).map(y=>y.t),
+      dates:(S.appts||[]).filter(x=>!a0.has(low(x.t)+'|'+x.date)).map(x=>x.t),notes:(S.memory||[]).filter(x=>x.kind!=='appointment'&&!n0.has(low(x.t)+'|'+x.date)).map(x=>x.t),
+      rems:rems.map(r=>r.t),waiting:isMember()?rems.filter(r=>!r.synced).length:0,ideas:((o&&o.ideas)||[]).length,answers:((o&&o.answers)||[]).length,asks:((o&&o.questions)||[]).length}; }
+  function capDone(kind,c,extra){ const el=$('#capdone'); if(!el) return; if(!kind){ el.hidden=true; el.innerHTML=''; capLast=null; return; }
+    const nm=String(S.name||'').trim().split(/\s+/)[0], who=nm?', '+esc(nm):'', c2=c||{};
+    const head=({done:'Handled',local:'Saved on this phone',part:'Partly handled',known:'Already remembered'})[kind]+who+'.';
+    const rows=[]; const row=(k,t)=>rows.push(`<li><button class="cdrow" type="button" data-capgo="${k}"><span>${t}</span>${CHEV}</button></li>`);
+    if((c2.tasks||[]).length) row('tasks',many(c2.tasks.length,'task added','tasks added'));
+    if((c2.shop||[]).length) row('shop',many(c2.shop.length,'shopping item added','shopping items added'));
+    { const set=(c2.rems||[]).length-(c2.waiting||0); if(set>0) row('rems',many(set,'reminder set','reminders set')); if(c2.waiting) row('rems',many(c2.waiting,'reminder saved on this phone','reminders saved on this phone')); }
+    if((c2.dates||[]).length) row('dates',many(c2.dates.length,'date added to Coming up','dates added to Coming up'));
+    if((c2.notes||[]).length) row('notes',many(c2.notes.length,'note remembered','notes remembered'));
+    if(c2.ideas) row('sort',many(c2.ideas,'idea to look at','ideas to look at'));
+    if(c2.answers) row('sort',many(c2.answers,'answer for you','answers for you'));
+    if(!rows.length&&kind!=='known'&&(c2.asks||c2.any)) row('sort',c2.asks?'Feralina has a question for you':'See what Feralina sorted');
+    const note=kind==='local'?`<p class="cdnote">Feralina couldn\u2019t read this just now, so this is a quick sort made on your phone. She hasn\u2019t handled it yet.<br><button class="btn small" type="button" data-retry="1">Retry</button></p>`
+      :kind==='part'?`<p class="cdnote">${c2.waiting===1?'The notification for your reminder is':'The notifications for your reminders are'} not set yet. Feralina will keep trying.</p>`
+      :extra?`<p class="cdnote">${extra}</p>`:'';
+    el.innerHTML=`<div class="cdhead"><h3>${head}</h3><button class="cdx" type="button" data-capx aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>${rows.length?`<ul>${rows.join('')}</ul>`:''}${note}`;
+    el.hidden=false; capLast=c2; }
+  function capReveal(root,names){ if(!root) return; const low=(names||[]).map(n=>String(n).toLowerCase()), hits=[...root.querySelectorAll('li,.item,.rrow,.ans')].filter(x=>!x.querySelector('li')&&low.some(n=>n&&x.textContent.toLowerCase().includes(n.slice(0,60))));
+    hits.forEach(x=>{ x.classList.remove('fresh'); void x.offsetWidth; x.classList.add('fresh'); }); (hits[0]||root).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:hits[0]?'center':'start'}); }
+  document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-capx]'); if(x){ capDone(''); return; }
+    const t=e.target.closest&&e.target.closest('[data-capgo]'); if(!t||!capLast) return; const k=t.dataset.capgo, c=capLast, openSec=n=>{ const d=$(`details[data-sec="${n}"]`); if(d&&!d.open){ d.dataset.sync='1'; d.open=true; } return d; };
+    if(k==='tasks'){ window.__todoTab=c.tab; renderToday(); capReveal(openSec('list'),c.tasks); }
+    else if(k==='shop'){ go('shop'); capReveal($('#listwrap'),c.shop); }
+    else if(k==='rems'){ openSec('coming'); capReveal($('#reminders'),c.rems); }
+    else if(k==='dates'){ openSec('coming'); capReveal($('#appts'),c.dates); }
+    else if(k==='notes'){ const card=$('#recallcard'), out=$('#recallout'); if(out) out.innerHTML=c.notes.map(n=>`<p class="ans">${esc(n)}<small>You told her today.</small></p>`).join(''); const d=card&&card.closest('details'); if(d&&!d.open){ d.dataset.sync='1'; d.open=true; } capReveal(card,c.notes); }
+    else { const top=$('#yapqtop'), out=$('#yapqout'); ((top&&top.textContent.trim())?top:out).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); } });
+  // Retry after a quick sort on the phone: if nothing else has changed since, the quick sort is undone first and her words are sent again, so nothing is saved twice.
+  // Put the workspace back as it was before a sort. Tasks the sort added are marked as removed here, or the next save would bring them back from the saved copy.
+  function capRestore(snap){ const back=JSON.parse(snap), had=new Set((back.reminders||[]).map(r=>r.id)), kept=new Set((back.moves||[]).map(m=>m.t)), fresh=(S.reminders||[]).filter(r=>!had.has(r.id)); (S.moves||[]).forEach(m=>{ if(m&&!kept.has(m.t)) gone.add(m.t); }); Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,back); return fresh; }
+  let capUndo=null; const capSig=()=>JSON.stringify([(S.moves||[]).map(m=>[m.t,!!m.d]),(S.later||[]).map(x=>[x.id,x.t,!!x.d,x.when]),(S.list||[]).map(y=>[y.t,!!y.d]),(S.memory||[]).map(m=>m.t),(S.appts||[]).map(a=>[a.t,a.date,a.time]),(S.reminders||[]).map(r=>r.id)]);
+  async function capRetry(){ const u=capUndo; if(!u||capSig()!==u.after){ if(u) console.info('retry: workspace changed since the quick sort, keeping it'); return false; } capUndo=null;
+    let fresh=[]; try{ fresh=capRestore(u.snap); }catch(e){ return false; }
+    const kept=[]; for(const r of fresh){ if(!r.synced||!isMember()) continue; const x=await remCall('remove',{id:r.id}); if(!x.ok) kept.push(r); } if(kept.length) S.reminders=(Array.isArray(S.reminders)?S.reminders:[]).concat(kept);
+    S.yap=u.words; save(); try{ renderAll(); }catch(e){} await sendYap(u.which); return true; }
   async function sendYapNow(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
     S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Tell me what\u2019s on your mind first.'); return; }
     const member=isMember(); if(!member&&!freeLeft()&&!CRISIS.test(words)) return sortYap(b); // the free-sort sheet; her words stay put
-    setHandling(which,''); const snap=JSON.stringify(S), put=()=>{ box.value=words; S.yap=words; };
+    setHandling(which,''); if(today) capDone(''); capUndo=null; const snap=JSON.stringify(S), put=()=>{ box.value=words; S.yap=words; };
     box.value=''; capState(box,'busy'); // only the box changes; S.yap still holds her words, saved, until the sort is saved
     let ok=false, why=''; try{ ok=await sortYap(b); why=sortWhy; }catch(err){ ok=false; why='error'; console.error('sort',err); }
     let stuck=[];
     if(why==='error'||why==='save'){ // nothing half-added, on this phone or on the server, so sending again can never double it
-      let fresh=[]; try{ const back=JSON.parse(snap), had=new Set((back.reminders||[]).map(r=>r.id)); fresh=(S.reminders||[]).filter(r=>!had.has(r.id)); Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,back); }catch(e){}
+      let fresh=[]; try{ fresh=capRestore(snap); }catch(e){}
       for(const r of fresh){ if(!r.synced||!isMember()) continue; const x=await remCall('remove',{id:r.id}); if(!x.ok) stuck.push(r); } // a reminder already sent to the server is cancelled there too
       if(stuck.length){ S.reminders=(Array.isArray(S.reminders)?S.reminders:[]).concat(stuck); } // one that could not be cancelled stays in her list, so she can see it and remove it
       put(); save(); try{ renderAll(); }catch(e){} }
     if(document.body.contains(b)) b.disabled=false;
     const o=S.yapOut, left=(S.yap||'').trim();
     if(why!=='known'&&(!ok||left||why==='nothing'||why==='short')){ capState(box,''); put(); save(); const line=CAP_WHY[why||'ai']?CAP_WHY[why||'ai']+(stuck.length?' '+(stuck.length===1?'One reminder was':stuck.length+' reminders were')+' already set and could not be cancelled, so '+(stuck.length===1?'it is':'they are')+' still in your reminders.':''):''; setHandling(which,line?`<p class="hm">${line}</p>`:''); return; }
-    const done=say=>{ box.value=''; capState(box,'done',say); setTimeout(()=>{ if(!sendYap.busy) capState(box,''); },stillCalm()?1200:1800); };
-    if(why==='known'){ done('Already remembered.'); return; }
-    if(!o||o.crisis||o.feelOnly){ capState(box,''); box.value=''; const t=$(today?'#yapqtop':'#yapout'); if(t&&t.textContent.trim()) t.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); return; } // the support card speaks for itself
-    // Saved on the phone is not the same as handled by Feralina: the quick sort says so here, and its note and Retry sit with the results.
-    done(o.local?'Saved on this phone.':(o.learned||[]).length&&!BUCKETS.some(k=>(o[k]||[]).length)&&!(o.reminded||[]).length?'Remembered.':'Handled.'); }
+    // The box goes straight back to its placeholder; what was done is said once, under the controls. On the Yap screen, which has no such card, the box itself says it briefly.
+    const done=(kind,c,say)=>{ box.value=''; if(today){ capState(box,''); capDone(kind,c); } else { capState(box,'done',say); setTimeout(()=>{ if(!sendYap.busy) capState(box,''); },stillCalm()?1200:1800); } };
+    if(why==='known'){ done('known',{},'Already remembered.'); return; }
+    if(!o||o.crisis||o.feelOnly){ capState(box,''); box.value=''; const t=$(today?'#yapqtop':'#yapout'); if(t&&t.textContent.trim()) t.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); return; }
+    const c=capCount(snap,o); c.any=true;
+    // Saved on the phone is not the same as handled by Feralina, and a reminder still waiting for its notification is not handled either.
+    if(o.local){ done('local',c,'Saved on this phone.'); capUndo={snap,words,which,after:capSig()}; }
+    else if(c.waiting) done('part',c,'Partly handled.');
+    else done('done',c,'Handled.'); }
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-seeup]'); if(!a) return; const today=a.dataset.seeup==='today', t=$(today?'#yapqtop':'#yapout');
     setHandling(a.dataset.seeup,''); (t&&t.textContent.trim()?t:$(today?'[data-sec="list"]':'#yapout')).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); });
   document.addEventListener('input',e=>{ if(e.target.id==='yapq') setHandling('today',''); if(e.target.id==='yap') setHandling('yap',''); });
@@ -4088,7 +4155,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     return true;
   }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; addToday(S.yapOut); save(); renderYap(); renderToday(); });
-  document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-retry]'); if(!t) return; const b=S.sortedFrom==='today'?$('#yapqgo'):$('#yapgo'); t.disabled=true; t.textContent='Trying again…'; await sortYap(b,'',true); });
+  document.addEventListener('click',async e=>{ const t=e.target.closest&&e.target.closest('[data-retry]'); if(!t) return; const b=S.sortedFrom==='today'?$('#yapqgo'):$('#yapgo'); t.disabled=true; t.textContent='Trying again…'; if(await capRetry()) return; capDone(''); await sortYap(b,'',true); });
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-join]'); if(t) openSheet(); });
   $('#yapgo').onclick=()=>sendYap('yap');
   $('#yapqgo').onclick=()=>sendYap('today');

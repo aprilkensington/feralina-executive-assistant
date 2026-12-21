@@ -134,3 +134,22 @@ Done on `fix/today-capture-states`:
 - Reminders are sent to the server only after her sort is saved on the phone. If the sort is then rolled back, the reminder is cancelled on the server; if that cancel fails she is told, and it stays in her reminders so she can remove it.
 
 Not covered by rollback: nothing else in a sort writes to the server (calendar links are made on the phone; purchases are switched off).
+
+## 2026-12-20 (evening): Thought Capture & Sorting Experience brief
+
+Owner's brief recorded in full in the conversation; built on `fix/today-capture-states`. It replaces the earlier approval of a brief "Handled." inside the box: the box now returns to its placeholder at once and the confirmation sits under the capture controls, in the same paper card.
+
+Done:
+
+- "Handled, [name]." with one row per real result of this submission: tasks, shopping items, reminders, dates added to Coming up, notes remembered, ideas to look at, answers. Each row opens the place and shows the new items themselves. Dismiss control. Replaced by the next send. Held in memory only, never saved, never a history.
+- "Saved on this phone, [name]." when the quick sort on the phone was used, with a plain line that Feralina has not handled it yet, and Retry. Retry undoes the quick sort first and sends her words again, so nothing is saved twice; if she has changed her lists since, the old Retry is used instead.
+- "Partly handled, [name]." when a reminder is saved on the phone but its notification could not be set. The app already re-sends such reminders by the same id.
+- Undoing a sort now also stops the saved copy from bringing its tasks back (the save step merges tasks from the stored copy; found by the retry test).
+- `tests/e2e_capture.py` holds the brief's acceptance tests and is added to the required list in `CLAUDE.md`.
+
+Open for the owner:
+
+- Preferences: the sort has no preferences destination. A preference she states is kept as a note and is called a note. It does not change how Feralina sorts later. A real preferences store would be a new feature.
+- Ideas are shown in "Your last sort" for her to add to her Galaxy; they are not saved anywhere else, so the row says "to look at".
+- A clarifying question still appears as Feralina's question card directly under the capture card, not inside the box.
+- Real AI answers and a physical iPhone were not available for testing. Every AI answer in the tests is canned.
