@@ -119,3 +119,18 @@ Open for the owner:
 - When Feralina cannot be reached, production sorts on the phone and says so with a Retry. That is kept as is. Removing it (words back in the box instead) is a separate decision.
 - The "Your last sort" receipt and Feralina's question cards are unchanged.
 - Not verified on a real iPhone or in Safari. Tested in Chromium at phone size only.
+
+## 2026-12-20 (later): P1 cause found from the owner's live test
+
+Owner's screenshot gave the exact words: "Remember this hilarious pick up line my friend came up with…". The server logged no error. Replaying those words against the production build, with the AI answering that it found no tasks, gives the exact screen she saw. Cause: the sort instructions only let Feralina remember birthdays, appointments, names, numbers, addresses, dates and codes, so a note that is not a task came back empty, and the app treated an empty answer as nothing to act on and handed her words back. The same code is in the earlier production build, so this did not come from the heritage release. The AI's actual reply on her phone was not observed (successful requests are not logged, and production cannot be reached from the build environment).
+
+Owner's instructions, recorded: no production deployment yet; keep on-phone sorting as a fallback; distinguish saved from awaiting AI; rollback must cover server-side actions such as reminders; "remember this" must be supported.
+
+Done on `fix/today-capture-states`:
+
+- "Remember this…" (also make a note, save this, keep this, don't let me forget) is kept whole as a note when nothing else is found in it, with or without the AI. "Remember to…" stays a task. A password, PIN, card or account number is never kept. The box says "Remembered."; a repeat says "Already remembered."
+- The server's sort instructions now tell the AI to keep such a note whole and not turn it into tasks (`api/ai.js`, kind `note`).
+- On-phone sort kept. When it is used the box says "Saved on this phone.", never "Handled.", and the existing quick-sort note with Retry sits with the results. There is no automatic re-send to the AI; she taps Retry.
+- Reminders are sent to the server only after her sort is saved on the phone. If the sort is then rolled back, the reminder is cancelled on the server; if that cancel fails she is told, and it stays in her reminders so she can remove it.
+
+Not covered by rollback: nothing else in a sort writes to the server (calendar links are made on the phone; purchases are switched off).

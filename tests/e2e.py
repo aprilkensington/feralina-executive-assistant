@@ -306,6 +306,42 @@ with sync_playwright() as p:
     check(pg.input_value('#yapq') == 'reply to Dana', '401: her words are kept')
     pg.unroute('**/api/ai'); pg.close()
 
+    # B1b. "Remember this..." is kept whole as a note, never handed back as nothing to act on (owner's live test, 2026-12-20).
+    LINE = 'Remember this hilarious pick up line my friend came up with to give your number to a fireman as a woman. Run up to the fire \u201coh no there is something on fire\u201d drop a business card sized photo of you with your number....when he picks it up you say \u201coh it was just me\u201d'
+    NOTHING = '{"note":"","feeling":"none","risk":false,"today":[],"remember":[],"remind":[]}'
+    sort_as = lambda pg, body: pg.route('**/api/ai', lambda r: r.fulfill(status=200, content_type='application/json', body=body) if json.loads(r.request.post_data or '{}').get('task') == 'sort' else r.continue_())
+    capt = lambda pg: pg.evaluate("(document.querySelector('#todaybubble .capstate')||{}).innerText||''")
+    pg = open_ea(ctx, M2); sort_as(pg, NOTHING)
+    view(pg, 'today'); pg.fill('#yapq', LINE); pg.click('#yapqgo'); pg.wait_for_timeout(700)
+    st = stored(pg); notes = [m for m in st.get('memory', []) if m.get('kind') == 'note']
+    check(capt(pg) == 'Remembered.' and pg.input_value('#yapq') == '' and not st.get('yap') and pg.inner_text('#handq').strip() == '', 'remember this: the box says Remembered and her words are not handed back')
+    check(len(notes) == 1 and notes[0]['t'].startswith('This hilarious pick up line') and notes[0]['t'].endswith('just me\u201d'), 'remember this: her note is kept whole, in her words')
+    pg.wait_for_timeout(2300); pg.fill('#yapq', LINE); pg.click('#yapqgo'); pg.wait_for_timeout(700)
+    check(capt(pg) == 'Already remembered.' and len([m for m in stored(pg).get('memory', []) if m.get('kind') == 'note']) == 1 and pg.input_value('#yapq') == '', 'remember this, twice: kept once, and she is told it is already remembered')
+    pg.wait_for_timeout(2300); pg.fill('#yapq', 'Remember my bank password is hunter2'); pg.click('#yapqgo'); pg.wait_for_timeout(700)
+    check(not any('hunter2' in m.get('t', '') for m in stored(pg).get('memory', [])) and pg.input_value('#yapq') != '', 'remember this: a password is never kept in her memory')
+    pg.unroute('**/api/ai'); pg.close()
+    pg = open_ea(ctx, M2); pg.route('**/api/ai', lambda r: r.abort())
+    view(pg, 'today'); pg.fill('#yapq', LINE); pg.click('#yapqgo'); pg.wait_for_timeout(700)
+    st = stored(pg)
+    check(capt(pg) == 'Saved on this phone.' and pg.locator(':is(#yapqtop,#yapqout) .fallback').count() == 1 and pg.locator(':is(#yapqtop,#yapqout) [data-retry]').count() == 1, 'unreachable: the box says Saved on this phone, never Handled, and the quick-sort note offers Retry')
+    check(len([m for m in st.get('memory', []) if m.get('kind') == 'note']) == 1 and not any('fire' in x.get('t', '').lower() for k in ('moves', 'later') for x in st.get(k, [])), 'unreachable: her note is kept and is not broken into to-dos')
+    pg.close()
+    # B1b2. A sort that cannot be saved leaves nothing behind on the server either: its reminder is cancelled, and she is told if that fails.
+    REMIND = '{"note":"","feeling":"none","risk":false,"today":[{"t":"Call the bank","area":"money","find":[]}],"remember":[],"remind":[{"t":"Call the bank","at":"2031-12-28T15:00"}]}'
+    for cancel_ok in (True, False):
+        pg = open_ea(ctx, M2); sort_as(pg, REMIND); calls = []
+        def remind_h(r, _q=None, cancel_ok=cancel_ok, calls=calls, pg=pg):
+            k = json.loads(r.request.post_data or '{}').get('task'); calls.append(k)
+            if k == 'add': pg.evaluate("window.__fail=true")
+            r.fulfill(status=500 if (k == 'remove' and not cancel_ok) else 200, content_type='application/json', body='{"ok":true}')
+        pg.route('**/api/remind', remind_h)
+        pg.evaluate("()=>{const o=Storage.prototype.setItem; window.__fail=false; Storage.prototype.setItem=function(k,v){ if(window.__fail&&k==='feralina.dash.v2') throw new Error('QuotaExceededError'); return o.call(this,k,v); };}")
+        view(pg, 'today'); calls.clear(); pg.fill('#yapq', 'remind me to call the bank on the 28th at 3pm'); pg.click('#yapqgo'); pg.wait_for_timeout(1500)
+        hand = pg.inner_text('#handq')
+        check([c for c in calls if c in ('add', 'remove')] == ['add', 'remove'] and pg.input_value('#yapq').startswith('remind me') and 'couldn\u2019t save' in hand, f'rollback: the reminder already on the server is cancelled (cancel {"works" if cancel_ok else "fails"})')
+        check(('could not be cancelled' in hand) == (not cancel_ok), 'rollback: she is told only when a reminder could not be cancelled')
+        pg.close()
     # B1c. "Add it to my calendar" becomes an appointment with calendar links, never a Today to-do.
     pg = open_ea(ctx, M2)
     view(pg, 'today'); pg.fill('#yapq', "add Ava's party on Sunday at 2pm to my calendar"); pg.click('#yapqgo'); pg.wait_for_timeout(1500)

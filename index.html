@@ -2686,7 +2686,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     S.memory=Array.isArray(S.memory)?S.memory:[]; S.bdays=Array.isArray(S.bdays)?S.bdays:[]; S.appts=Array.isArray(S.appts)?S.appts:[];
     const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(), names=[];
     for(const x of list.slice(0,12)){ if(!x||!x.t) continue;
-      const m={kind:['birthday','appointment','contact','address','date','fact'].includes(x.kind)?x.kind:'fact',t:String(x.t).slice(0,160),who:String(x.who||'').slice(0,60),date:String(x.date||''),time:HM_RX.test(x.time||'')?x.time:'',phone:/^[+\d][\d\s().-]{5,20}$/.test(x.phone||'')?String(x.phone).trim():'',address:String(x.address||'').replace(/\s+/g,' ').trim().slice(0,160),where:String(x.where||'').replace(/\s+/g,' ').trim().slice(0,120),k:iso(today)};
+      const m={kind:['birthday','appointment','contact','address','date','fact','note'].includes(x.kind)?x.kind:'fact',t:String(x.t).slice(0,x.kind==='note'?1200:160),who:String(x.who||'').slice(0,60),date:String(x.date||''),time:HM_RX.test(x.time||'')?x.time:'',phone:/^[+\d][\d\s().-]{5,20}$/.test(x.phone||'')?String(x.phone).trim():'',address:String(x.address||'').replace(/\s+/g,' ').trim().slice(0,160),where:String(x.where||'').replace(/\s+/g,' ').trim().slice(0,120),k:iso(today)};
       if(m.who&&(m.address||m.phone||(m.kind==='birthday'&&m.date))) upsertPerson(m.who,{addr:m.address,phone:m.phone,bday:m.kind==='birthday'?m.date.slice(-5):''});
       if(!YMD_RX.test(m.date)&&!MD_RX.test(m.date)) m.date='';
       if(S.memory.some(y=>norm(y.t)===norm(m.t)&&y.date===m.date)) continue;
@@ -3985,11 +3985,11 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     save:'This phone couldn\u2019t save your sort, so nothing was changed. Free up some space, then tap Send again.',error:'Something went wrong on this phone, so nothing was changed. Your words are still here. Tap Send to try again.',
     signin:'Your sign-in has ended. Your words are still here. Sign in again, then tap Send.',limit:'You\u2019ve reached today\u2019s limit. Your words are saved here for tomorrow.',sheet:'Your words are still here.',
     nothing:'I couldn\u2019t find anything to act on in that. Add a little more, then tap Send.',short:''};
-  function capState(box,kind){ const host=box.parentNode; let el=host.querySelector('.capstate'); if(!el){ el=document.createElement('div'); el.className='capstate'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); host.appendChild(el); if(getComputedStyle(host).position==='static') host.style.position='relative'; }
+  function capState(box,kind,say){ const host=box.parentNode; let el=host.querySelector('.capstate'); if(!el){ el=document.createElement('div'); el.className='capstate'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); host.appendChild(el); if(getComputedStyle(host).position==='static') host.style.position='relative'; }
     if(!kind){ el.className='capstate'; el.innerHTML=''; box.readOnly=false; box.removeAttribute('aria-busy'); if(box.dataset.ph!=null){ box.placeholder=box.dataset.ph; delete box.dataset.ph; } return; }
     if(box.dataset.ph==null){ box.dataset.ph=box.placeholder; box.placeholder=''; }
     el.style.top=box.offsetTop+'px'; el.style.left=box.offsetLeft+'px'; el.style.width=box.offsetWidth+'px'; el.style.height=box.offsetHeight+'px';
-    el.className='capstate on '+kind; el.innerHTML=kind==='busy'?'<span>Handling it\u2026</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':'<span>Handled.</span>';
+    el.className='capstate on '+kind; el.innerHTML=kind==='busy'?'<span>Handling it\u2026</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':'<span>'+(say||'Handled.')+'</span>';
     box.readOnly=kind==='busy'; if(kind==='busy') box.setAttribute('aria-busy','true'); else box.removeAttribute('aria-busy'); }
   async function sendYapNow(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
     S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Tell me what\u2019s on your mind first.'); return; }
@@ -3997,16 +3997,25 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     setHandling(which,''); const snap=JSON.stringify(S), put=()=>{ box.value=words; S.yap=words; };
     box.value=''; capState(box,'busy'); // only the box changes; S.yap still holds her words, saved, until the sort is saved
     let ok=false, why=''; try{ ok=await sortYap(b); why=sortWhy; }catch(err){ ok=false; why='error'; console.error('sort',err); }
-    if(why==='error'||why==='save'){ try{ const back=JSON.parse(snap); Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,back); }catch(e){} put(); save(); try{ renderAll(); }catch(e){} } // nothing half-added, so sending again can never double it
+    let stuck=[];
+    if(why==='error'||why==='save'){ // nothing half-added, on this phone or on the server, so sending again can never double it
+      let fresh=[]; try{ const back=JSON.parse(snap), had=new Set((back.reminders||[]).map(r=>r.id)); fresh=(S.reminders||[]).filter(r=>!had.has(r.id)); Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,back); }catch(e){}
+      for(const r of fresh){ if(!r.synced||!isMember()) continue; const x=await remCall('remove',{id:r.id}); if(!x.ok) stuck.push(r); } // a reminder already sent to the server is cancelled there too
+      if(stuck.length){ S.reminders=(Array.isArray(S.reminders)?S.reminders:[]).concat(stuck); } // one that could not be cancelled stays in her list, so she can see it and remove it
+      put(); save(); try{ renderAll(); }catch(e){} }
     if(document.body.contains(b)) b.disabled=false;
     const o=S.yapOut, left=(S.yap||'').trim();
-    if(!ok||left||why==='nothing'||why==='short'){ capState(box,''); put(); save(); setHandling(which,CAP_WHY[why||'ai']?`<p class="hm">${CAP_WHY[why||'ai']}</p>`:''); return; }
+    if(why!=='known'&&(!ok||left||why==='nothing'||why==='short')){ capState(box,''); put(); save(); const line=CAP_WHY[why||'ai']?CAP_WHY[why||'ai']+(stuck.length?' '+(stuck.length===1?'One reminder was':stuck.length+' reminders were')+' already set and could not be cancelled, so '+(stuck.length===1?'it is':'they are')+' still in your reminders.':''):''; setHandling(which,line?`<p class="hm">${line}</p>`:''); return; }
+    const done=say=>{ box.value=''; capState(box,'done',say); setTimeout(()=>{ if(!sendYap.busy) capState(box,''); },stillCalm()?1200:1800); };
+    if(why==='known'){ done('Already remembered.'); return; }
     if(!o||o.crisis||o.feelOnly){ capState(box,''); box.value=''; const t=$(today?'#yapqtop':'#yapout'); if(t&&t.textContent.trim()) t.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); return; } // the support card speaks for itself
-    box.value=''; capState(box,'done'); setTimeout(()=>{ if(!sendYap.busy) capState(box,''); },stillCalm()?1200:1800); }
+    // Saved on the phone is not the same as handled by Feralina: the quick sort says so here, and its note and Retry sit with the results.
+    done(o.local?'Saved on this phone.':(o.learned||[]).length&&!BUCKETS.some(k=>(o[k]||[]).length)&&!(o.reminded||[]).length?'Remembered.':'Handled.'); }
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-seeup]'); if(!a) return; const today=a.dataset.seeup==='today', t=$(today?'#yapqtop':'#yapout');
     setHandling(a.dataset.seeup,''); (t&&t.textContent.trim()?t:$(today?'[data-sec="list"]':'#yapout')).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); });
   document.addEventListener('input',e=>{ if(e.target.id==='yapq') setHandling('today',''); if(e.target.id==='yap') setHandling('yap',''); });
   let sortWhy='';
+  const KEEP_RX=/^\s*(?:(?:please|feralina|hey feralina|can you|could you)[,\s]+)*(?:remember|make a note|note down|save this|keep this|don[\u2019']t let me forget)\b(?!\s+to\b)(?:\s+(?:that|of|this(?=\s*[:,.-])))?[\s:,.-]*/i, SECRET_RX=/\b(password|passcode|pass code|pin\b|card number|credit card|debit card|account number|routing|social security|ssn|cvv)\b/i;
   async function sortYap(b,resort,retry){ sortWhy='';
     const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Tell me what\u2019s on your mind first.'); return false; }
     const member=isMember();
@@ -4031,29 +4040,32 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       if(r.mode==='ai'){ S.freeSortDate=iso(today); S.guestSorted=(+S.guestSorted||0)+1; }
     }
     else r={mode:'local',reason:member?'crisis':'guest',v:null}; // the AI was skipped on purpose for the support card
-    // Feralina could not be reached: nothing is sorted or saved, and her words go back to her (owner, 2026-12-20). Only the support card is ever made on the phone.
-    
     let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
     ['today','tomorrow','week','month','waiting','ideas','worries','letgo','questions'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
     // what to remember comes first, so a number she just gave turns "call Dr Lee" into a Call button
     const memIn=Array.isArray(o.remember)?o.remember:[], remIn=Array.isArray(o.remind)?o.remind:localRemind(text); delete o.remember; delete o.remind;
+    // "Remember this..." is a request in itself (owner's live test, 2026-12-20): if nothing else was found in it, her words are kept whole as a note, never handed back as nothing to act on.
+    if(!crisis&&!resort&&!retry&&!memIn.length&&KEEP_RX.test(text)&&!SECRET_RX.test(text)){
+      const bare=!['today','tomorrow','week','month','waiting','ideas','worries','letgo'].some(k=>o[k].length)&&!(Array.isArray(o.answers)&&o.answers.length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!remIn.length;
+      if(r.mode!=='ai'){ ['today','tomorrow','week','month','waiting','ideas','worries','letgo','questions'].forEach(k=>{ o[k]=[]; }); o.answers=[]; o.noteOnly=true; }
+      if(r.mode!=='ai'||bare) memIn.push({kind:'note',t:text.replace(KEEP_RX,'').trim().replace(/^./,c=>c.toUpperCase())}); }
     const learned=!crisis&&!resort&&!retry?learn(memIn):[];
     if(!crisis&&!resort&&!retry) peopleFromText(text).forEach(n=>{ if(!learned.includes(n)) learned.push(n+'’s address'); });
     for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); if(k==='worries'||k==='letgo') return f; return withCall(x.t,pickFind(x.t,f)); })()}));
     // "Add it to my calendar" is done, not a to-do: the event went into her appointments (with its calendar links).
     if(memIn.some(m=>m&&m.kind==='appointment'&&YMD_RX.test(m.date||''))) for(const k of BUCKETS) o[k]=o[k].filter(x=>!/\b(add|put|pop|block|schedule|save)\b.{0,60}\b(calendar|diary|calender)\b/i.test(x.t));
     o.answers=(Array.isArray(o.answers)?o.answers:[]).filter(x=>x&&x.q).slice(0,3).map(x=>{ const q=String(x.q).slice(0,200); const f=cleanFind(x.find); return {q,a:String(x.a||'').slice(0,400),find:f.length?f:askFind(q)}; });
-    if(r.mode!=='ai'&&!o.answers.length) o.answers=localAnswers(text);
+    if(r.mode!=='ai'&&!o.answers.length&&!o.noteOnly) o.answers=localAnswers(text);
     if(!BUCKETS.some(k=>o[k].length)&&!o.answers.length){ const pf=productFind(text); if(pf) o.answers=[{q:productName(text),a:'Here it is. If Amazon doesn\u2019t have it, Find it online shows where else to buy it.',find:pf}]; } // "find me..." never comes back empty
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; } };
     const purIn=isMember()&&r.mode==='ai'&&!crisis?ingestPurchases(r.v&&r.v.purchases,'said',{errand:['today','tomorrow','week'].some(k=>(o[k]||[]).some(x=>/\breturn/i.test(x.t||'')))}):0; if(purIn){ renderPurchases(); setTimeout(()=>toast('Saved to Purchases & returns, in Shopping.'),900); }
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!purIn){ restore(); sortWhy='nothing'; return true; }
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!purIn){ restore(); if(memIn.length&&!resort&&!retry){ sortWhy='known'; S.yap=''; $('#yap').value=''; $('#yapq').value=''; save(); if(save.ok===false){ sortWhy='save'; return false; } return true; } sortWhy='nothing'; return true; } // already in her memory: nothing to add, and nothing to hand back
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
-    if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands
+    if(!o.meals.length&&!o.noteOnly){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands
     // A plain "buy X" belongs on her shopping list, once, and not in her to-dos as well (live audit, 2026-12-17).
     { const BUY=/^(?:buy|purchase|stock up on|restock)\s+(?:some |more |a |an |the |new )?(.{2,60}?)[.!]?$/i, BIG=/\b(tickets?|flights?|house|home|car|insurance|domain|stocks?|shares|time)\b/i;
       for(const k of ['today','tomorrow','week','month']) o[k]=o[k].filter(x=>{ const m=String(x.t||'').trim().match(BUY); if(!m||BIG.test(m[1])) return true;
@@ -4066,12 +4078,12 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     o.local=r.mode==='ai'||r.reason==='crisis'?'':member?'fallback':'guest'; o.reason=r.reason||'';
     if(o.feeling&&!S.feel&&!crisis){ S.feel=o.feeling; S.feelDate=iso(today); }
     if(!crisis) addToday(o); // with the support card up, nothing is added until she asks for her sort
-    if(!crisis&&!resort&&!retry) o.reminded=await setReminders(remIn);
     o.learned=learned; S.yapOut=o; S.answers={}; S.qtext={}; S.qskip={};
     if(!crisis){ S.list=S.list||[]; const have=t=>S.list.some(y=>y.t.toLowerCase()===t.toLowerCase()); (o.shopping||[]).forEach(x=>{ if(x&&x.item&&!have(x.item)) S.list.push({t:x.item,q:x.q||x.item,d:false}); }); BUCKETS.forEach(k=>(o[k]||[]).forEach(x=>{ if(productFind(x.t)){ const n=productName(x.t); if(n.length>2&&!have(n)) S.list.push({t:n,q:n,d:false}); } })); (o.answers||[]).forEach(x=>{ if((x.find||[]).some(f=>f.type==='amazon')&&productFind(text)){ const n=(x.find.find(f=>f.type==='amazon')||{}).q; if(n&&!have(n)) S.list.push({t:n,q:n,d:false}); } }); o.listAdded=true; } // what she needs to buy goes straight onto her shopping list
     if(!resort&&!retry){ S.lastYap=text; S.yapHist=Array.isArray(S.yapHist)?S.yapHist:[]; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),k:iso(today),t:text.slice(0,2000)}); S.yapHist=S.yapHist.slice(0,150); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
     save(); restore(); if(save.ok===false){ sortWhy='save'; return false; }
+    if(!crisis&&!resort&&!retry&&remIn.length){ o.reminded=await setReminders(remIn); save(); if(save.ok===false){ sortWhy='save'; return false; } } // reminders reach the server only once her sort is safely saved on this phone
     try{ renderModes(); renderYap(); renderToday(); renderAppts(); renderGalaxy(); }catch(err){ console.error('after sort',err); } // her sort is saved; a drawing fault must not report it as lost
     return true;
   }
