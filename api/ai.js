@@ -294,7 +294,7 @@ Return JSON only, with this shape:
 {"note":"one warm, plain sentence to her, no exclamation marks",
 "feeling":"overwhelmed|frustrated|sad|anxious|flat|proud|happy|excited|grateful|calm|none",
 "risk":false,
-"today":[{"t":"short action starting with a verb","why":"under 12 words","area":"AREA","find":[{"type":"TYPE","label":"2 to 4 words","q":"search words"}],"repeat":"only when she says it repeats, in plain words such as every Monday, every other Saturday, weekdays, every day, on the 1st of every month; otherwise leave it out"}],
+"today":[{"t":"short action starting with a verb","why":"under 12 words","area":"AREA","due":"YYYY-MM-DD, only when she gave a day for it","time":"HH:MM in 24 hours, only when she gave a time for it (call Mom at 5 PM: 17:00); a timed to-do stays a to-do","find":[{"type":"TYPE","label":"2 to 4 words","q":"search words"}],"repeat":"only when she says it repeats, in plain words such as every Monday, every other Saturday, weekdays, every day, on the 1st of every month; otherwise leave it out"}],
 "tomorrow":[{"t":"...","area":"AREA","find":[]}], "week":[{"t":"...","area":"AREA","find":[]}], "month":[{"t":"something for next month or later","area":"AREA","find":[]}], "waiting":[{"t":"...","area":"AREA"}], "ideas":[{"t":"...","area":"AREA","find":[]}],
 "worries":[{"t":"the worry, short, in her words","reframe":"one calm, practical sentence about what she could do, no toxic positivity","area":"AREA"}],
 "letgo":[{"t":"...","why":"under 12 words","area":"AREA"}],

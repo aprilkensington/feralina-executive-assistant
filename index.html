@@ -734,6 +734,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .secbox .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--oxblood);border-bottom:2px solid var(--oxblood);transform:rotate(45deg);margin:0 4px 6px 2px;transition:transform .2s}
 .secbox[open] .chev{transform:rotate(-135deg);margin-bottom:2px}
 .secbox[open] .secmeta{visibility:hidden}
+.secbox.schedbox{padding:0 10px 14px}.secbox.schedbox>.sechead{margin:0 -10px 12px;border-bottom:1px solid rgba(176,141,87,.25);cursor:default}.schedbox #schedtoday .dayblock{margin:0}
 .secbox .subhead{font-size:14px;font-weight:600;color:var(--ink-soft);margin:6px 0 8px}
 @media (prefers-reduced-motion:reduce){.secbox .chev{transition:none}}
 .docadded{background:#FFFFFF;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 12px}.docadded .dah{margin:0 0 6px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--harbour)}
@@ -759,7 +760,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 .homepoint.top{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
 @keyframes hp{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.homepoint span{animation:none}}
-:is(#appts,#reminders) .appt .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink-soft);flex:none;margin:-8px -8px -8px auto;cursor:pointer}
+:is(#appts,#reminders,#schedtoday) .appt .x{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--ink-soft);flex:none;margin:-8px -8px -8px auto;cursor:pointer}
 .addmore{margin-top:8px}
 .addmore summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);background:#FCFAF5;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
 .addmore summary::before{content:"+";font-size:20px;line-height:1;font-weight:500}
@@ -840,11 +841,11 @@ body.locked{overflow:hidden}
 .decidebox textarea,.decq{background:#FCFAF5!important}
 
 /* appointments and reminders wear the same day tones as the Yap sort */
-:is(#appts,#reminders) .appt{--acc:var(--harbour);--tint:var(--card)}
-:is(#appts,#reminders) .tone-today{--acc:var(--oxblood);--tint:var(--card)}
-:is(#appts,#reminders) .tone-tomorrow{--acc:#6A5534;--tint:#EEE6DA}
-:is(#appts,#reminders) .tone-week{--acc:var(--harbour);--tint:#E7EDF4}
-:is(#appts,#reminders) .tone-later{--acc:var(--oxblood);--tint:#EFE3D2}
+:is(#appts,#reminders,#schedtoday) .appt{--acc:var(--harbour);--tint:var(--card)}
+:is(#appts,#reminders,#schedtoday) .tone-today{--acc:var(--oxblood);--tint:var(--card)}
+:is(#appts,#reminders,#schedtoday) .tone-tomorrow{--acc:#6A5534;--tint:#EEE6DA}
+:is(#appts,#reminders,#schedtoday) .tone-week{--acc:var(--harbour);--tint:#E7EDF4}
+:is(#appts,#reminders,#schedtoday) .tone-later{--acc:var(--oxblood);--tint:#EFE3D2}
 #reminders .tone-rem{--acc:var(--moss-ink);--tint:var(--moss-ink)}
 /* reminders: solid moss with cream words, "go and trust" */
 #reminders .appt.tone-rem{background:var(--moss-ink)!important;border-color:var(--moss-ink)!important;box-shadow:inset 3px 0 0 var(--moss),0 1px 3px rgba(61,85,115,.18)!important}
@@ -852,32 +853,32 @@ body.locked{overflow:hidden}
 #reminders .appt.tone-rem a{text-decoration-color:rgba(251,246,236,.7)!important}
 #reminders p.aday.tone-rem{color:var(--moss-ink)}
 /* appointments */
-:is(#appts,#reminders) .aday{display:inline-block;position:relative;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc);margin:14px 2px 8px;padding-bottom:6px}
-:is(#appts,#reminders) .aday::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% + 6px);height:1.5px;border-radius:2px;background:var(--acc)}
+:is(#appts,#reminders,#schedtoday) .aday{display:inline-block;position:relative;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--acc);margin:14px 2px 8px;padding-bottom:6px}
+:is(#appts,#reminders,#schedtoday) .aday::after{content:"";position:absolute;left:0;bottom:0;width:calc(100% + 6px);height:1.5px;border-radius:2px;background:var(--acc)}
 /* Appointments: white invitation cards with a fine gold border; the date is a harbour-blue tab joined to its cards */
-#appts .dayblock{margin:18px 0 6px}
-#appts .dayblock .aday{display:inline-block;margin:0;padding:7px 14px 6px;background:var(--harbour);color:var(--cream);border-radius:10px 10px 0 0;font-size:12px;letter-spacing:.14em}
-#appts .dayblock .aday::after{display:none}
-#appts .dayblock .appt{background:#FFFFFF!important;border:1.5px solid var(--gold)!important;box-shadow:0 1px 3px rgba(61,85,115,.14)!important;margin:0}
-#appts .dayblock .appt time{color:var(--oxblood)!important}
-#appts .dayblock .appt .calto a{color:var(--harbour)!important}
-#appts .dayblock .aday+.appt{border-top-left-radius:0}
-#appts .dayblock .appt+.appt{margin-top:8px}
-:is(#appts,#reminders) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:0;box-shadow:inset 3px 0 0 var(--acc),inset 0 0 0 1px rgba(86,22,17,.10);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-:is(#appts,#reminders) .appt.tone-today{box-shadow:inset 0 0 0 1px var(--oxblood),inset 3px 0 0 var(--gold)}
-:is(#appts,#reminders) .appt .calto{display:block;margin-top:6px;font-size:14px;color:var(--ink-soft)}
-  :is(#appts,#reminders) .appt .calto a{color:var(--acc);font-weight:600;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
-  :is(#appts,#reminders) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--acc);line-height:1.25}
-:is(#appts,#reminders) .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
-:is(#appts,#reminders) .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
-:is(#appts,#reminders) .appt .x{margin-left:auto}
-:is(#appts,#reminders) .aempty{background:var(--card);border:1px dashed var(--line-strong,#9C7F76);border-radius:14px;padding:12px 14px;font-size:15px}
-:is(#appts,#reminders) .aadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-:is(#appts,#reminders) .aadd input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px;background:#FCFAF5;width:100%;box-sizing:border-box}
-:is(#appts,#reminders) .aadd input[name=t]{grid-column:1/-1}
-:is(#appts,#reminders) .aadd button{grid-column:1/-1}
+:is(#appts,#schedtoday) .dayblock{margin:18px 0 6px}
+:is(#appts,#schedtoday) .dayblock .aday{display:inline-block;margin:0;padding:7px 14px 6px;background:var(--harbour);color:var(--cream);border-radius:10px 10px 0 0;font-size:12px;letter-spacing:.14em}
+:is(#appts,#schedtoday) .dayblock .aday::after{display:none}
+:is(#appts,#schedtoday) .dayblock .appt{background:#FFFFFF!important;border:1.5px solid var(--gold)!important;box-shadow:0 1px 3px rgba(61,85,115,.14)!important;margin:0}
+:is(#appts,#schedtoday) .dayblock .appt time{color:var(--oxblood)!important}
+:is(#appts,#schedtoday) .dayblock .appt .calto a{color:var(--harbour)!important}
+:is(#appts,#schedtoday) .dayblock .aday+.appt{border-top-left-radius:0}
+:is(#appts,#schedtoday) .dayblock .appt+.appt{margin-top:8px}
+:is(#appts,#reminders,#schedtoday) .appt{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border:0;box-shadow:inset 3px 0 0 var(--acc),inset 0 0 0 1px rgba(86,22,17,.10);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+:is(#appts,#reminders,#schedtoday) .appt.tone-today{box-shadow:inset 0 0 0 1px var(--oxblood),inset 3px 0 0 var(--gold)}
+:is(#appts,#reminders,#schedtoday) .appt .calto{display:block;margin-top:6px;font-size:14px;color:var(--ink-soft)}
+  :is(#appts,#reminders,#schedtoday) .appt .calto a{color:var(--acc);font-weight:600;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+  :is(#appts,#reminders,#schedtoday) .appt time{flex:0 0 78px;white-space:nowrap;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--acc);line-height:1.25}
+:is(#appts,#reminders,#schedtoday) .appt b{display:block;font-weight:500;font-size:16px;line-height:1.3}
+:is(#appts,#reminders,#schedtoday) .appt small{display:block;font-size:14px;color:var(--ink-soft);margin-top:2px}
+:is(#appts,#reminders,#schedtoday) .appt .x{margin-left:auto}
+:is(#appts,#reminders,#schedtoday) .aempty{background:var(--card);border:1px dashed var(--line-strong,#9C7F76);border-radius:14px;padding:12px 14px;font-size:15px}
+:is(#appts,#reminders,#schedtoday) .aadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+:is(#appts,#reminders,#schedtoday) .aadd input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px;background:#FCFAF5;width:100%;box-sizing:border-box}
+:is(#appts,#reminders,#schedtoday) .aadd input[name=t]{grid-column:1/-1}
+:is(#appts,#reminders,#schedtoday) .aadd button{grid-column:1/-1}
 #calcard summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
-:is(#appts,#reminders) .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
+:is(#appts,#reminders,#schedtoday) .src{font-size:13px;color:var(--ink-soft);margin:6px 2px 0}
 
 /* photos with no note */
 .docask{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 2px 0;padding:12px;background:#FCFAF5;border:1px solid var(--line);border-radius:14px}
@@ -892,6 +893,7 @@ body.locked{overflow:hidden}
 .docadd .docgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .docadd .dochint{font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;line-height:1.25;padding-left:2px}
 .docadd.busy .docgo{opacity:.55;pointer-events:none}
+.moves .due.when{display:block;font-size:13.5px;font-weight:600;margin-top:2px;color:var(--oxblood)}
 .bucket .due{display:block;font-size:13.5px;font-weight:600;margin-top:3px;color:var(--acc,var(--oxblood))}
 .bucket .yx{display:block;font-size:13.5px;min-height:44px;padding:0;margin-top:2px;color:var(--ink-soft)}
 .bucket .fromdoc,.rrow .fromdoc{display:block;font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;color:#4E3C39;font-style:italic}
@@ -1560,6 +1562,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
 
 
 
+      <section class="secbox schedbox" id="schedbox" aria-labelledby="schedh" hidden><div class="sechead"><h2 class="sec" id="schedh">Your schedule today</h2></div><div id="schedtoday"></div></section>
       <span id="listhome" hidden></span>
       <div id="evecard"></div><div id="recapcard"></div>
       <details class="secbox fixed" data-sec="list" open><summary class="sechead" tabindex="-1"><h2 class="sec" id="listtitle">Your to-dos</h2><span class="secmeta" id="meta-list"></span><i class="chev" aria-hidden="true"></i></summary>
@@ -2751,6 +2754,14 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     else { const w=W.findIndex(x=>new RegExp('\\b'+x+'\\b').test(l)); if(w>=0){ let n=(w-d.getDay()+7)%7; if(n===0&&hm){ const t=new Date(d); const [H,M]=hm.split(':').map(Number); t.setHours(H,M); if(t<new Date()) n=7; } if(/\bnext\s+\w+day\b/.test(l)&&n<7) n+=n===0?7:0; d.setDate(d.getDate()+n); }
       else if(!/\b(today|tonight|this (morning|afternoon|evening))\b/.test(l)&&hm){ const t=new Date(d); const [H,M]=hm.split(':').map(Number); t.setHours(H,M); if(t.getTime()<Date.now()-60e3) d.setDate(d.getDate()+1); } }
     return iso(d); }
+  // A to-do she gave a time for ("call Mom at 5 PM") keeps its day and time, even though it is not an appointment (owner, 2026-12-21).
+  function keepTaskTimes(o){ for(const k of ['today','tomorrow','week','month']) for(const x of (o[k]||[])){ if(!x||!x.t) continue;
+      if(!HM_RX.test(x.time||'')) x.time=/\b(?:at|by|@)\s*\d|\d\s*(?:am|pm|a\.m\.|p\.m\.)|\bnoon\b/i.test(x.t)?timeIn(x.t):''; if(!x.time){ delete x.time; continue; }
+      if(!YMD_RX.test(x.due||'')) x.due=/\b(today|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.test(x.t)?dayIn(x.t,x.time):k==='today'?iso(today):k==='tomorrow'?isoDay(1):undefined; if(!x.due) delete x.due; } }
+  // Shown beside a timed to-do, unless her words already say the time.
+  function taskWhen(x){ if(!x||!HM_RX.test(x.time||'')) return ''; if(/\d\s*(?:am|pm|a\.m\.|p\.m\.)|\b(?:at|by)\s*\d|\bnoon\b/i.test(x.t||'')) return '';
+    const d=new Date((YMD_RX.test(x.due||'')?x.due:iso(today))+'T'+x.time), day=!x.due||x.due===iso(today)?'':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+' \u00b7 ';
+    return `<small class="due when">${esc(day+apptTime(d))}</small>`; }
   // On the phone (no AI): only clear schedule words make an appointment, so an ordinary "call Mom at 5" stays a to-do.
   function localAppts(text){ const out=[];
     for(const sent of String(text).split(/(?<=[.!?;])\s+|\n+/)){ let m, t='';
@@ -3083,15 +3094,21 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     else { const n=new Date(a.date+'T12:00:00'); n.setDate(n.getDate()+1); dates=`${ymd}/${iso(n).replace(/-/g,'')}`; }
     const g='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.t||'',dates,location:a.where||'',details:'Added from FERALINA AI'});
     return `<span class="calto">Add to <a href="/api/calendar?${esc(q.toString())}" data-calto="apple" aria-label="Add to iPhone calendar">iPhone</a> · <a href="${esc(g)}" target="_blank" rel="noopener" data-calto="google" aria-label="Add to Google Calendar">Google</a></span>`; }
+  // One appointment card, shared by Your schedule today and Coming up.
+  function apptCard(a,tn){ return `<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.where&&!/^Phone /.test(a.where)?`<span class="links"><a href="${esc(mapsDir(a.where))}" target="_blank" rel="noopener">Directions</a></span>`:''}${a.doc?`<small><i>From ${esc(a.doc==='your yap'?'what you told her':a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+  // Today's appointments are always in view, in time order (owner, 2026-12-21); later days stay folded in Coming up.
+  function renderSchedToday(list){ const box=$('#schedbox'), el=$('#schedtoday'); if(!box||!el) return; box.hidden=!list.length; if(!list.length){ el.innerHTML=''; return; }
+    const tn=toneOf(today); el.innerHTML=`<div class="dayblock ${tn}">${list.map(a=>apptCard(a,tn)).join('')}</div>`; }
   function renderAppts(){
-    const el=$('#appts'); if(!el) return; const list=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
+    const el=$('#appts'); if(!el) return; const all=apptList(), k0=iso(today), k1=iso(new Date(today.getTime()+DAY));
+    renderSchedToday(all.filter(a=>iso(a.day)===k0)); const list=all.filter(a=>iso(a.day)!==k0);
     const label=d=>{ const k=iso(d); return k===k0?'Today':k===k1?'Tomorrow':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); };
     let h='', last='';
     // Each day is one block: a date tab joined to its cards, so she never wonders which day a card belongs to.
     for(const a of list){ const l=label(a.day), tn=toneOf(a.day); if(l!==last){ h+=`${last?'</div>':''}<div class="dayblock ${tn}"><p class="aday ${tn}">${esc(l)}</p>`; last=l; }
-      h+=`<div class="appt ${tn}"><time>${esc(a.time||'All day')}</time><div><b>${esc(a.t)}</b>${a.where?`<small>${esc(a.where)}</small>`:''}${a.where&&!/^Phone /.test(a.where)?`<span class="links"><a href="${esc(mapsDir(a.where))}" target="_blank" rel="noopener">Directions</a></span>`:''}${a.doc?`<small><i>From ${esc(a.doc==='your yap'?'what you told her':a.doc)}</i></small>`:''}${a.i!=null?calLinks(S.appts[a.i]):''}</div>${a.i!=null?`<button class="x" type="button" data-apptx="${a.i}" aria-label="Remove ${esc(a.t)}">\u00d7</button>`:''}</div>`; }
+      h+=apptCard(a,tn); }
     if(last) h+='</div>';
-    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar in Settings.'}</div>`;
+    if(!list.length) h=`<div class="aempty">${S.calUrl?'Nothing else booked in the next seven days.':'Nothing coming up yet. Add an appointment or event below, share a booking screenshot, or connect your calendar in Settings.'}</div>`;
     h+=`<details class="addmore" id="apptaddw"${formOpen('appt')?' open':''}><summary>Add an appointment or event</summary><form class="aadd" id="apptadd" autocomplete="off"><input name="t" maxlength="80" placeholder="What, like: 8 week jabs" aria-label="Appointment"><input name="date" type="date" aria-label="Date" value="${k0}"><input name="time" type="time" aria-label="Time"><button class="btn small" type="submit">Add appointment</button></form></details>`;
     h+=horizonHTML();
     if(S.calUrl) h+=`<p class="src">${S.calErr?esc(S.calErr):S.calAt?'From your calendar, updated '+esc(new Date(S.calAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':'Connecting your calendar\u2026'}</p>`;
@@ -3186,13 +3203,13 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       $('#todaypane').hidden=tab!=='today'; $('#laterpane').hidden=tab==='today';
       $('#newmove').placeholder='Add to '+(tab==='week'?'this week':tab==='later'?'later':tab);
       if(tab!=='today'){ const items=L.map((x,i)=>({...x,i})).filter(x=>x.when===tab);
-        const dueTxt=x=>x.due?`<small class="due">Due ${esc(new Date(x.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small>`:'';
+        const dueTxt=x=>taskWhen(x)||(x.due?`<small class="due">Due ${esc(new Date(x.due+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))}</small>`:'');
         $('#latermoves').innerHTML=items.filter(x=>!x.d).length?items.filter(x=>!x.d).map(x=>`<li class="move ${x.d?'done':''}"><input type="checkbox" aria-label="Done: ${esc(x.t)}" data-lt="${x.i}" ${x.d?'checked':''}><span>${esc(x.t)}${dueTxt(x)}${linksHTML(x.f)}${x.d?'':`<button class="moveto" type="button" data-totoday="${x.i}">Move to today</button>`}</span><button class="x" data-ldel="${x.i}" type="button" aria-label="Remove ${esc(x.t)}">×</button></li>`).join(''):`<li class="empty">Nothing for ${tab==='week'?'this week':tab==='later'?'later':tab} yet.</li>`; } }
     const cap=capacity(), shown=S.moves.map((m,i)=>({...m,i})), rest=[];
     const exm=new Set(defaults().moves.map(m=>m.t)), nDone=shown.filter(m=>m.d).length, firstOpen=new Set(shown.filter(m=>!m.d).slice(0,cap).map(m=>m.i));
     const startNote=S.ns&&shown.length-nDone>cap?` Your check-in says start with the first ${cap===1?'one':cap===2?'two':'three'}.`:'';
     $('#capnote').innerHTML=S.moves.some(m=>exm.has(m.t))?'These are examples, so you can look around.':shown.length?`<span class="todaybar"><span class="meter" aria-hidden="true"><i style="width:${Math.round(100*nDone/shown.length)}%"></i></span><b>${nDone} of ${shown.length} done</b></span>${startNote?`<span>${startNote.trim()}</span>`:''}`:'';
-    const li=m=>`<li class="move ${m.d?'done':''}${startNote&&firstOpen.has(m.i)?' first':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${startNote&&firstOpen.has(m.i)?'<b class="st">Start</b>':''}${esc(m.t)}${m.rid&&reps().find(r=>r.id===m.rid)?`<span class="reptag">\u21bb ${esc(ruleLabel(reps().find(r=>r.id===m.rid)))}</span>`:''}${linksHTML(m.f)}${stepsHTML(m,`m:${m.i}`)}</span>${m.d?'':`<button class="repbtn${m.rid?' on':''}" data-rep="${m.i}" type="button" aria-label="Repeat ${esc(m.t)}">\u21bb</button>`}${m.d?'':`<button class="brkbtn" data-break="m:${m.i}" type="button" aria-label="${m.steps?'Break it down again':'Break it down'}: ${esc(m.t)}" title="Break it down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h9M8 12h9M11 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/></svg></button>`}<button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
+    const li=m=>`<li class="move ${m.d?'done':''}${startNote&&firstOpen.has(m.i)?' first':''}"><input type="checkbox" aria-label="Done: ${esc(m.t)}" data-i="${m.i}" ${m.d?'checked':''}><span>${startNote&&firstOpen.has(m.i)?'<b class="st">Start</b>':''}${esc(m.t)}${taskWhen(m)}${m.rid&&reps().find(r=>r.id===m.rid)?`<span class="reptag">\u21bb ${esc(ruleLabel(reps().find(r=>r.id===m.rid)))}</span>`:''}${linksHTML(m.f)}${stepsHTML(m,`m:${m.i}`)}</span>${m.d?'':`<button class="repbtn${m.rid?' on':''}" data-rep="${m.i}" type="button" aria-label="Repeat ${esc(m.t)}">\u21bb</button>`}${m.d?'':`<button class="brkbtn" data-break="m:${m.i}" type="button" aria-label="${m.steps?'Break it down again':'Break it down'}: ${esc(m.t)}" title="Break it down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h9M8 12h9M11 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="3" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/></svg></button>`}<button class="x" data-del="${m.i}" aria-label="Remove ${esc(m.t)}">×</button></li>`;
     { const open=shown.filter(m=>!m.d), mb=$('#moremoves'), extra=Math.max(0,open.length-3); $('#moves').classList.toggle('all',!!S.movesAll); mb.hidden=!extra; mb.setAttribute('aria-expanded',String(!!S.movesAll)); mb.textContent=S.movesAll?'Show my first three':`Show ${extra} more for today`;
       $('#moves').innerHTML=open.length?open.map((m,k)=>li(m).replace('<li class="move ',`<li class="move ${k<3?'prio':'more'} `)).join(''):shown.length?`<li class="empty">${crisisOn()?'All done.':'All done. Look what you handled.'}</li>`:`<li class="empty">${crisisOn()?'Nothing planned.':'Nothing planned. That counts as a plan.'}</li>`; }
     renderDoneToday(); renderRepeatList(); renderEvening(); renderRecap(); renderHero(); renderLifeWeek(); renderBalance();
@@ -3280,7 +3297,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     return 'Inside: '+t+''; }
   function fileLater(o){ S.later=Array.isArray(S.later)?S.later:[]; if(o.filed) return; o.filed=true;
     for(const [k,w] of Object.entries(BK2WHEN)) (o[k]||[]).forEach(x=>{ if(findTask(x.t)) return;
-      S.later.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:x.t,when:x.due?whenForDate(x.due):w,day:w==='tomorrow'?isoDay(1):undefined,due:x.due,f:x.find||[],d:false}); });
+      S.later.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:x.t,when:x.due?whenForDate(x.due):w,day:w==='tomorrow'?isoDay(1):undefined,due:x.due,time:x.time||undefined,f:x.find||[],d:false}); });
     // One question at most, only when timing matters and she didn't say when.
     if(!o.ask){ const TIMEY=/\b(today|tonight|tomorrow|mon|tues?|wed|thur?s?|fri|sat|sun)(day)?\b|\b(this|next) (week|month)\b|\bby\b|\bon the\b|\b\d{1,2}(st|nd|rd|th)\b|\bjan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i;
       const MATTERS=/\b(gift|present|buy|order|book|birthday|renew|schedule|reserve|tickets?|rsvp|pay)\b/i;
@@ -3294,7 +3311,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const have=new Set(S.moves.map(m=>m.t.toLowerCase().trim())), keep=[], extra=[];
     (o.today||[]).forEach(x=>{ const k=x.t.toLowerCase().trim();
       if(have.has(k)){ x.added=true; keep.push(x); return; }
-      if(room>0){ S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); gone.delete(x.t); have.add(k); x.added=true; room--; added++; keep.push(x); }
+      if(room>0){ S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first,due:x.due||undefined,time:x.time||undefined}); gone.delete(x.t); have.add(k); x.added=true; room--; added++; keep.push(x); }
       else extra.push({...x,added:false,bumped:true}); });
     o.today=keep; o.tomorrow=extra.concat(o.tomorrow||[]); o.addedN=added; o.bumpedN=extra.length; o.autoAdded=true; fileLater(o); }
   /* ---------- Done today, the evening card, repeats and the monthly recap ---------- */
@@ -4001,7 +4018,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(t.dataset.ns){ S.ns=S.ns===t.dataset.ns?null:t.dataset.ns; S.nsDate=iso(today); save(); renderToday(); return; }
     if(t.dataset.del!=null){ const i=+t.dataset.del, m=S.moves[i]; if(!m) return; S.moves.splice(i,1); gone.add(m.t); save(); renderToday();
       undoToast('Move removed.',()=>{ gone.delete(m.t); S.moves.splice(Math.min(i,S.moves.length),0,m); save(); renderToday(); }); return; }
-    if(t.dataset.add){ const [k,i]=t.dataset.add.split(':'); const x=S.yapOut[k][+i]; { const f=findTask(x.t); if(f&&f.where!=='today') S.later.splice(f.i,1); } if(!findTask(x.t)) S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first}); x.added=true; save(); renderYap(); renderToday(); toast('Added to today.'); }
+    if(t.dataset.add){ const [k,i]=t.dataset.add.split(':'); const x=S.yapOut[k][+i]; { const f=findTask(x.t); if(f&&f.where!=='today') S.later.splice(f.i,1); } if(!findTask(x.t)) S.moves.push({t:x.t,d:false,f:x.find||[],steps:x.steps,first:x.first,due:x.due||undefined,time:x.time||undefined}); x.added=true; save(); renderYap(); renderToday(); toast('Added to today.'); }
     if(t.dataset.plant!=null){ const x=S.yapOut.ideas[+t.dataset.plant]; G.items.push({t:x.t,s:'waits',a:x.area||'future'}); x.added=true; gsave(); save(); renderYap(); renderGalaxy(); toast('Placed in Next, in your Galaxy.'); }
     if(t.dataset.q){ const [qi,oi]=t.dataset.q.split(':').map(Number); S.answers[qi]=oi; save(); renderYap(); }
     if(t.dataset.mf){ S.mf=t.dataset.mf; save(); renderInbox(); }
@@ -4094,7 +4111,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     const m0=was(back.moves,m=>low(m.t)), l0=was(back.later,x=>x.id), s0=was(back.list,y=>low(y.t)), a0=was(back.appts,x=>low(x.t)+'|'+x.date), n0=was(back.memory,x=>low(x.t)+'|'+x.date), r0=was(back.reminders,r=>r.id);
     const moves=(S.moves||[]).filter(m=>!m0.has(low(m.t))), later=(S.later||[]).filter(x=>!l0.has(x.id)), rems=(S.reminders||[]).filter(r=>!r0.has(r.id));
     return {tab:moves.length?'today':later.length?(later[0].when||'later'):'today',tasks:moves.concat(later).map(x=>x.t),shop:(S.list||[]).filter(y=>!s0.has(low(y.t))).map(y=>y.t),
-      dates:(S.appts||[]).filter(x=>!a0.has(low(x.t)+'|'+x.date)).map(x=>x.t),notes:(S.memory||[]).filter(x=>x.kind!=='appointment'&&!n0.has(low(x.t)+'|'+x.date)).map(x=>x.t),
+      dates:(S.appts||[]).filter(x=>!a0.has(low(x.t)+'|'+x.date)).map(x=>x.t),datesToday:(S.appts||[]).filter(x=>!a0.has(low(x.t)+'|'+x.date)&&x.date===iso(today)).map(x=>x.t),notes:(S.memory||[]).filter(x=>x.kind!=='appointment'&&!n0.has(low(x.t)+'|'+x.date)).map(x=>x.t),
       rems:rems.map(r=>r.t),waiting:isMember()?rems.filter(r=>!r.synced).length:0,ideas:((o&&o.ideas)||[]).length,answers:((o&&o.answers)||[]).length,asks:((o&&o.questions)||[]).length}; }
   function capDone(kind,c,extra){ const el=$((CAP[capFrom]||CAP.today).done||'#capdone'); if(!el) return; if(!kind){ el.hidden=true; el.innerHTML=''; capLast=null; return; }
     const nm=String(S.name||'').trim().split(/\s+/)[0], who=nm?', '+esc(nm):'', c2=c||{};
@@ -4103,7 +4120,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if((c2.tasks||[]).length) row('tasks',many(c2.tasks.length,'task added','tasks added'));
     if((c2.shop||[]).length) row('shop',many(c2.shop.length,'shopping item added','shopping items added'));
     { const set=(c2.rems||[]).length-(c2.waiting||0); if(set>0) row('rems',many(set,'reminder set','reminders set')); if(c2.waiting) row('rems',many(c2.waiting,'reminder saved on this phone','reminders saved on this phone')); }
-    if((c2.dates||[]).length) row('dates',many(c2.dates.length,'date added to Coming up','dates added to Coming up'));
+    { const td=(c2.datesToday||[]).length, later=(c2.dates||[]).length-td; if(td) row('datestoday',many(td,'appointment added to your schedule today','appointments added to your schedule today')); if(later>0) row('dates',many(later,'date added to Coming up','dates added to Coming up')); }
     if((c2.notes||[]).length) row('notes',many(c2.notes.length,'note remembered','notes remembered'));
     if(c2.ideas) row('sort',many(c2.ideas,'idea to look at','ideas to look at'));
     if(c2.answers) row('sort',many(c2.answers,'answer for you','answers for you'));
@@ -4113,7 +4130,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       :extra?`<p class="cdnote">${extra}</p>`:'';
     el.innerHTML=`<div class="cdhead"><h3>${head}</h3><button class="cdx" type="button" data-capx aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>${rows.length?`<ul>${rows.join('')}</ul>`:''}${note}`;
     el.hidden=false; capLast=c2; }
-  function capReveal(root,names){ if(!root) return; const low=(names||[]).map(n=>String(n).toLowerCase()), hits=[...root.querySelectorAll('li,.item,.rrow,.ans')].filter(x=>!x.querySelector('li')&&low.some(n=>n&&x.textContent.toLowerCase().includes(n.slice(0,60))));
+  function capReveal(root,names){ if(!root) return; const low=(names||[]).map(n=>String(n).toLowerCase()), hits=[...root.querySelectorAll('li,.item,.rrow,.ans,.appt')].filter(x=>!x.querySelector('li')&&low.some(n=>n&&x.textContent.toLowerCase().includes(n.slice(0,60))));
     hits.forEach(x=>{ x.classList.remove('fresh'); void x.offsetWidth; x.classList.add('fresh'); }); (hits[0]||root).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:hits[0]?'center':'start'}); }
   document.addEventListener('click',e=>{ const x=e.target.closest&&e.target.closest('[data-capx]'); if(x){ const host=x.closest('.capdone'); if(host){ host.hidden=true; host.innerHTML=''; } capLast=null; return; }
     const t=e.target.closest&&e.target.closest('[data-capgo]'); if(!t||!capLast) return; const k=t.dataset.capgo, c=capLast, openSec=n=>{ const d=$(`details[data-sec="${n}"]`); if(d&&!d.open){ d.dataset.sync='1'; d.open=true; } return d; };
@@ -4121,7 +4138,8 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(k==='tasks'){ window.__todoTab=c.tab; renderToday(); capReveal(openSec('list'),c.tasks); }
     else if(k==='shop'){ go('shop'); capReveal($('#listwrap'),c.shop); }
     else if(k==='rems'){ openSec('coming'); capReveal($('#reminders'),c.rems); }
-    else if(k==='dates'){ openSec('coming'); capReveal($('#appts'),c.dates); }
+    else if(k==='datestoday'){ capReveal($('#schedbox'),c.datesToday||[]); } // today's appointments are always in view
+    else if(k==='dates'){ const td=c.datesToday||[]; openSec('coming'); capReveal($('#appts'),c.dates.filter(n=>!td.includes(n))); }
     else if(k==='notes'){ const card=$('#recallcard'), out=$('#recallout'); if(out) out.innerHTML=c.notes.map(n=>`<p class="ans">${esc(n)}<small>You told her today.</small></p>`).join(''); const d=card&&card.closest('details'); if(d&&!d.open){ d.dataset.sync='1'; d.open=true; } capReveal(card,c.notes); }
     else { const top=$('#yapqtop'), out=$('#yapqout'); ((top&&top.textContent.trim())?top:out).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); } });
   // Retry after a quick sort on the phone: if nothing else has changed since, the quick sort is undone first and her words are sent again, so nothing is saved twice.
@@ -4207,6 +4225,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     for(const k of BUCKETS) o[k]=o[k].filter(x=>x&&x.t).map(x=>({...x,t:String(x.t),area:/\b(for (the )?guests?|guest room|houseguests?|toiletries|cleaning supplies)\b/i.test(x.t)?'family':AK.includes(x.area)?x.area:areaOf(x.t,k==='ideas'?'future':'work'),find:(()=>{ const f=cleanFind(x.find); if(k==='worries'||k==='letgo') return f; return withCall(x.t,pickFind(x.t,f)); })()}));
     // "Add it to my calendar" is done, not a to-do: the event went into her appointments (with its calendar links).
     if(newAppts.length){ for(const k of BUCKETS) o[k]=o[k].filter(x=>!/\b(add|put|pop|block|schedule|save)\b.{0,60}\b(calendar|diary|calender|schedule)\b/i.test(x.t)); dropApptTasks(o,newAppts); }
+    keepTaskTimes(o);
     if(rel.events.length) for(const k of BUCKETS) o[k]=o[k].filter(x=>!/^remind me\b/i.test(x.t||'')&&!(/\b(before|after)\b/i.test(x.t||'')&&rel.events.some(e=>overlapW(x.t,e))&&/\bremind/i.test(x.t||''))); // a reminder is not also a to-do
     o.answers=(Array.isArray(o.answers)?o.answers:[]).filter(x=>x&&x.q).slice(0,3).map(x=>{ const q=String(x.q).slice(0,200); const f=cleanFind(x.find); return {q,a:String(x.a||'').slice(0,400),find:f.length?f:askFind(q)}; });
     if(r.mode!=='ai'&&!o.answers.length&&!o.noteOnly) o.answers=localAnswers(text);
@@ -4214,7 +4233,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; } };
     const purIn=isMember()&&r.mode==='ai'&&!crisis?ingestPurchases(r.v&&r.v.purchases,'said',{errand:['today','tomorrow','week'].some(k=>(o[k]||[]).some(x=>/\breturn/i.test(x.t||'')))}):0; if(purIn){ renderPurchases(); setTimeout(()=>toast('Saved to Purchases & returns, in Shopping.'),900); }
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!rel.set.length&&!rel.missed.length&&!purIn){ restore(); if(memIn.length&&!resort&&!retry){ sortWhy='known'; capClear(); save(); if(save.ok===false){ sortWhy='save'; return false; } return true; } sortWhy='nothing'; return true; } // already in her memory: nothing to add, and nothing to hand back
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!rel.set.length&&!rel.missed.length&&!purIn&&!(Array.isArray(o.questions)&&o.questions.length)){ /* a question back ("what time?") is an answer, not nothing */ restore(); if(memIn.length&&!resort&&!retry){ sortWhy='known'; capClear(); save(); if(save.ok===false){ sortWhy='save'; return false; } return true; } sortWhy='nothing'; return true; } // already in her memory: nothing to add, and nothing to hand back
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length&&!o.noteOnly){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands

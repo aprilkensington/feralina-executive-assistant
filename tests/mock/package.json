@@ -1,0 +1,7 @@
+{
+  "name": "feralina-test-server",
+  "private": true,
+  "description": "Local stand-in for the browser suites: serves the app, runs api/*.js with a local Postgres (PGlite) answering the Neon HTTP protocol, a pretend iCloud IMAP server and a heuristic stand-in for the AI. Nothing leaves the machine.",
+  "type": "module",
+  "dependencies": { "@electric-sql/pglite": "^0.6.4" }
+}

@@ -95,7 +95,7 @@ with sync_playwright() as p:
     pg = open_(ctx, ai(today=[T('Call the vet')], shopping=[{"item": "Dog food", "q": "dog food"}], remember=[APPT('Jiu-jitsu', '17:00')])); tab(pg, 'shop')
     shop_send(pg, 'Buy dog food, call the vet, put jiu-jitsu on my schedule at 5 PM today')
     r = rows(pg)
-    check(head(pg) == 'Handled, April.' and '1 task added' in r and '1 shopping item added' in r and '1 date added to Coming up' in r, f'shop mixed: each kind lands in its own place {r}')
+    check(head(pg) == 'Handled, April.' and '1 task added' in r and '1 shopping item added' in r and '1 appointment added to your schedule today' in r, f'shop mixed: each kind lands in its own place {r}')
     pg.click('#shopdone .cdrow >> text=task'); pg.wait_for_timeout(400)
     check(pg.evaluate("document.body.dataset.at") == 'today' and pg.locator('#moves li.fresh').count() == 1, 'shop mixed: the task row opens Today on the new task')
     pg.close()
@@ -128,9 +128,12 @@ with sync_playwright() as p:
     send(pg, 'Put jiu-jitsu on my schedule at 5 PM today'); st = S(pg)
     check([(a['t'], a['date'], a['time']) for a in st['appts']] == [('Jiu-jitsu', DAY, '17:00')], 'schedule: jiu-jitsu is on her schedule today at 5 PM')
     check(not any('jiu' in m['t'].lower() for m in st.get('moves', [])) and not any('jiu' in x.get('t', '').lower() for x in st.get('later', [])), 'schedule: it is not also a to-do')
-    check(head(pg, '#capdone') == 'Handled, April.' and rows(pg, '#capdone') == ['1 date added to Coming up'], 'schedule: the confirmation says it went to Coming up, nothing else')
-    pg.click('#capdone .cdrow'); pg.wait_for_timeout(400); ap = pg.inner_text('#appts')
-    check('today' in ap.lower() and 'Jiu-jitsu' in ap and '5:00' in ap, 'schedule: Coming up shows it under Today with its time')
+    check(head(pg, '#capdone') == 'Handled, April.' and rows(pg, '#capdone') == ['1 appointment added to your schedule today'], 'schedule: the confirmation says it went to her schedule today, nothing else')
+    sc = pg.inner_text('#schedtoday')
+    check(pg.locator('#schedbox').is_visible() and pg.inner_text('#schedh') == 'Your schedule today' and 'Jiu-jitsu' in sc and '5:00' in sc, 'schedule: Your schedule today shows it with its time, straight after saving')
+    check('Jiu-jitsu' not in pg.inner_text('#appts'), 'schedule: today’s appointment is not repeated in Coming up')
+    pg.click('#capdone .cdrow'); pg.wait_for_timeout(400)
+    check(pg.locator('#schedtoday .appt.fresh').count() == 1, 'schedule: the confirmation row shows it in Your schedule today')
     shot(pg, 'sched-1-coming-up')
     # same words again: no duplicate
     send(pg, 'Put jiu-jitsu on my schedule at 5 PM today')
@@ -138,9 +141,9 @@ with sync_playwright() as p:
     # a second, separate appointment the same day, earlier
     pg.body = ai(remember=[APPT('Appointment', '14:00')]); send(pg, 'Schedule an appointment at 2 PM today')
     pg.body = ai(remember=[APPT('Appointment', '16:00')]); send(pg, 'Schedule another appointment at 4 PM today')
-    st = S(pg); ap = pg.inner_text('#appts')
+    st = S(pg); ap = pg.inner_text('#schedtoday')
     check(sorted((a['t'], a['time']) for a in st['appts']) == [('Appointment', '14:00'), ('Appointment', '16:00'), ('Jiu-jitsu', '17:00')], 'schedule: two separate appointments the same day are both kept')
-    check(ap.index('2:00') < ap.index('4:00') < ap.index('5:00'), 'schedule: Coming up is in time order')
+    check(ap.index('2:00') < ap.index('4:00') < ap.index('5:00'), 'schedule: Your schedule today is in time order')
     # a reminder tied to the appointment, the AI not knowing its time
     pg.body = ai(remind=[{"t": "Leave for jiu-jitsu", "at": "", "before": 30, "event": "jiu-jitsu"}]); send(pg, 'Remind me 30 minutes before jiu-jitsu')
     R = S(pg)['reminders']
@@ -159,11 +162,55 @@ with sync_playwright() as p:
     shot(pg, 'sched-2-not-found')
     check(pg.errs == [], f'schedule: no page errors {pg.errs}'); pg.close()
 
+    # visible by default: a member who has not opened Coming up still sees today's schedule; a later appointment stays folded
+    pg = open_(ctx, ai(remember=[APPT('Dentist', '15:00'), APPT('Pilates', '08:00', '2026-12-23')]), state=dict(MEMBER, secOpen={'coming': False}))  # she has folded Coming up
+    check(pg.locator('#schedbox').is_hidden(), 'visibility: with nothing booked today the schedule stays out of the way')
+    send(pg, 'Dentist at 3 PM today and pilates on Wednesday at 8 AM, both on my schedule')
+    r = rows(pg, '#capdone')
+    check(r == ['1 appointment added to your schedule today', '1 date added to Coming up'], f'visibility: today and later are named separately {r}')
+    check(pg.locator('#schedbox').is_visible() and 'Dentist' in pg.inner_text('#schedtoday') and 'Pilates' not in pg.inner_text('#schedtoday'), 'visibility: today’s appointment is in view without a tap')
+    check(not pg.evaluate("document.querySelector('details[data-sec=coming]').open"), 'visibility: Coming up stays folded the way she left it')
+    sched_y = pg.locator('#schedbox').bounding_box()['y']; list_y = pg.locator('details[data-sec=list]').bounding_box()['y']
+    check(sched_y < list_y, 'visibility: Your schedule today sits above her to-dos')
+    pg.click('#capdone .cdrow >> text=Coming up'); pg.wait_for_timeout(400)
+    check(pg.evaluate("document.querySelector('details[data-sec=coming]').open") and 'Pilates' in pg.inner_text('#appts'), 'visibility: the Coming up row opens Coming up on the later one')
+    shot(pg, 'sched-3-today-visible'); pg.close()
+
+    # a clarifying question: her answer puts the appointment on her schedule
+    pg = open_(ctx, ai(questions=[{"q": "What time is the dentist today?", "options": [{"label": "2 PM", "reply": "2 PM it is."}, {"label": "4 PM", "reply": "4 PM it is."}]}]))
+    send(pg, 'Put the dentist on my schedule today')
+    check(not S(pg).get('appts') and pg.locator('#yapqtop .qcard').count() == 1, 'question: with no time, nothing is guessed and she is asked when')
+    pg.body = ai(remember=[APPT('Dentist', '14:00')])
+    pg.locator('#yapqtop .qcard .qopt').first.click(); pg.wait_for_timeout(1800)
+    st = S(pg)
+    check([(a['t'], a['time']) for a in st.get('appts', [])] == [('Dentist', '14:00')] and 'Dentist' in pg.inner_text('#schedtoday'), 'question: after her answer the dentist is on her schedule at 2 PM, in view')
+    check(pg.sorts[-1]['text'].startswith('Put the dentist on my schedule today') and '2 PM' in pg.sorts[-1]['text'], 'question: her answer is sent with her words')
+    pg.close()
+
+    # timed to-dos keep their day and time
+    pg = open_(ctx, ai(today=[{"t": "Call Mom", "area": "family", "find": [], "time": "17:00"}], tomorrow=[{"t": "Book the vet", "area": "family", "find": [], "due": "2026-12-22", "time": "09:30"}]))
+    send(pg, 'Call Mom at 5 PM today and book the vet tomorrow at 9:30')
+    st = S(pg); m = next(x for x in st['moves'] if x['t'] == 'Call Mom'); l = next(x for x in st.get('later', []) if x['t'] == 'Book the vet')
+    check(m.get('time') == '17:00' and m.get('due') == DAY and not st.get('appts'), 'timed to-do: Call Mom keeps 5 PM today and stays a to-do')
+    check(l.get('time') == '09:30' and l.get('due') == '2026-12-22', 'timed to-do: Book the vet keeps tomorrow at 9:30')
+    check('5:00 PM' in pg.inner_text('#moves'), 'timed to-do: the time shows beside the to-do')
+    pg.locator('#moves').scroll_into_view_if_needed(); shot(pg, 'sched-4-timed-todo')
+    pg.close()
+    pg = open_(ctx, ai(today=[T('Call Mom at 5 PM')]))
+    send(pg, 'Call Mom at 5 PM')
+    m = S(pg)['moves'][0]
+    check(m.get('time') == '17:00' and m.get('due') == DAY and pg.inner_text('#moves').count('5') == 1, 'timed to-do: a time only in her words is kept, and not shown twice')
+    pg.close()
+    pg = open_(ctx, None); send(pg, 'Call Mom at 5 today', 1200)
+    m = next((x for x in S(pg).get('moves', []) if 'Mom' in x['t']), {})
+    check(m.get('time') == '17:00', f'timed to-do on the phone: the time is kept {m}')
+    pg.close()
+
     # one message: appointment and its reminder together, plus a task, shopping and a note
     pg = open_(ctx, ai(today=[T('Call the vet')], shopping=[{"item": "Dog food", "q": "dog food"}], remember=[APPT('Jiu-jitsu', '17:00'), {"kind": "note", "t": "The gate code changes on Friday"}], remind=[{"t": "Jiu-jitsu soon", "at": "2026-12-21T16:30", "before": 30, "event": "jiu-jitsu"}]))
     send(pg, 'Put jiu-jitsu on my schedule at 5 PM today and remind me 30 minutes before jiu-jitsu. Call the vet. Buy dog food. Remember the gate code changes on Friday.')
     r = rows(pg, '#capdone'); st = S(pg)
-    check(all(x in r for x in ['1 task added', '1 shopping item added', '1 reminder saved on this phone', '1 date added to Coming up', '1 note remembered']) or all(x in r for x in ['1 task added', '1 shopping item added', '1 reminder set', '1 date added to Coming up', '1 note remembered']), f'mixed: task, shopping, reminder, appointment and note each land once {r}')
+    check(all(x in r for x in ['1 task added', '1 shopping item added', '1 reminder saved on this phone', '1 appointment added to your schedule today', '1 note remembered']) or all(x in r for x in ['1 task added', '1 shopping item added', '1 reminder set', '1 appointment added to your schedule today', '1 note remembered']), f'mixed: task, shopping, reminder, appointment and note each land once {r}')
     check(len(st['reminders']) == 1 and len(st['appts']) == 1 and [m['t'] for m in st['moves']] == ['Call the vet'], 'mixed: one reminder, one appointment, one to-do')
     check(pg.input_value('#yapq') == '', 'mixed: the box is cleared after saving')
     pg.close()
@@ -187,7 +234,7 @@ with sync_playwright() as p:
     send(pg, 'Put jiu-jitsu on my schedule at 5 PM today')
     sent = pg.sorts[-1]['ctx']
     check(sent['date'].startswith('Mon Dec 21') and sent['now'].startswith('Monday 2026-12-21T00:0'), f'overnight: her context says the new day {sent["date"]} / {sent["now"]}')
-    check('today' in pg.inner_text('#appts').lower() and 'Jiu-jitsu' in pg.inner_text('#appts') and pg.inner_text('#gdate') != '', 'overnight: the event shows under Today, not tomorrow')
+    check('Jiu-jitsu' in pg.inner_text('#schedtoday') and 'Jiu-jitsu' not in pg.inner_text('#appts') and 'DECEMBER 21' in pg.inner_text('#gdate').upper(), 'overnight: the event shows in Your schedule today, and the greeting has the new date')
     pg.close(); ctx.close()
     # her own time zone
     ctx = context(tz='Europe/London', clock='2026-12-21T09:00:00+00:00')

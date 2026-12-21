@@ -191,8 +191,20 @@ Schedule, tasks, reminders (investigation):
   5. "Remind me 30 minutes before jiu-jitsu": the AI is not given her schedule, so it could not know the time; nothing tied the reminder to the event.
   6. An appointment given in answer to Feralina's question ("what time?") was not saved.
 - Fixed: schedule wording in the sort instructions (event, never also a to-do; ask when there is no day or time); event-tied reminders return minutes before and the event, and the phone works out the time from Coming up; a reminder whose event is not on her schedule, or whose time has passed, is not set and she is told ("Partly handled"); "today" follows the clock; dedupe keeps the same event once and different events separately; the phone's quick sort makes appointments only from clear schedule words ("call Mom at 5" stays a to-do); answers to a question can add the appointment (not covered by a test yet).
-- Coming up is a collapsed section on Today by default; the confirmation row opens it. Making today's appointments visible without a tap would be a design change and is not in this branch.
+- Correction (2026-12-21, later): Coming up is open by default (`SEC_DEFAULT`); it stays folded only if she folds it. The earlier note here said it was collapsed by default, which was wrong.
 
 Also: appointments showed "From your yap"; now "From what you told her" (existing ones too, at display). One other "yap" string remains in People editing, not touched.
 
 Tests: `tests/e2e_shop_schedule.py` (58 checks) added to the required list. All AI answers in it are canned; none were run against the real AI or a physical iPhone.
+
+## 2026-12-21 (later): refinements approved in principle
+
+Owner's follow-up, same branch, not deployed:
+
+- **Your schedule today**: today's appointments always show on Today, in time order, under "Your schedule today", above her to-dos, with the same cards as Coming up. Hidden when nothing is booked today. Coming up keeps later appointments and stays collapsible; today's are not repeated there. The confirmation says "appointment added to your schedule today" or "date added to Coming up" and each row opens the right place.
+- **"Add an item yourself"** approved as optional manual entry; it stays first in the list card, one tap away.
+- **Timed to-dos keep their day and time** ("call Mom at 5 PM" stays a to-do, saved with today and 17:00, the time shown beside it unless her words already say it). The AI returns `due` and `time` for tasks; when it leaves them out, the phone reads them from the task's words. Works on the phone's quick sort too.
+- **Clarifying questions**: an answer that only asks a question ("what time is the dentist?") used to be treated as nothing to act on, so the question never showed. It now shows, and her answer puts the appointment on her schedule.
+- **Test server**: the old local test server was not in the repo. `tests/mock/` now holds a reconstructed one: the app, the real `api/*.js`, a local Postgres (PGlite) answering the Neon HTTP protocol, the pretend iCloud server from `tests/mail.test.mjs`, and a heuristic stand-in for the AI with canned answers for the suites' fixed inputs. With it, production (cc11202) passes every browser suite with no failures, so the earlier 10 failures were the test server, not the app.
+- **Vercel previews**: every preview build fails in about a second with "Resource provisioning failed", including an unchanged copy of production's code, so it is account or platform side, not this branch. Previous previews (fix/today-capture-states) built normally. Production was not redeployed. To check in the Vercel dashboard: team usage and billing limits, the project's build and deployment settings, and Vercel status.
+- **Voice**: physical iPhone testing not done (no iPhone available to Claude). Voice stays off for members; the preview-only switch remains for her testing. The Shopping and schedule repairs do not depend on voice and can ship without it.

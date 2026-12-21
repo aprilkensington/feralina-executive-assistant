@@ -110,7 +110,7 @@ with sync_playwright() as p:
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True})
     pg.click('#apptaddw summary'); pg.fill('#apptadd [name=t]', 'Postnatal check'); pg.fill('#apptadd [name=time]', '23:58'); pg.click('#apptadd button')
     pg.wait_for_timeout(200)
-    check(pg.locator('.sheet-bg').count() == 0 and 'Postnatal check' in pg.inner_text('#appts'), 'a guest adds an appointment without the paywall')
+    check(pg.locator('.sheet-bg').count() == 0 and 'Postnatal check' in pg.inner_text('#schedtoday') + pg.inner_text('#appts'), 'a guest adds an appointment without the paywall')
     pg.close()
     pg = open_ea(ctx, {'known': True, 'galaxyAsked': True, 'member': 'TEST', 'memberOk': True})
     view(pg, 'me'); pg.fill('#calurl', 'https://evil.example.com/cal.ics'); pg.click('#calsave'); pg.wait_for_timeout(300)
