@@ -442,6 +442,14 @@ body.pwopen{overflow:hidden}
 .sendgo .lock{position:absolute;top:2px;right:2px;margin:0}
 .sendgo:focus-visible{outline:2px solid var(--moss-ink);outline-offset:3px}
 textarea.lifting{animation:yaplift .38s ease-in forwards}
+.capstate{position:absolute;display:none;align-items:center;justify-content:center;gap:10px;pointer-events:none;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--t-cherry,var(--oxblood));text-align:center}
+.capstate.on{display:flex}
+.capstate.done{animation:capin .25s ease-out}
+@keyframes capin{from{opacity:0}to{opacity:1}}
+.capstate .dots{display:inline-flex;gap:4px;padding-top:6px}
+.capstate .dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3;animation:hdot 1.2s infinite}
+.capstate .dots i:nth-child(2){animation-delay:.2s}.capstate .dots i:nth-child(3){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){.capstate.done{animation:none}.capstate .dots i{animation:none;opacity:.7}}
 @keyframes yaplift{to{opacity:0;transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){textarea.lifting{animation:none}}
 .handling{display:none;margin:8px 4px 0}
@@ -2134,7 +2142,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   // Re-read her saved copy right before each save and keep any move another tab added.
   const save=()=>{ const cur=store.get(KEY);
     if(cur&&Array.isArray(cur.moves)){ const have=new Set(S.moves.map(m=>m.t)); cur.moves.forEach(m=>{ if(m&&m.t&&!have.has(m.t)&&!gone.has(m.t)){ S.moves.push(m); have.add(m.t); } }); }
-    store.set(KEY,S); if(S.memberOk||S.welcomeSeen||(S.trialEnd&&S.trialEnd>Date.now())) document.documentElement.classList.remove('landing-mode'); };
+    save.ok=store.set(KEY,S)!==false; if(S.memberOk||S.welcomeSeen||(S.trialEnd&&S.trialEnd>Date.now())) document.documentElement.classList.remove('landing-mode'); };
   const gsave=()=>{G.updated=iso(today);store.set(GKEY,G)};
   // Her Life Designer year and color (owner, 2026-12-14): the board with her year at its heart sits under her Galaxy,
   // her color can wash the app's background, and from November a new year invites her to design again.
@@ -3971,26 +3979,40 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
   const stillCalm=()=>S.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
   function setHandling(which,html){ const el=$(which==='today'?'#handq':'#handy'); if(!el) return; el.innerHTML=html||''; el.classList.toggle('on',!!html); }
   async function sendYap(which){ if(sendYap.busy) return; sendYap.busy=true; try{ if(docStaged.length) return await sendStaged(which); return await sendYapNow(which); } finally{ sendYap.busy=false; } } // a second tap while she is being answered does nothing
+  // The capture box has three states (owner, 2026-12-20): ready (her placeholder), handling (inside the box), then handled, briefly, and clean again.
+  // Her words are only cleared once the sort is saved. If anything fails they go back in the box with one plain line saying what to do.
+  const CAP_WHY={offline:'You\u2019re offline. Your words are still here. Send them again when you\u2019re connected.',ai:'Feralina couldn\u2019t sort that just now. Your words are still here. Tap Send to try again.',
+    save:'This phone couldn\u2019t save your sort, so nothing was changed. Free up some space, then tap Send again.',error:'Something went wrong on this phone, so nothing was changed. Your words are still here. Tap Send to try again.',
+    signin:'Your sign-in has ended. Your words are still here. Sign in again, then tap Send.',limit:'You\u2019ve reached today\u2019s limit. Your words are saved here for tomorrow.',sheet:'Your words are still here.',
+    nothing:'I couldn\u2019t find anything to act on in that. Add a little more, then tap Send.',short:''};
+  function capState(box,kind){ const host=box.parentNode; let el=host.querySelector('.capstate'); if(!el){ el=document.createElement('div'); el.className='capstate'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite'); host.appendChild(el); if(getComputedStyle(host).position==='static') host.style.position='relative'; }
+    if(!kind){ el.className='capstate'; el.innerHTML=''; box.readOnly=false; box.removeAttribute('aria-busy'); if(box.dataset.ph!=null){ box.placeholder=box.dataset.ph; delete box.dataset.ph; } return; }
+    if(box.dataset.ph==null){ box.dataset.ph=box.placeholder; box.placeholder=''; }
+    el.style.top=box.offsetTop+'px'; el.style.left=box.offsetLeft+'px'; el.style.width=box.offsetWidth+'px'; el.style.height=box.offsetHeight+'px';
+    el.className='capstate on '+kind; el.innerHTML=kind==='busy'?'<span>Handling it\u2026</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>':'<span>Handled.</span>';
+    box.readOnly=kind==='busy'; if(kind==='busy') box.setAttribute('aria-busy','true'); else box.removeAttribute('aria-busy'); }
   async function sendYapNow(which){ const today=which==='today', b=$(today?'#yapqgo':'#yapgo'), box=$(today?'#yapq':'#yap'); if(!b||b.disabled) return;
     S.sortedFrom=today?'today':'yap'; const words=(S.yap||'').trim(); if(!words){ toast('Tell me what\u2019s on your mind first.'); return; }
     const member=isMember(); if(!member&&!freeLeft()&&!CRISIS.test(words)) return sortYap(b); // the free-sort sheet; her words stay put
-    setHandling(which,''); box.classList.add('lifting'); setTimeout(()=>{ if(box.classList.contains('lifting')){ box.value=''; box.classList.remove('lifting'); } },stillCalm()?0:380);
-    setHandling(which,'<p class="hm"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Handling it…</p>');
-    const slow=setTimeout(()=>setHandling(which,'<p class="hm"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Still sorting. Long ones take a moment.</p>'),4000);
-    let ok=false; try{ ok=await sortYap(b); }catch(err){ ok=false; } clearTimeout(slow); box.classList.remove('lifting');
-    const o=S.yapOut;
-    if(!ok||(S.yap||'').trim()){ box.value=S.yap||words; S.yap=box.value; save(); setHandling(which,(S.yap||'').trim()?'<p class="hm">Your words are back in the box. Tap the plane when you’re ready.</p>':''); return; }
-    if(!o||o.crisis||o.blank){ setHandling(which,''); const t=$(today?'#yapqtop':'#yapout'); if(t&&t.textContent.trim()) t.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); return; }
-    setHandling(which,`<p class="hm done">${o.local==='fallback'?'Sorted on your phone for now.':'Handled.'} <button class="link seeup" type="button" data-seeup="${which}">See your updates</button></p>`); }
+    setHandling(which,''); const snap=JSON.stringify(S), put=()=>{ box.value=words; S.yap=words; };
+    box.value=''; capState(box,'busy'); // only the box changes; S.yap still holds her words, saved, until the sort is saved
+    let ok=false, why=''; try{ ok=await sortYap(b); why=sortWhy; }catch(err){ ok=false; why='error'; console.error('sort',err); }
+    if(why==='error'||why==='save'){ try{ const back=JSON.parse(snap); Object.keys(S).forEach(k=>{ delete S[k]; }); Object.assign(S,back); }catch(e){} put(); save(); try{ renderAll(); }catch(e){} } // nothing half-added, so sending again can never double it
+    if(document.body.contains(b)) b.disabled=false;
+    const o=S.yapOut, left=(S.yap||'').trim();
+    if(!ok||left||why==='nothing'||why==='short'){ capState(box,''); put(); save(); setHandling(which,CAP_WHY[why||'ai']?`<p class="hm">${CAP_WHY[why||'ai']}</p>`:''); return; }
+    if(!o||o.crisis||o.feelOnly){ capState(box,''); box.value=''; const t=$(today?'#yapqtop':'#yapout'); if(t&&t.textContent.trim()) t.scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); return; } // the support card speaks for itself
+    box.value=''; capState(box,'done'); setTimeout(()=>{ if(!sendYap.busy) capState(box,''); },stillCalm()?1200:1800); }
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-seeup]'); if(!a) return; const today=a.dataset.seeup==='today', t=$(today?'#yapqtop':'#yapout');
     setHandling(a.dataset.seeup,''); (t&&t.textContent.trim()?t:$(today?'[data-sec="list"]':'#yapout')).scrollIntoView({behavior:stillCalm()?'auto':'smooth',block:'start'}); });
   document.addEventListener('input',e=>{ if(e.target.id==='yapq') setHandling('today',''); if(e.target.id==='yap') setHandling('yap',''); });
-  async function sortYap(b,resort,retry){
+  let sortWhy='';
+  async function sortYap(b,resort,retry){ sortWhy='';
     const raw=retry?String(S.lastYap||'').trim():resort?String(S.lastYap||'').trim()+resort:S.yap.trim(); if(!raw){ toast('Tell me what\u2019s on your mind first.'); return false; }
     const member=isMember();
-    if(!member&&!freeLeft()&&!CRISIS.test(raw)){ openSheet('Today\u2019s free sort is used. Your note is saved.'); return false; } // the support card is never behind the paywall
+    if(!member&&!freeLeft()&&!CRISIS.test(raw)){ sortWhy='sheet'; openSheet('Today\u2019s free sort is used. Your note is saved.'); return false; } // the support card is never behind the paywall
     const text=stripFiller(raw);
-    if(text.replace(/[^a-z]/gi,'').length<3){ S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
+    if(text.replace(/[^a-z]/gi,'').length<3){ sortWhy='short'; S.yapOut={blank:true}; S.answers={}; save(); renderYap(); renderGalaxy(); return true; }
     { const bits=text.split(/\n+|(?<=[.!?])\s+|[,;]\s*|\s+(?:and|then|also)\s+/i).map(x=>x.trim()).filter(x=>x.replace(/[^a-z]/gi,'').length>2), k=feelOf(text);
       if(k&&!CRISIS.test(text)&&text.length<=220&&bits.length&&bits.every(x=>FEELING_RX.test(x.toLowerCase())||feelOf(x))){
         S.feel=k; S.feelDate=iso(today); S.yapOut={feelOnly:k}; S.yap=''; $('#yap').value=''; $('#yapq').value=''; save(); renderYap(); renderToday(); return true; } }
@@ -4000,15 +4022,17 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
       await askShare(); // without a yes, health context stays home
       b.disabled=true;
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx()});
-      if(r.mode==='limit'||r.mode==='auth'){ if(document.body.contains(b)){ b.disabled=false; } return false; }
+      if(r.mode==='limit'||r.mode==='auth'){ sortWhy=r.mode==='limit'?'limit':r.reason==='402'?'sheet':'signin'; if(document.body.contains(b)){ b.disabled=false; } return false; }
     } else if(!member&&!CRISIS.test(text)){
       // her free sort is the real one: Feralina's full sort, links and all
       await askShare(); b.disabled=true;
       r=await askAI('sort',{text:text.slice(0,8000),ctx:ctx(),guest:true});
-      if(r.reason==='guest_used'){ S.freeSortDate=iso(today); save(); b.disabled=false; openSheet('Today\u2019s free sort is used. Your note is saved.'); return false; }
+      if(r.reason==='guest_used'){ sortWhy='sheet'; S.freeSortDate=iso(today); save(); b.disabled=false; openSheet('Today\u2019s free sort is used. Your note is saved.'); return false; }
       if(r.mode==='ai'){ S.freeSortDate=iso(today); S.guestSorted=(+S.guestSorted||0)+1; }
     }
     else r={mode:'local',reason:member?'crisis':'guest',v:null}; // the AI was skipped on purpose for the support card
+    // Feralina could not be reached: nothing is sorted or saved, and her words go back to her (owner, 2026-12-20). Only the support card is ever made on the phone.
+    
     let o=r.mode==='ai'&&r.v&&typeof r.v==='object'?r.v:localSort(text);
     // Her own words, or Feralina's reading of them: either one brings up the support card first.
     const crisis=CRISIS.test(text)||!!(r.v&&r.v.risk===true);
@@ -4026,7 +4050,7 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     { const asked=o.answers.map(x=>x.q.toLowerCase()); if(asked.length) for(const k of ['ideas','today','tomorrow','week','month']) o[k]=o[k].filter(x=>!(/^(research|look into|look up|find out|find|search for|check)\b/i.test(x.t)&&asked.some(a=>overlap(a,x.t.toLowerCase())>=2))); }
     const restore=()=>{ if(document.body.contains(b)){ b.disabled=false; } };
     const purIn=isMember()&&r.mode==='ai'&&!crisis?ingestPurchases(r.v&&r.v.purchases,'said',{errand:['today','tomorrow','week'].some(k=>(o[k]||[]).some(x=>/\breturn/i.test(x.t||'')))}):0; if(purIn){ renderPurchases(); setTimeout(()=>toast('Saved to Purchases & returns, in Shopping.'),900); }
-    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!purIn){ restore(); S.yapOut={blank:true}; save(); renderYap(); renderModes(); return true; }
+    if(!crisis&&!BUCKETS.some(k=>o[k].length)&&!(Array.isArray(o.shopping)&&o.shopping.length)&&!o.answers.length&&!learned.length&&!remIn.length&&!purIn){ restore(); sortWhy='nothing'; return true; }
     o.meals=(Array.isArray(o.meals)?o.meals:[]).filter(x=>x&&x.name).slice(0,3).map(x=>({name:String(x.name).slice(0,80),why:String(x.why||'').slice(0,80),q:String(x.q||x.name).slice(0,100)}));
     o.shopping=(Array.isArray(o.shopping)?o.shopping:[]).filter(x=>x&&x.item).slice(0,12).map(x=>({item:String(x.item).slice(0,60),q:String(x.q||x.item).slice(0,80)}));
     if(!o.meals.length){ const lm=localMeals(text); o.meals=lm.meals; if(!o.shopping.length&&r.mode!=='ai') o.shopping=lm.shopping; } // the AI's own shopping list stands
@@ -4047,7 +4071,8 @@ html:not(.landing-mode) .btn:focus-visible{outline:2px solid var(--t-cherry);out
     if(!crisis){ S.list=S.list||[]; const have=t=>S.list.some(y=>y.t.toLowerCase()===t.toLowerCase()); (o.shopping||[]).forEach(x=>{ if(x&&x.item&&!have(x.item)) S.list.push({t:x.item,q:x.q||x.item,d:false}); }); BUCKETS.forEach(k=>(o[k]||[]).forEach(x=>{ if(productFind(x.t)){ const n=productName(x.t); if(n.length>2&&!have(n)) S.list.push({t:n,q:n,d:false}); } })); (o.answers||[]).forEach(x=>{ if((x.find||[]).some(f=>f.type==='amazon')&&productFind(text)){ const n=(x.find.find(f=>f.type==='amazon')||{}).q; if(n&&!have(n)) S.list.push({t:n,q:n,d:false}); } }); o.listAdded=true; } // what she needs to buy goes straight onto her shopping list
     if(!resort&&!retry){ S.lastYap=text; S.yapHist=Array.isArray(S.yapHist)?S.yapHist:[]; S.yapHist.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),k:iso(today),t:text.slice(0,2000)}); S.yapHist=S.yapHist.slice(0,150); }
     S.yap=''; $('#yap').value=''; $('#yapq').value='';
-    save(); restore(); renderModes(); renderYap(); renderToday(); renderAppts(); renderGalaxy();
+    save(); restore(); if(save.ok===false){ sortWhy='save'; return false; }
+    try{ renderModes(); renderYap(); renderToday(); renderAppts(); renderGalaxy(); }catch(err){ console.error('after sort',err); } // her sort is saved; a drawing fault must not report it as lost
     return true;
   }
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-showsort]'); if(!t||!S.yapOut) return; S.yapOut.showAnyway=true; addToday(S.yapOut); save(); renderYap(); renderToday(); });

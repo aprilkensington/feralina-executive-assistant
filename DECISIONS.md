@@ -100,3 +100,22 @@ Done on `release/visual-heritage`:
 - Attachments: staging has no AI key, so the test could not be run. Production's behavior is restored (a chosen file or photo is read straight away, with production's hint line). The preview tray is switched off (`REL.tray`) and deferred.
 - Placeholders: never saved, never counted as her pictures or goals, never sent to the AI (tested).
 - `tests/rollback_check.py` opens one saved workspace in production, the candidate, production again and the candidate again.
+
+## 2026-12-20: P1, Today capture box states (branch `fix/today-capture-states`, not deployed)
+
+Owner's report: on her iPhone the live app answered a Send with "Your words are back in the box. Tap the plane when you're ready." Root cause on her phone is not yet confirmed (production could not be reached from the build environment, and no server errors were logged). That one line covered six different outcomes, so it could not tell her which had happened.
+
+Owner's instruction, recorded: Ready (placeholder), Processing ("Handling it…" inside the box), Success (clear the box, brief acknowledgment, clean screen), Failure (only then give her words back, with a clear explanation), Clarification only when needed, no duplicate submissions, never report success before it is confirmed, no extra panels.
+
+Done on the branch:
+
+- Processing shows inside the box; the box is locked and her words stay saved underneath until the sort is saved.
+- "Handled." shows in the box only after the sort has been saved on the phone, then the box returns to its placeholder. The old line with "See your updates" under the box is gone.
+- Each failure says what happened and what to do: sign-in ended, daily limit, nothing to act on, the phone could not save, an error on the phone. If saving or the screen update fails, the workspace is put back exactly as it was, so nothing is half-added.
+- A second tap while she is being answered sends nothing.
+
+Open for the owner:
+
+- When Feralina cannot be reached, production sorts on the phone and says so with a Retry. That is kept as is. Removing it (words back in the box instead) is a separate decision.
+- The "Your last sort" receipt and Feralina's question cards are unchanged.
+- Not verified on a real iPhone or in Safari. Tested in Chromium at phone size only.
