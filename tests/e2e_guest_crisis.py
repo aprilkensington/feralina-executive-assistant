@@ -169,7 +169,7 @@ with sync_playwright() as p:
     st = stored(pg)
     check(any(b.get('md') == '03-14' for b in st.get('bdays', [])) and len(st.get('yapHist', [])) >= 1, 'birthdays are kept as yearly dates; her yaps are kept on this phone')
     view(pg, 'today'); at = pg.inner_text('#appts'); rt = pg.inner_text('#reminders')
-    check('Dentist with Dr Park' in at and 'From your yap' in at, 'an appointment she yapped lands in Appointments')
+    check('Dentist with Dr Park' in at and 'From what you told her' in at, 'an appointment she told Feralina lands in Appointments ("yap" retired, owner 2026-12-17)')
     check('Call the pediatrician' in rt and 'coming soon' in rt, 'the reminder shows on Today, honest that phone notifications are coming')
     pg.click('#remaddw summary'); pg.fill('#remadd [name=t]', 'Take the bread out'); pg.fill('#remadd [name=time]', '23:59'); pg.click('#remadd button'); pg.wait_for_timeout(500)
     check('Take the bread out' in pg.inner_text('#reminders'), 'she can add a reminder by hand')

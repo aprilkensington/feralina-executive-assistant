@@ -259,7 +259,7 @@ with sync_playwright() as p:
     pg.select_option('#shoplist li.move:has-text("Batteries") select', 'want'); pg.wait_for_timeout(300)
     st = pg.evaluate("JSON.parse(localStorage.getItem('feralina.dash.v2'))")
     check(next(x for x in st['list'] if x['t'] == 'Batteries')['c'] == 'want' and 'Moved to Want' in pg.inner_text('#toast'), 'shopping: she can move an item to another category, and it is kept')
-    pg.fill('#newshop', 'Candles for Jess'); pg.select_option('#newcat', 'gift'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(300)
+    pg.click('#shopaddw summary'); pg.fill('#newshop', 'Candles for Jess'); pg.select_option('#newcat', 'gift'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(300)
     check(cat_of('Candles for Jess') == 'gift', 'shopping: she can add straight into a category')
     an = pg.locator('#affnote')
     check(an.is_visible() and 'As an Amazon Associate' in an.inner_text() and an.evaluate("e=>getComputedStyle(e).position") == 'sticky' and float(an.evaluate("e=>getComputedStyle(e).fontSize").replace('px', '')) >= 12, 'shopping: the Amazon line is sticky at the bottom and readable')

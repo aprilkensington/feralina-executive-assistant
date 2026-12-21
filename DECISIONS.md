@@ -161,3 +161,38 @@ Owner approved `4e3035f` for production, then added two safeguards while the bui
 - Safeguard 1, notes survive rollback: passed. A note written by the candidate is still there, and still found by "Ask what you told her", after going back to the production build, sorting there, and returning.
 - Safeguard 2, no false Handled when part was missed: failed on `4e3035f`. "Remember this: … Call the dentist and buy stamps", with the AI returning the tasks and ignoring the note, showed Handled with the note lost. Fixed: an explicit "remember this" is now always kept whole as a note when the AI returns none, and shown as "1 note remembered". Test added.
 - Limit, stated plainly: if the AI silently drops an ordinary task that she did not ask it to remember, the app cannot know. Her words remain in her sort history ("Your last sort" and Ask what you told her).
+
+## 2026-12-21: Core functional and UX correction (branch `fix/shopping-voice-schedule`, not deployed)
+
+Owner's directive, recorded in the conversation: Shopping thought capture, voice capture, schedule versus tasks versus reminders, verification. Live app only; the Kensington House site is untouched.
+
+Shopping:
+
+- "What do you need?" capture box above the list, full width, multiline, same box, Send button, Handling state, confirmation and failure lines as Today. It uses the same sort (one system), told the words came from Shopping (`ctx.from`), so a bare list of items is shopping. Mixed words still go where they belong; their rows open Today.
+- Duplicated instructions removed (the lede and the empty-state line). Empty state: "Nothing on your list yet." Affiliate note and existing list items unchanged.
+- Adding one item by hand stays first in the list card, behind "Add an item yourself", category optional. This replaces the earlier decision that the plain add field sits at the top: the capture box now holds that place.
+- Attachments are not offered in Shopping: the document reader returns tasks, bookings and receipts (receipts only with Purchases & returns, still off), not shopping items.
+
+Voice:
+
+- Still off for members (`REL.voice`). It can be switched on only away from assistant.aprilkensington.com, with `?voice=1` on a preview link (`?voice=0` turns it off again), so it can be tried on a physical iPhone without reaching members.
+- Fixed on the branch: words are kept as they arrive, so Send never loses the last ones; Send while listening stops and sends exactly what is in the box, and late words never come back; leaving a screen or pressing Escape stops listening; a microphone in Shopping; a one-time line saying the phone or browser (Apple, Google) turns speech into text and nothing goes to Feralina until Send; the Purchases microphone stays hidden while Purchases is off.
+- Copy corrected now: the front page said "Type or speak whatever is on your mind." It now says "Type whatever is on your mind, or use your phone keyboard's microphone." (keyboard dictation works in any text box).
+- Not done: physical iPhone Safari and Home Screen app testing. Tests use a stand-in for speech recognition. Draft privacy wording is in `docs/VOICE_PRIVACY_DRAFT.md` for legal review; the live privacy policy is unchanged.
+
+Schedule, tasks, reminders (investigation):
+
+- A schedule destination exists: Coming up on Today (her appointments, sorted by day and time, with Add to iPhone and Google). No new section was built.
+- Causes found in the code (her live AI answers were not observed):
+  1. The sort instructions covered "calendar" but not "schedule". "Put jiu-jitsu on my schedule" could come back as a to-do, and the app's own clean-up only removed to-dos that mentioned a calendar or diary. So the event could land in to-dos, or in both places.
+  2. The app's "today" was fixed when it opened. An installed app left open overnight sent yesterday's date with today's time, so "5 PM today" was dated yesterday and dropped out of Coming up as already past.
+  3. Two different appointments with the same name on one day were treated as one (the memory check ignored the time).
+  4. When Feralina could not be reached, the phone's quick sort never made appointments.
+  5. "Remind me 30 minutes before jiu-jitsu": the AI is not given her schedule, so it could not know the time; nothing tied the reminder to the event.
+  6. An appointment given in answer to Feralina's question ("what time?") was not saved.
+- Fixed: schedule wording in the sort instructions (event, never also a to-do; ask when there is no day or time); event-tied reminders return minutes before and the event, and the phone works out the time from Coming up; a reminder whose event is not on her schedule, or whose time has passed, is not set and she is told ("Partly handled"); "today" follows the clock; dedupe keeps the same event once and different events separately; the phone's quick sort makes appointments only from clear schedule words ("call Mom at 5" stays a to-do); answers to a question can add the appointment (not covered by a test yet).
+- Coming up is a collapsed section on Today by default; the confirmation row opens it. Making today's appointments visible without a tap would be a design change and is not in this branch.
+
+Also: appointments showed "From your yap"; now "From what you told her" (existing ones too, at display). One other "yap" string remains in People editing, not touched.
+
+Tests: `tests/e2e_shop_schedule.py` (58 checks) added to the required list. All AI answers in it are canned; none were run against the real AI or a physical iPhone.

@@ -34,7 +34,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-go=me]').click()"); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('[data-theme=cotton]').click()"); pg.wait_for_timeout(300)
     pg.click('.tab[data-go=body]'); pg.wait_for_timeout(400); pg.click('#movecard [data-moveedit]'); pg.click('#movecard [data-move=pilates]'); pg.click('#movecard [data-movedone]')
     pg.click('.tab[data-go=galaxy]'); pg.wait_for_timeout(800); pg.set_input_files('#ybin',[{'name':'a.png','mimeType':'image/png','buffer':b0.getvalue()}]); pg.wait_for_timeout(1200)
-    pg.click('.tab[data-go=shop]'); pg.wait_for_timeout(300); pg.fill('#newshop','Candles'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(300)
+    pg.click('.tab[data-go=shop]'); pg.wait_for_timeout(300); pg.click('#shopaddw summary'); pg.fill('#newshop','Candles'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(300)
     C2,CG2=get('feralina.dash.v2'),get('feralina.galaxy.v1')
     check(C2.get('theme')=='cotton' and C2['fit']['goals']==['yoga','pilates'] and len(CG2.get('boardOwn',[]))==1 and any(x['t']=='Candles' for x in C2['list']), 'new version used: cotton background chosen, a workout added, a board photo added, a shopping item added')
     # 2. rollback: production opens what the new version saved

@@ -95,14 +95,15 @@ with sync_playwright() as p:
     g = pg.evaluate(G); check(not g.get('boardOwn') and not g.get('boardLib') and not g.get('items') and 'Your pictures come first' not in pg.inner_text('#vboard'), 'they are not counted as her pictures or as her goals')
     check(not any('vision-board/photos' in b for b in bodies), 'they are never sent to Feralina as her goals')
     check('take the place of these' in pg.inner_text('#vboard'), 'the board says they are stand-ins for her own')
-    # ---------- Shopping: adding comes first ----------
+    # ---------- Shopping: adding comes first (capture box above the list, owner 2026-12-21) ----------
     many = [{'t': 'Item %d' % i, 'q': 'item', 'd': False} for i in range(30)]
     setup(pg, member(list=many)); tab(pg, 'shop')
-    box = pg.locator('#shoplist #newshop').bounding_box(); btn = pg.locator('#addshop button[type=submit]').bounding_box()
+    cap = pg.locator('#shopq').bounding_box(); go_ = pg.locator('#shopgo').bounding_box(); lw = pg.locator('#listwrap').bounding_box()
+    check(cap['y'] + cap['height'] < 844 - 90 and go_['y'] + go_['height'] < 844 - 90 and cap['y'] < lw['y'] and pg.evaluate('window.scrollY') == 0 and pg.inner_text('#shopcaph') == 'What do you need?', 'shopping: the capture box and Send sit above a 30-item list, on screen without scrolling')
     first = pg.evaluate("document.querySelector('#shoplist').firstElementChild.id")
-    check(first == 'addshop' and box['y'] + box['height'] < 844 - 90 and btn['y'] + btn['height'] < 844 - 90 and pg.evaluate('window.scrollY') == 0, 'shopping: the add field and Add button sit above a 30-item list, on screen without scrolling')
-    pg.fill('#newshop', 'Candles'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(400)
-    check(len(pg.evaluate(S)['list']) == 31 and pg.evaluate("document.activeElement.id") == 'newshop' and pg.locator('#shoplist #newshop').bounding_box()['y'] < 500, 'shopping: adding works as before and the field stays in place for the next item')
+    check(first == 'shopaddw' and pg.locator('#shopaddw summary').is_visible(), 'shopping: adding one item yourself is still first in the list card')
+    pg.click('#shopaddw summary'); pg.fill('#newshop', 'Candles'); pg.click('#addshop button[type=submit]'); pg.wait_for_timeout(400)
+    check(len(pg.evaluate(S)['list']) == 31 and pg.evaluate("document.activeElement.id") == 'newshop' and pg.locator('#shoplist #newshop').bounding_box()['y'] < 600, 'shopping: adding by hand works as before and the field stays open for the next item')
     # ---------- Attachments: production behavior ----------
     setup(pg, member()); sent = []
     pg.unroute('**/api/**'); pg.route('**/api/**', lambda r: (sent.append(r.request.url), r.fulfill(status=200, content_type='application/json', body='{"ok":true,"items":[],"v":{"reply":"Read.","moves":[],"list":[]}}'))[1])
