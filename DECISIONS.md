@@ -153,3 +153,11 @@ Open for the owner:
 - Ideas are shown in "Your last sort" for her to add to her Galaxy; they are not saved anywhere else, so the row says "to look at".
 - A clarifying question still appears as Feralina's question card directly under the capture card, not inside the box.
 - Real AI answers and a physical iPhone were not available for testing. Every AI answer in the tests is canned.
+
+## 2026-12-20 (night): production hotfix, owner's two safeguards
+
+Owner approved `4e3035f` for production, then added two safeguards while the build was in progress. Production was put back on `e990159` (deployment `dpl_7NMp8nozab2jUjceyoMZz4JzhgwW`) before the new build took traffic decisions further, and held there.
+
+- Safeguard 1, notes survive rollback: passed. A note written by the candidate is still there, and still found by "Ask what you told her", after going back to the production build, sorting there, and returning.
+- Safeguard 2, no false Handled when part was missed: failed on `4e3035f`. "Remember this: … Call the dentist and buy stamps", with the AI returning the tasks and ignoring the note, showed Handled with the note lost. Fixed: an explicit "remember this" is now always kept whole as a note when the AI returns none, and shown as "1 note remembered". Test added.
+- Limit, stated plainly: if the AI silently drops an ordinary task that she did not ask it to remember, the app cannot know. Her words remain in her sort history ("Your last sort" and Ask what you told her).

@@ -83,6 +83,12 @@ with sync_playwright() as p:
     check(rows(pg) == ['1 task added'] and len([m for m in S(pg)['memory'] if m.get('kind') == 'note']) == 1, '5 remember to: a task, not a note')
     pg.close()
 
+    # she asks to remember something and gives tasks, and the AI returns the tasks but passes over the note: her words are still kept (owner's safeguard, 2026-12-20)
+    pg = open_(ai(today=[T('Call the dentist')], shopping=[{"item": "Stamps", "q": "stamps"}]))
+    send(pg, 'Remember this: the caterer prefers texts, never calls. Call the dentist today and buy stamps.')
+    check(rows(pg) == ['1 task added', '1 shopping item added', '1 note remembered'] and any('caterer prefers texts' in m['t'] for m in S(pg)['memory']), f'6 a missed note is never hidden behind Handled: it is kept and shown {rows(pg)}')
+    pg.close()
+
     # 4. a preference said naturally (kept as a note: there is no separate preferences store to save into)
     pg = open_(ai(remember=[{"kind": "note", "t": "I prefer morning appointments, never after 3pm", "who": "", "date": "", "time": ""}]))
     send(pg, 'I prefer morning appointments, never after 3pm')
