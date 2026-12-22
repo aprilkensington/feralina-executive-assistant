@@ -64,3 +64,17 @@ html.v2 .newyear{background:var(--card);border:1px solid var(--line);border-top:
 html.v2 .wearin{display:flex;gap:10px;align-items:center;justify-content:center;font:15px/1.4 var(--sans);color:var(--soft);margin:14px 0 4px}html.v2 .wearin input{width:22px;height:22px;accent-color:#561611}
 html.v2 .ybfig{margin:18px -4px}html.v2 .ybfig img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 12px 30px rgba(60,40,25,.18);background:#EDE3D3;aspect-ratio:1080/1350}
 html.v2 .cover-galaxy{margin:18px 0 0!important;width:100%!important}
+
+/* Your time: making room and leaving behind (2026-12-22). Selectable options, never a score. */
+html.v2 .intents{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+html.v2 .intents .intro{margin:0 0 6px}
+html.v2 .intent{display:block;margin:20px 0 0}html.v2 .intent h3{font-size:23px;line-height:1.15;margin:0 0 2px}html.v2 .intent .lede{font-size:17px;margin:0 0 10px}
+html.v2 .intent .chips{display:flex;flex-wrap:wrap;gap:8px}html.v2 .intent .chip{min-height:44px;padding:9px 15px;text-align:left}
+html.v2 .ownrow{display:flex;gap:8px;margin-top:10px}html.v2 .ownrow .in{flex:1;min-height:46px;padding:0 14px}html.v2 .ownrow .btn{min-height:46px!important;width:auto!important;flex:0 0 auto;padding:0 20px!important}
+html.v2 .intent textarea{width:100%;margin-top:8px;padding:12px 14px;min-height:84px}
+html.v2 .intentcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+html.v2 .intentcard h3{font-size:20px;margin:14px 0 6px}html.v2 .intentcard ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+html.v2 .intentcard li{font:14px/1.3 var(--sans);padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+html.v2 .intentcard .mychoice{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:20px;line-height:1.35;margin:0}
+html.heritage .intentcard{background:var(--card) url('/paper-cotton.webp') center/512px;border-radius:8px}html.heritage .intentcard li{border-radius:6px;background:#FFFEF8}
+.rv-future .rv-choice{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;color:var(--wine,#561611)}

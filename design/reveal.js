@@ -27,6 +27,13 @@
     if(top.length) o.push(['p','rv-lead','At the center of your days']);
     top.forEach(function(n){ o.push(['p','rv-dream',n]); });
     o.push(['p','',m+' You feel it in your body first: the deep breath, the ease, the quiet knowing that you are provided for.']);
+    // what she is making room for, and what she chose to leave behind (both optional, her own words)
+    var lab=window.FeralinaIntentLabels||[], lc=function(t){ return (lab.indexOf(t)>=0?t.charAt(0).toLowerCase()+t.slice(1):t).replace(/\bmyself\b/gi,'yourself').replace(/\bmy\b/gi,'your'); }, join=function(a){ a=a.slice(0,3).map(lc); return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; };
+    var room=d.room||[], rel=d.release||[], bnd=String(d.boundary||'').trim();
+    if(room.length&&rel.length) o.push(['p','','There is room now for '+join(room)+'. You set down '+join(rel)+', and the space '+(rel.length>1?'they':'it')+' took became yours.']);
+    else if(room.length) o.push(['p','','There is room now for '+join(room)+', and it was you who made it.']);
+    else if(rel.length) o.push(['p','','You set down '+join(rel)+'. The space '+(rel.length>1?'they':'it')+' took is yours again.']);
+    if(bnd) o.push(['p','rv-choice','\u201c'+bnd+'\u201d']);
     o.push(['p','','The people around your table are the ones you chose. Your home feels like you. Your calendar has room for beauty, and for you.']);
     o.push(['p','rv-last','She is already in you, the woman who lives this way. This is the map back to her.']);
     return o;

@@ -266,6 +266,17 @@ const MONEY=[
 ];
 const TUESDAY=[['market-basket','The bills paid themselves this morning. You bought the good olive oil and didn\u2019t look at the price.'],['packed-luggage','You said yes to the weekend away before you checked a single thing.'],['long-family-lunch','Your money made money while you slept. You picked up lunch for the whole table, and loved it.'],['vintage-convertible','You took the long way home with the roof down, for no reason at all.'],['lakeside-lounge','There was nothing on your calendar. You kept it that way.'],['private-plane','You wanted lunch in Paris. So you went.']];
 function tuesHtml(){ const [k,t]=TUESDAY[D.money-1]; return `<img src="${VB.src(k)}" alt=""><div><p class="eyebrow">A Tuesday at this number</p><p>${t}</p></div>`; }
+// Your time, part two: what she is making room for, and what she is ready to leave behind. Optional, nothing preselected.
+const ROOM=['Peace of mind','Guilt-free personal time','Confidence','Self-trust','Financial independence','Healthy boundaries','Reciprocal relationships','Creativity','Adventure','Rest','Meaningful friendships','Vitality','Meaningful work','Shared responsibility','Joy','Freedom'];
+const RELEASE=['People pleasing','Overgiving','Guilt for prioritizing myself','Responsibility for other people\u2019s emotions','Unnecessary drama','One-sided relationships','Overexplaining','Perfectionism','Constant availability','Comparison','Self-doubt','Proving my worth through productivity','Unrealistic expectations','Financial fear','Clutter','Unwanted obligations'];
+window.FeralinaIntentLabels=ROOM.concat(RELEASE);
+const lc=t=>(ROOM.includes(t)||RELEASE.includes(t)?t.charAt(0).toLowerCase()+t.slice(1):t).replace(/\bmyself\b/gi,'yourself').replace(/\bmy\b/gi,'your'); // "Peace of mind" reads as "peace of mind" mid-sentence; her own capitals stay
+function joinList(a){ a=a.map(lc); return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function intentions(){ return {room:(D.room||[]).slice(0,20), release:(D.release||[]).slice(0,20), boundary:String(D.boundary||'').trim().slice(0,300)}; }
+function pickHtml(id,label,lede,opts,chosen,ph){ const own=chosen.filter(x=>!opts.includes(x));
+  return `<section class="intent" aria-labelledby="${id}h"><h3 id="${id}h">${label}</h3><p class="lede">${lede}</p>
+  <div class="chips" role="group" aria-labelledby="${id}h">${opts.concat(own).map(o=>`<button type="button" class="chip${chosen.includes(o)?' t1':''}" aria-pressed="${chosen.includes(o)}" data-pick="${id}" data-val="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+  <div class="ownrow"><input class="in" id="${id}own" type="text" maxlength="60" placeholder="${ph}" aria-label="${ph}"><button class="btn ghost" type="button" data-own="${id}">Add</button></div></section>`; }
 const TIME=[['self','Myself'],['love','Love & partner'],['friends','Friends'],['family','Family'],['pets','Pets'],['hobbies','Hobbies & making things'],['projects','Projects & ideas'],['sleep','Sleep'],['movement','Movement & exercise'],['travel','Travel'],['spa','Spa days & weekends away'],['home','A cozy home']];
 const DAY=[
   {k:'morning',tile:'breakfast',lede:'We will walk through one ideal day in six short chapters. Start with just the morning. Write it like it is already true. Messy is perfect.',ph:'I wake up slowly...',title:'Morning',prompts:['You wake up. Where are you?','Who is beside you, if anyone? What do they look like?','What does the light look like? What do you do first?']},
@@ -352,7 +363,12 @@ moneyBar(){ return `<button class="btn" id="next" type="button">Continue</button
 time(){ return `<div class="fade">${tile('cafe')}<p class="eyebrow">Your time</p><h2>Who and what do you want more of?</h2>
   <p class="lede">Rate each one. One is less of it, five is a lot more of it.</p>
   <div class="scale"><span>Less</span><span>&rarr;</span><span>More</span></div>
-  <ul class="rate">${TIME.map(([k,l])=>{ const v=D.time[k]||0; return `<li><span>${l}</span><div class="pips" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="${l} ${n} of 5" data-k="${k}" data-v="${n}" class="${n<=v?'on':''}"></button>`).join('')}</div></li>`; }).join('')}</ul><div style="margin-top:22px">${boardHtml()}</div></div>`; },
+  <ul class="rate">${TIME.map(([k,l])=>{ const v=D.time[k]||0; return `<li><span>${l}</span><div class="pips" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="${l} ${n} of 5" data-k="${k}" data-v="${n}" class="${n<=v?'on':''}"></button>`).join('')}</div></li>`; }).join('')}</ul>
+  <div class="intents"><p class="lede intro">Designing a life is choosing what to welcome in, and what you no longer carry. Both are optional.</p>
+  ${pickHtml('room','What are you making room for?','Choose any that feel true.',ROOM,D.room||[],'Add your own')}
+  ${pickHtml('release','What are you ready to leave behind?','Only what you choose to name.',RELEASE,D.release||[],'Add your own')}
+  <label class="field intent"><h3>What is one boundary or choice that would make more room for the life you want?</h3><textarea id="bnd" rows="3" maxlength="300" placeholder="I will...">${esc(D.boundary||'')}</textarea></label></div>
+  <div style="margin-top:22px">${boardHtml()}</div></div>`; },
 timeBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
 
 day(i){ const d=DAY[i]; return `<div class="fade">${tile(d.tile)}<p class="eyebrow">Your ideal day</p><h2>${d.title}</h2>
@@ -386,7 +402,7 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   <div class="galaxy">${galaxySvg()}</div>
   ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}</section>
   ${boardSrcs().length?yearBoard(boardSrcs(),D.year||designYear()):''}
-  <div class="letter">${letterHtml()}</div>${productsHtml()}
+  <div class="letter">${letterHtml()}</div>${intentHtml()}${productsHtml()}
   <div class="dl"><button class="btn ghost" id="dlp" type="button">Save my Life Design (PDF)</button></div>
   <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>${boardSrcs().length?`<div class="dl"><button class="btn ghost" id="dlb" type="button">My ${D.year||designYear()} vision board</button></div>`:''}${isClient()?`<label class="wearin"><input type="checkbox" id="wearin" ${D.wearInApp!==false?'checked':''}> Wear ${esc((COLORS.find(c=>c[0]===D.color)||[,'my color'])[1])} in my AI assistant too</label>`:''}
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
@@ -440,7 +456,7 @@ function galaxySvg(opts={}){
           if(!pick||c<pick.c) pick={...o,c,k:it.k,it}; } }
       done.push(pick); cost+=pick.c; });
     if(!best||cost<best.cost) best={cost,done}; }
-  best.done.forEach((o,oi)=>{ const [,col,ink,pr]=orb[o.k]; s+=`<g class="pl dot" data-i="${oi}"><circle class="b" cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="${pr}" fill="${col}"/><circle cx="${(o.px-pr*.3).toFixed(1)}" cy="${(o.py-pr*.35).toFixed(1)}" r="${(pr*.3).toFixed(1)}" fill="#fff" fill-opacity=".35"/>`; });
+  best.done.forEach((o,oi)=>{ const [,col,ink,pr]=orb[o.k]; s+=`<g class="pl dot" data-i="${oi}"><circle class="b" cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="${pr}" fill="${col}"/><circle cx="${(o.px-pr*.3).toFixed(1)}" cy="${(o.py-pr*.35).toFixed(1)}" r="${(pr*.3).toFixed(1)}" fill="#fff" fill-opacity=".35"/></g>`; });
   best.done.forEach((o,oi)=>{ const ink=orb[o.k][2]; s+=`<g class="pl" data-i="${oi}"><text x="${o.x.toFixed(1)}" text-anchor="${o.anc}" font-family="${serif}" font-size="${fs}" font-weight="500" fill="${ink}" stroke="${paper}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${o.it.L.map((w,li)=>`<tspan x="${o.x.toFixed(1)}" y="${(o.y0+lh*(li+.8)).toFixed(1)}">${esc(w)}</tspan>`).join('')}</text></g>`; });
   titles.forEach(t=>{ s+=`<text x="${cx}" y="${t.y.toFixed(1)}" text-anchor="middle" font-family="${serif}" font-size="10" font-weight="500" letter-spacing="1.6" fill="${t.c}" stroke="${paper}" stroke-width="3" paint-order="stroke">${t.t}</text>`; });
   return s+'</svg>';
@@ -452,6 +468,10 @@ function letterHtml(){
   return L.paras.map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="sig">With you, always.<br>Feralina</p>`;
 }
 // Things that might help, kept out of the letter itself, with the Amazon disclosure beside them.
+function intentHtml(){ const t=intentions(); if(!t.room.length&&!t.release.length&&!t.boundary) return '';
+  const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<section class="intentcard" aria-labelledby="inth"><p class="eyebrow" id="inth">Your intentions for ${D.year||designYear()}</p>
+  ${t.room.length?`<h3>Making room for</h3>${ul(t.room)}`:''}${t.release.length?`<h3>Leaving behind</h3>${ul(t.release)}`:''}${t.boundary?`<h3>My choice</h3><p class="mychoice">\u201c${esc(t.boundary)}\u201d</p>`:''}</section>`; }
 function productsHtml(){ const prods=(D.products||[]).filter(p=>p&&p.phrase&&p.query).slice(0,3); if(!prods.length) return '';
   return `<section class="prods" aria-labelledby="prodh"><p class="eyebrow" id="prodh">Things that might help</p><ul>${prods.map(p=>`<li><a href="${amz(p.query)}" target="_blank" rel="noopener sponsored">${esc(String(p.phrase).slice(0,60))}</a></li>`).join('')}</ul><p class="note">Some links are Amazon links. Feralina may earn a small commission.</p></section>`; }
 
@@ -465,10 +485,17 @@ function localFocuses(){
   while(out.length<7){ const [k,l]=TIME[out.length%TIME.length]; if(!out.some(o=>o.name===l.toLowerCase())) out.push({name:l.toLowerCase(),area:TIME_AREA[k]}); else break; }
   return out.slice(0,12);
 }
+function intentLines(){ const t=intentions(), o=[];
+  if(t.room.length&&t.release.length) o.push(`You are making room for ${joinList(t.room.slice(0,3))}. Leaving ${joinList(t.release.slice(0,3))} behind is how that room gets made, and it is your choice to make.`);
+  else if(t.room.length) o.push(`You are making room for ${joinList(t.room.slice(0,3))}. Give it a real place in your week, not whatever is left over.`);
+  else if(t.release.length) o.push(`You have chosen to leave ${joinList(t.release.slice(0,3))} behind. The space ${t.release.length>1?'they':'it'} took up is yours again.`);
+  if(t.boundary) o.push(`Your first choice, in your own words: \u201c${t.boundary}\u201d`);
+  return o; }
 function localLetter(){
   const top=tierList().filter(x=>x.closeness===5).map(x=>x.name), nm=D.name||'love';
   return {paras:[`${nm}, read this slowly. The life you just described is not a fantasy. It is a list of things you already know you want, written down at last.`,
     `At the very center sit ${top.join(', ')}. Everything else can orbit around them. That is not selfish. It is your one short life, and it should be full of the good things.`,
+    ...intentLines(),
     `Start small this week. One morning protected, one meal you love, one hour that belongs only to you. That is how a rich, beautiful life gets built, one sorted day at a time.`]};
 }
 function answersForAI(){
@@ -483,7 +510,7 @@ async function loadFocuses(){
   D.focuses=fs; D.tiers={}; save(); if(STEPS[D.step]==='sort') render();
 }
 async function loadLetter(){
-  const top=tierList(); const v=await api('dream',{stage:'letter',answers:answersForAI(),top:top.filter(x=>x.closeness===5).map(x=>x.name),next:top.filter(x=>x.closeness===3).map(x=>x.name),rest:top.filter(x=>x.closeness===1).map(x=>x.name)});
+  const top=tierList(); const v=await api('dream',{stage:'letter',answers:answersForAI(),intentions:intentions(),top:top.filter(x=>x.closeness===5).map(x=>x.name),next:top.filter(x=>x.closeness===3).map(x=>x.name),rest:top.filter(x=>x.closeness===1).map(x=>x.name)});
   if(v&&Array.isArray(v.paras)&&v.paras.length){ D.letter={paras:v.paras.slice(0,5).map(p=>String(p).replace(/—|–/g,', ').slice(0,900)),seal:String(v.seal||'')}; D.northStar=String(v.northStar||'').replace(/—|–/g,', ').slice(0,300); D.products=Array.isArray(v.products)?v.products.slice(0,3):[]; }
   else { D.letter=localLetter(); D.northStar=''; D.products=[]; }
   save(); handOff(); if(STEPS[D.step]==='result') render();
@@ -554,6 +581,10 @@ async function savePdf(btn){
     doc.setFont('times','normal'); doc.setFontSize(12.5); doc.setTextColor(43,39,34);
     const paras=(D.letter&&D.letter.paras)||[];
     for(const p of paras.concat(['With you, always. Feralina'])){ const lines=doc.splitTextToSize(p,W-2*M); if(y+lines.length*16>H-M){ doc.addPage(); paper(); y=M; } doc.text(lines,M,y); y+=lines.length*16+10; }
+    { const t=intentions(), rows=[]; if(t.room.length) rows.push(['MAKING ROOM FOR',t.room.join(' \u00b7 ')]); if(t.release.length) rows.push(['LEAVING BEHIND',t.release.join(' \u00b7 ')]); if(t.boundary) rows.push(['MY CHOICE','\u201c'+t.boundary+'\u201d']);
+      for(const [h,v] of rows){ const lines=doc.splitTextToSize(v,W-2*M); if(y+14+lines.length*16>H-M){ doc.addPage(); paper(); y=M; }
+        doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(122,90,58); doc.setCharSpace(2); doc.text(h,M,y); doc.setCharSpace(0); y+=14;
+        doc.setFont('times','normal'); doc.setFontSize(12.5); doc.setTextColor(43,39,34); doc.text(lines,M,y); y+=lines.length*16+10; } }
     const srcs=boardSrcs();
     if(srcs.length){
       doc.addPage(); paper(); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(122,90,58); doc.setCharSpace(2.5); doc.text('YOUR '+(D.year||designYear())+' VISION BOARD',W/2,M,{align:'center'}); doc.setCharSpace(0);
@@ -591,6 +622,14 @@ function wire(key){
     $('#mn').oninput=e=>{ D.moneyNumber=e.target.value.slice(0,20); save(); }; next.onclick=()=>go(D.step+1); }
   if(key==='time'){ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ D.time[b.dataset.k]=+b.dataset.v; save(); const k=b.dataset.k, v=+b.dataset.v;
       document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{ x.classList.toggle('on',+x.dataset.v<=v); x.setAttribute('aria-checked',+x.dataset.v===v); }); });
+    const keyOf={room:'room',release:'release'};
+    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ const k=keyOf[b.dataset.pick], v=b.dataset.val, a=D[k]=D[k]||[], i=a.indexOf(v), list=k==='room'?ROOM:RELEASE;
+      if(i>=0){ a.splice(i,1); if(!list.includes(v)){ b.remove(); } } else a.push(v);
+      b.classList.toggle('t1',a.includes(v)); b.setAttribute('aria-pressed',a.includes(v)); D.letter=null; save(); });
+    document.querySelectorAll('[data-own]').forEach(btn=>{ const id=btn.dataset.own, inp=$('#'+id+'own'); const add=()=>{ const v=inp.value.replace(/\s+/g,' ').trim().slice(0,60); if(!v) return; const a=D[id]=D[id]||[];
+        if(!a.some(x=>x.toLowerCase()===v.toLowerCase())) a.push(v); D.letter=null; save(); const y=scrollY; render(); window.scrollTo(0,y); const n=$('#'+id+'own'); if(n) n.focus({preventScroll:true}); };
+      btn.onclick=add; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } }; });
+    const bd=$('#bnd'); bd.oninput=()=>{ D.boundary=bd.value.slice(0,300); D.letter=null; save(); };
     next.onclick=()=>go(D.step+1); }
   if(key.startsWith('day')){ const i=+key.slice(3), d=DAY[i], t=$('#dt'); let tm; t.oninput=()=>{ D.day[d.k]=t.value.slice(0,3000); save(); clearTimeout(tm); tm=setTimeout(()=>vbRefresh(),600); }; next.onclick=()=>{ if(i===DAY.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; if(skip) skip.onclick=()=>{ D.day[d.k]=''; save(); next.onclick(); }; }
   if(key==='why') next.onclick=()=>go(D.step+1);
