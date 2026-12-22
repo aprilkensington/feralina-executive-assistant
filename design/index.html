@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="v2">
+<html lang="en" class="v2 heritage">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -149,6 +149,7 @@ textarea{min-height:200px;resize:vertical}
 <link rel="stylesheet" href="/design/vision-board.css">
 <link rel="stylesheet" href="/design/direction.css">
 <link rel="stylesheet" href="/design/v2.css">
+<link rel="stylesheet" href="/design/heritage.css">
 </head>
 <body>
 <div class="wrap">
@@ -570,6 +571,7 @@ function render(){
   let html, b;
   if(key.startsWith('day')){ const i=+key.slice(3); html=S.day(i); b=S.dayBar(i); } else if(key.startsWith('care')){ const i=+key.slice(4); html=S.care(i); b=S.careBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
   $('#screen').innerHTML=html; bar(b); wire(key);
+  const lf=document.querySelector('.ldfoot'); if(lf) lf.hidden=!(key==='cover'||key==='result');
   if(key==='sort'&&!D.focuses) loadFocuses();
   if(key==='result'&&!D.letter) loadLetter();
   if(key==='result') fillBoard();
