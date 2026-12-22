@@ -158,5 +158,11 @@ ok((await call({ task: 'sort' }, { 'x-member-code': 'CODEA' })).status === 400, 
   await call({ task: 'dream', stage: 'focus', answers: { name: 'Ana' } });
   ok(lastAI().body.messages[0].content.includes('lowercase except proper nouns'), 'focus names keep proper capitals'); }
 
+// Staging recipient allowlist: unset changes nothing; set, mail reaches only the listed addresses.
+{ const A = mod.mailAllowed;
+  ok(A(['a@x.com'], '') === true, 'EMAIL_ONLY_TO unset: every recipient allowed, as in production');
+  ok(A(['Test@Me.com'], 'test@me.com') === true && A('b@x.com', 'a@x.com, b@x.com') === true, 'EMAIL_ONLY_TO: listed addresses allowed, any case');
+  ok(A(['customer@real.com'], 'test@me.com') === false && A(['test@me.com', 'customer@real.com'], 'test@me.com') === false && A([], 'test@me.com') === false, 'EMAIL_ONLY_TO: any other, mixed or missing recipient is held back'); }
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
