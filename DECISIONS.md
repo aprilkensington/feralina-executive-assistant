@@ -167,3 +167,14 @@ Owner approved `4e3035f` for production, then added two safeguards while the bui
 Owner's directive and approvals, recorded: product name "FERALINA AI Assistant"; positioning "Your AI personal assistant for women"; official tagline "Less apps. More life." (supersedes "Less Apps. More Living." of 2026-12-17, including on the front page); "executive assistant" retired from public metadata and copy, with URLs and repository names kept; the champagne-gold recolor of the exact whisker-free hare approved for the share card (no regeneration or reinterpretation); canonical, sitemap, Open Graph and structured data changes approved; Google Analytics for public marketing pages only, never transmitting customer thoughts, personal or health information, tasks, receipts, photographs or workspace data. SEO work is kept apart from application engineering and deploys only with her approval.
 
 On branch `seo/metadata` (not deployed): page-head metadata, `feralina-share-v3.jpg`, structured data, web app name, canonicals on the Life Designer and legal pages, and the front-page tagline in its two places. Nothing else in the interface is changed. No analytics code is added to this application.
+
+## 2026-12-22: test database cleanup, preview builds paused, metadata release
+
+Owner approved, with conditions, after a Vercel "Preview deployment failed" email.
+
+- Cause of the failed test builds: the Neon integration made a database branch for every preview build, each a copy of the production database. The Free plan allows 10 branches and the project had 10.
+- Deleted, at the owner's instruction, the nine preview database branches (today-capture-states, seo/metadata, release/visual-heritage, staging/visual-heritage, feature/account-backup, release/heritage-refinement, dev/heritage-refinement, fix/audit-launch-blockers, fix/follow-up-questions). Each was a non-default child of `main` with no children. The production branch `main` in Neon project `broad-waterfall-10024136` (Vercel store `neon-aero-ribbon`) was not touched. All Git branches kept.
+- Preview builds are switched off for `feralina-executive-assistant` and `feralina-life-design` so no further copies of production data are made. To be switched back on only once Preview points at a synthetic staging database.
+- A separate staging database could not be created from here: Neon refuses new projects through its own API because the organization is managed by Vercel. Open for the owner.
+- Metadata and share card released to production: `9446353` (rollback checkpoint `rollback/2026-12-22-before-metadata` at `cc11202`).
+- Production's only database recovery is Neon's 6-hour history. The deleted branches were never a designated backup.
