@@ -439,7 +439,7 @@ function galaxySvg(opts={}){
           if(!pick||c<pick.c) pick={...o,c,k:it.k,it}; } }
       done.push(pick); cost+=pick.c; });
     if(!best||cost<best.cost) best={cost,done}; }
-  best.done.forEach((o,oi)=>{ const [,col,ink,pr]=orb[o.k]; s+=`<g class="pl dot" data-i="${oi}"><circle class="b" cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="${pr}" fill="${col}"/><circle cx="${(o.px-pr*.3).toFixed(1)}" cy="${(o.py-pr*.35).toFixed(1)}" r="${(pr*.3).toFixed(1)}" fill="#fff" fill-opacity=".35"/>`; });
+  best.done.forEach((o,oi)=>{ const [,col,ink,pr]=orb[o.k]; s+=`<g class="pl dot" data-i="${oi}"><circle class="b" cx="${o.px.toFixed(1)}" cy="${o.py.toFixed(1)}" r="${pr}" fill="${col}"/><circle cx="${(o.px-pr*.3).toFixed(1)}" cy="${(o.py-pr*.35).toFixed(1)}" r="${(pr*.3).toFixed(1)}" fill="#fff" fill-opacity=".35"/></g>`; });
   best.done.forEach((o,oi)=>{ const ink=orb[o.k][2]; s+=`<g class="pl" data-i="${oi}"><text x="${o.x.toFixed(1)}" text-anchor="${o.anc}" font-family="${serif}" font-size="${fs}" font-weight="500" fill="${ink}" stroke="${paper}" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${o.it.L.map((w,li)=>`<tspan x="${o.x.toFixed(1)}" y="${(o.y0+lh*(li+.8)).toFixed(1)}">${esc(w)}</tspan>`).join('')}</text></g>`; });
   titles.forEach(t=>{ s+=`<text x="${cx}" y="${t.y.toFixed(1)}" text-anchor="middle" font-family="${serif}" font-size="10" font-weight="500" letter-spacing="1.6" fill="${t.c}" stroke="${paper}" stroke-width="3" paint-order="stroke">${t.t}</text>`; });
   return s+'</svg>';
@@ -513,8 +513,8 @@ async function makeCanvas(kind){
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+enc(new XMLSerializer().serializeToString(doc));
   await new Promise(r=>{ img.onload=r; img.onerror=r; });
   const gw=W*.92, gh=gw*GH/GW, gy=lock?H*.34:H*.2; g.drawImage(img,(W-gw)/2,gy,gw,gh);
-  const k=gw/GW, nm0=String(D.name||'').trim(), ini0=nm0?Array.from(nm0)[0].toUpperCase():''; g.textAlign='center'; g.fillStyle='#5a0d18'; g.font=`${(ini0?46:29)*k}px 'Pinyon Script', Georgia, serif`; g.fillText(ini0||'Me',W/2-k,gy+(GCY+(ini0?16:10))*k);
-  words.forEach(t=>{ const at=n=>t.getAttribute(n), sz=+at('font-size')*k, parts=[...t.querySelectorAll('tspan')], L=parts.length?parts:[t]; g.save(); g.font=`600 ${sz}px 'Cormorant Garamond', Georgia, serif`; g.textAlign=({start:'left',end:'right'})[at('text-anchor')]||'center'; if(at('letter-spacing')) g.letterSpacing=+at('letter-spacing')*k+'px'; g.lineJoin='round'; g.strokeStyle='#F7E8DB'; g.lineWidth=3.5*k; g.fillStyle=at('fill'); L.forEach(p=>{ const x=(W-gw)/2+p.getAttribute('x')*k, y=gy+p.getAttribute('y')*k; g.strokeText(p.textContent,x,y); g.fillText(p.textContent,x,y); }); g.restore(); });
+  const k=gw/GW, nm0=String(D.name||'').trim(), ini0=nm0?Array.from(nm0)[0].toUpperCase():''; // the center reads "You", as on her page (the words below include it)
+  words.forEach(t=>{ const at=n=>t.getAttribute(n), sz=+at('font-size')*k, parts=[...t.querySelectorAll('tspan')], L=parts.length?parts:[t]; g.save(); g.font=`${at('font-weight')||500} ${sz}px ${at('font-family')||"'Cormorant Garamond', Georgia, serif"}`; g.textAlign=({start:'left',end:'right'})[at('text-anchor')]||'center'; if(at('letter-spacing')) g.letterSpacing=+at('letter-spacing')*k+'px'; g.lineJoin='round'; g.strokeStyle=at('stroke')||'#F7E8DB'; g.lineWidth=(+at('stroke-width')||3.5)*k; g.fillStyle=at('fill'); L.forEach(p=>{ const x=(W-gw)/2+p.getAttribute('x')*k, y=gy+p.getAttribute('y')*k; g.strokeText(p.textContent,x,y); g.fillText(p.textContent,x,y); }); g.restore(); });
   g.textAlign='center'; g.fillStyle='#4A0F1C'; g.font=`500 ${lock?34:28}px Inter, Arial, sans-serif`;
   const title=(D.name?D.name.toUpperCase()+'’S ':'MY ')+'GALAXY'; g.save(); g.letterSpacing='8px'; g.fillText(title,W/2,gy-(lock?70:50)); g.restore();
   g.fillStyle='#4A0F1C'; g.font=`500 ${lock?62:52}px 'Cormorant Garamond', Georgia, serif`;

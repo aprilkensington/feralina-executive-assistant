@@ -41,7 +41,12 @@
   // the Galaxy draws itself: rings first, then each star and its name
   function bloom(){ var svg=scr.querySelector('.galaxy svg'); if(calm||!svg||!svg.animate) return; var i=0, o={duration:700,easing:'ease-out',fill:'backwards'};
     svg.querySelectorAll('ellipse').forEach(function(x,k){ x.style.transformOrigin='210px 186px'; x.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],Object.assign({},o,{duration:1200,delay:k*220})); });
-    svg.querySelectorAll('circle,text').forEach(function(x){ x.animate([{opacity:0},{opacity:1}],Object.assign({},o,{delay:700+(i++)*95})); }); }
+    // the night sky's stars (hundreds of tiny circles) arrive together; only her planets and their names arrive one by one
+    var hers=function(x){ return x.tagName==='text'||!!x.closest('.pl')||parseFloat(x.getAttribute('r'))>=8; }; // her center, her planets and their names
+    var sky=[], named=[]; svg.querySelectorAll('circle,text').forEach(function(x){ (hers(x)?named:sky).push(x); });
+    sky.forEach(function(x){ x.animate([{opacity:0},{opacity:1}],Object.assign({},o,{duration:1400,delay:300})); });
+    var step=Math.min(95,1500/Math.max(1,named.length));
+    named.forEach(function(x){ x.animate([{opacity:0},{opacity:1}],Object.assign({},o,{delay:700+(i++)*step})); }); }
 
   new MutationObserver(function(){
     var loading=scr.querySelector('.loading p'), drawing=loading&&/Drawing your Galaxy/.test(loading.textContent);
