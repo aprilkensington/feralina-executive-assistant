@@ -2,7 +2,7 @@
    flat blood red buttons, no embossed paper. Loaded last; every rule is scoped to html.v2 so it can be switched off. */
 html.v2{--ground:#E8EEE9;--card:#FFFCF6;--ink:#2B2722;--soft:#5E564B;--oxblood:#561611;--wine:#561611;--gold:#B08D57;--rose:#B8706A;--line:rgba(43,39,34,.12);--sans:Inter,system-ui,-apple-system,sans-serif;background:var(--ground)}
 html.v2 body{background:var(--ground)!important;background-image:none!important;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
-html.v2 .top .leaf,html.v2 .mark img,html.v2 .mark small,html.v2 .tile,html.v2 .art{display:none!important}
+html.v2 .top .leaf,html.v2 .mark img,html.v2 .tile,html.v2 .art{display:none!important}
 html.v2 .top{display:flex;align-items:center;justify-content:space-between;min-height:0;padding:14px 0 4px;position:relative}
 html.v2 .mark{position:static;transform:none;display:block;text-decoration:none;order:2;margin-left:auto}
 html.v2 .mark b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:14px;letter-spacing:.2em;color:var(--oxblood)}
@@ -78,3 +78,11 @@ html.v2 .intentcard li{font:14px/1.3 var(--sans);padding:6px 12px;border:1px sol
 html.v2 .intentcard .mychoice{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:20px;line-height:1.35;margin:0}
 html.heritage .intentcard{background:var(--card) url('/paper-cotton.webp') center/512px;border-radius:8px}html.heritage .intentcard li{border-radius:6px;background:#FFFEF8}
 .rv-future .rv-choice{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:21px;color:var(--wine,#561611)}
+/* the ideal day in three chapters: two parts per screen, each with its own prompts and writing space */
+html.v2 .part{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line)}html.v2 .part:first-of-type{border-top:0;padding-top:4px}
+html.v2 .part h3{font-size:25px;margin:0 0 2px}html.v2 .part .lede{font-size:17px;margin:0 0 8px}
+html.v2 .intent .hint{display:block;margin:2px 0 0}
+
+/* the standalone product's name: Life Designer by April Kensington (owner, 2026-12-22) */
+html.v2 .mark{display:flex!important;flex-direction:column;align-items:flex-end;text-align:right}html.v2 .mark small{display:block!important;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:14px;letter-spacing:.02em;text-transform:none;color:var(--soft);margin-top:1px;padding:0}
+html.heritage .mark small{color:#CDBFA6}

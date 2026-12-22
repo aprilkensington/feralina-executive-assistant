@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Life Design · Feralina AI</title>
+<title>Life Designer by April Kensington</title>
 <link rel="canonical" href="https://assistant.aprilkensington.com/design/">
-<meta name="description" content="A quiet half hour to imagine the rich, beautiful life you actually want. Feralina draws your Galaxy at the end.">
+<meta name="description" content="A quiet half hour to imagine the rich, beautiful life you actually want. The Life Designer draws your Galaxy at the end.">
 <meta name="theme-color" content="#F4E6DC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -156,11 +156,11 @@ textarea{min-height:200px;resize:vertical}
   <div class="top">
     <svg class="leaf l" viewBox="0 0 120 90" aria-hidden="true"><g fill="currentColor" stroke="#E3CBBF" stroke-width=".7"><path d="M6 4c22 4 46 20 70 44" fill="none" stroke-width="1.6"/><path d="M20 8c-8 6-10 16-6 24c6-6 9-15 6-24z"/><path d="M34 14c-10 4-14 14-11 23c8-5 12-14 11-23z"/><path d="M48 23c-10 3-15 12-13 22c8-4 13-12 13-22z"/><path d="M62 33c-9 2-15 11-14 20c8-3 14-11 14-20z"/><path d="M24 10c8-6 18-6 25-1c-8 4-17 4-25 1z"/><path d="M40 18c8-5 18-4 24 2c-8 3-17 2-24-2z"/><path d="M55 28c8-4 18-2 23 4c-8 2-17 1-23-4z"/><circle cx="74" cy="47" r="3.5"/><circle cx="80" cy="52" r="3"/></g></svg><svg class="leaf r" viewBox="0 0 120 90" aria-hidden="true"><g fill="currentColor" stroke="#E3CBBF" stroke-width=".7"><path d="M6 4c22 4 46 20 70 44" fill="none" stroke-width="1.6"/><path d="M20 8c-8 6-10 16-6 24c6-6 9-15 6-24z"/><path d="M34 14c-10 4-14 14-11 23c8-5 12-14 11-23z"/><path d="M48 23c-10 3-15 12-13 22c8-4 13-12 13-22z"/><path d="M62 33c-9 2-15 11-14 20c8-3 14-11 14-20z"/><path d="M24 10c8-6 18-6 25-1c-8 4-17 4-25 1z"/><path d="M40 18c8-5 18-4 24 2c-8 3-17 2-24-2z"/><path d="M55 28c8-4 18-2 23 4c-8 2-17 1-23-4z"/><circle cx="74" cy="47" r="3.5"/><circle cx="80" cy="52" r="3"/></g></svg>
     <button class="back" id="back" type="button" aria-label="Back">&larr; Back</button>
-    <a class="mark" href="/"><img src="/design/art/ref/hare-engraved.png" alt=""><b>FERALINA AI</b><small>LIFE DESIGN</small></a>
+    <a class="mark" href="/"><img src="/design/art/ref/hare-engraved.png" alt=""><b>LIFE DESIGNER</b><small>by April Kensington</small></a>
   </div>
   <div class="prog" id="prog"></div>
   <main id="screen" aria-live="polite"></main>
-  <p class="ldfoot">Feralina AI · April Kensington<br><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
+  <p class="ldfoot">Life Designer by April Kensington<br><a href="/legal/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/legal/refund.html" target="_blank" rel="noopener">Refund policy</a></p>
 </div>
 <div class="bar"><div class="in2" id="bar"></div></div>
 
@@ -222,7 +222,7 @@ const VB=window.FeralinaVision; let vbPick={};
 // Her year: from November she is designing the year ahead, so a Life Design made in December 2026 is her 2027
 function designYear(d){ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); }
 function yearBoard(srcs,year){ return `<figure class="ybfig"><img id="ybimg" alt="Your ${year} vision board" width="1080" height="1350"></figure>`; }
-function boardOpts(){ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1); return {images:boardSrcs(),year:D.year||designYear(),name:D.name,words:tierList().filter(x=>x.closeness===5).map(x=>cap(x.name)).slice(0,4),quote:D.northStar||''}; }
+function boardOpts(){ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1); return {tag:'LIFE DESIGNER · APRIL KENSINGTON',images:boardSrcs(),year:D.year||designYear(),name:D.name,words:tierList().filter(x=>x.closeness===5).map(x=>cap(x.name)).slice(0,4),quote:D.northStar||''}; }
 function fillBoard(){ const im=$('#ybimg'); if(!VB.loaded){ document.addEventListener('feralina-vision',fillBoard,{once:true}); return; } if(im&&window.drawYearBoard) drawYearBoard(boardOpts()).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
 function boardSrcs(){ return (D.images||[]).concat((D.board||[]).map(k=>VB.src(k))); } // her own photos and screenshots first, then the pictures she chose here
 function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
@@ -246,12 +246,12 @@ function careForAssistant(){ const c=D.care||{}, q=CARE[0].q, lab=(i,v)=>(q[i].o
   if((c.load||[]).length) o.onHerMind=c.load.map(v=>lab(0,v)); if((c.people||[]).length) o.looksAfter=c.people.map(v=>lab(1,v)); if(c.best) o.atHerBest=c.best; if(c.tone) o.speakToHer=c.tone; if(c.much) o.whenOverwhelmed=c.much; if((c.protect||[]).length) o.protectedTime=c.protect; return Object.keys(o).length?o:null; }
 function herWords(){ const q=['morning','home','midday','evening','escape'].map(k=>{ const t=String(D.day[k]||'').replace(/\s+/g,' ').trim(); if(t.length<12) return ''; const m=t.match(/^.{12,120}?[.!?](?=\s|$)/); return m?m[0]:t.length>120?t.slice(0,t.lastIndexOf(' ',116)).replace(/[,;:.]$/,'')+'\u2026':t; }).filter(Boolean).slice(0,3); return q.length?`<blockquote class="hers"><p class="eyebrow">In your own words</p>${q.map(x=>`<p>${esc(x)}</p>`).join('')}</blockquote>`:''; }
 const STARTERS={inspire:['amalfi-coast','english-cottage','dream-closet','home-library','girlfriends','art-easel','grand-estate','beach-hut'],morning:['canopy-bed','latte-croissant','cozy-blanket','open-journal','greenhouse'],home:['english-cottage','georgian-townhouse','grand-staircase','dream-kitchen','home-library','grand-estate'],midday:['paris-cafe','pilates-reformer','working-on-laptop','art-easel','equestrian','market-basket'],evening:['dinner-party','candlelit-bath','grand-piano','dream-kitchen','champagne-coupe'],love:['devoted-partner','sunset-for-two','peonies','dinner-under-trees','candlelight'],escape:['girlfriends','amalfi-coast','beach-hut','train-journey','overwater-villa']};
-function vbHtml(key){ const day=key.startsWith('day')?DAY[+key.slice(3)]:null, text=day?D.day[day.k]:D.inspireText, l=suggestFor(text); if(l.length) return suggestHtml(l);
+function vbHtml(key){ const parts=key.startsWith('ch')?CH[+key.slice(2)].parts.map(n=>DAY[n]):null, day=parts?parts[0]:null, text=parts?parts.map(d=>D.day[d.k]||'').join(' ').trim():D.inspireText, l=suggestFor(text); if(l.length) return suggestHtml(l);
   if(!VB.loaded) return ''; const taken=(D.board||[]).map(k=>VB.group(k)), st=(STARTERS[day?day.k:key]||[]).map(k=>VB.get(k)).filter(a=>a&&a.on&&!taken.includes(a.group)&&!(D.nope||[]).includes(a.id)).slice(0,4);
   return suggestHtml(st,day?(text?'Or add one of these?':'If the words are shy, start with a picture.'):'No board? Borrow a few of mine.'); }
 function suggestHtml(list,head){ return list&&list.length?`<div class="vb-sugg"><p>${head||(list.length>1?'Add these to your vision board?':'Add this to your vision board?')}</p><div class="vb-row${list.length===1?' one':''}">${list.map(a=>`<figure class="vb-card" data-vb="${esc(a.id)}"><div class="vb-img"><img src="${a.src}" alt=""></div><figcaption>${esc(a.label)}</figcaption><button type="button" class="vb-add" data-addtile="${esc(a.id)}" aria-label="Add ${esc(a.label)}">Add it</button><div class="vb-alt">${VB.another(a.id,D.board,D.nope)?`<button type="button" data-swaptile="${esc(a.id)}" aria-label="Show another picture of ${esc(a.label)}">Another</button>`:''}<button type="button" data-notile="${esc(a.id)}" aria-label="Dismiss ${esc(a.label)}">Not quite</button></div></figure>`).join('')}</div></div>`:''; }
 let vbShown='';
-function vbRefresh(force){ const sg=$('#sugg'), key=STEPS[D.step]; if(sg&&(key==='inspire'||key.startsWith('day'))){ const h=vbHtml(key); if(force||h!==vbShown){ const row=sg.querySelector('.vb-row'), x=row?row.scrollLeft:0; sg.innerHTML=h; vbShown=h; const r2=sg.querySelector('.vb-row'); if(r2&&force) r2.scrollLeft=x; } }
+function vbRefresh(force){ const sg=$('#sugg'), key=STEPS[D.step]; if(sg&&(key==='inspire'||key.startsWith('ch'))){ const h=vbHtml(key); if(force||h!==vbShown){ const row=sg.querySelector('.vb-row'), x=row?row.scrollLeft:0; sg.innerHTML=h; vbShown=h; const r2=sg.querySelector('.vb-row'); if(r2&&force) r2.scrollLeft=x; } }
   const b=$('#vboard'); if(b) b.outerHTML=boardHtml(STEPS[D.step]==='inspire'); }
 document.addEventListener('feralina-vision',()=>{ vbRefresh(true); document.querySelectorAll('img').forEach(im=>{ const m=(im.getAttribute('src')||'').match(/(?:vision-board\/images\/|\/design\/art\/)([a-z0-9-]+)\.(?:webp|jpg)$/); if(m&&VB.get(m[1])&&VB.src(m[1])!==im.getAttribute('src')) im.src=VB.src(m[1]); }); }); // swap any picture drawn before the list arrived
 
@@ -273,29 +273,37 @@ window.FeralinaIntentLabels=ROOM.concat(RELEASE);
 const lc=t=>(ROOM.includes(t)||RELEASE.includes(t)?t.charAt(0).toLowerCase()+t.slice(1):t).replace(/\bmyself\b/gi,'yourself').replace(/\bmy\b/gi,'your'); // "Peace of mind" reads as "peace of mind" mid-sentence; her own capitals stay
 function joinList(a){ a=a.map(lc); return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
 function intentions(){ return {room:(D.room||[]).slice(0,20), release:(D.release||[]).slice(0,20), boundary:String(D.boundary||'').trim().slice(0,300)}; }
-function pickHtml(id,label,lede,opts,chosen,ph){ const own=chosen.filter(x=>!opts.includes(x));
-  return `<section class="intent" aria-labelledby="${id}h"><h3 id="${id}h">${label}</h3><p class="lede">${lede}</p>
-  <div class="chips" role="group" aria-labelledby="${id}h">${opts.concat(own).map(o=>`<button type="button" class="chip${chosen.includes(o)?' t1':''}" aria-pressed="${chosen.includes(o)}" data-pick="${id}" data-val="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+function pickHtml(id,label,opts,chosen,ph){ const own=chosen.filter(x=>!opts.includes(x));
+  return `<section class="intent">
+  <div class="chips" role="group" aria-label="${id==='room'?'What I am making room for':'What I am ready to leave behind'}">${opts.concat(own).map(o=>`<button type="button" class="chip${chosen.includes(o)?' t1':''}" aria-pressed="${chosen.includes(o)}" data-pick="${id}" data-val="${esc(o)}">${esc(o)}</button>`).join('')}</div>
   <div class="ownrow"><input class="in" id="${id}own" type="text" maxlength="60" placeholder="${ph}" aria-label="${ph}"><button class="btn ghost" type="button" data-own="${id}">Add</button></div></section>`; }
 const TIME=[['self','Myself'],['love','Love & partner'],['friends','Friends'],['family','Family'],['pets','Pets'],['hobbies','Hobbies & making things'],['projects','Projects & ideas'],['sleep','Sleep'],['movement','Movement & exercise'],['travel','Travel'],['spa','Spa days & weekends away'],['home','A cozy home']];
 const DAY=[
-  {k:'morning',tile:'breakfast',lede:'We will walk through one ideal day in six short chapters. Start with just the morning. Write it like it is already true. Messy is perfect.',ph:'I wake up slowly...',title:'Morning',prompts:['You wake up. Where are you?','Who is beside you, if anyone? What do they look like?','What does the light look like? What do you do first?']},
+  {k:'morning',tile:'breakfast',lede:'Start with just the morning.',ph:'I wake up slowly...',title:'Morning',prompts:['You wake up. Where are you?','Who is beside you, if anyone? What do they look like?','What does the light look like? What do you do first?']},
   {k:'home',tile:'villa',lede:'Now your home. Wander through it like you live there already.',ph:'My home is...',title:'Your home',prompts:['Walk me through your home, room by room.','Is there a garden? What car is in the drive?','Which pets are at your feet?']},
   {k:'midday',tile:'fitness',lede:'The middle of your day. Lunch, movement, and whatever work looks like for you.',ph:'For lunch I...',title:'Midday',prompts:['What are you eating for lunch, and where?','Where do you move your body? How does it feel?','What does your work look like today, if you work at all?']},
   {k:'evening',tile:'candles',lede:'Evening. The table, the people, the light.',ph:'In the evening...',title:'Evening',prompts:['Home-cooked, takeout, or a chef in the kitchen?','Who is at the table with you?','What makes you light up before bed?']},
   {k:'love',tile:'love',lede:'Love and intimacy. As much or as little as you want to share.',ph:'I feel loved when...',title:'Love & intimacy',prompts:['How are you loved and cherished?','What does your love life feel like now?','Only what you want to share. You can skip this one.'],optional:true},
   {k:'escape',tile:'coast',lede:'Friends, travel and escape. Where do you go, and who goes with you?',ph:'On weekends...',title:'Friends & escape',prompts:['Who do you travel to see, and how often?','Spa days and weekends away, or a good book in a cozy home?','Where in the world do you go next?']}
 ];
+const CH=[
+  {title:'Morning & home',lede:'We will walk through one ideal day in three short chapters. Write it like it is already true. Messy is perfect.',parts:[0,1]},
+  {title:'Midday & evening',lede:'The middle of your day, and the evening that follows it.',parts:[2,3]},
+  {title:'Love, friends & escape',lede:'The people you love, and where you go together. Share as much or as little as you like.',parts:[4,5]}];
 const AREAS={work:'Work',money:'Money',love:'Love & partner',friends:'Friendships',family:'Home & family',body:'Body & fitness',travel:'Travel',joy:'Creativity & joy',future:'Future ideas'};
 const TIME_AREA={self:'joy',love:'love',friends:'friends',family:'family',pets:'family',hobbies:'joy',projects:'work',sleep:'body',movement:'body',travel:'travel',spa:'body',home:'family'};
 
 let D=Object.assign({step:0,name:'',email:'',board:[],nope:[],images:[],inspireText:'',inspireNotes:'',money:3,moneyNumber:'',time:{},day:{},focuses:null,tiers:{},letter:null,northStar:'',products:[],care:{}},store.get(DKEY)||{});
 const save=()=>{ const copy=Object.assign({},D); store.set(DKEY,copy); };
 
-const STEPS=['cover','color','why','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','care0','care1','care2','sort','result'];
-if(!D.flow){ const was=['cover','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','sort','result']; D.step=Math.max(0,STEPS.indexOf(was[D.step]||'cover')); D.flow=3; } // keep anyone mid-journey on the same screen
+const STEPS=['cover','color','why','inspire','money','time','room','release',...CH.map((c,i)=>'ch'+i),'imagine','care0','care1','care2','sort','result'];
+// anyone mid-journey lands on the same screen in the new order
+const toNow=k=>{ k=k||'cover'; if(k.startsWith('day')) k='ch'+Math.floor(+k.slice(3)/2); return Math.max(0,STEPS.indexOf(k)); };
+const OLD_DAYS=[0,1,2,3,4,5].map(i=>'day'+i);
+if(!D.flow){ const was=['cover','inspire','money','time',...OLD_DAYS,'imagine','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); } // keep anyone mid-journey on the same screen
 if(!D.care) D.care={};
-if(D.flow===2){ const was=['cover','why','inspire','money','time',...DAY.map((d,i)=>'day'+i),'imagine','care0','care1','care2','sort','result']; D.step=Math.max(0,STEPS.indexOf(was[D.step]||'cover')); D.flow=3; } // the color question joined the journey
+if(D.flow===2){ const was=['cover','why','inspire','money','time',...OLD_DAYS,'imagine','care0','care1','care2','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); }
+if(D.flow===3){ const was=['cover','color','why','inspire','money','time',...OLD_DAYS,'imagine','care0','care1','care2','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); } // Your time and the day were reshaped (2026-12-22) // the color question joined the journey
 const COLORS=[['seaglass','Sea Glass','a quiet beach morning','#DDEAE6'],['peony','Peony','fresh flowers on the table','#F6E2E0'],['garden','Garden','hands in the soil','#E1E6D6'],['golden','Golden Hour','late sun on stone','#F3E3C7'],['lavender','Lavender Field','a slow summer walk','#E6DFEC'],['harbor','Harbor at Night','candles and the sea','#2E415A']];
 function wearColor(){ const c=COLORS.find(x=>x[0]===D.color); const w=c?{seaglass:'#E3EDEA',peony:'#F6E5E2',garden:'#E6EADB',golden:'#F5EAD6',lavender:'#ECE6F1',harbor:'#DCE3EC'}[c[0]]:'#E8EEE9'; document.documentElement.style.setProperty('--ground',w); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=w; }
 
@@ -364,18 +372,25 @@ time(){ return `<div class="fade">${tile('cafe')}<p class="eyebrow">Your time</p
   <p class="lede">Rate each one. One is less of it, five is a lot more of it.</p>
   <div class="scale"><span>Less</span><span>&rarr;</span><span>More</span></div>
   <ul class="rate">${TIME.map(([k,l])=>{ const v=D.time[k]||0; return `<li><span>${l}</span><div class="pips" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="${l} ${n} of 5" data-k="${k}" data-v="${n}" class="${n<=v?'on':''}"></button>`).join('')}</div></li>`; }).join('')}</ul>
-  <div class="intents"><p class="lede intro">Designing a life is choosing what to welcome in, and what you no longer carry. Both are optional.</p>
-  ${pickHtml('room','What are you making room for?','Choose any that feel true.',ROOM,D.room||[],'Add your own')}
-  ${pickHtml('release','What are you ready to leave behind?','Only what you choose to name.',RELEASE,D.release||[],'Add your own')}
-  <label class="field intent"><h3>What is one boundary or choice that would make more room for the life you want?</h3><textarea id="bnd" rows="3" maxlength="300" placeholder="I will...">${esc(D.boundary||'')}</textarea></label></div>
   <div style="margin-top:22px">${boardHtml()}</div></div>`; },
 timeBar(){ return `<button class="btn" id="next" type="button">Continue</button>`; },
+room(){ return `<div class="fade"><p class="eyebrow">Your time</p><h2>What are you making room for?</h2>
+  <p class="lede">Designing a life is choosing what to welcome in. Choose any that feel true, or skip this one.</p>
+  ${pickHtml('room','',ROOM,D.room||[],'Add your own')}</div>`; },
+roomBar(){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">Continue</button>`; },
+release(){ return `<div class="fade"><p class="eyebrow">Your time</p><h2>What are you ready to leave behind?</h2>
+  <p class="lede">Designing a life is also choosing what you no longer carry. Only what you choose to name, or skip this one.</p>
+  ${pickHtml('release','',RELEASE,D.release||[],'Add your own')}
+  <label class="field intent"><h3>What is one boundary or choice that would make more room for the life you want?</h3><span class="hint">Optional</span><textarea id="bnd" rows="3" maxlength="300" placeholder="I will...">${esc(D.boundary||'')}</textarea></label></div>`; },
+releaseBar(){ return `<button class="skip" id="skip" type="button">Skip</button><button class="btn" id="next" type="button">Continue</button>`; },
 
-day(i){ const d=DAY[i]; return `<div class="fade">${tile(d.tile)}<p class="eyebrow">Your ideal day</p><h2>${d.title}</h2>
-  <p class="lede" style="margin-bottom:10px">${d.lede}</p>
+ch(i){ const c=CH[i]; return `<div class="fade"><p class="eyebrow">Your ideal day</p><h2>${c.title}</h2>
+  <p class="lede" style="margin-bottom:6px">${c.lede}</p>
+  ${c.parts.map(n=>{ const d=DAY[n]; return `<section class="part"><h3>${d.title}</h3><p class="lede">${d.lede}</p>
   <ul class="prompts">${d.prompts.map(p=>`<li>${p}</li>`).join('')}</ul>
-  <label class="field"><span class="sr">${d.title}</span><textarea id="dt" placeholder="${d.ph}">${esc(D.day[d.k]||'')}</textarea></label><div id="sugg">${vbHtml('day'+i)}</div>${boardHtml()}</div>`; },
-dayBar(i){ return `${DAY[i].optional?'<button class="skip" id="skip" type="button">Skip</button>':''}<button class="btn" id="next" type="button">${i===DAY.length-1?'Finish my day':'Continue'}</button>`; },
+  <label class="field"><span class="sr">${d.title}</span><textarea data-dk="${d.k}" placeholder="${d.ph}">${esc(D.day[d.k]||'')}</textarea></label></section>`; }).join('')}
+  <div id="sugg">${vbHtml('ch'+i)}</div>${boardHtml()}</div>`; },
+chBar(i){ return `<button class="btn" id="next" type="button">${i===CH.length-1?'Finish my day':'Continue'}</button>`; },
 
 imagine(){ return `<div class="fade" style="text-align:center;padding-top:10px">${tile('night',1)}${boardSrcs().length?`<div class="collage">${boardSrcs().slice(0,6).map(src=>`<img src="${src}" alt="">`).join('')}</div>`:''}
   <h1 style="font-size:40px">Now imagine it all actually happening.</h1>${herWords()}
@@ -383,7 +398,7 @@ imagine(){ return `<div class="fade" style="text-align:center;padding-top:10px">
   <p class="ital" style="font-size:20px;color:var(--umber);margin:0">Now, the questions any great assistant would ask you.</p></div>`; },
 imagineBar(){ return `<button class="btn olive" id="next" type="button">Let her get to know me</button>`; },
 
-sort(){ if(!D.focuses) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9A15A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#4A0F1C"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#B08A4A"/></g></svg><p>Feralina is reading every word${D.name?', '+esc(D.name):''}…</p></div>`;
+sort(){ if(!D.focuses) return `<div class="loading fade"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9A15A" stroke-width="1"/><circle cx="60" cy="60" r="16" fill="#4A0F1C"/><g class="orbit"><circle cx="106" cy="60" r="6" fill="#B08A4A"/></g></svg><p>Reading every word${D.name?', '+esc(D.name):''}…</p></div>`;
   const t1=D.focuses.filter(f=>D.tiers[f.id]===1).length, t2=D.focuses.filter(f=>D.tiers[f.id]===2).length;
   const phase=t1<3?1:2;
   const head=phase===1?`<h2>Pick your top three.</h2><p class="count">${t1} of 3 chosen</p><p class="lede">The three that matter most right now. These sit closest to you at the center of your Galaxy.</p>`
@@ -465,7 +480,7 @@ const SAMPLE=[['Love',5],['Health',5],['Joy',5],['Friendship',3],['Work',3],['Fa
 
 function letterHtml(){
   const L=D.letter||{paras:[]};
-  return L.paras.map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="sig">With you, always.<br>Feralina</p>`;
+  return L.paras.map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="sig">With you, always.<br>Life Designer by April Kensington</p>`;
 }
 // Things that might help, kept out of the letter itself, with the Amazon disclosure beside them.
 function intentHtml(){ const t=intentions(); if(!t.room.length&&!t.release.length&&!t.boundary) return '';
@@ -473,7 +488,7 @@ function intentHtml(){ const t=intentions(); if(!t.room.length&&!t.release.lengt
   return `<section class="intentcard" aria-labelledby="inth"><p class="eyebrow" id="inth">Your intentions for ${D.year||designYear()}</p>
   ${t.room.length?`<h3>Making room for</h3>${ul(t.room)}`:''}${t.release.length?`<h3>Leaving behind</h3>${ul(t.release)}`:''}${t.boundary?`<h3>My choice</h3><p class="mychoice">\u201c${esc(t.boundary)}\u201d</p>`:''}</section>`; }
 function productsHtml(){ const prods=(D.products||[]).filter(p=>p&&p.phrase&&p.query).slice(0,3); if(!prods.length) return '';
-  return `<section class="prods" aria-labelledby="prodh"><p class="eyebrow" id="prodh">Things that might help</p><ul>${prods.map(p=>`<li><a href="${amz(p.query)}" target="_blank" rel="noopener sponsored">${esc(String(p.phrase).slice(0,60))}</a></li>`).join('')}</ul><p class="note">Some links are Amazon links. Feralina may earn a small commission.</p></section>`; }
+  return `<section class="prods" aria-labelledby="prodh"><p class="eyebrow" id="prodh">Things that might help</p><ul>${prods.map(p=>`<li><a href="${amz(p.query)}" target="_blank" rel="noopener sponsored">${esc(String(p.phrase).slice(0,60))}</a></li>`).join('')}</ul><p class="note">Some links are Amazon links. April Kensington may earn a small commission.</p></section>`; }
 
 // ---------- understanding her answers ----------
 const LOCAL_FOCUS=[[/garden|plant|flower/,'a garden of my own','family'],[/pilates|yoga|gym|workout|strength|run|walk|swim/,'moving my body daily','body'],[/cook|kitchen|home-?cooked|meal/,'home-cooked dinners','body'],[/chef/,'a private chef','money'],[/travel|italy|paris|coast|beach|trip|abroad|europe|villa/,'travel that feels like home','travel'],[/friend|girls|dinner party/,'long dinners with friends','friends'],[/dog|cat|horse|pet/,'my animals close','family'],[/spa|massage|sauna|bath/,'spa days','body'],[/book|read|library/,'slow reading hours','joy'],[/paint|art|studio|write|create|design/,'my creative studio','joy'],[/business|brand|company|clients|work/,'work I love','work'],[/partner|husband|boyfriend|lover|wife|date/,'deep love','love'],[/kid|daughter|son|family|mom|mother/,'time with family','family'],[/sleep|rest|slow|lie in/,'deep rest','body'],[/money|invest|wealth|jet|free/,'financial freedom','money']];
@@ -533,22 +548,22 @@ function handOff(){
 // ---------- downloads ----------
 function wrapText(ctx,text,maxW){ const words=String(text).split(/\s+/), lines=[]; let cur=''; words.forEach(w=>{ const t=cur?cur+' '+w:w; if(ctx.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }); if(cur) lines.push(cur); return lines; }
 async function makeCanvas(kind){
-  const lock=kind==='lock', W=lock?1170:1080, H=lock?2532:1350, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  const lock=kind==='lock', art=kind==='art', W=art?GW*4:lock?1170:1080, H=art?GH*4:lock?2532:1350, c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   try{ await document.fonts.ready; }catch(e){}
-  g.fillStyle='#F4E6DC'; g.fillRect(0,0,W,H);
-  g.fillStyle='#F7E8DB'; g.fillRect(0,0,W,H); const ring=await fetch(GRING).then(r=>r.blob()).then(b=>new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=()=>ok(''); f.readAsDataURL(b); })).catch(()=>''); try{ await Promise.all([document.fonts.load("80px 'Pinyon Script'"),document.fonts.load("600 40px 'Cormorant Garamond'")]); }catch(e){}
+    g.fillStyle='#F0EAE0'; g.fillRect(0,0,W,H); const ring=await fetch(GRING).then(r=>r.blob()).then(b=>new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=()=>ok(''); f.readAsDataURL(b); })).catch(()=>''); try{ await Promise.all([document.fonts.load("80px 'Pinyon Script'"),document.fonts.load("600 40px 'Cormorant Garamond'")]); }catch(e){}
   const svg=galaxySvg({bg:true,noIni:true,ring}); const doc=new DOMParser().parseFromString(svg,'image/svg+xml'), words=[...doc.querySelectorAll('text')]; words.forEach(t=>t.remove()); // the words are drawn after, in her own typeface
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+enc(new XMLSerializer().serializeToString(doc));
   await new Promise(r=>{ img.onload=r; img.onerror=r; });
-  const gw=W*.92, gh=gw*GH/GW, gy=lock?H*.34:H*.2; g.drawImage(img,(W-gw)/2,gy,gw,gh);
-  const k=gw/GW, nm0=String(D.name||'').trim(), ini0=nm0?Array.from(nm0)[0].toUpperCase():''; g.textAlign='center'; g.fillStyle='#5a0d18'; g.font=`${(ini0?46:29)*k}px 'Pinyon Script', Georgia, serif`; g.fillText(ini0||'Me',W/2-k,gy+(GCY+(ini0?16:10))*k);
-  words.forEach(t=>{ const at=n=>t.getAttribute(n), sz=+at('font-size')*k, parts=[...t.querySelectorAll('tspan')], L=parts.length?parts:[t]; g.save(); g.font=`600 ${sz}px 'Cormorant Garamond', Georgia, serif`; g.textAlign=({start:'left',end:'right'})[at('text-anchor')]||'center'; if(at('letter-spacing')) g.letterSpacing=+at('letter-spacing')*k+'px'; g.lineJoin='round'; g.strokeStyle='#F7E8DB'; g.lineWidth=3.5*k; g.fillStyle=at('fill'); L.forEach(p=>{ const x=(W-gw)/2+p.getAttribute('x')*k, y=gy+p.getAttribute('y')*k; g.strokeText(p.textContent,x,y); g.fillText(p.textContent,x,y); }); g.restore(); });
-  g.textAlign='center'; g.fillStyle='#4A0F1C'; g.font=`500 ${lock?34:28}px Inter, Arial, sans-serif`;
+  const gw=art?W:W*.92, gh=gw*GH/GW, gy=art?0:lock?H*.34:H*.2; g.drawImage(img,(W-gw)/2,gy,gw,gh);
+  const k=gw/GW, nm0=String(D.name||'').trim(), ini0=nm0?Array.from(nm0)[0].toUpperCase():''; // the center reads "You", as on her page (the words below include it)
+  words.forEach(t=>{ const at=n=>t.getAttribute(n), sz=+at('font-size')*k, parts=[...t.querySelectorAll('tspan')], L=parts.length?parts:[t]; g.save(); g.font=`${at('font-weight')||500} ${sz}px ${at('font-family')||"'Cormorant Garamond', Georgia, serif"}`; g.textAlign=({start:'left',end:'right'})[at('text-anchor')]||'center'; if(at('letter-spacing')) g.letterSpacing=+at('letter-spacing')*k+'px'; g.lineJoin='round'; g.strokeStyle=at('stroke')||'#F7E8DB'; g.lineWidth=(+at('stroke-width')||3.5)*k; g.fillStyle=at('fill'); L.forEach(p=>{ const x=(W-gw)/2+p.getAttribute('x')*k, y=gy+p.getAttribute('y')*k; g.strokeText(p.textContent,x,y); g.fillText(p.textContent,x,y); }); g.restore(); });
+  if(art) return c;
+  g.textAlign='center'; g.fillStyle='#501C2C'; g.font=`500 ${lock?34:28}px Inter, Arial, sans-serif`;
   const title=(D.name?D.name.toUpperCase()+'’S ':'MY ')+'GALAXY'; g.save(); g.letterSpacing='8px'; g.fillText(title,W/2,gy-(lock?70:50)); g.restore();
-  g.fillStyle='#4A0F1C'; g.font=`500 ${lock?62:52}px 'Cormorant Garamond', Georgia, serif`;
+  g.fillStyle='#501C2C'; g.font=`500 ${lock?62:52}px 'Cormorant Garamond', Georgia, serif`;
   wrapText(g,'Your world does in fact revolve around you.',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy-(lock?150:120)+i*(lock?70:58)-(lock?70:58)));
-  if(D.northStar){ g.fillStyle='#5C1424'; g.font=`italic 500 ${lock?52:42}px 'Cormorant Garamond', Georgia, serif`; wrapText(g,'“'+D.northStar+'”',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy+gh+(lock?110:80)+i*(lock?62:50))); }
-  g.fillStyle='#4A0F1C'; g.font=`600 ${lock?34:28}px 'Cormorant Garamond', Georgia, serif`; g.save(); g.letterSpacing='6px'; g.fillText('FERALINA AI',W/2,H-(lock?170:70)); g.restore();
+  if(D.northStar){ g.fillStyle='#501C2C'; g.font=`italic 500 ${lock?52:42}px 'Cormorant Garamond', Georgia, serif`; wrapText(g,'“'+D.northStar+'”',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy+gh+(lock?110:80)+i*(lock?62:50))); }
+  g.fillStyle='#501C2C'; g.font=`600 ${lock?34:28}px 'Cormorant Garamond', Georgia, serif`; g.save(); g.letterSpacing='6px'; g.fillText('LIFE DESIGNER · APRIL KENSINGTON',W/2,H-(lock?170:70)); g.restore();
   return c;
 }
 // Her vision board as one picture: eight of her images around her year, on cream, ready for a fridge or a phone
@@ -565,31 +580,57 @@ function galaxyCode(short){
 }
 function loadScript(src){ return new Promise((res,rej)=>{ if(window.jspdf) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 function toDataUrl(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const n=src.includes('/vision-board/')?Math.max(im.naturalWidth,im.naturalHeight):Math.min(im.naturalWidth,im.naturalHeight), c=document.createElement('canvas'); c.width=c.height=Math.min(720,n); const x=c.getContext('2d'); x.fillStyle='#F7E8DB'; x.fillRect(0,0,c.width,c.width); x.drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,c.width,c.width); res(c.toDataURL('image/jpeg',.88)); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=src; }); }
+// The printable Life Design: heritage palette, her Galaxy large on the first page, the whole letter, her intentions, her vision board.
+const PDF_FONTS=[['cg-Regular.ttf','CG','normal'],['cg-Italic.ttf','CG','italic'],['cg-SemiBold.ttf','CG','bold']];
+async function pdfFonts(doc){ try{ for(const [f,n,st] of PDF_FONTS){ const buf=await fetch('/design/fonts/'+f).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }); let bin=''; const u=new Uint8Array(buf); for(let i=0;i<u.length;i+=32768) bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); doc.addFileToVFS(f,btoa(bin)); doc.addFont(f,n,st); } return 'CG'; }catch(e){ return 'times'; } }
+const pdfText=t=>String(t==null?'':t).replace(/[\u2013\u2014]/g,', ').replace(/[^\u0020-\u017F\u2010-\u203A\u20AC\u2122]/g,'').replace(/\s+/g,' ').trim(); // only characters the typeface carries
 async function savePdf(btn){
   const label=btn.textContent; btn.disabled=true; btn.textContent='Making your PDF…';
   try{
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    const { jsPDF }=window.jspdf, doc=new jsPDF({unit:'pt',format:'letter'}), W=612, H=792, M=54;
+    const { jsPDF }=window.jspdf, doc=new jsPDF({unit:'pt',format:'letter'}), W=612, H=792, M=60, BOT=72;
     const code=galaxyCode(); doc.internal.events.subscribe('putCatalog',()=>doc.internal.write('/FeralinaGalaxy ('+code+')'));
-    const paper=()=>{ doc.setFillColor(244,230,220); doc.rect(0,0,W,H,'F'); };
+    const SERIF=await pdfFonts(doc), INK=[38,36,31], CHERRY=[80,28,44], NIGHT=[32,50,71], GOLD=[178,155,116], SOFT=[94,86,75];
+    const year=D.year||designYear(), who=pdfText(D.name);
+    let page=1, y=M;
+    const paper=()=>{ doc.setFillColor(240,234,224); doc.rect(0,0,W,H,'F'); doc.setDrawColor(...GOLD); doc.setLineWidth(.6); doc.rect(24,24,W-48,H-48); doc.rect(28,28,W-56,H-56);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...SOFT); doc.setCharSpace(1.6); doc.text('LIFE DESIGNER BY APRIL KENSINGTON',M,H-42); doc.text(String(page),W-M,H-42,{align:'right'}); doc.setCharSpace(0); };
+    const newPage=()=>{ doc.addPage(); page++; paper(); y=M+10; };
+    const ensure=h=>{ if(y+h>H-BOT) newPage(); };
+    const label=(t,x,al)=>{ doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(...CHERRY); doc.setCharSpace(1.8); doc.text(t.toUpperCase(),x,y,al?{align:al}:undefined); doc.setCharSpace(0); };
+    const rule=(w)=>{ doc.setDrawColor(...GOLD); doc.setLineWidth(.8); doc.line(W/2-w/2,y,W/2+w/2,y); };
+    // page one: her Galaxy
     paper();
-    doc.setTextColor(122,90,58); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setCharSpace(2.5);
-    doc.text((D.name?D.name.toUpperCase()+'\u2019S ':'MY ')+'LIFE DESIGN',W/2,M,{align:'center'}); doc.setCharSpace(0);
-    const c=await makeCanvas('galaxy'); const gimg=c.toDataURL('image/jpeg',.9);
-    const gw=380, gh=gw*1350/1080; doc.addImage(gimg,'JPEG',(W-gw)/2,M+14,gw,gh,undefined,'FAST');
-    let y=M+14+gh+22;
-    doc.setFont('times','normal'); doc.setFontSize(12.5); doc.setTextColor(43,39,34);
-    const paras=(D.letter&&D.letter.paras)||[];
-    for(const p of paras.concat(['With you, always. Feralina'])){ const lines=doc.splitTextToSize(p,W-2*M); if(y+lines.length*16>H-M){ doc.addPage(); paper(); y=M; } doc.text(lines,M,y); y+=lines.length*16+10; }
-    { const t=intentions(), rows=[]; if(t.room.length) rows.push(['MAKING ROOM FOR',t.room.join(' \u00b7 ')]); if(t.release.length) rows.push(['LEAVING BEHIND',t.release.join(' \u00b7 ')]); if(t.boundary) rows.push(['MY CHOICE','\u201c'+t.boundary+'\u201d']);
-      for(const [h,v] of rows){ const lines=doc.splitTextToSize(v,W-2*M); if(y+14+lines.length*16>H-M){ doc.addPage(); paper(); y=M; }
-        doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(122,90,58); doc.setCharSpace(2); doc.text(h,M,y); doc.setCharSpace(0); y+=14;
-        doc.setFont('times','normal'); doc.setFontSize(12.5); doc.setTextColor(43,39,34); doc.text(lines,M,y); y+=lines.length*16+10; } }
+    label('Life Designer by April Kensington',W/2,'center'); y+=30;
+    doc.setFont(SERIF,'bold'); doc.setFontSize(30); doc.setTextColor(...NIGHT);
+    const title=(who?who+'\u2019s ':'My ')+year+' Life Design'; doc.splitTextToSize(title,W-2*M).forEach(l=>{ doc.text(l,W/2,y,{align:'center'}); y+=34; });
+    y-=8; rule(60); y+=16;
+    const art=await makeCanvas('art'), gw=W-2*M, gh=gw*GH/GW;
+    doc.addImage(art.toDataURL('image/jpeg',.92),'JPEG',M,y,gw,gh,undefined,'FAST'); doc.setDrawColor(...GOLD); doc.setLineWidth(.6); doc.rect(M,y,gw,gh); y+=gh+30;
+    doc.setFont(SERIF,'italic'); doc.setFontSize(18); doc.setTextColor(...CHERRY);
+    const north=pdfText(D.northStar); if(north){ doc.splitTextToSize('\u201c'+north+'\u201d',W-2*M-40).forEach(l=>{ doc.text(l,W/2,y,{align:'center'}); y+=23; }); y+=6; }
+    const top=tierList().filter(x=>x.closeness===5).map(x=>pdfText(x.name)).filter(Boolean);
+    if(top.length&&y<H-BOT-40){ y+=4; label('Closest to you',W/2,'center'); y+=20; doc.setFont(SERIF,'normal'); doc.setFontSize(15); doc.setTextColor(...INK); doc.splitTextToSize(top.join('   \u00b7   '),W-2*M).forEach(l=>{ if(y<H-BOT){ doc.text(l,W/2,y,{align:'center'}); y+=19; } }); }
+    // the letter, whole, at a comfortable measure
+    newPage(); const LM=96, LW=W-2*LM;
+    label('A letter to you',LM); y+=16; rule(0); doc.setDrawColor(...GOLD); doc.line(LM,y,LM+40,y); y+=26;
+    doc.setFont(SERIF,'normal'); doc.setFontSize(14); doc.setTextColor(...INK); const LH=21;
+    const paras=((D.letter&&D.letter.paras)||[]).map(pdfText).filter(Boolean);
+    for(const p of paras){ const lines=doc.splitTextToSize(p,LW); for(const l of lines){ ensure(LH); doc.setFont(SERIF,'normal'); doc.setFontSize(14); doc.setTextColor(...INK); doc.text(l,LM,y); y+=LH; } y+=10; }
+    ensure(LH*2+8); y+=4; doc.setFont(SERIF,'italic'); doc.setFontSize(14); doc.setTextColor(...CHERRY); doc.text('With you, always.',LM,y); y+=LH; doc.text('Life Designer by April Kensington',LM,y); y+=LH;
+    // her intentions, if she named any
+    const t=intentions(), rows=[];
+    if(t.room.length) rows.push(['Making room for',t.room.map(pdfText).filter(Boolean).join('\u00a0\u00a0\u00b7   '),'normal']);
+    if(t.release.length) rows.push(['Leaving behind',t.release.map(pdfText).filter(Boolean).join('\u00a0\u00a0\u00b7   '),'normal']);
+    if(t.boundary) rows.push(['My choice','\u201c'+pdfText(t.boundary)+'\u201d','italic']);
+    if(rows.length){ ensure(110); y+=26; rule(LW); y+=30; label('Your intentions for '+year,LM); y+=26;
+      for(const [h,v,st] of rows){ doc.setFont(SERIF,st); doc.setFontSize(st==='italic'?15:14); const lines=doc.splitTextToSize(v,LW); ensure(18+(lines.length<=8?lines.length:2)*LH); /* short blocks stay together */ doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...SOFT); doc.setCharSpace(1.4); doc.text(h.toUpperCase(),LM,y); doc.setCharSpace(0); y+=18;
+        for(const l0 of lines){ const l=l0.trim(); ensure(LH); doc.setFont(SERIF,st); doc.setFontSize(st==='italic'?15:14); doc.setTextColor(...(st==='italic'?CHERRY:INK)); doc.text(l,LM,y); y+=LH; } y+=14; } }
+    // her vision board
     const srcs=boardSrcs();
-    if(srcs.length){
-      doc.addPage(); paper(); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(122,90,58); doc.setCharSpace(2.5); doc.text('YOUR '+(D.year||designYear())+' VISION BOARD',W/2,M,{align:'center'}); doc.setCharSpace(0);
-      const bc=await boardCanvas(); const bw=W-2*M, bh=bw*1350/1080; doc.addImage(bc.toDataURL('image/jpeg',.9),'JPEG',M,M+16,bw,Math.min(bh,H-2*M-16),undefined,'FAST'); // the same year board she can save as a picture
-    }
+    if(srcs.length){ newPage(); label('Your '+year+' vision board',W/2,'center'); y+=18;
+      const bc=await boardCanvas(); let bw=W-2*M, bh=bw*1350/1080; const room=H-BOT-y-6; if(bh>room){ bh=room; bw=bh*1080/1350; }
+      doc.addImage(bc.toDataURL('image/jpeg',.9),'JPEG',(W-bw)/2,y,bw,bh,undefined,'FAST'); }
     doc.save((D.name?D.name+'-':'')+'life-design.pdf');
   }catch(e){ alert('The PDF could not be made just now. Try the Galaxy image instead.'); }
   btn.disabled=false; btn.textContent=label;
@@ -600,7 +641,7 @@ function render(){
   wearColor();
   const key=STEPS[D.step]; dots(); $('#back').style.visibility=D.step?'visible':'hidden';
   let html, b;
-  if(key.startsWith('day')){ const i=+key.slice(3); html=S.day(i); b=S.dayBar(i); } else if(key.startsWith('care')){ const i=+key.slice(4); html=S.care(i); b=S.careBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
+  if(key.startsWith('ch')){ const i=+key.slice(2); html=S.ch(i); b=S.chBar(i); } else if(key.startsWith('care')){ const i=+key.slice(4); html=S.care(i); b=S.careBar(i); } else { html=S[key](); b=S[key+'Bar'](); }
   $('#screen').innerHTML=html; bar(b); wire(key);
   const lf=document.querySelector('.ldfoot'); if(lf) lf.hidden=!(key==='cover'||key==='result');
   if(key==='sort'&&!D.focuses) loadFocuses();
@@ -622,16 +663,18 @@ function wire(key){
     $('#mn').oninput=e=>{ D.moneyNumber=e.target.value.slice(0,20); save(); }; next.onclick=()=>go(D.step+1); }
   if(key==='time'){ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ D.time[b.dataset.k]=+b.dataset.v; save(); const k=b.dataset.k, v=+b.dataset.v;
       document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>{ x.classList.toggle('on',+x.dataset.v<=v); x.setAttribute('aria-checked',+x.dataset.v===v); }); });
-    const keyOf={room:'room',release:'release'};
+    next.onclick=()=>go(D.step+1); }
+  if(key==='room'||key==='release'){ const keyOf={room:'room',release:'release'};
     document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ const k=keyOf[b.dataset.pick], v=b.dataset.val, a=D[k]=D[k]||[], i=a.indexOf(v), list=k==='room'?ROOM:RELEASE;
       if(i>=0){ a.splice(i,1); if(!list.includes(v)){ b.remove(); } } else a.push(v);
       b.classList.toggle('t1',a.includes(v)); b.setAttribute('aria-pressed',a.includes(v)); D.letter=null; save(); });
     document.querySelectorAll('[data-own]').forEach(btn=>{ const id=btn.dataset.own, inp=$('#'+id+'own'); const add=()=>{ const v=inp.value.replace(/\s+/g,' ').trim().slice(0,60); if(!v) return; const a=D[id]=D[id]||[];
         if(!a.some(x=>x.toLowerCase()===v.toLowerCase())) a.push(v); D.letter=null; save(); const y=scrollY; render(); window.scrollTo(0,y); const n=$('#'+id+'own'); if(n) n.focus({preventScroll:true}); };
       btn.onclick=add; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } }; });
-    const bd=$('#bnd'); bd.oninput=()=>{ D.boundary=bd.value.slice(0,300); D.letter=null; save(); };
-    next.onclick=()=>go(D.step+1); }
-  if(key.startsWith('day')){ const i=+key.slice(3), d=DAY[i], t=$('#dt'); let tm; t.oninput=()=>{ D.day[d.k]=t.value.slice(0,3000); save(); clearTimeout(tm); tm=setTimeout(()=>vbRefresh(),600); }; next.onclick=()=>{ if(i===DAY.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; if(skip) skip.onclick=()=>{ D.day[d.k]=''; save(); next.onclick(); }; }
+    const bd=$('#bnd'); if(bd) bd.oninput=()=>{ D.boundary=bd.value.slice(0,300); D.letter=null; save(); };
+    next.onclick=()=>go(D.step+1); skip.onclick=()=>go(D.step+1); }
+  if(key.startsWith('ch')){ const i=+key.slice(2); let tm; document.querySelectorAll('[data-dk]').forEach(t=>t.oninput=()=>{ D.day[t.dataset.dk]=t.value.slice(0,3000); save(); clearTimeout(tm); tm=setTimeout(()=>vbRefresh(),600); });
+    next.onclick=()=>{ if(i===CH.length-1){ D.focuses=null; D.letter=null; save(); } go(D.step+1); }; }
   if(key==='why') next.onclick=()=>go(D.step+1);
   if(key.startsWith('care')){ const cd=$('#cdate'); if(cd) cd.onchange=()=>{ D.care.start=cd.value; save(); };
     document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ck, v=b.dataset.cv; if(b.dataset.cm){ const a=D.care[k]=D.care[k]||[], j=a.indexOf(v); if(j>=0) a.splice(j,1); else a.push(v); } else D.care[k]=D.care[k]===v?undefined:v; save();

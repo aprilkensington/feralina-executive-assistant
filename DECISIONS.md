@@ -173,3 +173,15 @@ On branch `seo/metadata` (not deployed): page-head metadata, `feralina-share-v3.
 Your time keeps its rating rows that feed her Galaxy, then adds two optional multi-select reflections, "What are you making room for?" (16 options) and "What are you ready to leave behind?" (16 options), each with her own answers, and one optional question, "What is one boundary or choice that would make more room for the life you want?". Nothing is preselected. Her choices go only into her letter (AI and offline), the envelope letter, a "Your intentions" card on the final page and the PDF. They are not sent to the Assistant hand-off, the Galaxy link or the focus list. The letter prompt treats them as data and forbids framing her as powerless, diagnosing her or telling her what to do about any relationship.
 
 Found while verifying: the Galaxy image, lock screen and PDF downloads failed in production (an unclosed group in the Galaxy drawing broke the image). Fixed on the same branch.
+
+## 2026-12-22 (later): Life Designer decisions and release
+
+| Decision | Source |
+|---|---|
+| The Welcome (making room), Release and Boundary reflections are approved. | Owner |
+| Download and Galaxy reveal repair released to production alone: `1d16080` (rollback `rollback/2026-12-22-before-life-designer-repair` at `9446353`). | Owner: "Proceed with the isolated download repair" |
+| Welcome and Release are two short screens in the Your time chapter; Boundary sits with Release. | Owner |
+| The six ideal-day sections become three chapters (Morning & home; Midday & evening; Love, friends & escape), each keeping both parts' prompts and writing spaces. Saved answers keep their keys; women mid-journey land on the same screen. | Owner |
+| The letter is aspirational and never invents accomplishments or experiences. | Owner |
+| The printable PDF is redesigned in the heritage palette with Cormorant Garamond embedded (OFL, `design/fonts/OFL.txt`), a full-width Galaxy, the whole letter and her intentions. | Owner |
+| The standalone product carries "Life Designer by April Kensington" (masthead, footer, letter signature, images, PDF, vision board line, email header, page title). FERALINA's own vision board line is unchanged. | Owner |

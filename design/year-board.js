@@ -44,7 +44,7 @@
     var yw=x.measureText(yr).width+50; x.strokeStyle=TAUPE; x.lineWidth=1.5; x.beginPath(); x.moveTo(W/2-yw/2-90,ty+78); x.lineTo(W/2-yw/2-10,ty+78); x.moveTo(W/2+yw/2+10,ty+78); x.lineTo(W/2+yw/2+90,ty+78); x.stroke();
     x.fillStyle=INK; x.letterSpacing='2px'; fit(x,'VISION BOARD','600 {s}px "Cormorant Garamond", Georgia, serif',tw-90,124); x.fillText('VISION BOARD',W/2,ty+210); x.letterSpacing='0px';
     var line=o.line||(o.name?o.name+'’s rich, beautiful life':'My rich, beautiful life'); x.fillStyle='#6A5442'; fit(x,line,'italic 500 {s}px "Cormorant Garamond", Georgia, serif',tw-120,40); x.fillText(line,W/2,ty+278);
-    x.font='500 17px Inter, system-ui, sans-serif'; x.letterSpacing='6px'; x.fillStyle=TAUPE; x.fillText('SAY IT ONCE · IT’S HANDLED',W/2+3,ty+326); x.letterSpacing='0px';
+    x.font='500 17px Inter, system-ui, sans-serif'; x.letterSpacing='6px'; x.fillStyle=TAUPE; x.fillText(o.tag||'SAY IT ONCE · IT’S HANDLED',W/2+3,ty+326); x.letterSpacing='0px';
     clip(x,W/2,ty+6);
     // her words as paper tags
     var words=(o.words||[]).filter(Boolean).slice(0,4), spots=[[230,415,-.04,true],[860,395,.05,false],[210,905,.03,false],[880,880,-.05,true]];
