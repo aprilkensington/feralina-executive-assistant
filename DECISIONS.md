@@ -178,3 +178,7 @@ Owner approved, with conditions, after a Vercel "Preview deployment failed" emai
 - A separate staging database could not be created from here: Neon refuses new projects through its own API because the organization is managed by Vercel. Open for the owner.
 - Metadata and share card released to production: `9446353` (rollback checkpoint `rollback/2026-12-22-before-metadata` at `cc11202`).
 - Production's only database recovery is Neon's 6-hour history. The deleted branches were never a designated backup.
+
+## 2026-12-22 (later): staging database
+
+Owner approved `neon-orange-drum` (Neon project `aged-dream-13348925`) as the dedicated FERALINA staging database, subject to it being empty, unused and without production dependencies. Verified: no tables outside Neon's own empty auth schema, no rows, no activity since the day it was created other than these checks, and no Vercel project connected to it. It now holds the app's 11 tables (structure only, copied from production's schema, no rows) plus a marker table and four synthetic members on example.com addresses. Not yet connected to Preview: that connection is made in the Vercel dashboard by the owner. Preview builds stay off until then.
