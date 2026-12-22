@@ -158,11 +158,13 @@ ok((await call({ task: 'sort' }, { 'x-member-code': 'CODEA' })).status === 400, 
   await call({ task: 'dream', stage: 'focus', answers: { name: 'Ana' } });
   ok(lastAI().body.messages[0].content.includes('lowercase except proper nouns'), 'focus names keep proper capitals'); }
 
-// Staging recipient allowlist: unset changes nothing; set, mail reaches only the listed addresses.
-{ const A = mod.mailAllowed;
-  ok(A(['a@x.com'], '') === true, 'EMAIL_ONLY_TO unset: every recipient allowed, as in production');
-  ok(A(['Test@Me.com'], 'test@me.com') === true && A('b@x.com', 'a@x.com, b@x.com') === true, 'EMAIL_ONLY_TO: listed addresses allowed, any case');
-  ok(A(['customer@real.com'], 'test@me.com') === false && A(['test@me.com', 'customer@real.com'], 'test@me.com') === false && A([], 'test@me.com') === false, 'EMAIL_ONLY_TO: any other, mixed or missing recipient is held back'); }
+// Staging mail safety: production is unchanged; staging sends nothing without the approved address, and then only to it.
+{ const A = mod.mailAllowed, S = mod.isStaging;
+  ok(S({}) === false && S({ VERCEL_ENV: 'production' }) === false && S({ VERCEL_ENV: 'preview' }) === true && S({ STAGING: '1' }) === true && S({ VERCEL_ENV: 'production', STAGING: '1' }) === true, 'staging is a non-production Vercel build or STAGING=1; production is neither');
+  ok(A(['a@x.com'], '', false) === true && A(['anyone@real.com'], undefined, false) === true, 'production, nothing set: every recipient allowed, as before');
+  ok(A(['test@me.com'], '', true) === false && A(['customer@real.com'], undefined, true) === false, 'staging without EMAIL_ONLY_TO: no mail is sent at all');
+  ok(A(['Test@Me.com'], 'test@me.com', true) === true && A('b@x.com', 'a@x.com, b@x.com', true) === true, 'staging with EMAIL_ONLY_TO: the approved address is allowed, any case');
+  ok(A(['customer@real.com'], 'test@me.com', true) === false && A(['test@me.com', 'customer@real.com'], 'test@me.com', true) === false && A([], 'test@me.com', true) === false, 'staging with EMAIL_ONLY_TO: any other, mixed or missing recipient is held back'); }
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

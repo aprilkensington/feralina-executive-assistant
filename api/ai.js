@@ -6,7 +6,8 @@
 //   SESSION_SECRET     a long random string, private to this app
 //   EMAIL_FROM         optional, defaults to "Feralina <hello@aprilkensington.com>"
 //   ADMIN_EMAILS       optional, always allowed in, defaults to hello@aprilkensington.com
-//   EMAIL_ONLY_TO      optional; staging only: the only addresses mail may be sent to
+//   EMAIL_ONLY_TO      staging: the only addresses mail may be sent to; without it staging sends no mail at all
+//   STAGING            optional, set to 1 on test builds; Vercel's own VERCEL_ENV is read as well
 //   MEMBER_CODES       optional backup codes, comma-separated (only used when ALLOW_MEMBER_CODES=1)
 //   ALLOW_MEMBER_CODES optional, set to 1 to accept MEMBER_CODES; off by default
 //   AI_DAILY_LIMIT     optional, AI calls per member per UTC day, defaults to 80
@@ -113,17 +114,19 @@ async function trialNotes() {
 // Everything that goes into an HTML email body passes through h().
 const h = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// EMAIL_ONLY_TO (optional, comma-separated): when set, mail goes to those addresses and to no one else.
-// For staging, so a test build can never write to a real customer. Unset in production, where it changes nothing.
-export function mailAllowed(to, only = process.env.EMAIL_ONLY_TO) {
+// EMAIL_ONLY_TO (comma-separated): when set, mail goes to those addresses and to no one else.
+// On staging (a Vercel build that is not production, or STAGING=1) mail is held back entirely until it is set,
+// so a test build can never write to a real customer. In production, with neither set, nothing changes.
+export const isStaging = (env = process.env) => env.STAGING === '1' || (!!env.VERCEL_ENV && env.VERCEL_ENV !== 'production');
+export function mailAllowed(to, only = process.env.EMAIL_ONLY_TO, staging = isStaging()) {
   const allow = String(only || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
-  if (!allow.length) return true;
+  if (!allow.length) return !staging;
   const list = (Array.isArray(to) ? to : [to]).map(x => String(x || '').toLowerCase().trim());
   return list.length > 0 && list.every(x => allow.includes(x));
 }
 async function sendMail(m) {
   if (!process.env.RESEND_API_KEY) return false;
-  if (!mailAllowed(m.to)) { console.error('mail: held back, recipient is not on EMAIL_ONLY_TO'); return false; }
+  if (!mailAllowed(m.to)) { console.error('mail: held back,', isStaging() && !process.env.EMAIL_ONLY_TO ? 'staging has no EMAIL_ONLY_TO' : 'recipient is not on EMAIL_ONLY_TO'); return false; }
   try {
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
       body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Feralina <hello@aprilkensington.com>', ...m }) });
