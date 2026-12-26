@@ -158,6 +158,11 @@ ok((await call({ task: 'sort' }, { 'x-member-code': 'CODEA' })).status === 400, 
   calls = []; await call({ task: 'dream', stage: 'letter', answers: { name: 'Ana' }, top: ['a'], next: [], rest: [] });
   const u = promptOf(); ok(!u.includes('Her intentions') && !u.includes('never describe her as powerless'), 'no intentions given: no intentions block'); }
 
+// 10c. Words she confirmed for her pictures reach the letter as hers; the letter never guesses at a picture.
+{ calls = []; await call({ task: 'dream', stage: 'letter', answers: { name: 'Ana', pictureMeanings: ['Peace', 'Freedom'] }, top: ['a'], next: [], rest: [] });
+  const c = calls.filter(x => x.url.includes('openai')).pop(); const t = c.body.messages.map(m => typeof m.content === 'string' ? m.content : m.content.map(x => x.text || '').join(' ')).join('\n');
+  ok(t.includes('Peace') && t.includes('pictureMeanings') && t.includes('never describe or guess at what any picture shows'), 'picture meanings reach the letter as her own words'); }
+
 // 11. Life Design prompts and letter (Batch 3).
 { const d = await call({ task: 'dream', stage: 'letter', answers: { name: 'Ana' }, top: ['a'], next: [], rest: [] });
   const p = lastAI().body.messages[0].content;

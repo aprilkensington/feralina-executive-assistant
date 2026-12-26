@@ -75,3 +75,26 @@ html.cotton .lribbon{height:14px;margin:-22px -20px 14px;border-radius:6px 6px 0
 html.cotton .letter .lwear{font:600 11px/1.5 var(--sans)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--soft)!important;margin:0 0 14px!important}
 /* the envelope's lining: her pattern seen softly through the sheer organza front (masked to the front, above it, multiplied) */
 .rv-lining{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;pointer-events:none;-webkit-mask:url(/design/art/ref/env3-front.webp) 0 0/100% 100%;mask:url(/design/art/ref/env3-front.webp) 0 0/100% 100%;mix-blend-mode:multiply;opacity:.5;z-index:5}
+
+/* ---------- picture meanings and the photographic board (owner, 2026-12-26) ---------- */
+html.cotton .collage.mean .mpic{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;border-radius:4px;overflow:hidden}
+html.cotton .collage.mean .mpic img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+html.cotton .collage.mean .mpic span{position:absolute;left:6px;right:6px;bottom:6px;font:600 10px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--oxblood);background:rgba(251,247,240,.94);border-radius:3px;padding:4px 6px}
+html.cotton .collage.mean .mpic:focus-visible{outline:2px solid var(--oxblood);outline-offset:2px}
+html.cotton .mhint{font-size:15px;color:var(--soft);margin:8px 0 18px}
+html.cotton #mdlg{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card);max-width:min(92vw,520px);width:100%;color:var(--ink);text-align:left}
+html.cotton #mdlg::backdrop{background:rgba(36,31,29,.55)}
+html.cotton #mdlg img{display:block;width:100%;max-height:42vh;object-fit:cover;border-radius:4px}
+html.cotton #mdlg h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:12px 0 2px}
+html.cotton .mdlgsub{font-size:14px;color:var(--soft);margin:0 0 10px}
+html.cotton .mchips{display:flex;flex-wrap:wrap;gap:7px}
+html.cotton .mchips .chip{min-height:40px;padding:6px 13px}
+html.cotton .mchips .chip.hint{border-style:dashed!important;border-color:var(--oxblood)!important}
+html.cotton .mchips .chip small{font-size:11px;color:var(--soft)}
+html.cotton #mdlg .lbigrow{margin-top:14px}
+html.cotton .frompics{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+html.cotton .frompics p{font-size:15px;color:var(--soft);margin:0 0 8px}
+html.cotton .chip.add{border-style:dashed!important}
+html.cotton .boardinvite{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;margin:18px 0;text-align:center}
+html.cotton .boardinvite h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:0 0 6px}html.cotton .boardinvite p{font-size:16px;color:var(--soft);margin:0 0 14px}
+html.cotton .boardinvite .btn{width:auto;padding:0 22px}
