@@ -185,3 +185,7 @@ Found while verifying: the Galaxy image, lock screen and PDF downloads failed in
 | The letter is aspirational and never invents accomplishments or experiences. | Owner |
 | The printable PDF is redesigned in the heritage palette with Cormorant Garamond embedded (OFL, `design/fonts/OFL.txt`), a full-width Galaxy, the whole letter and her intentions. | Owner |
 | The standalone product carries "Life Designer by April Kensington" (masthead, footer, letter signature, images, PDF, vision board line, email header, page title). FERALINA's own vision board line is unchanged. | Owner |
+
+## 2026-12-26: Life Designer 2027 wallpaper collection (owner directive; branch `dev/wallpaper-collection`, not deployed)
+
+Built on the Cotton Cream branch. The color step offers Heritage (12), Modern (9) and Solids (24, including her original six with their ids unchanged, plus a custom main color with up to two accents and a quiet, pattern-free option). Choices are saved in her browser alongside her other answers (`look`); an earlier `color` is honored as it was and never rewritten, and `color` still travels to FERALINA exactly as before. Pattern files were cut from the two approved sheets (labels removed, about 250 to 330 px per pattern, not stretched); none are used as repeating tiles. Her palette appears as the envelope lining, a swatch on the PDF cover, a border on the vision board and lock screen, a tint on the Galaxy's sun and a ribbon on the final page.
