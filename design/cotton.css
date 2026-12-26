@@ -1,0 +1,32 @@
+/* Cotton Cream: the approved Life Designer palette (owner, 2026-12-26). Looks only.
+   Header and footer Cotton Cream #ECE2D2, page Warm Ivory #F6F0E6, actions and selected controls Black Cherry #49121B,
+   fine detailing Champagne Gold #C6AD7F (borders and dividers only, never text), text Warm Charcoal #241F1D.
+   The Galaxy keeps its midnight blue. Her personal color no longer tints the page; it lives on as --her.
+   Loaded after v2.css and heritage.css and scoped to html.cotton, so removing that class restores the previous look. */
+/* the cotton texture image is itself cream, so each surface lays its own color over it and keeps only a faint grain */
+html.cotton{--tex:url('/paper-cotton.webp') center/512px;--ground:#F6F0E6!important;--cream:#ECE2D2;--card:#FBF7F0;--ink:#241F1D;--soft:#5E564B;--oxblood:#49121B;--wine:#49121B;--rose:#49121B;--gold:#C6AD7F;--line:rgba(198,173,127,.6);--field:rgba(73,18,27,.42)}
+html.cotton body{background:linear-gradient(rgba(246,240,230,.86),rgba(246,240,230,.86)),var(--tex)!important;background-color:#F6F0E6!important;color:var(--ink)}
+
+/* header: Cotton Cream band, full width, Black Cherry lettering, one gold hairline */
+html.cotton .top{background:linear-gradient(rgba(236,226,210,.55),rgba(236,226,210,.55)),var(--tex)!important;box-shadow:inset 0 -1px 0 var(--gold)!important}
+html.cotton .mark b{color:var(--oxblood)!important}
+html.cotton .mark small{color:var(--soft)!important}
+html.cotton .back{color:var(--oxblood)!important}
+
+/* fixed footer: the same Cotton Cream, a gold hairline above, no fade */
+html.cotton .bar{background:linear-gradient(rgba(236,226,210,.55),rgba(236,226,210,.55)),var(--tex)!important;box-shadow:inset 0 1px 0 var(--gold)!important;border-top:0!important}
+
+/* reading surfaces stay neutral: soft ivory paper, fine gold border, a whisper of shadow */
+html.cotton .why,html.cotton .letter,html.cotton .tues,html.cotton .money,html.cotton .rate,html.cotton .places,html.cotton .emb,html.cotton .mlabel,html.cotton .prods,html.cotton .collage,html.cotton blockquote.hers,html.cotton .vb-card,html.cotton .board,html.cotton .invite,html.cotton .intentcard{background:linear-gradient(rgba(251,247,240,.9),rgba(251,247,240,.9)),var(--tex)!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(36,31,29,.05)!important}
+html.cotton .in,html.cotton textarea,html.cotton input.in{background:#FFFDF8!important;border-color:var(--field)!important;color:var(--ink)!important}
+html.cotton .intents,html.cotton .part{border-top-color:var(--line)!important}
+
+/* Black Cherry: primary buttons, navigation, selected controls */
+html.cotton .btn:not(.ghost){background:var(--oxblood)!important;color:#F6F0E6!important}
+html.cotton .btn.ghost{background:linear-gradient(rgba(251,247,240,.9),rgba(251,247,240,.9)),var(--tex)!important;color:var(--oxblood)!important;border:1px solid var(--line)!important}
+html.cotton .skip{color:var(--oxblood)!important}
+html.cotton .eyebrow{color:var(--oxblood)!important}
+html.cotton .chip,html.cotton .suggest{background:#FFFDF8!important;border-color:var(--line)!important;color:var(--ink)!important}
+html.cotton .chip[aria-pressed=true],html.cotton .chip.t1,html.cotton .chip.on{background:var(--oxblood)!important;border-color:var(--oxblood)!important;color:#F6F0E6!important}
+html.cotton .prog [role=progressbar]{background:var(--line)!important}
+html.cotton a{color:var(--oxblood)}

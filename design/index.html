@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="v2 heritage">
+<html lang="en" class="v2 heritage cotton">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Life Designer by April Kensington</title>
 <link rel="canonical" href="https://assistant.aprilkensington.com/design/">
 <meta name="description" content="A quiet half hour to imagine the rich, beautiful life you actually want. The Life Designer draws your Galaxy at the end.">
-<meta name="theme-color" content="#F4E6DC">
+<meta name="theme-color" content="#ECE2D2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -150,6 +150,7 @@ textarea{min-height:200px;resize:vertical}
 <link rel="stylesheet" href="/design/direction.css">
 <link rel="stylesheet" href="/design/v2.css">
 <link rel="stylesheet" href="/design/heritage.css">
+<link rel="stylesheet" href="/design/cotton.css">
 </head>
 <body>
 <div class="wrap">
@@ -305,7 +306,7 @@ if(!D.care) D.care={};
 if(D.flow===2){ const was=['cover','why','inspire','money','time',...OLD_DAYS,'imagine','care0','care1','care2','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); }
 if(D.flow===3){ const was=['cover','color','why','inspire','money','time',...OLD_DAYS,'imagine','care0','care1','care2','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); } // Your time and the day were reshaped (2026-12-22) // the color question joined the journey
 const COLORS=[['seaglass','Sea Glass','a quiet beach morning','#DDEAE6'],['peony','Peony','fresh flowers on the table','#F6E2E0'],['garden','Garden','hands in the soil','#E1E6D6'],['golden','Golden Hour','late sun on stone','#F3E3C7'],['lavender','Lavender Field','a slow summer walk','#E6DFEC'],['harbor','Harbor at Night','candles and the sea','#2E415A']];
-function wearColor(){ const c=COLORS.find(x=>x[0]===D.color); const w=c?{seaglass:'#E3EDEA',peony:'#F6E5E2',garden:'#E6EADB',golden:'#F5EAD6',lavender:'#ECE6F1',harbor:'#DCE3EC'}[c[0]]:'#E8EEE9'; document.documentElement.style.setProperty('--ground',w); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=w; }
+function wearColor(){ const c=COLORS.find(x=>x[0]===D.color); const w=c?{seaglass:'#E3EDEA',peony:'#F6E5E2',garden:'#E6EADB',golden:'#F5EAD6',lavender:'#ECE6F1',harbor:'#DCE3EC'}[c[0]]:'#E8EEE9'; const cot=document.documentElement.classList.contains('cotton'); document.documentElement.style.setProperty('--her',w); if(!cot) document.documentElement.style.setProperty('--ground',w); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=cot?'#ECE2D2':w; }
 
 function go(n){ D.step=Math.max(0,Math.min(STEPS.length-1,n)); save(); render(); window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
 
