@@ -224,7 +224,7 @@ const VB=window.FeralinaVision; let vbPick={};
 function designYear(d){ d=d||new Date(); return d.getMonth()>=10?d.getFullYear()+1:d.getFullYear(); }
 function yearBoard(srcs,year){ return `<figure class="ybfig"><img id="ybimg" alt="Your ${year} vision board" width="1080" height="1350"></figure>`; }
 function boardOpts(){ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1); return {tag:'LIFE DESIGNER · APRIL KENSINGTON',fill:[''],images:boardSrcs(),year:D.year||designYear(),name:D.name,words:tierList().filter(x=>x.closeness===5).map(x=>cap(x.name)).slice(0,4),quote:D.northStar||''}; }
-function fillBoard(){ const im=$('#ybimg'); if(!VB.loaded){ document.addEventListener('feralina-vision',fillBoard,{once:true}); return; } if(im&&window.drawYearBoard) drawYearBoard(boardOpts()).then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
+function fillBoard(){ const im=$('#ybimg'); if(!VB.loaded){ document.addEventListener('feralina-vision',fillBoard,{once:true}); return; } if(im&&window.drawYearBoard) boardCanvas().then(c=>{ im.src=c.toDataURL('image/jpeg',.88); }); }
 function boardSrcs(){ return (D.images||[]).concat((D.board||[]).map(k=>VB.src(k))); } // her own photos and screenshots first, then the pictures she chose here
 function boardHtml(mine){ const own=(D.images||[]), im=mine?[]:own, bd=own.length?[]:(D.board||[]); return `<div id="vboard">${im.length+bd.length?`<div class="board" aria-label="Your vision board so far"><p>Your vision board</p><div class="row">${im.map(src=>`<img src="${src}" alt="">`).join('')}${bd.slice().reverse().map(k=>`<span class="vb-mini"><img src="${VB.src(k)}" alt="${esc((VB.get(k)||{}).label||'')}"><button type="button" data-untile="${esc(k)}" aria-label="Remove from your vision board">×</button></span>`).join('')}</div></div>`:''}</div>`; }
 // images that answer what she is describing, from /design/vision-board/manifest.json
@@ -306,6 +306,39 @@ if(!D.care) D.care={};
 if(D.flow===2){ const was=['cover','why','inspire','money','time',...OLD_DAYS,'imagine','care0','care1','care2','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); }
 if(D.flow===3){ const was=['cover','color','why','inspire','money','time',...OLD_DAYS,'imagine','care0','care1','care2','sort','result']; D.step=toNow(was[D.step]); D.flow=4; store.set(DKEY,D); } // Your time and the day were reshaped (2026-12-22) // the color question joined the journey
 const COLORS=[['seaglass','Sea Glass','a quiet beach morning','#DDEAE6'],['peony','Peony','fresh flowers on the table','#F6E2E0'],['garden','Garden','hands in the soil','#E1E6D6'],['golden','Golden Hour','late sun on stone','#F3E3C7'],['lavender','Lavender Field','a slow summer walk','#E6DFEC'],['harbor','Harbor at Night','candles and the sea','#2E415A']];
+// The 2027 wallpaper collection (owner, 2026-12-26): patterns cut from the approved Heritage and Modern sheets, each palette taken from its own art.
+const LOOKS=[["ribbon-linen", "Ribbon & Linen", "heritage", ["#A24F41", "#989E9E", "#F1E1CA"]],["magnolia-garden", "Magnolia Garden", "heritage", ["#EBCAB5", "#7D6F49", "#F2DFC6"]],["chartreuse-merlot", "Chartreuse & Merlot", "heritage", ["#AA8630", "#772E26", "#EAD0B0"]],["poppy-cypress", "Poppy & Cypress", "heritage", ["#B8503E", "#505D54", "#EDDCC3"]],["mandarin-lapis", "Mandarin & Lapis", "heritage", ["#455568", "#D77A33", "#EED9B9"]],["peony-cocoa", "Peony & Cocoa", "heritage", ["#C57E72", "#6F4028", "#EFD3B9"]],["blue-butter", "Blue & Butter", "heritage", ["#546382", "#DBA245", "#F2E0C4"]],["lilac-olive", "Lilac & Olive", "heritage", ["#9C7DB8", "#816E4A", "#F2E0C9"]],["meadow-clay", "Meadow & Clay", "heritage", ["#BC6E4C", "#7F6F4A", "#F0E0CB"]],["teal-honey", "Teal & Honey", "heritage", ["#506563", "#C0924F", "#EFDFC5"]],["ink-pearl", "Ink & Pearl", "heritage", ["#3B3733", "#CBB396", "#F2E4CF"]],["espresso-blue", "Espresso & Blue", "heritage", ["#5F4034", "#A9A9A5", "#EBDDCC"]],["electric-check", "Electric Check", "modern", ["#40598C", "#F4CB7B", "#F6DEB2"]],["cherry-pop", "Cherry Pop", "modern", ["#A7302D", "#EFB1AA", "#F5D5BD"]],["citrus-twist", "Citrus Twist", "modern", ["#E1662A", "#EF987F", "#F7D4B7"]],["studio-noir", "Studio Noir", "modern", ["#493A31", "#A49583", "#F1DCC1"]],["after-hours", "After Hours", "modern", ["#5D2833", "#C8A245", "#DA9791"]],["poolside", "Poolside", "modern", ["#4C757B", "#A1B2CB", "#88433B"]],["soft-geometry", "Soft Geometry", "modern", ["#CFAAB9", "#F2B593", "#E8B4AE"]],["desert-modern", "Desert Modern", "modern", ["#BA5230", "#663D30", "#ECC8A7"]],["wild-thing", "Wild Thing", "modern", ["#724533", "#D6A583", "#F6E2C8"]]];
+const COLLS=[['heritage','Heritage'],['modern','Modern'],['solids','Solids']];
+// Solids: her original six keep their ids and colors, so earlier choices stay exactly as they were.
+const SOLIDS=[['seaglass','Sea Glass','#DDEAE6'],['peony','Peony','#F6E2E0'],['garden','Garden','#E1E6D6'],['golden','Golden Hour','#F3E3C7'],['lavender','Lavender Field','#E6DFEC'],['harbor','Harbor at Night','#2E415A'],
+  ['garnet','Garnet','#8E2A2E'],['poppy','Poppy','#C8473A'],['terracotta','Terracotta','#B8623F'],['apricot','Apricot','#E9A97A'],['butter','Butter','#EED38A'],['marigold','Marigold','#D9A03A'],
+  ['cornflower','Cornflower','#6F8FC6'],['navy','Navy','#2E3F66'],['sage','Sage','#9AAE8F'],['forest','Forest','#3F5A45'],['rose','Rose','#D98C98'],['blush','Blush','#F0C9C2'],
+  ['plum','Plum','#6B3E5E'],['lilac','Lilac','#B9A3CF'],['cocoa','Cocoa','#6E4A3A'],['camel','Camel','#C39A6B'],['cream','Cream','#EFE4D0'],['charcoal','Charcoal','#3A3633']];
+const ORIGINAL6=['seaglass','peony','garden','golden','lavender','harbor'];
+let lookTab=null, solidSlot=0;
+function lookOf(){ if(D.look) return D.look; if(D.color&&ORIGINAL6.includes(D.color)) return {kind:'solid',main:D.color,acc:[]}; return null; } // an earlier color is honored as it was, never swapped
+const solidHex=id=>(SOLIDS.find(x=>x[0]===id)||[])[2];
+function lookColors(){ const L=lookOf(); if(!L||L.kind==='none') return null;
+  if(L.kind==='pattern'){ const p=LOOKS.find(x=>x[0]===L.id); return p?p[3]:null; }
+  const c=[solidHex(L.main),...(L.acc||[]).map(solidHex)].filter(Boolean); return c.length?c:null; }
+function lookName(){ const L=lookOf(); if(!L) return ''; if(L.kind==='none') return 'Quiet cream';
+  if(L.kind==='pattern') return (LOOKS.find(x=>x[0]===L.id)||[])[1]||''; return [L.main,...(L.acc||[])].map(id=>(SOLIDS.find(x=>x[0]===id)||[])[1]).filter(Boolean).join(', '); }
+function lookImg(full){ const L=lookOf(); return L&&L.kind==='pattern'&&LOOKS.some(x=>x[0]===L.id)?'/design/wallpaper/'+L.id+(full?'':'-thumb')+'.webp':null; }
+function tint(hex,k){ const n=parseInt(hex.slice(1),16), f=c=>Math.round(c+(255-c)*k); return '#'+[n>>16&255,n>>8&255,n&255].map(c=>f(c).toString(16).padStart(2,'0')).join(''); }
+window.FeralinaLook=()=>({img:lookImg(true),colors:lookColors(),name:lookName()});
+function loadImage(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
+function patternsHtml(tab,L){ return `<ul class="lgrid">${LOOKS.filter(x=>x[2]===tab).map(([id,n,c])=>{ const on=!!(L&&L.kind==='pattern'&&L.id===id);
+  return `<li class="lcard${on?' on':''}"><button type="button" class="lpick" aria-pressed="${on}" data-look="${id}"><img src="/design/wallpaper/${id}-thumb.webp" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="lname">${n}</span></button>
+  <button type="button" class="lzoom" data-zoom="${id}" aria-label="Look closer at ${n}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zm0 0M20 20l-4.8-4.8M8 10.5h5M10.5 8v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></li>`; }).join('')}</ul>`; }
+function solidsHtml(L){ const sol=L&&L.kind==='solid'?L:null, used=sol?[sol.main,...(sol.acc||[])]:[], slots=['Main color','Accent one','Accent two'];
+  const cur=i=>sol?(i?(sol.acc||[])[i-1]:sol.main):null;
+  return `<button type="button" class="quiet${L&&L.kind==='none'?' on':''}" aria-pressed="${!!(L&&L.kind==='none')}" data-quiet="1"><b>Keep it quiet</b><span>No pattern. Just cream paper and ink.</span></button>
+  <p class="lslot-h" id="slotsh">Choose a main color, then up to two accents if you like.</p>
+  <div class="lslots" role="radiogroup" aria-labelledby="slotsh">${slots.map((t,i)=>{ const dis=i>0&&!sol; return `<button type="button" role="radio" class="lslot" aria-checked="${solidSlot===i}" data-slot="${i}"${dis?' aria-disabled="true"':''}><i style="--c:${cur(i)?solidHex(cur(i)):'transparent'}" class="${cur(i)?'':'empty'}"></i>${t}</button>`; }).join('')}
+  ${sol&&(sol.acc||[]).length?`<button type="button" class="lclear" data-clearacc="1">Clear accents</button>`:''}</div>
+  <ul class="sgrid">${SOLIDS.map(([id,n,c])=>{ const at=used.indexOf(id), tag=at<0?'':at===0?'Main':'Accent'; return `<li><button type="button" class="sol${at>=0?' on':''}" aria-pressed="${at>=0}" data-solid="${id}"><i style="--c:${c}"></i><span>${n}</span>${tag?`<em>${tag}</em>`:''}</button></li>`; }).join('')}</ul>`; }
+function lookRibbon(){ const LC=lookColors(); if(!LC) return ''; const im=lookImg(false);
+  return `<div class="lribbon" aria-hidden="true" style="${im?`background-image:url(${im})`:`background:linear-gradient(90deg,${LC.map((c,i)=>`${c} ${i*100/LC.length}% ${(i+1)*100/LC.length}%`).join(',')})`}"></div><p class="lwear">Your palette · ${esc(lookName())}</p>`; }
 function wearColor(){ const c=COLORS.find(x=>x[0]===D.color); const w=c?{seaglass:'#E3EDEA',peony:'#F6E5E2',garden:'#E6EADB',golden:'#F5EAD6',lavender:'#ECE6F1',harbor:'#DCE3EC'}[c[0]]:'#E8EEE9'; const cot=document.documentElement.classList.contains('cotton'); document.documentElement.style.setProperty('--her',w); if(!cot) document.documentElement.style.setProperty('--ground',w); const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=cot?'#ECE2D2':w; }
 
 function go(n){ D.step=Math.max(0,Math.min(STEPS.length-1,n)); save(); render(); window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'}); }
@@ -336,10 +369,15 @@ cover(){ return `<div class="fade">${tile('letters',1)}
   <div class="galaxy cover-galaxy" id="cgal">${galaxySvg({items:SAMPLE,fs:13,paper:getComputedStyle(document.documentElement).getPropertyValue('--ground').trim()||'#E8EEE9'})}</div></div>`; },
 coverBar(){ return `<button class="btn" id="next" type="button">Begin</button>`; },
 
-color(){ return `<div class="fade"><p class="eyebrow">Your color</p><h2>Which color makes you feel most alive?</h2>
-  <p class="lede ital">Not your favorite. The one that lifts you. Your Life Designer will wear it. Change it anytime.</p>
-  <div class="swatches" role="radiogroup" aria-label="Your color">${COLORS.map(([k,n,t,c])=>`<button type="button" class="sw${k==='harbor'?' dark':''}" role="radio" aria-checked="${D.color===k}" data-color="${k}" style="--c:${c}"><b>${n}</b><span>${t}</span></button>`).join('')}</div></div>`; },
-colorBar(){ return `<button class="btn" id="next" type="button"${D.color?'':' disabled'}>${D.color?'This one':'Choose a color'}</button>`; },
+color(){ const L=lookOf(), tab=lookTab||(L&&L.kind==='pattern'?((LOOKS.find(x=>x[0]===L.id)||[])[2]||'heritage'):L?'solids':'heritage');
+  return `<div class="fade"><p class="eyebrow">Your colors</p><h2>Which colors make you feel most alive?</h2>
+  <p class="lede ital">Choose the palette that feels like the life you want to step into.</p>
+  <div class="ltabs" role="tablist" aria-label="Collections">${COLLS.map(([k,n])=>`<button role="tab" type="button" id="tab-${k}" aria-controls="lpanel" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}" data-tab="${k}">${n}</button>`).join('')}</div>
+  <div id="lpanel" role="tabpanel" aria-labelledby="tab-${tab}" tabindex="0">${tab==='solids'?solidsHtml(L):patternsHtml(tab,L)}</div>
+  <p class="lnow" aria-live="polite">${L?`Chosen: <b>${esc(lookName())}</b>`:'Nothing chosen yet. You can continue without one.'}</p>
+  <dialog id="lbig" aria-labelledby="lbign"><img id="lbigimg" alt="" width="560" height="560"><p id="lbign"></p><div class="lchips" id="lbigc"></div>
+  <div class="lbigrow"><button class="btn ghost" type="button" id="lbigx">Close</button><button class="btn" type="button" id="lbigok">Choose this</button></div></dialog></div>`; },
+colorBar(){ return `<button class="btn" id="next" type="button">${lookOf()?'This one':'Continue without one'}</button>`; },
 
 why(){ const row=(k,h,t)=>`<div class="why"><img src="${VB.src(k)}" alt=""><div><h3>${h}</h3><p>${t}</p></div></div>`;
   return `<div class="fade"><p class="eyebrow">Before we begin</p><h2>${D.name?esc(D.name)+', here':'Here'}'s why this matters.</h2>
@@ -418,7 +456,7 @@ result(){ if(!D.letter) return `<div class="loading fade"><svg width="120" heigh
   <div class="galaxy">${galaxySvg()}</div>
   ${D.northStar?`<p class="northstar">“${esc(D.northStar)}”</p>`:''}</section>
   ${boardSrcs().length?yearBoard(boardSrcs(),D.year||designYear()):''}
-  <div class="letter">${letterHtml()}</div>${intentHtml()}${productsHtml()}
+  <div class="letter">${lookRibbon()}${letterHtml()}</div>${intentHtml()}${productsHtml()}
   <div class="dl"><button class="btn ghost" id="dlp" type="button">Save my Life Design (PDF)</button></div>
   <div class="dl"><button class="btn ghost" id="dlg" type="button">Galaxy image</button><button class="btn ghost" id="dll" type="button">Lock screen</button></div>${boardSrcs().length?`<div class="dl"><button class="btn ghost" id="dlb" type="button">My ${D.year||designYear()} vision board</button></div>`:''}${isClient()?`<label class="wearin"><input type="checkbox" id="wearin" ${D.wearInApp!==false?'checked':''}> Wear ${esc((COLORS.find(c=>c[0]===D.color)||[,'my color'])[1])} in my AI assistant too</label>`:''}
   <p class="hint">Put it on your fridge, or make it your lock screen, so you see every day how precious this one life is.</p>
@@ -442,14 +480,14 @@ resultBar(){ return ''; }
 function tierList(){ const fs=D.focuses||[]; return fs.map(f=>({name:f.name,area:f.area,closeness:D.tiers[f.id]===1?5:D.tiers[f.id]===2?3:1})); }
 const GW=420, GH=364, GCX=210, GCY=186, GRING='/design/art/ref/gold-ring.png';
 // the one Galaxy: the cover's example and her finished map are drawn by the same hand
-function galaxySvg(opts={}){
+function galaxySvg(opts={}){ const LC=lookColors();
   const night=opts.light?false:!!window.nightSky, paper=night?'#22304A':(opts.paper||'#FFFCF6'), sp=(opts.items||tierList()).slice(0,12), fs=opts.fs||14, lh=fs-1, W=GW,H=GH,cx=GCX,cy=GCY,ry=1,TAU=Math.PI*2;
   const orb=night?{stays:[62,'#C3CF98','#F4EBDD',8],waits:[102,'#E6C47E','#F4EBDD',7],goes:[142,'#B9C2D2','#E3DCD0',5.5]}:{stays:[62,'#6F7D4C','#485131',8],waits:[102,'#B08D57','#6A5534',7],goes:[142,'#B5AA98','#5E564B',5.5]}; // the same calm orbit map as her AI assistant
   const ringOf=c=>c>=4?'stays':c===3?'waits':'goes', serif="Inter,system-ui,sans-serif";
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"${opts.bg?'':` class="gmotion" data-mode="drift" data-cx="${cx}" data-cy="${cy}"`} role="img" aria-label="${opts.items?'An example Galaxy, with you at the center':'Your Galaxy'}">${night?nightSky(W,H,{rx:opts.bg?0:22}):opts.bg?`<rect width="${W}" height="${H}" fill="${paper}"/>`:''}`;
   for(const [k,[r,col]] of Object.entries(orb)) s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*ry}" fill="none" stroke="${night?(k==='stays'?'#AEBB98':k==='waits'?'#D4B375':'#93A0B6'):(k==='stays'?'#9AA197':k==='waits'?'#B08D57':'#B5AA98')}" stroke-opacity="${night?(k==='goes'?'.55':'.6'):(k==='waits'?'.75':'1')}" stroke-width="1.2" ${k==='goes'?'stroke-dasharray="3 4"':''}/>`;
   // her initial, inside the gold embossed ring
-  s+=night?`<circle cx="${cx}" cy="${cy}" r="34" fill="#F7E6E4" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="27" fill="#F7E6E4"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="21" font-weight="600" fill="#561611">You</text>`:`<circle cx="${cx}" cy="${cy}" r="29" fill="#EFE3D3"/><circle cx="${cx}" cy="${cy}" r="13" fill="#561611"/>`;
+  s+=night?`<circle cx="${cx}" cy="${cy}" r="34" fill="${LC?LC[0]:'#F7E6E4'}" opacity="${LC?'.45':'.18'}"/><circle cx="${cx}" cy="${cy}" r="27" fill="${LC?tint(LC[0],.8):'#F7E6E4'}"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-family="'Cormorant Garamond',Georgia,serif" font-size="21" font-weight="600" fill="#561611">You</text>`:`<circle cx="${cx}" cy="${cy}" r="29" fill="#EFE3D3"/><circle cx="${cx}" cy="${cy}" r="13" fill="#561611"/>`;
   const nm=String(D.name||'').trim(), ini=nm?Array.from(nm)[0].toUpperCase():'';
   if(false) s+=`<text class="g-ini" x="${cx-1}" y="${cy+(ini?16:10)}" text-anchor="middle" font-family="'Pinyon Script',${serif}" font-size="${ini?46:29}" fill="#5a0d18">${esc(ini||'You')}</text>`;
   // place every label where it touches nothing else
@@ -565,10 +603,13 @@ async function makeCanvas(kind){
   wrapText(g,'Your world does in fact revolve around you.',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy-(lock?150:120)+i*(lock?70:58)-(lock?70:58)));
   if(D.northStar){ g.fillStyle='#501C2C'; g.font=`italic 500 ${lock?52:42}px 'Cormorant Garamond', Georgia, serif`; wrapText(g,'“'+D.northStar+'”',W*.8).forEach((l,i)=>g.fillText(l,W/2,gy+gh+(lock?110:80)+i*(lock?62:50))); }
   g.fillStyle='#501C2C'; g.font=`600 ${lock?34:28}px 'Cormorant Garamond', Georgia, serif`; g.save(); g.letterSpacing='6px'; g.fillText('LIFE DESIGNER · APRIL KENSINGTON',W/2,H-(lock?170:70)); g.restore();
+  const LC=lookColors(); if(lock&&LC){ g.strokeStyle=LC[0]; g.lineWidth=14; g.strokeRect(44,44,W-88,H-88); g.strokeStyle='#C6AD7F'; g.lineWidth=2.5; g.strokeRect(62,62,W-124,H-124); }
   return c;
 }
 // Her vision board as one picture: eight of her images around her year, on cream, ready for a fridge or a phone
-async function boardCanvas(){ return drawYearBoard(boardOpts()); } // the owner's vision board layout, shared with the app
+async function boardCanvas(){ const c=await drawYearBoard(boardOpts()), LC=lookColors(); if(!LC) return c; // the owner's vision board layout, shared with the app; her border is added here only
+  const B=30, o=document.createElement('canvas'); o.width=c.width+2*B; o.height=c.height+2*B; const g=o.getContext('2d');
+  g.fillStyle=LC[0]; g.fillRect(0,0,o.width,o.height); g.drawImage(c,B,B); g.strokeStyle='#C6AD7F'; g.lineWidth=2; g.strokeRect(B-5,B-5,c.width+10,c.height+10); return o; }
 async function downloadBoard(){ const c=await boardCanvas(); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(D.year||designYear())+'-vision-board.png'; a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 async function download(kind){ const c=await makeCanvas(kind); const a=document.createElement('a'); a.download=(D.name?D.name+'-':'')+(kind==='lock'?'galaxy-lock-screen.png':'galaxy.png'); a.href=c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }
 
@@ -606,11 +647,19 @@ async function savePdf(btn){
     doc.setFont(SERIF,'bold'); doc.setFontSize(30); doc.setTextColor(...NIGHT);
     const title=(who?who+'\u2019s ':'My ')+year+' Life Design'; doc.splitTextToSize(title,W-2*M).forEach(l=>{ doc.text(l,W/2,y,{align:'center'}); y+=34; });
     y-=8; rule(60); y+=16;
-    const art=await makeCanvas('art'), gw=W-2*M, gh=gw*GH/GW;
-    doc.addImage(art.toDataURL('image/jpeg',.92),'JPEG',M,y,gw,gh,undefined,'FAST'); doc.setDrawColor(...GOLD); doc.setLineWidth(.6); doc.rect(M,y,gw,gh); y+=gh+30;
+    const swatch=async()=>{ const LC=lookColors(); if(!LC) return; const img=lookImg(true)?await loadImage(lookImg(true)):null, sz=img?40:0; // her palette, set like a fabric sample
+      label('Your palette',W/2,'center'); y+=8;
+      doc.setFont(SERIF,'italic'); doc.setFontSize(14); const nm=pdfText(lookName()), tw=doc.getTextWidth(nm), dots=LC.length*16, inner=Math.max(tw,dots), gw=(sz?sz+14:0)+inner, x0=W/2-gw/2;
+      if(img){ const cv=document.createElement('canvas'); cv.width=cv.height=420; cv.getContext('2d').drawImage(img,0,0,420,420); doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',x0,y,sz,sz,undefined,'FAST'); doc.setDrawColor(...GOLD); doc.setLineWidth(.6); doc.rect(x0,y,sz,sz); }
+      const tx=x0+(sz?sz+14:0), mid=y+(sz?sz/2:15); doc.setTextColor(...INK); doc.text(nm,tx,mid-3);
+      LC.forEach((c,i)=>{ const n=parseInt(c.slice(1),16); doc.setFillColor(n>>16&255,n>>8&255,n&255); doc.setDrawColor(...GOLD); doc.setLineWidth(.5); doc.circle(tx+6+i*16,mid+10,5.5,'FD'); });
+      y+=Math.max(sz,30)+14; };
+    const LC=lookColors(); if(LC) await swatch(); const art=await makeCanvas('art'), gh=(W-2*M)*GH/GW-(LC?58:0), gw=gh*GW/GH, gx=(W-gw)/2;
+    doc.addImage(art.toDataURL('image/jpeg',.92),'JPEG',gx,y,gw,gh,undefined,'FAST'); doc.setDrawColor(...GOLD); doc.setLineWidth(.6); doc.rect(gx,y,gw,gh); y+=gh+30;
     doc.setFont(SERIF,'italic'); doc.setFontSize(18); doc.setTextColor(...CHERRY);
     const north=pdfText(D.northStar); if(north){ doc.splitTextToSize('\u201c'+north+'\u201d',W-2*M-40).forEach(l=>{ doc.text(l,W/2,y,{align:'center'}); y+=23; }); y+=6; }
     const top=tierList().filter(x=>x.closeness===5).map(x=>pdfText(x.name)).filter(Boolean);
+
     if(top.length&&y<H-BOT-40){ y+=4; label('Closest to you',W/2,'center'); y+=20; doc.setFont(SERIF,'normal'); doc.setFontSize(15); doc.setTextColor(...INK); doc.splitTextToSize(top.join('   \u00b7   '),W-2*M).forEach(l=>{ if(y<H-BOT){ doc.text(l,W/2,y,{align:'center'}); y+=19; } }); }
     // the letter, whole, at a comfortable measure
     newPage(); const LM=96, LW=W-2*LM;
@@ -630,7 +679,7 @@ async function savePdf(btn){
     // her vision board
     const srcs=boardSrcs();
     if(srcs.length){ newPage(); label('Your '+year+' vision board',W/2,'center'); y+=18;
-      const bc=await boardCanvas(); let bw=W-2*M, bh=bw*1350/1080; const room=H-BOT-y-6; if(bh>room){ bh=room; bw=bh*1080/1350; }
+      const bc=await boardCanvas(); let bw=W-2*M, bh=bw*bc.height/bc.width; const room=H-BOT-y-6; if(bh>room){ bh=room; bw=bh*bc.width/bc.height; }
       doc.addImage(bc.toDataURL('image/jpeg',.9),'JPEG',(W-bw)/2,y,bw,bh,undefined,'FAST'); }
     doc.save((D.name?D.name+'-':'')+'life-design.pdf');
   }catch(e){ alert('The PDF could not be made just now. Try the Galaxy image instead.'); }
@@ -652,7 +701,24 @@ function render(){
 function wire(key){
   const next=$('#next'), skip=$('#skip');
   if(key==='cover'){ const nm=$('#nm'); nm.oninput=()=>{ D.name=nm.value.trim().slice(0,30); save(); const g=$('#cgal .g-ini'), t=D.name?Array.from(D.name)[0].toUpperCase():'You'; if(g&&g.textContent!==t){ g.textContent=t; g.setAttribute('font-size',D.name?46:29); g.setAttribute('y',GCY+(D.name?16:10)); if(g.animate) g.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'}); } }; next.onclick=()=>go(D.step+1); }
-  if(key==='color'){ document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{ D.color=b.dataset.color; save(); wearColor(); render(); }); if(next&&D.color) next.onclick=()=>go(D.step+1); }
+  if(key==='color'){ const keep=f=>{ const y=scrollY; save(); render(); window.scrollTo(0,y); if(f){ const e=document.querySelector(f); if(e) e.focus({preventScroll:true}); } };
+    document.querySelectorAll('[data-tab]').forEach(t=>{ t.onclick=()=>{ lookTab=t.dataset.tab; keep('#tab-'+lookTab); };
+      t.onkeydown=e=>{ const ks=COLLS.map(c=>c[0]), i=ks.indexOf(t.dataset.tab); let j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?ks.length-1:null; if(j===null) return; e.preventDefault(); lookTab=ks[(j+ks.length)%ks.length]; keep('#tab-'+lookTab); }; });
+    document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{ const id=b.dataset.look; D.look=(D.look&&D.look.kind==='pattern'&&D.look.id===id)?D.look:{kind:'pattern',id}; keep(`[data-look="${id}"]`); });
+    const quiet=document.querySelector('[data-quiet]'); if(quiet) quiet.onclick=()=>{ D.look={kind:'none'}; keep('[data-quiet]'); };
+    document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ if(b.getAttribute('aria-disabled')==='true') return; solidSlot=+b.dataset.slot; keep(`[data-slot="${solidSlot}"]`); });
+    const clr=document.querySelector('[data-clearacc]'); if(clr) clr.onclick=()=>{ if(D.look&&D.look.kind==='solid') D.look.acc=[]; solidSlot=0; keep('[data-slot="0"]'); };
+    document.querySelectorAll('[data-solid]').forEach(b=>b.onclick=()=>{ const id=b.dataset.solid, L=lookOf(), sol=L&&L.kind==='solid'?{main:L.main,acc:(L.acc||[]).slice()}:null;
+      if(solidSlot===0||!sol){ D.look={kind:'solid',main:id,acc:sol?sol.acc.filter(x=>x!==id):[]}; if(ORIGINAL6.includes(id)) D.color=id; if(!sol) solidSlot=1; }
+      else { const i=solidSlot-1; if(id===sol.main) return; sol.acc[i]=sol.acc[i]===id?undefined:id; sol.acc=sol.acc.filter(Boolean); D.look={kind:'solid',main:sol.main,acc:sol.acc}; if(solidSlot===1&&sol.acc.length===1) solidSlot=2; }
+      keep(`[data-solid="${id}"]`); });
+    const dlg=$('#lbig'); let zid=null, opener=null;
+    document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{ zid=b.dataset.zoom; opener=b; const p=LOOKS.find(x=>x[0]===zid); $('#lbigimg').src='/design/wallpaper/'+zid+'.webp'; $('#lbigimg').alt=p[1]+' wallpaper'; $('#lbign').textContent=p[1];
+      $('#lbigc').innerHTML=p[3].map(c=>`<i style="--c:${c}"></i>`).join(''); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); });
+    const close=()=>{ if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); if(opener) opener.focus({preventScroll:true}); };
+    $('#lbigx').onclick=close; dlg.onclick=e=>{ if(e.target===dlg) close(); };
+    $('#lbigok').onclick=()=>{ D.look={kind:'pattern',id:zid}; close(); keep(`[data-look="${zid}"]`); };
+    next.onclick=()=>go(D.step+1); }
   if(key==='inspire'){
     const up=$('#up'); if(up) up.onchange=async e=>{ const files=[...e.target.files].slice(0,6-D.images.length); for(const f of files){ const s=await shrink(f); if(s) D.images.push(s); } save(); render(); };
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ D.images.splice(+b.dataset.rm,1); save(); render(); });

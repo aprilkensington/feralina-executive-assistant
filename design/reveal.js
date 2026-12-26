@@ -1,5 +1,9 @@
 /* Galaxy keepsake reveal. Additive: watches the page, never changes her answers, the questions or the hand-off. */
 (function(){
+  function lining(){ var L=window.FeralinaLook&&window.FeralinaLook(); if(!L||!L.colors) return ''; // her pattern or colors line the envelope's inside
+    var bg=L.img?'url('+L.img+') center/46% auto, '+L.colors[0]:L.colors[0]; // solid choices line it in her main color
+    return '<div class="rv-lining" style="background:'+bg+'"></div>'; }
+
   var scr=document.getElementById('screen'); if(!scr||!window.MutationObserver) return;
   var A='/design/art/ref/', box=null, ready=false, done=false, calm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   ['env3-body','env3-flap','env3-card','env3-front','env3-monogram'].forEach(function(n){ if(/"step":1\d/.test(localStorage.getItem('feralina.design.v1')||'')) new Image().src=A+n+'.webp'; });
@@ -12,7 +16,7 @@
   function build(){
     var d=data(), name=(d.name||'').trim(); ready=done=false;
     box=el('section'); box.id='reveal'; box.setAttribute('aria-label','Your Galaxy keepsake');
-    box.innerHTML='<p class="rv-line" aria-live="polite">Drawing your Galaxy…</p><p class="rv-sub" aria-live="polite"></p><div class="rv-stage"><div class="rv-env"><img class="rv-body" src="'+A+'env3-body.webp" alt=""><img class="rv-flap" src="'+A+'env3-flap.webp" alt=""><div class="rv-slot"><div class="rv-card"><img src="'+A+'env3-card.webp" alt=""><div class="rv-ini" aria-hidden="true"></div><div class="rv-sweep"></div></div></div><img class="rv-front" src="'+A+'env3-front.webp" alt=""><img class="rv-seal" src="'+A+'seal.png" alt=""></div></div><div class="rv-future"></div><div class="rv-go"><button class="btn" type="button" hidden></button></div>';
+    box.innerHTML='<p class="rv-line" aria-live="polite">Drawing your Galaxy…</p><p class="rv-sub" aria-live="polite"></p><div class="rv-stage"><div class="rv-env"><img class="rv-body" src="'+A+'env3-body.webp" alt="">'+lining()+'<img class="rv-flap" src="'+A+'env3-flap.webp" alt=""><div class="rv-slot"><div class="rv-card"><img src="'+A+'env3-card.webp" alt=""><div class="rv-ini" aria-hidden="true"></div><div class="rv-sweep"></div></div></div><img class="rv-front" src="'+A+'env3-front.webp" alt=""><img class="rv-seal" src="'+A+'seal.png" alt=""></div></div><div class="rv-future"></div><div class="rv-go"><button class="btn" type="button" hidden></button></div>';
     var mg=new Image(); mg.src=A+'env3-monogram.webp'; mg.alt=''; q('.rv-ini').appendChild(mg);
     [[49.5,28.9],[33.6,29.1],[66.1,29.3],[23.4,33.2],[75.2,33.6],[49.7,34.3],[61.5,38.3],[29.8,49.4],[69.9,50.1],[32.5,59.1],[32.1,43.6],[49.4,57.9]].forEach(function(a,i){ var g=el('i','rv-glint'); g.style.left=a[0]+'%'; g.style.top=a[1]+'%'; g.style.animationDelay=(.5+i*.13)+'s'; q('.rv-card').appendChild(g); });
     future(d).forEach(function(t,i){ var e=el(t[0],t[1],t[2]); e.style.animationDelay=(calm?0:1.2+i*.9)+'s'; q('.rv-future').appendChild(e); });

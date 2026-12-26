@@ -30,3 +30,48 @@ html.cotton .chip,html.cotton .suggest{background:#FFFDF8!important;border-color
 html.cotton .chip[aria-pressed=true],html.cotton .chip.t1,html.cotton .chip.on{background:var(--oxblood)!important;border-color:var(--oxblood)!important;color:#F6F0E6!important}
 html.cotton .prog [role=progressbar]{background:var(--line)!important}
 html.cotton a{color:var(--oxblood)}
+
+/* ---------- 2027 wallpaper collection (owner, 2026-12-26) ---------- */
+html.cotton .ltabs{display:flex;gap:4px;margin:18px 0 14px;border-bottom:1px solid var(--line)}
+html.cotton .ltabs [role=tab]{flex:1;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font:600 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);cursor:pointer}
+html.cotton .ltabs [role=tab][aria-selected=true]{color:var(--oxblood);border-bottom-color:var(--oxblood)}
+html.cotton .ltabs [role=tab]:focus-visible,html.cotton .lpick:focus-visible,html.cotton .lzoom:focus-visible,html.cotton .sol:focus-visible,html.cotton .lslot:focus-visible,html.cotton .quiet:focus-visible{outline:2px solid var(--oxblood);outline-offset:2px}
+html.cotton .lgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (min-width:700px){html.cotton .lgrid{grid-template-columns:repeat(3,1fr)}}
+html.cotton .lcard{position:relative}
+html.cotton .lpick{display:block;width:100%;padding:6px 6px 0;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer;text-align:center}
+html.cotton .lpick img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:3px}
+html.cotton .lname{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:17px;line-height:1.2;color:var(--ink);padding:8px 2px 10px}
+html.cotton .lcard.on .lpick{border:2px solid var(--oxblood);padding:5px 5px 0}
+html.cotton .lcard.on .lname{color:var(--oxblood);font-weight:600}
+html.cotton .lcard.on .lpick::after{content:'';position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:50%;background:var(--oxblood) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23F6F0E6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+html.cotton .lzoom{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(251,247,240,.94);color:var(--oxblood);display:grid;place-items:center;cursor:pointer}
+html.cotton .lnow{font-size:15px;color:var(--soft);margin:16px 0 0;text-align:center}html.cotton .lnow b{color:var(--oxblood);font-weight:600}
+html.cotton #lbig{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card);max-width:min(92vw,560px);width:100%;color:var(--ink)}
+html.cotton #lbig::backdrop{background:rgba(36,31,29,.55)}
+html.cotton #lbig img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}
+html.cotton #lbign{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;text-align:center;margin:12px 0 6px}
+html.cotton .lchips{display:flex;justify-content:center;gap:10px;margin-bottom:14px}html.cotton .lchips i{width:22px;height:22px;border-radius:50%;background:var(--c);border:1px solid var(--line)}
+html.cotton .lbigrow{display:flex;gap:10px}html.cotton .lbigrow .btn{flex:1;width:auto}
+/* solids */
+html.cotton .quiet{display:block;width:100%;text-align:left;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--ink)}
+html.cotton .quiet b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600}html.cotton .quiet span{font-size:14px;color:var(--soft)}
+html.cotton .quiet.on{border:2px solid var(--oxblood);padding:13px 15px}html.cotton .quiet.on b{color:var(--oxblood)}
+html.cotton .lslot-h{font-size:15px;color:var(--soft);margin:18px 0 8px}
+html.cotton .lslots{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+html.cotton .lslot{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#FFFDF8;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+html.cotton .lslot i{width:16px;height:16px;border-radius:50%;background:var(--c);border:1px solid rgba(36,31,29,.25)}html.cotton .lslot i.empty{background:none;border-style:dashed}
+html.cotton .lslot[aria-checked=true]{border:2px solid var(--oxblood);color:var(--oxblood);padding:0 11px}
+html.cotton .lslot[aria-disabled=true]{opacity:.55;cursor:default}
+html.cotton .lclear{background:none;border:0;color:var(--oxblood);text-decoration:underline;font-size:14px;min-height:40px;cursor:pointer}
+html.cotton .sgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (min-width:700px){html.cotton .sgrid{grid-template-columns:repeat(6,1fr)}}
+html.cotton .sol{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--ink);font-size:13px;line-height:1.2}
+html.cotton .sol i{width:44px;height:44px;border-radius:50%;background:var(--c);border:1px solid rgba(36,31,29,.18)}
+html.cotton .sol.on{border:2px solid var(--oxblood);padding:9px 3px}
+html.cotton .sol em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--oxblood);font-weight:600}
+/* her palette, quietly, on the final page */
+html.cotton .lribbon{height:14px;margin:-22px -20px 14px;border-radius:6px 6px 0 0;background-size:120px auto;background-position:center;border-bottom:1px solid var(--line)}
+html.cotton .letter .lwear{font:600 11px/1.5 var(--sans)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--soft)!important;margin:0 0 14px!important}
+/* the envelope's lining: her pattern seen softly through the sheer organza front (masked to the front, above it, multiplied) */
+.rv-lining{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;pointer-events:none;-webkit-mask:url(/design/art/ref/env3-front.webp) 0 0/100% 100%;mask:url(/design/art/ref/env3-front.webp) 0 0/100% 100%;mix-blend-mode:multiply;opacity:.5;z-index:5}
